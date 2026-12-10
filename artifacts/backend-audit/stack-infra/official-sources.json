@@ -1,0 +1,56 @@
+{
+  "checked_date_user_timezone": "2026-12-10 Australia/Perth",
+  "sources": [
+    {
+      "title": "Docker build context",
+      "url": "https://docs.docker.com/build/concepts/context/",
+      "observed_terms_summary": "Dockerfile-specific ignore files take precedence; excluded files are removed before build. Broad **/*credentials* matches required source module."
+    },
+    {
+      "title": "Open-Meteo terms",
+      "url": "https://open-meteo.com/en/terms",
+      "observed_terms_summary": "Free API is non-commercial; commercial products and promotional activities are included in commercial use. Current listed free limits:10000/day,5000/hour,600/minute."
+    },
+    {
+      "title": "Open-Meteo pricing",
+      "url": "https://open-meteo.com/en/pricing",
+      "observed_terms_summary": "Commercial licence and dedicated customer endpoint require subscription; free tier described for evaluation/prototyping. No subscription purchased or verified."
+    },
+    {
+      "title": "BOM RSS terms",
+      "url": "https://www.bom.gov.au/rss/",
+      "observed_terms_summary": "RSS personal/non-commercial restrictions and attribution/direct-content-link conditions observed. This is not a commercial clearance."
+    },
+    {
+      "title": "USGS copyright",
+      "url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+      "observed_terms_summary": "USGS-produced data generally US public domain; third-party exceptions and credit requirements must be respected."
+    },
+    {
+      "title": "Natural Earth terms",
+      "url": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "observed_terms_summary": "Published raster/vector data public domain; accuracy/liability boundaries remain."
+    },
+    {
+      "title": "MapLibre documentation",
+      "url": "https://maplibre.org/maplibre-gl-js/docs/",
+      "observed_terms_summary": "Official renderer documentation consulted; local vendored6.21.0 licence/header inspected separately."
+    },
+    {
+      "title": "Git licensing",
+      "url": "https://raw.githubusercontent.com/git/git/v2.50.1/COPYING",
+      "observed_terms_summary": "Release-specific official Git source COPYING identifies GNU General Public License version2; Apple build may carry bundled notices."
+    },
+    {
+      "title": "Python licence",
+      "url": "https://docs.python.org/3/license.html",
+      "observed_terms_summary": "PSF licence and notices for included software; not a blanket licence for third-party packages."
+    },
+    {
+      "title": "Node24.22.3 licence",
+      "url": "https://github.com/nodejs/node/blob/v24.22.3/LICENSE",
+      "observed_terms_summary": "Official release-specific LICENSE consulted; third-party notices retained."
+    }
+  ],
+  "scope": "Official pages read for release constraints; no legal opinion, entitlement verification, provider call, purchase or rights clearance. Source URLs retained rather than unsupported blanket permission claims."
+}

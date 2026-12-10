@@ -1,0 +1,105 @@
+{
+  "baseline": "284e17c",
+  "method": "Category source ceilings for reconciliation, not awarded points. Missing/deferred scope remains included. Subjective visual/performance/accessibility require lead evidence. No runtime PASS from source presence.",
+  "categories": [
+    {
+      "category": "Design system consistency",
+      "weight_percent": 10,
+      "current_independent_runtime_score": null,
+      "source_supported_ceiling_pending_runtime_percent": 50,
+      "reason": "Exact token rules and shared8views exist; duplicate CSS and legacy desk remain.",
+      "not_a_final_score": true
+    },
+    {
+      "category": "Visual sophistication and reference alignment",
+      "weight_percent": 10,
+      "current_independent_runtime_score": null,
+      "source_supported_ceiling_pending_runtime_percent": 0,
+      "reason": "Subjective visual category requires current screenshots and written comparison; no source-only visual credit.",
+      "not_a_final_score": true
+    },
+    {
+      "category": "Global application shell and navigation",
+      "weight_percent": 8,
+      "current_independent_runtime_score": null,
+      "source_supported_ceiling_pending_runtime_percent": 50,
+      "reason": "Shared8view shell/search/context exists; org/RBAC/tabs/notifications/admin missing.",
+      "not_a_final_score": true
+    },
+    {
+      "category": "Command Centre",
+      "weight_percent": 10,
+      "current_independent_runtime_score": null,
+      "source_supported_ceiling_pending_runtime_percent": 50,
+      "reason": "Real connected panels/selection exist; full globalfeed and rich incident/exposure coverage incomplete.",
+      "not_a_final_score": true
+    },
+    {
+      "category": "Geospatial engine",
+      "weight_percent": 12,
+      "current_independent_runtime_score": null,
+      "source_supported_ceiling_pending_runtime_percent": 50,
+      "reason": "MapLibre reference map/globe/assets/routes/events exists; hazards/spatialqueries/tracking/clusters/timeopacity absent.",
+      "not_a_final_score": true
+    },
+    {
+      "category": "Workspace customisation",
+      "weight_percent": 5,
+      "current_independent_runtime_score": null,
+      "source_supported_ceiling_pending_runtime_percent": 25,
+      "reason": "Four presets/mapheight/width sliders; no docking/reorder/maximise/tabs.",
+      "not_a_final_score": true
+    },
+    {
+      "category": "Mining operational intelligence",
+      "weight_percent": 10,
+      "current_independent_runtime_score": null,
+      "source_supported_ceiling_pending_runtime_percent": 50,
+      "reason": "Stored fictional graph and deterministic plans exist; live operational/spatialcausation and customerdata absent.",
+      "not_a_final_score": true
+    },
+    {
+      "category": "AI Command Centre",
+      "weight_percent": 10,
+      "current_independent_runtime_score": null,
+      "source_supported_ceiling_pending_runtime_percent": 50,
+      "reason": "Real stored modelroles/receipts and jobs exist; fullworkforce/workflow/retrieval absent.",
+      "not_a_final_score": true
+    },
+    {
+      "category": "Frontend and backend integration",
+      "weight_percent": 10,
+      "current_independent_runtime_score": null,
+      "source_supported_ceiling_pending_runtime_percent": 50,
+      "reason": "API references and persistence source exist; role/tenant enforcement/typedclient/stream absent.",
+      "not_a_final_score": true
+    },
+    {
+      "category": "Real-time functionality",
+      "weight_percent": 5,
+      "current_independent_runtime_score": null,
+      "source_supported_ceiling_pending_runtime_percent": 25,
+      "reason": "Polling exists; no SSE/WebSocket replay and disconnected/focus behavior incomplete.",
+      "not_a_final_score": true
+    },
+    {
+      "category": "Performance",
+      "weight_percent": 5,
+      "current_independent_runtime_score": null,
+      "source_supported_ceiling_pending_runtime_percent": 0,
+      "reason": "Static byte counts only; no browserframe/heap/APIlatency/load measurements by this reviewer.",
+      "not_a_final_score": true
+    },
+    {
+      "category": "Accessibility and responsiveness",
+      "weight_percent": 5,
+      "current_independent_runtime_score": null,
+      "source_supported_ceiling_pending_runtime_percent": 25,
+      "reason": "Labels/focus/reducedmotion source exists; no current computed/screenreader/mobile/browseraudit by this reviewer.",
+      "not_a_final_score": true
+    }
+  ],
+  "full_master_source_ceiling_if_all_observed_source_capabilities_confirmed": 38.75,
+  "demonstration_scope": "Lead must score the explicit synthetic/manual disruption-to-decision journey separately. Do not infer an automated live weather->spatial exposure->shipment->incident chain.",
+  "final_score": null
+}

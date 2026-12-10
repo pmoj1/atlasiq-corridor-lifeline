@@ -1,0 +1,133 @@
+job
+Workflow coordinator
+Queued
+
+Investigation accepted by the background worker.
+
+10 Dec, 07:33 AWST
+job
+Workflow coordinator
+Running
+
+Background investigation started.
+
+10 Dec, 07:33 AWST
+load assessment
+Analytical tool
+Running
+
+Started load_assessment.
+
+10 Dec, 07:33 AWST
+load assessment
+Analytical tool
+Complete
+
+Completed load_assessment.
+
+10 Dec, 07:33 AWST
+source refresh
+Source connector
+skipped
+
+External source refresh was not requested. No network source check performed.
+
+10 Dec, 07:33 AWST
+read source snapshot
+Analytical tool
+Running
+
+Started read_source_snapshot.
+
+10 Dec, 07:33 AWST
+read source snapshot
+Analytical tool
+Complete
+
+Completed read_source_snapshot.
+
+10 Dec, 07:33 AWST
+read weather monitor
+Source connector
+Running
+
+Started read_weather_monitor.
+
+10 Dec, 07:33 AWST
+read weather monitor
+Source connector
+Complete
+
+Completed read_weather_monitor.
+
+10 Dec, 07:33 AWST
+calculate continuity
+Analytical tool
+Running
+
+Started calculate_continuity.
+
+10 Dec, 07:33 AWST
+calculate continuity
+Analytical tool
+Complete
+
+Completed calculate_continuity.
+
+10 Dec, 07:33 AWST
+compare contingencies
+Analytical tool
+Running
+
+Started compare_contingencies.
+
+10 Dec, 07:33 AWST
+compare contingencies
+Analytical tool
+Complete
+
+Completed compare_contingencies.
+
+10 Dec, 07:33 AWST
+check source freshness
+Analytical tool
+Running
+
+Started check_source_freshness.
+
+10 Dec, 07:33 AWST
+check source freshness
+Analytical tool
+Complete
+
+Completed check_source_freshness.
+
+10 Dec, 07:33 AWST
+ai investigation
+AI model
+skipped
+
+AI interpretation was not requested. No model call made.
+
+10 Dec, 07:33 AWST
+write brief
+Workflow coordinator
+Running
+
+Started write_brief.
+
+10 Dec, 07:33 AWST
+write brief
+Workflow coordinator
+Complete
+
+Completed write_brief.
+
+10 Dec, 07:33 AWST
+job
+Workflow coordinator
+Complete
+
+Investigation brief saved. No approval or operational action executed.
+
+10 Dec, 07:33 AWST

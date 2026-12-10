@@ -1,0 +1,11 @@
+test_crash_after_durable_provider_marker_is_never_automatically_replayed (test_mining_worker_recovery.WorkerRecoveryTests.test_crash_after_durable_provider_marker_is_never_automatically_replayed) ... ok
+test_dead_scheduler_is_visible_and_explicit_start_replaces_it (test_mining_worker_recovery.WorkerRecoveryTests.test_dead_scheduler_is_visible_and_explicit_start_replaces_it) ... ok
+test_legacy_unmarked_interrupted_attempt_retains_backoff (test_mining_worker_recovery.WorkerRecoveryTests.test_legacy_unmarked_interrupted_attempt_retains_backoff) ... ok
+test_postprovider_final_save_failure_flushes_result_without_replay (test_mining_worker_recovery.WorkerRecoveryTests.test_postprovider_final_save_failure_flushes_result_without_replay) ... ok
+test_preprovider_run_write_failure_keeps_thread_alive_and_recovers (test_mining_worker_recovery.WorkerRecoveryTests.test_preprovider_run_write_failure_keeps_thread_alive_and_recovers) ... ok
+test_storage_read_outage_reports_unknown_count_not_zero_and_stop_works (test_mining_worker_recovery.WorkerRecoveryTests.test_storage_read_outage_reports_unknown_count_not_zero_and_stop_works) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.071s
+
+OK

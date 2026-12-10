@@ -1,0 +1,71 @@
+{
+  "baseline": "284e17c",
+  "defects": [
+    {
+      "id": "AUD-01",
+      "priority": "P1",
+      "finding": "Unsupported operational claim accepted with forecastcitation",
+      "fix": "Fail closed on unsupported authoritative operational assertions; preserve uncertainty; evaluate adversarial outputs."
+    },
+    {
+      "id": "AUD-02",
+      "priority": "P1",
+      "finding": "Full causal disruption\u2192corridor\u2192shipment chain absent",
+      "fix": "Implement spatial/temporal exposure and evidence-scoped incident linkage; never infer closure fromrain."
+    },
+    {
+      "id": "AUD-03",
+      "priority": "P1",
+      "finding": "Enterprise identity, tenant/RBAC, full workforce/workflows and13requestedpages missing",
+      "fix": "Implement authenticated controlledpilot boundaries and scopedmodules after realentitlements; remain incomplete."
+    },
+    {
+      "id": "AUD-04",
+      "priority": "P1",
+      "finding": "Original Australia desk separate, advertised8770listener unavailable",
+      "fix": "Preserve and clearlyidentifyseparatelegacyservice; sharedshellmigrationstillrequired."
+    },
+    {
+      "id": "AUD-05",
+      "priority": "P2",
+      "finding": "Primarymoneyroundinghidescents",
+      "fix": "Use oneconsistentAUDformatterpreserving cents acrossmetrics/table/brief/export."
+    },
+    {
+      "id": "AUD-06",
+      "priority": "P2",
+      "finding": "Intelligence390pxdocumentwidth770px",
+      "fix": "Constrainweathergridchildren min-width0 andmatrixscrollregion."
+    },
+    {
+      "id": "AUD-07",
+      "priority": "P2",
+      "finding": "Feedwidth320restores228afterreload",
+      "fix": "Restorestoredwidthswithoutpresetdefaultoverwrite; preserveURLcontext."
+    },
+    {
+      "id": "AUD-08",
+      "priority": "P2",
+      "finding": "Zerohorizonemptyinventorynullthreshold",
+      "fix": "Evaluateinitialpost-arrivalboundarywithoutchangingzero-burnsemantics."
+    },
+    {
+      "id": "AUD-09",
+      "priority": "P2",
+      "finding": "Separateclientlacksrequesttimeout; hiddenweather10spollrerenders",
+      "fix": "Boundrequests andskipunchanged/hiddenrenderwork."
+    },
+    {
+      "id": "AUD-10",
+      "priority": "P2",
+      "finding": "SVGroleimgflattensinteractivechildren; detailsemantics",
+      "fix": "Usegroupwithaccessibleinteractivechildrenandsemanticdefinitionlists."
+    }
+  ],
+  "formal_unverified": [
+    "FullWCAG/VoiceOver/axe",
+    "LCP/INP/CLS/frame/heap",
+    "Container/TLS/cloud",
+    "FreshintegratedpaidAI"
+  ]
+}

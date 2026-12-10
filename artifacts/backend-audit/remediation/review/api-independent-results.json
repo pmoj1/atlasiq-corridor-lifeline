@@ -1,0 +1,63 @@
+[
+  {
+    "case": "uri_characters",
+    "status": 200,
+    "expected": 200,
+    "unchanged": true,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "case": "missing_file",
+    "status": 503,
+    "expected": 503,
+    "unchanged": true,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "case": "view_substitution",
+    "status": 503,
+    "expected": 503,
+    "unchanged": true,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "case": "reordered_columns",
+    "status": 503,
+    "expected": 503,
+    "unchanged": true,
+    "passed": true,
+    "note": ""
+  },
+  {
+    "case": "optional_ai_incompatible",
+    "status": 200,
+    "expected": 200,
+    "unchanged": true,
+    "passed": true,
+    "note": "Optional AI excluded deliberately; this is not AI-readiness proof."
+  },
+  {
+    "case": "uppercase_currency",
+    "direct_rejected": true,
+    "typed_status": 422,
+    "saved_assessments": 0,
+    "passed": true
+  },
+  {
+    "case": "nested_option_delivery",
+    "direct_rejected": true,
+    "typed_status": 422,
+    "saved_assessments": 0,
+    "passed": true
+  },
+  {
+    "case": "nested_option_burn",
+    "direct_rejected": true,
+    "typed_status": 422,
+    "saved_assessments": 0,
+    "passed": true
+  }
+]

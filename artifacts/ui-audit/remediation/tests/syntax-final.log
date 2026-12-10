@@ -1,0 +1,7 @@
+.venv/bin/python -m compileall -q corridor_lifeline
+/Users/a111/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --check corridor_lifeline/dashboard_assets/mining.js
+/Users/a111/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --check corridor_lifeline/dashboard_assets/live-agents.js
+/Users/a111/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --check corridor_lifeline/dashboard_assets/workspace.js
+/Users/a111/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --check corridor_lifeline/dashboard_assets/planning.js
+/Users/a111/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --check corridor_lifeline/dashboard_assets/formatters.js
+/Users/a111/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --check corridor_lifeline/dashboard_assets/mining-map.mjs

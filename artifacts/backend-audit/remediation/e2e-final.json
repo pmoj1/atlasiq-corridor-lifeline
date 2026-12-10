@@ -1,0 +1,200 @@
+{
+  "audit_correlation_id": "backend-audit-40fb5d6d4ae209bb",
+  "first_failed_step": 3,
+  "full_chain": "FAIL",
+  "scope": "PASS entries after failed steps are separately exercised synthetic subset functions, never a completed correlated end-to-end chain. Audit ID in QA reasons is not a unified product event/correlation/outbox implementation.",
+  "steps": [
+    {
+      "step": 1,
+      "requirement": "A configured source retrieves a weather record.",
+      "status": "PASS",
+      "evidence": "lead/background-with-frontend-closed.json",
+      "finding": "Real scheduled Open-Meteo point retrieval at07:14AWST with frontend closed; four illustrative sites \u00d748frames.",
+      "score_percent": 100
+    },
+    {
+      "step": 2,
+      "requirement": "Ingestion validates the record.",
+      "status": "PASS",
+      "evidence": "lead/background-with-frontend-closed.json",
+      "finding": "Actual fetch/series validation produced a usable recorded forecast; malformed units/fields/failures separately exercised with injected providers.",
+      "score_percent": 100
+    },
+    {
+      "step": 3,
+      "requirement": "Normalization converts it to a unified AtlasIQ event.",
+      "status": "FAIL",
+      "evidence": "security-ai/findings.md",
+      "finding": "Source-specific forecast JSON exists; no unified versioned durable intelligence-event pipeline. First failed full-chain stage.",
+      "score_percent": 0
+    },
+    {
+      "step": 4,
+      "requirement": "The event is persisted in PostgreSQL.",
+      "status": "FAIL",
+      "evidence": "api-db/main-schema.json",
+      "finding": "Application writes SQLite/JSON, not PostgreSQL. Installing a driver would not satisfy this.",
+      "score_percent": 0
+    },
+    {
+      "step": 5,
+      "requirement": "PostGIS evaluates hazard/corridor geography.",
+      "status": "FAIL",
+      "evidence": "api-db/infrastructure-integration.json",
+      "finding": "No PostGIS geometry/index/query or hazard-time intersection service. Map overlap and legacy point distance are different capabilities.",
+      "score_percent": 0
+    },
+    {
+      "step": 6,
+      "requirement": "Operational context identifies the affected shipment.",
+      "status": "PARTIAL",
+      "evidence": "api-db/domain-availability.json",
+      "finding": "Persisted fictional shipment/route relation is available, but no external hazard selects it.",
+      "score_percent": 50
+    },
+    {
+      "step": 7,
+      "requirement": "Dependencies identify its supplier.",
+      "status": "PARTIAL",
+      "evidence": "api-db/domain-availability.json",
+      "finding": "Stored supplier_id is traversable; not a verified weather-triggered consequence.",
+      "score_percent": 50
+    },
+    {
+      "step": 8,
+      "requirement": "Dependencies identify the mining operation.",
+      "status": "PARTIAL",
+      "evidence": "api-db/domain-availability.json",
+      "finding": "Stored site/resource relationships exist; external-event causality is absent.",
+      "score_percent": 50
+    },
+    {
+      "step": 9,
+      "requirement": "Resources retrieve inventory and consumption.",
+      "status": "PARTIAL",
+      "evidence": "remediation/browser/final-assessment.json",
+      "finding": "Scenario inputs are saved assumptions, not measured inventory/consumption observations.",
+      "score_percent": 50
+    },
+    {
+      "step": 10,
+      "requirement": "Continuity calculates reserve/depletion.",
+      "status": "PASS",
+      "evidence": "lead/mandatory-domain-checks.json",
+      "finding": "Separate synthetic subset:34.4h reserve,38.4h physical depletion,9.6h interruption.",
+      "score_percent": 100
+    },
+    {
+      "step": 11,
+      "requirement": "Finance calculates exposure.",
+      "status": "PASS",
+      "evidence": "lead/mandatory-domain-checks.json",
+      "finding": "Separate synthetic subset:AUD240000 exposure; hypothetical alternative net avoidance205000.",
+      "score_percent": 100
+    },
+    {
+      "step": 12,
+      "requirement": "Background worker initiates an investigation.",
+      "status": "PASS",
+      "evidence": "remediation/browser/final-api-replay.json",
+      "finding": "Actual isolated queued job completed19 persisted events; no AI requested or new source collection.",
+      "score_percent": 100
+    },
+    {
+      "step": 13,
+      "requirement": "Atlas Prime orchestrates relevant AI tasks.",
+      "status": "PARTIAL",
+      "evidence": "remediation/review/worker-independent.json",
+      "finding": "Generic bounded coordinator/two live roles exist, not full specialist graph or fresh integrated run.",
+      "score_percent": 25
+    },
+    {
+      "step": 14,
+      "requirement": "Agents retrieve authorized operational data.",
+      "status": "PARTIAL",
+      "evidence": "security-ai/ai-worker-inventory.json",
+      "finding": "Fixed read-only snapshots; no customer identity/tenant authorization, PostgreSQL or document retrieval.",
+      "score_percent": 25
+    },
+    {
+      "step": 15,
+      "requirement": "Agents execute appropriate tools.",
+      "status": "PARTIAL",
+      "evidence": "remediation/browser/final-job.json",
+      "finding": "Current job has real deterministic tools. Provider-tool requests were injected in tests; historical real receipts are separate.",
+      "score_percent": 50
+    },
+    {
+      "step": 16,
+      "requirement": "Resolve evaluates contingencies.",
+      "status": "PARTIAL",
+      "evidence": "remediation/browser/final-assessment.json",
+      "finding": "Deterministic option comparison works; no complete Resolve AI role or confirmed supplier/rerouting feasibility.",
+      "score_percent": 50
+    },
+    {
+      "step": 17,
+      "requirement": "Auditor verifies evidence/assumptions.",
+      "status": "PARTIAL",
+      "evidence": "ATLASIQ_AI_VERIFICATION.md",
+      "finding": "Bounded evidence-ID/schema/known-claim checks and historical role; not semantic factual proof or fresh integrated review.",
+      "score_percent": 25
+    },
+    {
+      "step": 18,
+      "requirement": "Incident engine creates/updates persistent incident.",
+      "status": "PARTIAL",
+      "evidence": "remediation/browser/final-incident-audit.json",
+      "finding": "Actual QA lifecycle updates persisted. Seeded incident is manually advanced, not created by hazard exposure.",
+      "score_percent": 50
+    },
+    {
+      "step": 19,
+      "requirement": "Real-time layer delivers the update.",
+      "status": "PARTIAL",
+      "evidence": "security-ai/failure-matrix.md",
+      "finding": "Polling/refetch reads real records; no SSE/WebSocket/outbox replay.",
+      "score_percent": 25
+    },
+    {
+      "step": 20,
+      "requirement": "Frontend displays incident and analysis.",
+      "status": "PARTIAL",
+      "evidence": "remediation/browser/browser-smoke-final.json",
+      "finding": "Eight views and exact saved assessment/decision/brief were observed; not the missing source-triggered chain.",
+      "score_percent": 50
+    },
+    {
+      "step": 21,
+      "requirement": "An authorized user reviews options.",
+      "status": "PARTIAL",
+      "evidence": "remediation/browser/final-api-replay.json",
+      "finding": "Shared demo gate/self-reported reviewer supports QA planning only; identity-backed approver roles absent.",
+      "score_percent": 50
+    },
+    {
+      "step": 22,
+      "requirement": "A decision is recorded.",
+      "status": "PASS",
+      "evidence": "remediation/browser/final-assessment.json",
+      "finding": "Actual exact-assessment planning record; execution_status=not_executed.",
+      "score_percent": 100
+    },
+    {
+      "step": 23,
+      "requirement": "An executive briefing is generated.",
+      "status": "PASS",
+      "evidence": "remediation/browser/downloaded-executive-brief.txt",
+      "finding": "Browser briefing and actual downloaded text retain job, original source times, assumptions and decision.",
+      "score_percent": 100
+    },
+    {
+      "step": 24,
+      "requirement": "Investigation survives application restart.",
+      "status": "PASS",
+      "evidence": "api-db/isolated-backup-restore.json",
+      "finding": "Actual isolated server restart/restore and final browser reload recovered saved records; container/redeploy recovery not verified.",
+      "score_percent": 100
+    }
+  ]
+}

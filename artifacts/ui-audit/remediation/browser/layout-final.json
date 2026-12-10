@@ -1,0 +1,14 @@
+{
+  "before": {
+    "css": "320px",
+    "mapWidth": 614,
+    "url": "#command?scope=mine&asset=mine",
+    "value": "320"
+  },
+  "after": {
+    "css": "320px",
+    "mapWidth": 614,
+    "url": "#command?scope=mine&asset=mine",
+    "value": "320"
+  }
+}

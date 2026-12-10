@@ -1,0 +1,25 @@
+{
+  "checked_at": "2026-12-09T23:15:17.859187+00:00",
+  "frontend_closed_at": "2026-12-09T23:10:50.795Z",
+  "scheduled_check_after_browser_closed": true,
+  "monitor_enabled": true,
+  "last_check_at": "2026-12-09T23:14:07.460320+00:00",
+  "source_fetched_at": "2026-12-09T23:14:07.460398+00:00",
+  "persisted_last_check_at": "2026-12-09T23:14:07.460320+00:00",
+  "persisted_snapshot_sha256": "9d143db9fc08c210cea9213699992623c6baad9cd0091858aac885613918a31e",
+  "last_history_entry": {
+    "checked_at": "2026-12-09T23:14:07.460320+00:00",
+    "status": "ok",
+    "source_fetched_at": "2026-12-09T23:14:07.460398+00:00",
+    "site_count": 4
+  },
+  "sites": 4,
+  "hours": [
+    48,
+    48,
+    48,
+    48
+  ],
+  "read_time_status": "ok",
+  "notice": "Real scheduled weather retrieval and JSON persistence with frontend closed. Status reads perform no retrieval. Not independent Celery or automatic exposure/AI."
+}

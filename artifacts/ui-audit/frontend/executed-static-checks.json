@@ -1,0 +1,85 @@
+{
+  "baseline": "284e17c",
+  "python": "3.9.6",
+  "checks": [
+    {
+      "commands": [
+        "node --check corridor_lifeline/dashboard_assets/mining.js",
+        "node --check corridor_lifeline/dashboard_assets/planning.js",
+        "node --check corridor_lifeline/dashboard_assets/workspace.js",
+        "node --check corridor_lifeline/dashboard_assets/live-agents.js",
+        "node --check corridor_lifeline/dashboard_assets/mining-map.mjs"
+      ],
+      "execution": "Previously executed directly through shell in this audit; no stderr or syntax errors; command group exit0",
+      "scope": "Syntax only"
+    },
+    {
+      "command": "Nested Python subprocess repetition of node checks",
+      "execution": "Stopped after process launch stalled in subprocess.Popen; KeyboardInterrupt/exit130; no pass claimed for that repetition",
+      "scope": "Checker orchestration limitation; no product failure inferred"
+    }
+  ],
+  "token_contrast": [
+    {
+      "pair": "primary_on_panel",
+      "foreground": "#E5EDF5",
+      "background": "#101822",
+      "ratio": 15.108,
+      "normal_text_AA_numeric_threshold": true,
+      "computed_browser_state_verified": false
+    },
+    {
+      "pair": "secondary_on_panel",
+      "foreground": "#93A4B8",
+      "background": "#101822",
+      "ratio": 7.011,
+      "normal_text_AA_numeric_threshold": true,
+      "computed_browser_state_verified": false
+    },
+    {
+      "pair": "selection_text",
+      "foreground": "#C5D6FF",
+      "background": "#162749",
+      "ratio": 10.163,
+      "normal_text_AA_numeric_threshold": true,
+      "computed_browser_state_verified": false
+    },
+    {
+      "pair": "amber_button",
+      "foreground": "#15130E",
+      "background": "#E9AA4B",
+      "ratio": 9.118,
+      "normal_text_AA_numeric_threshold": true,
+      "computed_browser_state_verified": false
+    },
+    {
+      "pair": "muted_on_panel",
+      "foreground": "#637488",
+      "background": "#101822",
+      "ratio": 3.729,
+      "normal_text_AA_numeric_threshold": false,
+      "computed_browser_state_verified": false
+    }
+  ],
+  "formatter_reproduction": {
+    "source_options": "mining.js7 maxFractionDigits0 versus planning.js7 min/maxFractionDigits2",
+    "cases": [
+      {
+        "amount": 1.01,
+        "main": "$1",
+        "sensitivity": "$1.01"
+      },
+      {
+        "amount": 0.49,
+        "main": "$0",
+        "sensitivity": "$0.49"
+      },
+      {
+        "amount": 240000.01,
+        "main": "$240,000",
+        "sensitivity": "$240,000.01"
+      }
+    ]
+  },
+  "scope": "No browser/API/provider/paidmodel/performance/fullaccessibility/producttest run by frontend reviewer."
+}

@@ -1,0 +1,110 @@
+{
+  "at": "2026-12-09T23:33:00.788432+00:00",
+  "audit_correlation_id": "backend-audit-40fb5d6d4ae209bb",
+  "correlation_limit": "Audit-level ID in QA reasons/evidence; product has assessment/job links but no unified source-event correlation/outbox.",
+  "scope": "Actual isolated HTTP, copied real SQLite/forecast snapshots, synthetic operations. No fresh source or model requests; no automatic weather-to-incident causality.",
+  "readiness": {
+    "status": "ok",
+    "workspace": "single-demonstration",
+    "database": "sqlite",
+    "tenant_isolation": false,
+    "ledger_schema": {
+      "ready": true,
+      "status": "compatible",
+      "checked_tables": [
+        "assessments",
+        "approvals",
+        "investigations",
+        "domain_records",
+        "domain_audit",
+        "mining_jobs",
+        "mining_job_events"
+      ],
+      "issues": [],
+      "notice": "Required current SQLite table contracts checked read-only. No migration, provider, write-health or full record-integrity verification performed."
+    }
+  },
+  "assessment_id": "9be482fc529c66b1762442b48f738279cc304ca1533bb692c0bcbdfcca7d5da3",
+  "job_id": "73b9a58b8387aeb9a06d3224bc3c3fdb",
+  "job_status": "completed",
+  "tool_event_count": 19,
+  "ai_status": "not_requested",
+  "reserve_hours": 34.4,
+  "physical_depletion_hours": 38.4,
+  "exposure_aud": 240000.0,
+  "decision_id": "a38df1a0108db624047f5b8398789ecd",
+  "decision_execution_status": "not_executed",
+  "incident_transitions": [
+    "acknowledged",
+    "investigating"
+  ],
+  "forecast_points": 4,
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/v1/health/ready",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/continuity/scenarios",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/investigations",
+      "status": 202
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/jobs/73b9a58b8387aeb9a06d3224bc3c3fdb",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/operations/network",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/incidents/a681aeeb-f62d-5a07-9db0-f4a1ea8cda20",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/incidents/a681aeeb-f62d-5a07-9db0-f4a1ea8cda20/transitions",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/incidents/a681aeeb-f62d-5a07-9db0-f4a1ea8cda20",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/incidents/a681aeeb-f62d-5a07-9db0-f4a1ea8cda20/transitions",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/incidents/a681aeeb-f62d-5a07-9db0-f4a1ea8cda20",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/mining/approval",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/mining/assessments/9be482fc529c66b1762442b48f738279cc304ca1533bb692c0bcbdfcca7d5da3",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/incidents/a681aeeb-f62d-5a07-9db0-f4a1ea8cda20/audit",
+      "status": 200
+    }
+  ],
+  "full_backend_chain_first_failure": 3
+}

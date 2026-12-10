@@ -1,0 +1,54 @@
+{
+  "navigation": {
+    "views": 8,
+    "back": "Operations",
+    "forward": "Continuity engine"
+  },
+  "map": {
+    "webglCanvas": true,
+    "globeToggle": true,
+    "assetSelection": "Coastal supplier",
+    "backendRecordId": "5c618252-35c2-508d-b07c-1ed1763143ee",
+    "svgFallback": true,
+    "smoothFrameRate": "UNVERIFIED"
+  },
+  "sourceInspector": {
+    "historicalRun": "9454292ae0c869f0170013d10ac3ffda",
+    "originalRetrievalPreserved": true,
+    "modalFocusContained": true,
+    "escapeClosed": true,
+    "shortcutFocusedSearch": true
+  },
+  "scenario": {
+    "reserve_l": 10000,
+    "reserve_hours": 34.4,
+    "physical_hours": 38.4,
+    "interruption_hours": 9.6,
+    "exposure_aud": 240000
+  },
+  "job": {
+    "id": "dda2db1d6b6dbfe4d97829121f8259a7",
+    "status": "completed",
+    "ai": "unconfigured",
+    "paidModelCalls": 0
+  },
+  "incident": {
+    "state": "acknowledged",
+    "version": 2,
+    "persistedAfterReload": true,
+    "scope": "QA copy only"
+  },
+  "decision": {
+    "option": "alternative",
+    "persistedAfterReload": true,
+    "execution": "not_executed",
+    "scope": "QA copy only"
+  },
+  "outage": {
+    "retainedRecords": true,
+    "footer": "Connection unavailable / retaining last known records",
+    "manualRefreshAfterRestart": true,
+    "automaticBriefRefreshRecovered": true
+  },
+  "freshPaidAI": "NOT RUN; historical receipts independently inspected; no daily cap bypass"
+}

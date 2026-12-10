@@ -1,0 +1,211 @@
+{
+  "audit": "AtlasIQ domain/E2E independent initial audit",
+  "git_baseline": "284e17c398920d30785ba555752cef8c27da5b2d",
+  "captured_at": "2026-12-09T22:08:44.020283+00:00",
+  "sealed_at": "2026-12-09T22:13:21.009604+00:00",
+  "assessment": "Initial audit, before remediation; product files read-only",
+  "verdict": "EARLY PROTOTYPE for the full16-step disruption-to-decision specification",
+  "first_failure_step": 2,
+  "first_failure": "Real point forecasts do not identify a provenance-linked geographic disruption; route impact matching at step3 is also absent.",
+  "limitations": [
+    "No browser control or screenshots in this delegated domain audit; separate UI audit owns those checks.",
+    "No private key file read, no new paid model call, no provider refresh, no enabling agents/cap change, no main operational writes.",
+    "PASS can refer to a verified synthetic subflow, never to successful completion of the broken live causal chain."
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "requirement": "External weather intelligence is received.",
+      "status": "PASS",
+      "scope": "real external forecasts",
+      "verified": "Read-only live API returned 4 illustrative coordinate sites \u00d748 forecast hours; weather status ok, original fetched_at 2026-12-09T22:05:47.172134+00:00. These are model forecasts, not observations.",
+      "missing": "Model initialization time unknown; official warnings, gridded hazard polygons and broader coverage absent.",
+      "evidence": "http-initial.json#/requests/~1api~1v1~1sources~1health/body/weather; corridor_lifeline/mining_monitor.py:27-56",
+      "causal_chain_status": "RECEIVED_FORECAST_ONLY"
+    },
+    {
+      "step": 2,
+      "requirement": "A geographic disruption is identified.",
+      "status": "MISSING",
+      "scope": "mixed",
+      "verified": "Only point forecasts and weather.py point watch/below-threshold/unknown labels exist; current capture does not establish any disruptive event. Synthetic seed weather-delay is independent.",
+      "missing": "No provenance-linked hazard/disruption record with geometry, temporal validity and verification state generated from current weather or supplied as a complete synthetic geographic fixture.",
+      "evidence": "http-initial.json; database-initial.json#/tables/domain_records; corridor_lifeline/weather.py:50-53; corridor_lifeline/mining_domain.py:30-44",
+      "causal_chain_status": "BLOCKED_AT_STEP_2"
+    },
+    {
+      "step": 3,
+      "requirement": "An affected transport corridor is identified.",
+      "status": "MISSING",
+      "scope": "mixed",
+      "verified": "Two schematic route polylines exist; the synthetic incident stores route_id. Dependency graph explicitly says no inferred live disruption.",
+      "missing": "No spatial+temporal intersection, measured proximity/uncertainty, or evidence-linked route exposure record. Stored incident-route FK is not a demonstrated weather impact.",
+      "evidence": "http-initial.json#/requests/~1api~1v1~1operations~1network/body/routes; corridor_lifeline/mining_domain.py:98-143",
+      "causal_chain_status": "BLOCKED_AT_STEP_2"
+    },
+    {
+      "step": 4,
+      "requirement": "An affected shipment is identified.",
+      "status": "PARTIAL",
+      "scope": "fictional stored records",
+      "verified": "Stored fictional shipment references supplier_id, route_id and resource_id; confirmed=false, ETA48h,120000L. Graph edges are derived from these persisted fields.",
+      "missing": "No external event/route exposure ID on the shipment, no verified delay, no impact propagation or ETA update from weather.",
+      "evidence": "http-initial.json#/requests/~1api~1v1~1operations~1network/body/shipments; corridor_lifeline/mining_domain.py:126-137",
+      "causal_chain_status": "BLOCKED_AT_STEP_2"
+    },
+    {
+      "step": 5,
+      "requirement": "The associated mining operation is identified.",
+      "status": "PARTIAL",
+      "scope": "fictional stored records",
+      "verified": "Shipment has site_id and diesel dependency points to the mine UUID. Selected site association can be read from actual stored data.",
+      "missing": "No demonstrated source-to-affected-site relationship; one fictional workspace, no customer operational onboarding.",
+      "evidence": "http-initial.json#/requests/~1api~1v1~1operations~1network/body; incident-detail-initial.json",
+      "causal_chain_status": "BLOCKED_AT_STEP_2"
+    },
+    {
+      "step": 6,
+      "requirement": "A critical resource dependency is identified.",
+      "status": "PASS",
+      "scope": "synthetic dependency",
+      "verified": "Actual persisted dependency diesel\u2192mine declares that fuel exhaustion halts production in this scenario only; resource unit/consumption and source/simulation fields exist.",
+      "missing": "Dependency is synthetic; does not validate a real mine production dependency or connect a geographic disruption.",
+      "evidence": "http-initial.json#/requests/~1api~1v1~1operations~1network/body/dependencies; corridor_lifeline/mining_domain.py:34-44",
+      "causal_chain_status": "VERIFIED_INDEPENDENT_SYNTHETIC_SUBFLOW"
+    },
+    {
+      "step": 7,
+      "requirement": "The continuity engine calculates potential depletion.",
+      "status": "PASS",
+      "scope": "synthetic deterministic calculation",
+      "verified": "Pure replay of saved assessment d0d1fbe689379a02fb7a8cb4fad4129bee11a382d6a4433feffaa729da553ec1 returned38.4h physical depletion and9.600000000000001h interruption. Original DB left unchanged.",
+      "missing": "No real inventory/consumption telemetry, uncertainty bands or source-triggered recalculation. Engine consumes scenario inputs, not a verified disruption-derived delay.",
+      "evidence": "saved-assessment-replay.json; backend-tests.log",
+      "causal_chain_status": "VERIFIED_INDEPENDENT_SYNTHETIC_SUBFLOW"
+    },
+    {
+      "step": 8,
+      "requirement": "The financial engine calculates potential exposure.",
+      "status": "PASS",
+      "scope": "synthetic deterministic calculation",
+      "verified": "Same saved-input replay returned AUD240000.00; exact accounting timing and half-up cents are tested, independent of engineering float presentation.",
+      "missing": "Loss rate AUD25000/h is assumed; no realised loss, customer financial validation or calibrated probability.",
+      "evidence": "saved-assessment-replay.json#/recomputed_baseline; backend-tests.log",
+      "causal_chain_status": "VERIFIED_INDEPENDENT_SYNTHETIC_SUBFLOW"
+    },
+    {
+      "step": 9,
+      "requirement": "Atlas Prime initiates an AI investigation.",
+      "status": "PARTIAL",
+      "scope": "mixed",
+      "verified": "Persistent coordinator jobs and the changed-feed worker exist; main DB contains4 completed jobs with real tool events, and1 historical completed live-feed model run.",
+      "missing": "No independently executed Atlas Prime model/graph initiates investigation of a geographically identified disruption. Main mining investigations all record ai.status=not_requested. Current live agents disabled, cap1/used1; no new call authorized for audit.",
+      "evidence": "database-initial.json#/tables/mining_jobs; database-initial.json#/tables/investigations; corridor_lifeline/mining_jobs.py:130-227; corridor_lifeline/mining_live_agents.py:278-339",
+      "causal_chain_status": "BLOCKED_AT_STEP_2"
+    },
+    {
+      "step": 10,
+      "requirement": "Relevant agents execute authorised tools.",
+      "status": "PARTIAL",
+      "scope": "mixed",
+      "verified": "Historical run9454292ae0c869f0170013d10ac3ffda has actual Sentinel/Auditor stored tool events and4 provider response IDs with token usage; source IDs resolve to recorded forecast sites.",
+      "missing": "Other six specialist model roles absent; no spatial, shipment, authorised-document or incident-write tools in the live model flow. Generic mining assessment tool path exists but no main persisted paid mining-model execution.",
+      "evidence": "run-9454292ae0c869f0170013d10ac3ffda-provenance.json; corridor_lifeline/mining_ai.py:14-91,111-173",
+      "causal_chain_status": "BLOCKED_AT_STEP_2"
+    },
+    {
+      "step": 11,
+      "requirement": "Contingency options are evaluated.",
+      "status": "PASS",
+      "scope": "synthetic deterministic comparison",
+      "verified": "Saved scenario replay compares alternative supply and reduced burn on identical48h horizon. Full-within-stated-model alternative net205000AUD; reduced burn225000AUD explicitly partial due excluded production impact. Headline selects alternative by metadata.",
+      "missing": "Supplier/route feasibility unverified; no rerouting/expediting integration, no comprehensive operational costs.",
+      "evidence": "saved-assessment-replay.json#/recomputed_comparison; backend-tests.log",
+      "causal_chain_status": "VERIFIED_INDEPENDENT_SYNTHETIC_SUBFLOW"
+    },
+    {
+      "step": 12,
+      "requirement": "Supporting evidence is presented.",
+      "status": "PARTIAL",
+      "scope": "mixed",
+      "verified": "Read-only provenance endpoint returns immutable historical weather snapshot, source IDs, validity/retrieval times, findings, tool events and actual request receipts. Current freshness is separate.",
+      "missing": "Historical run has no USGS/road/weather warning evidence; present weather and seed mine incident are not evidence of a verified disruption. No browser evidence presentation tested by this domain sub-audit.",
+      "evidence": "run-9454292ae0c869f0170013d10ac3ffda-provenance.json; corridor_lifeline/mining_intelligence.py:24-92",
+      "causal_chain_status": "BLOCKED_AT_STEP_2"
+    },
+    {
+      "step": 13,
+      "requirement": "An incident is created or updated.",
+      "status": "PARTIAL",
+      "scope": "mixed",
+      "verified": "One persisted synthetic seed incident is open/version1. Typed version-checked transition route and audit transaction exist; existing temporary-DB tests pass. Main domain_audit count0.",
+      "missing": "No source-triggered incident creation/deduplication, ownership, impact evidence or recorded current main incident update from the weather chain. Audit did not mutate main data.",
+      "evidence": "incident-detail-initial.json; incident-audit-initial.json; database-initial.json#/tables/domain_audit; corridor_lifeline/mining_domain.py:73-95; corridor_lifeline/api_v1.py:253-279",
+      "causal_chain_status": "BLOCKED_AT_STEP_2"
+    },
+    {
+      "step": 14,
+      "requirement": "Management reviews the available options.",
+      "status": "UNVERIFIED",
+      "scope": "self-reported demo review",
+      "verified": "One existing self-reported QA demonstration approval records review of a synthetic alternative. No actual manager identity or operational authority established.",
+      "missing": "A real management review cannot be inferred from a text field. Browser review interaction and current user decisions must be verified by the separate UI audit/authorized demo.",
+      "evidence": "database-initial.json#/tables/approvals; corridor_lifeline/mining_server.py:56-70",
+      "causal_chain_status": "BLOCKED_AT_STEP_2"
+    },
+    {
+      "step": 15,
+      "requirement": "The decision is recorded.",
+      "status": "PASS",
+      "scope": "synthetic demo decision",
+      "verified": "Main ledger contains one immutable assessment-bound QA approval with reviewer/reason/time and execution_status=not_executed. Existing persistence tests pass; audit creates no new decision.",
+      "missing": "No enterprise role/approver identity validation or external execution. This PASS is record persistence only, not a verified operational decision.",
+      "evidence": "database-initial.json#/tables/approvals; backend-tests.log; corridor_lifeline/mining_server.py:56-70",
+      "causal_chain_status": "VERIFIED_EXISTING_DEMO_RECORD"
+    },
+    {
+      "step": 16,
+      "requirement": "An executive briefing is generated.",
+      "status": "PARTIAL",
+      "scope": "mixed",
+      "verified": "Live briefing GET returns historical successful analyst artifact with source provenance/current freshness. Main investigations persist deterministic brief artifacts; client source contains combined assessment/decision/live-context export.",
+      "missing": "No single completed16-step incident-linked executive report; browser export not executed in this read-only sub-audit. Historical AI findings remain independent from fictional operational loss model.",
+      "evidence": "http-initial.json#/requests/~1api~1v1~1intelligence~1briefing; database-initial.json#/tables/investigations; corridor_lifeline/dashboard_assets/mining.js:61-65",
+      "causal_chain_status": "BLOCKED_AT_STEP_2"
+    }
+  ],
+  "tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m unittest discover -s tests -p 'test_mining*.py' -v",
+    "result": "94 tests passed",
+    "log": "backend-tests.log",
+    "scope": "Existing tests use fixtures/mocks and temporary databases; this does not prove live geographic exposure."
+  },
+  "observations": {
+    "weather_points": 4,
+    "forecast_hours": 192,
+    "model_run_at": null,
+    "usgs_status": "not_fetched",
+    "live_agents_enabled": false,
+    "daily_cap": 1,
+    "used_today": 1,
+    "live_model_runs": 1,
+    "historical_role_names": [
+      "Sentinel weather analyst",
+      "Auditor evidence reviewer"
+    ],
+    "historical_label_counts": {
+      "below threshold": 186,
+      "unknown": 6
+    },
+    "recorded_token_totals": {
+      "input_tokens": 41609,
+      "output_tokens": 1083,
+      "total_tokens": 42692
+    },
+    "domain_records": 14,
+    "domain_graph_nodes": 11,
+    "domain_graph_edges": 8,
+    "domain_incident_audit_rows": 0
+  },
+  "state_changes": []
+}

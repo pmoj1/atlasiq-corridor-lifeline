@@ -1,0 +1,19 @@
+{
+  "started_at": "2026-12-09T23:26:15.565780+00:00",
+  "finished_at": "2026-12-09T23:26:18.533152+00:00",
+  "modules": [
+    "test_mining_worker_recovery",
+    "test_mining_ai_receipts",
+    "test_mining_live_agents",
+    "test_mining_claims",
+    "test_mining_jobs",
+    "test_mining_service",
+    "test_api_v1"
+  ],
+  "tests_run": 51,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "success": true,
+  "safety": "Credentials removed, external sockets forbidden; real worker and loopback service with isolated DB/injected model only. Not full-suite run."
+}

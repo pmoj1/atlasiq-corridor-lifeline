@@ -1,0 +1,8 @@
+{
+  "beforeWidth": 706,
+  "afterWidth": 614,
+  "restoredFeedWidth": "228",
+  "expectedRestoredFeedWidth": "320",
+  "status": "FAIL",
+  "method": "Keyboard End set Feed width to320; map shrank92px. Reload restored228 instead. Reset layout clicked afterward."
+}

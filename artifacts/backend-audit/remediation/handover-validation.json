@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-09T23:49:54.960859+00:00",
+  "sealed_backend_files_unchanged": 81,
+  "sealed_ui_files_unchanged": 142,
+  "three_specs_unchanged": true,
+  "tested_source_hashes_match": 64,
+  "audit_json_parsed": 75,
+  "required_reports_present": 8,
+  "additional_traceability_report_present": true,
+  "local_links_checked": 157,
+  "tracked_sparse_link_targets": [
+    [
+      "README.md",
+      "website/README.md"
+    ]
+  ],
+  "crosswalk_rows": 63,
+  "software_rows": 88,
+  "audit_source_rows": 1417,
+  "master_source_rows": 2755,
+  "weights_total": 100,
+  "weighted_final_score": 38.41463414634146,
+  "temporary_ports_closed": [
+    8781,
+    8772
+  ],
+  "errors": []
+}

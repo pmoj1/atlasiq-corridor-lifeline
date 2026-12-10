@@ -1,0 +1,43 @@
+{
+  "scope": "Git tracked working files and all reachable Git blobs; owned repository only; no credential file read",
+  "tools": {
+    "gitleaks": null,
+    "trufflehog": null,
+    "pip-audit": null,
+    "bandit": null,
+    "osv-scanner": null,
+    "safety": null,
+    "trivy": null
+  },
+  "matches": [
+    {
+      "path": "tests/test_mining_credentials.py",
+      "type": "openai_key",
+      "count": 2,
+      "scope": "tracked-working-tree"
+    },
+    {
+      "path": "tests/test_mining_credentials.py",
+      "type": "openai_key",
+      "count": 2,
+      "scope": "reachable-history",
+      "blob": "1265d8bad1df90af683ec53a876c7c6072eb8a92"
+    }
+  ],
+  "scanned_worktree_files": 465,
+  "scanned_history_blobs": 1123,
+  "skipped_large_blobs": 84,
+  "limits": {
+    "per_blob_bytes": 3000000,
+    "aggregate_bytes": 100000000
+  },
+  "history_scanned_bytes": 99999003,
+  "finding_note": "Pattern candidates require review; test fixtures/placeholders can match. No entropy/complete vendor image scanner available; no clean-secret guarantee.",
+  "candidate_review": {
+    "paths": [
+      "tests/test_mining_credentials.py"
+    ],
+    "classification": "Two deliberate credential-format test fixtures in working tree and same historical blob; no actual exposed provider credential established. Values intentionally excluded.",
+    "limits": "84 history blobs excluded by size or aggregate100MB cap; untracked/ignored files, container images, entropy and unsupported formats not covered."
+  }
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "documentWidth": 1280,
+    "headline": "$205,000",
+    "mapReady": "true",
+    "viewport": [
+      1280,
+      800
+    ]
+  },
+  {
+    "documentWidth": 1440,
+    "headline": "$205,000",
+    "mapReady": "true",
+    "viewport": [
+      1440,
+      900
+    ]
+  },
+  {
+    "documentWidth": 1920,
+    "headline": "$205,000",
+    "mapReady": "true",
+    "viewport": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "documentWidth": 2560,
+    "headline": "$205,000",
+    "mapReady": "true",
+    "viewport": [
+      2560,
+      1440
+    ]
+  }
+]

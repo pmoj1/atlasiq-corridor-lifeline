@@ -1,0 +1,111 @@
+{
+  "checked_capability": "Real OpenAI live-feed analyst and evidence-reviewer run",
+  "run_id": "9454292ae0c869f0170013d10ac3ffda",
+  "status": "completed",
+  "finished_at": "2026-12-09T17:37:44.158398+00:00",
+  "finished_perth": "10 December 2026 01:37:44 AWST",
+  "model": "gpt-6.2-sol",
+  "agents": [
+    "Sentinel weather analyst",
+    "Auditor evidence reviewer"
+  ],
+  "provider_receipts": [
+    {
+      "response_id": "resp_09d5819718763f64016b1991d30da087d0857002bdd2cff191",
+      "model": "gpt-6.2-sol",
+      "usage": {
+        "input_tokens": 195,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 15,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 210
+      }
+    },
+    {
+      "response_id": "resp_09d5819718763f64016b1991d4b9c487d08ac4aa93b3a728b3",
+      "model": "gpt-6.2-sol",
+      "usage": {
+        "input_tokens": 20354,
+        "input_tokens_details": {
+          "cache_write_tokens": 20157,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 20157
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 524,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 20878
+      }
+    },
+    {
+      "response_id": "resp_02190da48d32fe0d016b1991de2af887d0a3e84a1ceb42dcc5",
+      "model": "gpt-6.2-sol",
+      "usage": {
+        "input_tokens": 200,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 20,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 220
+      }
+    },
+    {
+      "response_id": "resp_02190da48d32fe0d016b1991dfd46887d0b6c23f3530cf0d8a",
+      "model": "gpt-6.2-sol",
+      "usage": {
+        "input_tokens": 20860,
+        "input_tokens_details": {
+          "cache_write_tokens": 20663,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 20663
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 524,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 21384
+      }
+    }
+  ],
+  "weather_source_url": "https://api.open-meteo.com/v1/forecast?latitude=7.2%2C6.1%2C5.3%2C6.0&longitude=-5.6%2C-4.7%2C-4.0%2C-6.5&hourly=temperature_2m%2Cwind_speed_10m%2Cprecipitation%2Crelative_humidity_2m%2Cdew_point_2m%2Cpressure_msl%2Cwind_direction_10m%2Ccloud_cover&forecast_hours=48&models=ecmwf_aifs025_single&timezone=GMT",
+  "weather_fetched_at": "2026-12-09T17:26:42.893049+00:00",
+  "weather_status": "partial",
+  "point_count": 4,
+  "hourly_record_count": 192,
+  "missing_precipitation_records": 6,
+  "external_event_context": "not_fetched",
+  "human_review_required": true,
+  "operational_action_executed": false,
+  "current_attempt_cap": 1,
+  "used_today": 1,
+  "check_made_new_model_calls": false,
+  "limitations": [
+    "Forecasts at illustrative locations; no verified mine inventory, incident, flooding, closure or supplier delivery.",
+    "Connection endpoint still reports verified=false and generic setup wording despite completed live-agent receipts; status-display limitation remains.",
+    "Source code remains locally committed on GitHub-based branch; no remote push or deployment."
+  ]
+}

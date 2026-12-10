@@ -1,0 +1,54 @@
+{
+  "sealed_at": "2026-12-09T22:13:21.040601+00:00",
+  "stage": "INITIAL_AUDIT_BEFORE_REMEDIATION",
+  "files": {
+    "ai-role-audit.md": {
+      "sha256": "082fee78ce6fa86874ccf4574ed2e69cd144ba7f64135f04c8a5661e917373bd",
+      "bytes": 7224
+    },
+    "audit-context.json": {
+      "sha256": "aa8d426251f1fafb33bed62e958657064e4a8dcac5b0cd6f890926a2c5707aaa",
+      "bytes": 1221
+    },
+    "backend-tests.log": {
+      "sha256": "2fe2a64e3c29ca55b57ad74ade47b1053a90ea45ad6037f163925bb9e9dfe197",
+      "bytes": 13796
+    },
+    "database-initial.json": {
+      "sha256": "d0cd80e181579d696f23f35464eccfd679c5a95c0cd1c52b0202d08e49deec59",
+      "bytes": 1077521
+    },
+    "e2e-initial.json": {
+      "sha256": "a0acfe6bd9d8a902057b51e74f9c4801f3c80c7efc2f162c1a680b80cbd850f0",
+      "bytes": 13699
+    },
+    "findings.md": {
+      "sha256": "e70032bd14534fe31ab1d6158e25d51fb24fe2f8d4ebcad05dcf2665b039d4d3",
+      "bytes": 9630
+    },
+    "http-initial.json": {
+      "sha256": "8dd78d949a0ef65beff7162fa2c058337793b2e522a41e8e3fb4b5bdaef78786",
+      "bytes": 228244
+    },
+    "incident-audit-initial.json": {
+      "sha256": "553cb392c46691a53d83f5e5f594723e299dcb224962c0995becf09c9b48ec82",
+      "bytes": 103
+    },
+    "incident-detail-initial.json": {
+      "sha256": "d9b355994c47a97d244092c4fc75d78f672c9279cada960e7b6fa8f11b9c24b6",
+      "bytes": 4273
+    },
+    "read-only-end-check.json": {
+      "sha256": "754412577252a637de7fbc76f577dab509ddc1f9f7b6313c58808359d6fdd547",
+      "bytes": 355
+    },
+    "run-9454292ae0c869f0170013d10ac3ffda-provenance.json": {
+      "sha256": "76d03d4e8589a60181100ec31af1b8ea63cd7f36769b557b4d1b968f0dedc989",
+      "bytes": 102325
+    },
+    "saved-assessment-replay.json": {
+      "sha256": "044bab6a19e9e23e52c31e3668e923ef8ba0dec84e8e899e538f69e350257baa",
+      "bytes": 14312
+    }
+  }
+}

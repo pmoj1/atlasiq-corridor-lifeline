@@ -1,0 +1,9 @@
+test_invalid_poll_intervals_rejected_before_engine (__main__.WorkerHarnessTests.test_invalid_poll_intervals_rejected_before_engine) ... ok
+test_once_initializes_only_narrow_context_and_closes (__main__.WorkerHarnessTests.test_once_initializes_only_narrow_context_and_closes) ... ok
+test_singleton_lock_and_release (__main__.WorkerHarnessTests.test_singleton_lock_and_release) ... ok
+test_tick_failure_then_recovery_and_requested_stop_without_browser (__main__.WorkerHarnessTests.test_tick_failure_then_recovery_and_requested_stop_without_browser) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.120s
+
+OK

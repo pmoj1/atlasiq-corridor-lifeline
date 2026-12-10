@@ -1,0 +1,88 @@
+- link "Skip to workspace":
+  - /url: "#workspace"
+- complementary:
+  - link "AtlasIQ home":
+    - /url: /
+    - text: Atlas
+    - generic: IQ
+  - paragraph: WORKSPACE
+  - tablist "Workspace":
+    - tab "National outlook":
+      - generic: National outlook
+    - tab "Signals":
+      - generic: Signals
+    - tab "Site imagery":
+      - generic: Site imagery
+  - generic: AU
+  - text: Australia Operations
+  - generic: Local workspace
+- main:
+  - text: Workspace /
+  - strong: Australian operations
+  - button "Reload workspace"
+  - generic "East–west corridor tools"
+  - link "Rail alignment":
+    - /url: "#locations"
+  - link "Assessment":
+    - /url: "#overview"
+  - link "Evidence":
+    - /url: "#evidence"
+  - link "Supply scenario":
+    - /url: "#scenario"
+  - tabpanel:
+    - paragraph: SAVED ASSESSMENT
+    - heading "Corridor overview" [level=1]
+    - paragraph: LOCAL OPERATIONS WORKSPACE
+    - text: Assessment view
+    - combobox "Assessment view":
+      - option "Current collection"
+      - option "Historical 2024 demonstration"
+      - option "Historical 2022 demonstration"
+      - option "Startup saved file" [selected]
+    - button "Check configured sources now"
+    - status: Explicit checks only. Weather and warning feeds are fetched; rail status comes from your manually verified file.
+    - link "Download latest current email draft":
+      - /url: /api/draft
+    - generic "Recent current collections"
+    - heading "STALE — saved result is 23,702.4 hours old" [level=2]
+    - paragraph: "Assessment time: 2024-03-27T08:00:00+00:00"
+    - paragraph: "Age policy: stale after 60 minutes; timestamps more than 5 minutes ahead are unknown. Historical source health is reported at assessment time, not reverified now."
+    - heading "HISTORICAL DEMO — not live monitoring" [level=2]
+    - paragraph: Sourced historical rail event snapshot, with illustrative BOM-format weather/warnings. Exact intraday timestamps are scenario assumptions, not recovered publication times. Not a predictive backtest.
+    - paragraph: Illustrative inputs do not demonstrate prediction accuracy.
+    - 'heading "East-west rail: Port Augusta - Tarcoola - Rawlinna - Kalgoorlie" [level=2]'
+    - generic: 100/100
+    - paragraph:
+      - text: "Saved level:"
+      - strong: CRITICAL
+      - text: "· Saved rail status: closed"
+    - paragraph: An explainable rule score, not a probability or an all-clear. Stale results do not establish current conditions.
+    - heading "Coverage and data gaps" [level=2]
+    - paragraph: complete for configured inputs
+    - list:
+      - listitem: No gaps reported at assessment time. This covers configured inputs only, not every corridor segment.
+    - paragraph: EXPLAINABLE BY DESIGN
+    - heading "Score breakdown" [level=2]
+    - generic: Rainfall
+    - generic: "25"
+    - generic: Warnings
+    - generic: "30"
+    - generic: Rail
+    - generic: "100"
+    - paragraph: Component points are added, then capped at 100. This is a policy score, not a closure probability.
+    - heading "Why this score" [level=2]
+    - list:
+      - listitem: "Rawlinna (ILLUSTRATIVE): 50 mm since local 9 am (+25 rainfall points; station maximum used)."
+      - listitem: "Bureau of Meteorology: Illustrative Flood Warning for Rawlinna (+30 warning points; corridor place-name match)."
+      - listitem: "Rail input reports closed: Flood closure between Kalgoorlie and Rawlinna; ARTC announces planned reopening on 30 March at noon WA time. (+100 rail points)."
+    - paragraph: "Rule version: 1.0"
+    - generic: "{ \"rainfall\": 25, \"warnings\": 30, \"rail\": 100 }"
+    - paragraph: INPUT CONFIDENCE
+    - heading "Source health" [level=2]
+    - generic: 3 / 3
+    - paragraph: Sources healthy at assessment time
+    - paragraph: 0 sources need attention. Historical health does not establish current freshness.
+  - text: Port Hedland Kalgoorlie Darwin Gove Mount Isa Moranbah Roxby Downs Port Augusta Newcastle Canberra Portland Burnie Perth Rawlinna Forrest Cook Tarcoola
+  - generic: Local workspace · Review evidence before operational decisions · No alert delivery.
+  - button "Export assessment"
+  - button "Print brief"

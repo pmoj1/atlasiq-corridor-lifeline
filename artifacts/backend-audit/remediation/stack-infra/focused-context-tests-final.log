@@ -1,0 +1,31 @@
+test_all_runtime_python_sources_survive_current_copy_and_exclusions (test_mining_build_context.MiningBuildContextTests.test_all_runtime_python_sources_survive_current_copy_and_exclusions) ... ok
+test_filtered_sources_import_and_cli_starts_without_private_keys_or_network (test_mining_build_context.MiningBuildContextTests.test_filtered_sources_import_and_cli_starts_without_private_keys_or_network) ... FAIL
+test_saved_credentials_environment_and_generated_data_stay_excluded (test_mining_build_context.MiningBuildContextTests.test_saved_credentials_environment_and_generated_data_stay_excluded) ... ok
+
+======================================================================
+FAIL: test_filtered_sources_import_and_cli_starts_without_private_keys_or_network (test_mining_build_context.MiningBuildContextTests.test_filtered_sources_import_and_cli_starts_without_private_keys_or_network)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/a111/.codex/worktrees/atlasiq-github/atlasiq-corridor-lifeline/tests/test_mining_build_context.py", line 179, in test_filtered_sources_import_and_cli_starts_without_private_keys_or_network
+    self.fail('Filtered startup failed: ' + stdout + stderr)
+AssertionError: Filtered startup failed: Traceback (most recent call last):
+  File "<string>", line 27, in <module>
+  File "/var/folders/0m/hb36v0d526sdtfyrh3wvf3j00000gn/T/tmpg17oveuo/context/corridor_lifeline/mining_server.py", line 413, in main
+    with ThreadingHTTPServer((args.host, args.port), service.handler()) as server:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 23, in __init__
+  File "/Users/a111/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/a111/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/a111/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.475s
+
+FAILED (failures=1)

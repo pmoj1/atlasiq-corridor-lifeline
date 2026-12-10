@@ -1,147 +1,54 @@
 (() => {
-  const root = document.querySelector('.wx-workspace');
-  if (!root) return;
-  const id = name => document.getElementById('wx-' + name);
-  const el = (tag, text) => { const n = document.createElement(tag); if (text != null) n.textContent=text; return n; };
-  const link = (host,label,url) => { host.replaceChildren(); if (!url || !url.startsWith('https://')) return; const a=el('a',label); a.href=url; a.target='_blank'; a.rel='noopener noreferrer'; host.append(a); };
-  const time = value => value ? String(value).replace('T',' ').replace(/:\d\d(?:\.\d+)?(?:Z|\+00:00)$/,' UTC') : 'Time unavailable';
-  const exposure = h => h?.exposure === 'watch' ? 'watch' : h?.exposure === 'below threshold' ? 'below' : 'unknown';
-  let sites=[],loading=false,lastAttempt=0,observed='',tileIssues=0,tileCount=0,updateAge=null,layout=null;
-  const svgNS='http://www.w3.org/2000/svg';
-  function shape(tag,attrs,text) { const n=document.createElementNS(svgNS,tag); for(const [k,v] of Object.entries(attrs)) n.setAttribute(k,v); if(text!=null)n.textContent=text;return n; }
-  let roadPlan = null;
-  const forecastValue = (n, unit) => Number.isFinite(n) ? n+' '+unit : 'unknown';
-  function roadOverlay(){
-    const host=id('image');
-    host.querySelector('.wx-road-overlay')?.remove();
-    if(!layout || !roadPlan?.config) return;
-    const svg=shape('svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none','aria-hidden':'true'});
-    svg.classList.add('wx-road-overlay');
-    const n=2**layout.zoom;
-    function project(lon,lat){
-      return [((lon+180)/360*n-layout.x)*100/layout.cols,
-        ((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)*n/2-layout.y)*100/layout.rows];
-    }
-    const line=roadPlan.route?.geometry?.coordinates;
-    if(line?.length) svg.append(shape('polyline',{points:line.map(p=>project(...p).join(',')).join(' '),fill:'none',stroke:'#4ef3fe','stroke-width':3,'vector-effect':'non-scaling-stroke'}));
-    for(const point of roadPlan.config.points){
-      const site=roadPlan.current?.sites?.find(s=>s.name===point.name);
-      const level=site?.hours?.some(h=>h.exposure==='watch')?'watch':site?.hours?.length&&site.hours.every(h=>h.exposure==='below threshold')?'below':'unknown';
-      const [cx,cy]=project(point.lon,point.lat);
-      svg.append(shape('circle',{cx,cy,r:0.65,fill:{watch:'#ffae41',below:'#31c9ae',unknown:'#a0a4ab'}[level],stroke:'#fff','stroke-width':1,'vector-effect':'non-scaling-stroke'}));
-    }
-    host.append(svg);
+  'use strict';
+  const root=document.querySelector('.wx-workspace'); if(!root)return;
+  const id=n=>document.getElementById('wx-'+n), el=(t,v)=>{const n=document.createElement(t);if(v!=null)n.textContent=v;return n;};
+  const ns='http://www.w3.org/2000/svg',shape=(t,a,v)=>{const n=document.createElementNS(ns,t);Object.entries(a).forEach(([k,v])=>n.setAttribute(k,v));if(v!=null)n.textContent=v;return n;};
+  const time=v=>{const d=new Date(v);return v&&Number.isFinite(+d)?d.toISOString().slice(0,16).replace('T',' ')+' UTC':'Unavailable';};
+  const val=(v,u='',digits=1)=>Number.isFinite(v)?Number(v.toFixed(digits))+(u?' '+u:''):'—';
+  const link=(host,label,url)=>{host.replaceChildren();if(!url?.startsWith('https://'))return;const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';host.append(a);};
+  const scales={rain_mm:{limits:[.1,1,5,15],unit:'mm / preceding hour',colors:['#163542','#246d72','#39b99d','#e6d76d','#ef8c45']},wind_kmh:{limits:[10,25,40,50],unit:'km/h',colors:['#1c3846','#3e6980','#6c9ea9','#c8c690','#f3a65c']},temp_c:{limits:[10,20,30,40],unit:'°C',colors:['#477eae','#60b1c0','#b6ca8c','#e3aa63','#ee7858']},pressure_hpa:{limits:[1000,1010,1020,1030],unit:'hPa',colors:['#77659c','#5a90a8','#7ab6b2','#b7c691','#d1ae72']},rh_pct:{limits:[20,40,60,80],unit:'%',colors:['#684f45','#9b8061','#7c9f96','#54b1b2','#80e0e1']}};
+  let sites=[],hour=0,loading=false,lastAttempt=0,weather={},satellite={},rail=[],railStatus='Checking',roadPlan=null,scene=null,tiles=null,observed='',tileIssues=0,tileCount=0,zoom=1,panX=0,panY=0,drag=null,playTimer=null;
+  let layout={zoom:5,x:26,y:16,cols:4,rows:5};
+  const selected=()=>sites[Number(id('site').value)], current=s=>s?.hours?.[hour];
+  function project(lon,lat){const n=2**layout.zoom;return [100*((lon+180)/360*n-layout.x)/layout.cols,100*((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)*n/2-layout.y)/layout.rows];}
+  function color(v,metric){const s=scales[metric];return Number.isFinite(v)&&s?s.colors[s.limits.filter(l=>v>=l).length]:'#8293a1';}
+  function fitMap(){if(!scene)return;const r=id('image').getBoundingClientRect(),unit=Math.min(r.width/layout.cols,r.height/3.9);scene.style.width=unit*layout.cols+'px';scene.style.height=unit*layout.rows+'px';scene.style.left=(r.width-unit*layout.cols)/2+'px';scene.style.top=(r.height-3.9*unit)/2-.65*unit+'px';}
+  function mapTransform(){if(scene)scene.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;}
+  function mapBase(){
+    id('image').replaceChildren();scene=el('div');scene.className='wx-map-scene';id('image').append(scene);
+    tiles=el('div');tiles.className='wx-tiles';tiles.style.gridTemplateColumns=`repeat(${layout.cols},1fr)`;tiles.style.gridTemplateRows=`repeat(${layout.rows},1fr)`;scene.append(tiles);
+    const grid=shape('svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none','aria-label':'Geographic reference graticule'});grid.classList.add('wx-map-grid');
+    // Coarse outline is a geographic reference only, never used for screening.
+    const coast=[[113.1,-22.5],[114.1,-26.2],[115.2,-30.5],[115,-34.2],[118,-35.1],[121.6,-33.9],[124,-32.9],[128,-31.8],[130,-31.5],[132.5,-32],[135,-34.6],[138,-35.5],[139,-37],[141,-38],[144,-38.6],[146.3,-39],[149.5,-37.5],[151.2,-33.8],[153.5,-28],[152.5,-24.3],[150.5,-22.5],[148,-20],[146,-18],[143,-14.5],[142.5,-10.7],[141.5,-13],[141,-16],[138,-17.5],[136,-15.5],[136.7,-12.2],[133,-11.7],[131,-12],[129,-14.8],[126,-14],[123,-16.5],[121,-18.2],[119,-20],[115,-21.5],[113.1,-22.5]];
+    grid.append(shape('polyline',{points:coast.map(p=>project(...p).join(',')).join(' '),fill:'#21344255',stroke:'#65818a','stroke-width':.18}));
+    grid.append(shape('polyline',{points:[[144.7,-40.7],[148,-40.8],[148.3,-42.5],[146.6,-43.6],[145,-42.5],[144.7,-40.7]].map(p=>project(...p).join(',')).join(' '),fill:'#21344255',stroke:'#65818a','stroke-width':.18}));
+    for(let lon=110;lon<=155;lon+=5){const [x]=project(lon,-20);grid.append(shape('line',{x1:x,x2:x,y1:0,y2:100,stroke:'#a0bdcc',opacity:.15,'stroke-width':.1}),shape('text',{x:x+.3,y:2,fill:'#9cb0bc','font-size':1.25},lon+'°E'));}
+    for(let lat=-10;lat>=-45;lat-=5){const [,y]=project(120,lat);grid.append(shape('line',{x1:0,x2:100,y1:y,y2:y,stroke:'#a0bdcc',opacity:.15,'stroke-width':.1}),shape('text',{x:1,y:y-.5,fill:'#9cb0bc','font-size':1.25},-lat+'°S'));}
+    for(const [name,lon,lat] of [['WESTERN AUSTRALIA',121,-25],['NORTHERN TERRITORY',133,-20],['QUEENSLAND',144,-23],['SOUTH AUSTRALIA',135,-29],['NSW',146,-32],['VICTORIA',143,-36.5],['TASMANIA',147,-42]]){const [x,y]=project(lon,lat);grid.append(shape('text',{x,y,fill:'#d1dee3','font-size':1.2,'text-anchor':'middle',opacity:.7},name));}
+    scene.append(grid);fitMap();mapTransform();layers();
   }
-  window.addEventListener('atlas-road-plan',event=>{roadPlan=event.detail;roadOverlay();});
-  function drawCharts() {
-    const hours=sites[Number(id('site').value)]?.hours || [];
-    const host=id('charts');host.replaceChildren();
-    const kpis=id('kpis');kpis.replaceChildren();
-    for(const [key,label,unit,fn] of [
-      ['temp_c','Temperature range','°C',a=>Math.min(...a).toFixed(0)+'–'+Math.max(...a).toFixed(0)],
-      ['rain_mm','48 h rain','mm',a=>a.reduce((x,y)=>x+y,0).toFixed(1)],
-      ['wind_kmh','Peak wind','km/h',a=>Math.max(...a).toFixed(0)]]){
-      const vals=hours.map(h=>h[key]).filter(Number.isFinite),card=el('div');
-      card.append(el('small',label),el('strong',vals.length===48?fn(vals)+' '+unit:'—'));kpis.append(card);
-    }
-    for(const [key,label,color] of [['rain_mm','Hourly precipitation · mm','#6ce1da'],['wind_kmh','Sustained wind · km/h','#f7bb72'],['temp_c','Air temperature · °C','#f29d9e']]){
-      const fig=el('figure');fig.className='wx-chart';fig.append(el('figcaption',label));host.append(fig);
-      const vals=hours.map(h=>h[key]).filter(Number.isFinite);
-      if(!vals.length){fig.append(el('small','No values available'));continue;}
-      const low=Math.min(0,...vals), high=Math.max(low+1,...vals);
-      const x=i=>40+340*i/Math.max(hours.length-1,1),y=v=>64-49*(v-low)/(high-low);
-      const svg=shape('svg',{viewBox:'0 0 410 84',role:'img','aria-label':label+' range '+Math.min(...vals)+' to '+Math.max(...vals)});
-      for(const val of [low,high]){svg.append(shape('line',{x1:40,x2:380,y1:y(val),y2:y(val),stroke:'#324456'}),shape('text',{x:2,y:y(val)+3,'font-size':10,fill:'#aec0cc'},Number(val.toFixed(1))));}
-      let previous=false,path='';
-      hours.forEach((h,i)=>{const v=h[key];if(!Number.isFinite(v)){previous=false;return;}if(key==='rain_mm'){svg.append(shape('rect',{x:x(i)-2,y:y(v),width:4,height:Math.max(0,y(0)-y(v)),fill:color}));}
-      else {path+=(previous?' L':' M')+x(i)+' '+y(v);svg.append(shape('circle',{cx:x(i),cy:y(v),r:1.3,fill:color}));previous=true;}});
-      if(path)svg.append(shape('path',{d:path,fill:'none',stroke:color,'stroke-width':2}));
-      [0,hours.length-1].forEach((i,j)=>svg.append(shape('text',{x:x(i),y:80,'text-anchor':j?'end':'start','font-size':10,fill:'#aec0cc'},time(hours[i].time).slice(5,16)+' UTC')));
-      fig.append(svg);
-    }
-  }
-  function grid() {
-    const host=id('grid');host.replaceChildren();
-    const times=[...new Set(sites.flatMap(s=>s.hours.map(h=>h.time)))].sort();
-    if(!times.length){host.append(el('p','Forecast exposure unavailable.'));return;}
-    const table=el('table');table.className='wx-gridtable';const header=table.createTHead().insertRow();header.append(el('th','UTC hour'));
-    times.forEach((t,i)=>{const th=el('th',i%6===0?t.slice(11,13):'');th.title=time(t);header.append(th);});
-    const metric=id('measure').value;
-    const scales={
-      rain_mm:{limits:[0.1,1,5,15],unit:'mm/h',colors:['#273a48','#456e85','#5b9eb0','#7fd5ce','#c1f8df']},
-      wind_kmh:{limits:[10,25,40,50],unit:'km/h',colors:['#273a48','#526875','#77969d','#b8b28d','#f7b064']},
-      temp_c:{limits:[10,20,30,40],unit:'°C',colors:['#477589','#5e9c9e','#a4b58c','#d7ac76','#e67953']}
-    };
-    const scale=scales[metric],legend=id('key');legend.replaceChildren();
-    const bands=scale?['< '+scale.limits[0],...scale.limits.slice(0,-1).map((v,i)=>v+'–<'+scale.limits[i+1]),'≥ '+scale.limits.at(-1)]:['Below threshold','Watch','Unknown'];
-    bands.forEach((label,i)=>{const item=el('span',label+(scale?' '+scale.unit:''));item.style.setProperty('--chip',scale?scale.colors[i]:['#75aea0','#d68a27','#89949b'][i]);legend.append(item);});
-    const body=table.createTBody();sites.forEach(s=>{const row=body.insertRow(), byTime=new Map(s.hours.map(h=>[h.time,h]));const th=el('th'),btn=el('button',s.name+' · '+(s.state||''));btn.type='button';btn.onclick=()=>selectSite(sites.indexOf(s));th.append(btn);row.append(th);times.forEach(t=>{const cell=row.insertCell(),h=byTime.get(t);cell.className=exposure(h);cell.title=s.name+' · '+time(t)+' · '+(h?.exposure||'unknown');if(scale){
-        cell.className='unknown';
-        if(Number.isFinite(h?.[metric])){
-          const value=h[metric],bin=scale.limits.filter(limit=>value>=limit).length;
-          cell.style.background=scale.colors[bin];cell.title=s.name+' · '+time(t)+' · '+value+' '+scale.unit;
-        }else cell.title=s.name+' · '+time(t)+' · unavailable';
-      }
-      cell.setAttribute('aria-label',cell.title);});});host.append(table);
-  }
-  function selectSite(index, broadcast=true){
-    id('site').value=String(index);drawCharts();markers();
-    if(broadcast){
-      const name=sites[index]?.name;if(!name)return;
-      sessionStorage.setItem('atlas-site',name);window.dispatchEvent(new CustomEvent('atlas-site',{detail:name}));
-    }
-  }
-  function markers(){
-    const host=id('image');host.querySelector('.wx-markers')?.remove();if(!layout)return;
-    const overlay=el('div');overlay.className='wx-markers';
-    sites.forEach((s,i)=>{
-      const r=s.lat*Math.PI/180,n=2**layout.zoom;
-      const x=100*((s.lon+180)/360*n-layout.x)/layout.cols;
-      const y=100*((1-Math.asinh(Math.tan(r))/Math.PI)*n/2-layout.y)/layout.rows;
-      if(x<0||y<0||x>100||y>100)return;
-      const btn=el('button');btn.type='button';const upcoming=s.hours.find(h=>h.exposure==='watch')||s.hours[0];
-      btn.dataset.watch=s.hours.some(h=>h.exposure==='watch')?'true':s.hours.length===48&&s.hours.every(h=>h.exposure==='below threshold')?'false':'unknown';
-      btn.title=s.name+(upcoming?' · '+forecastValue(upcoming.rain_mm,'mm/h')+' · '+forecastValue(upcoming.wind_kmh,'km/h')+' · '+time(upcoming.time):'');
-      btn.setAttribute('aria-label','Select '+s.name);btn.setAttribute('aria-pressed',String(i===Number(id('site').value)));
-      btn.style.left=x+'%';btn.style.top=y+'%';btn.onclick=()=>selectSite(i);
-      overlay.append(btn);
-    });roadOverlay();host.append(overlay);
-  }
-  function displayWeather(d){
-    sites=d.sites||[];const select=id('site'),old=sessionStorage.getItem('atlas-site')||select.selectedOptions[0]?.textContent;select.replaceChildren();
-    sites.forEach((s,i)=>{const opt=el('option',s.name);opt.value=i;opt.selected=old===s.name;select.append(opt);});select.disabled=!sites.length;drawCharts();grid();markers();
-    id('state').textContent=[d.model,d.status,d.fetched_at?'Fetched '+time(d.fetched_at):'',d.error].filter(Boolean).join(' · ');
-    link(id('source'),'Forecast source and model documentation',d.source_url);
-  }
-  function displaySatellite(d){
-    const f=(d.frames||[]).slice(-1)[0],host=id('image');
-    link(id('sat-source'),d.source||'Satellite source',d.source_url);
-    if(!f?.tiles?.length){host.replaceChildren();observed='';layout=null;updateAge=null;id('sat-state').textContent=d.detail||'Imagery unavailable.';return;}
-    const g=d.grid;
-    layout={zoom:g.zoom,x:g.x,y:g.y,cols:g.columns,rows:g.rows};
-    function state(){
-      const age=Math.max(0,Math.floor((Date.now()-Date.parse(f.observed_at))/60000));
-      id('sat-state').textContent=time(f.observed_at)+' · '+age+' min old · '+(d.status==='stale'?'Stale scan · ':'')+
-        (tileIssues?'Incomplete mosaic':tileCount===f.tiles.length?'Latest received scan':'Loading scan');
-    }
-    updateAge=state;
-    if(observed===f.observed_at&&!tileIssues){state();return;}
-    observed=f.observed_at;tileIssues=0;tileCount=0;host.replaceChildren();
-    host.style.aspectRatio=layout.cols+'/'+layout.rows;
-    const tiles=el('div');tiles.className='wx-tiles';tiles.style.gridTemplateColumns='repeat('+layout.cols+',1fr)';tiles.style.gridTemplateRows='repeat('+layout.rows+',1fr)';host.append(tiles);
-    f.tiles.forEach(url=>{const img=el('img');img.alt='';
-      const done=failed=>{if(!tiles.isConnected)return;tileCount++;if(failed)tileIssues++;state();};
-      img.onload=()=>done(false);img.onerror=()=>done(true);img.src=url;tiles.append(img);
-    });markers();state();
-  }
-  async function request(url,display,errorKey){try{const response=await fetch(url);if(!response.ok)throw Error();display(await response.json());}catch{display({status:'unavailable',error:'Forecast unavailable.',detail:'Imagery unavailable.'});id(errorKey).textContent='Feed unavailable. Refresh to retry.';}}
-  async function refresh(){if(loading)return;loading=true;lastAttempt=Date.now();id('refresh').disabled=true;id('refresh').textContent='Refreshing…';try{await Promise.all([request('/api/weather',displayWeather,'state'),request('/api/satellite',displaySatellite,'sat-state')]);}finally{loading=false;id('refresh').disabled=false;id('refresh').textContent='Refresh feeds';}}
-  window.addEventListener('atlas-site',event=>{
-    const i=sites.findIndex(s=>s.name===event.detail);
-    if(i>=0&&Number(id('site').value)!==i)selectSite(i,false);
-  });
-  id('refresh').onclick=refresh;id('measure').onchange=grid;id('site').onchange=()=>selectSite(Number(id('site').value));
-  const tab=root.closest('[role=tabpanel]');function visible(){if(tab?.hidden||document.hidden)return;if(updateAge)updateAge();if(Date.now()-lastAttempt>=300000)refresh();}
-  if(tab)new MutationObserver(visible).observe(tab,{attributes:true,attributeFilter:['hidden']});
-  document.addEventListener('visibilitychange',visible);setInterval(visible,30000);visible();
+  function drawRail(){scene?.querySelector('.wx-route-overlay')?.remove();if(!scene)return;const svg=shape('svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none','aria-hidden':'true'});svg.classList.add('wx-route-overlay');for(const line of rail)svg.append(shape('polyline',{points:line.map(p=>project(...p).join(',')).join(' '),fill:'none',stroke:'#64ede3','stroke-width':1.7,'vector-effect':'non-scaling-stroke'}));scene.append(svg);layers();}
+  function roadOverlay(){scene?.querySelector('.wx-road-overlay')?.remove();if(!scene||!roadPlan?.config)return;const svg=shape('svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none','aria-hidden':'true'});svg.classList.add('wx-road-overlay');const line=roadPlan.route?.geometry?.coordinates;if(line?.length)svg.append(shape('polyline',{points:line.map(p=>project(...p).join(',')).join(' '),fill:'none',stroke:'#ffe591','stroke-width':2,'vector-effect':'non-scaling-stroke'}));scene.append(svg);}
+  function layers(){if(tiles)tiles.style.visibility=id('layer-sat').checked?'visible':'hidden';if(scene){const r=scene.querySelector('.wx-route-overlay'),p=scene.querySelector('.wx-markers');if(r)r.style.display=id('layer-rail').checked?'':'none';if(p)p.style.display=id('layer-points').checked?'':'none';}}
+  function markers(){if(!scene)return;scene.querySelector('.wx-markers')?.remove();const overlay=el('div');overlay.className='wx-markers';const metric=id('map-metric').value;sites.forEach((s,i)=>{const [x,y]=project(s.lon,s.lat);if(x<0||x>100||y<0||y>100)return;const h=current(s),btn=el('button');btn.type='button';btn.dataset.name=s.name;btn.style.left=x+'%';btn.style.top=y+'%';btn.style.background=color(h?.[metric],metric);btn.setAttribute('aria-pressed',String(selected()===s));btn.title=`${s.name} · ${time(h?.time)} · ${val(h?.[metric],scales[metric].unit)}`;btn.setAttribute('aria-label',btn.title);btn.onclick=()=>selectSite(i);overlay.append(btn);});scene.append(overlay);layers();const s=selected(),h=current(s);id('map-readout').textContent=s?`${s.name.toUpperCase()}  /  ${val(s.lat,'°',2)}, ${val(s.lon,'°',2)}\n${time(h?.time)}\nRain ${val(h?.rain_mm,'mm / preceding h')}  ·  Wind ${val(h?.wind_kmh,'km/h')}  ·  ${val(h?.temp_c,'°C')}`:'Forecast unavailable · no point assessment';const scale=scales[metric];id('map-key').textContent=`POINT COLOUR / ${scale.unit}: ${scale.limits.join(' / ')}  ·  Grey = missing  |  IR image: latest observation`;}
+  function drawCharts(){const s=selected(),hours=s?.hours||[],h=current(s);id('charts').replaceChildren();id('kpis').replaceChildren();for(const [key,label,unit] of [['temp_c','Selected hour','°C'],['rain_mm','Hourly rain','mm'],['wind_kmh','Wind speed','km/h']]){const d=el('div');d.append(el('small',label),el('strong',val(h?.[key],unit)));id('kpis').append(d);}
+    for(const [key,label,colour] of [['rain_mm','PRECIPITATION / mm per hour','#5cddd4'],['temp_c','TEMPERATURE / °C','#e1eef1'],['wind_kmh','WIND / km/h','#deb477']]){const fig=el('figure');fig.className='wx-chart';fig.append(el('figcaption',label));const values=hours.map(h=>h[key]).filter(Number.isFinite);if(!values.length){fig.append(el('p','No forecast values available'));id('charts').append(fig);continue;}const low=Math.min(0,...values),high=Math.max(low+1,...values),x=i=>30+300*i/Math.max(1,hours.length-1),y=v=>72-60*(v-low)/(high-low);const svg=shape('svg',{viewBox:'0 0 350 92',role:'img','aria-label':label+'; selected '+time(h?.time)+'; '+val(h?.[key])});for(let j=0;j<4;j++){const v=low+(high-low)*j/3;svg.append(shape('line',{x1:30,x2:330,y1:y(v),y2:y(v),stroke:'#31414b','stroke-width':.6}),shape('text',{x:1,y:y(v)+3,fill:'#829ba8','font-size':8},Number(v.toFixed(1))));}let path='',previous=false;hours.forEach((r,i)=>{const v=r[key];if(!Number.isFinite(v)){previous=false;return;}if(key==='rain_mm')svg.append(shape('rect',{x:x(i)-2,y:y(v),width:4,height:Math.max(.1,y(0)-y(v)),fill:colour}));else{path+=(previous?' L':' M')+x(i)+' '+y(v);previous=true;}});if(path)svg.append(shape('path',{d:path,fill:'none',stroke:colour,'stroke-width':1.5}));svg.append(shape('line',{x1:x(hour),x2:x(hour),y1:8,y2:75,stroke:'#6cf6ed','stroke-dasharray':'2 2',opacity:.8}));for(const i of [0,12,24,36,47])if(hours[i])svg.append(shape('text',{x:x(i),y:88,'text-anchor':'middle',fill:'#829ba8','font-size':8},hours[i].time.slice(11,16)));fig.append(svg);id('charts').append(fig);}
+    id('details').replaceChildren();for(const [key,label,unit] of [['rh_pct','Relative humidity','%'],['dewpoint_c','Dew point','°C'],['pressure_hpa','Mean sea-level pressure','hPa'],['wind_direction_deg','Wind direction','°'],['cloud_pct','Cloud cover','%']]){const d=el('div');d.append(el('span',label),el('strong',val(h?.[key],unit)));id('details').append(d);}}
+  function stations(){id('stations').replaceChildren();sites.forEach((s,i)=>{const tr=el('tr');tr.dataset.selected=String(s===selected());const td=el('td'),btn=el('button',s.name);btn.type='button';btn.onclick=()=>selectSite(i);td.append(btn);tr.append(td);for(const key of ['temp_c','rain_mm','wind_kmh'])tr.append(el('td',val(current(s)?.[key])));id('stations').append(tr);});if(!sites.length){const tr=el('tr'),td=el('td','Forecast unavailable');td.colSpan=4;tr.append(td);id('stations').append(tr);}}
+  function grid(){const host=id('grid');host.replaceChildren();const times=[...new Set(sites.flatMap(s=>s.hours.map(h=>h.time)))].sort();if(!times.length){host.append(el('p','No forecast data available. Source gaps cannot establish low exposure.'));return;}const table=el('table');table.className='wx-gridtable';const header=table.createTHead().insertRow();header.append(el('th','UTC / location'));times.forEach((t,i)=>{const th=el('th',i%6===0?t.slice(11,13):'');th.title=time(t);header.append(th);});const metric=id('measure').value,scale=scales[metric],legend=id('key');legend.replaceChildren();const bands=scale?['<'+scale.limits[0],...scale.limits.slice(0,-1).map((v,i)=>v+'–<'+scale.limits[i+1]),'≥'+scale.limits.at(-1),'Missing']:['Below threshold','Watch','Unknown'];bands.forEach((v,i)=>{const item=el('span',v+(scale&&i<5?' '+scale.unit:''));item.style.setProperty('--chip',scale?scale.colors[i]||'#677887':['#27776d','#f0ac4d','#677887'][i]);legend.append(item);});const body=table.createTBody();sites.forEach((s,index)=>{const row=body.insertRow(),th=el('th'),btn=el('button',s.name);btn.type='button';btn.onclick=()=>selectSite(index);th.append(btn);row.append(th);const byTime=new Map(s.hours.map((h,i)=>[h.time,{h,i}]));times.forEach(t=>{const cell=row.insertCell(),entry=byTime.get(t),h=entry?.h;cell.className='unknown';if(scale&&Number.isFinite(h?.[metric]))cell.style.background=color(h[metric],metric);else if(!scale)cell.className=h?.exposure==='watch'?'watch':h?.exposure==='below threshold'?'below':'unknown';cell.dataset.hourSelected=String(entry?.i===hour);const b=el('button');b.type='button';b.title=`${s.name} · ${time(t)} · ${scale?val(h?.[metric],scale.unit):h?.exposure||'unknown'}`;b.setAttribute('aria-label',b.title);b.onclick=()=>{hour=entry?.i||0;id('hour').value=hour;selectSite(index);grid();};cell.append(b);});});host.append(table);}
+  function update(){drawCharts();stations();markers();const h=current(selected());id('valid').textContent=time(h?.time);root.querySelectorAll('.wx-gridtable tbody tr').forEach(row=>Array.from(row.cells).slice(1).forEach((cell,i)=>cell.dataset.hourSelected=String(i===hour)));}
+  function selectSite(index,broadcast=true){id('site').value=String(index);update();if(broadcast&&sites[index]){try{sessionStorage.setItem('atlas-site',sites[index].name);}catch{}window.dispatchEvent(new CustomEvent('atlas-site',{detail:sites[index].name}));}}
+  function displayWeather(d){weather=d;sites=d.sites||[];if(!sites.length&&playTimer){clearInterval(playTimer);playTimer=null;id('play').textContent='▶';id('play').setAttribute('aria-label','Play forecast timeline');}const select=id('site');let old;try{old=sessionStorage.getItem('atlas-site');}catch{}old=old||select.selectedOptions[0]?.textContent;select.replaceChildren();sites.forEach((s,i)=>{const o=el('option',s.name);o.value=i;o.selected=old===s.name;select.append(o);});select.disabled=!sites.length;id('hour').disabled=!sites.length;id('play').disabled=!sites.length;id('state').textContent=[d.model,d.status,d.error].filter(Boolean).join(' · ');id('forecast-meta').textContent=`${d.model||'Forecast'} · Retrieved ${time(d.fetched_at)}. Model cycle ${time(d.model_run_at)}. ${d.temporal_resolution||'Hourly values interpolated from model steps.'} ${d.precipitation_period||'Rain is preceding-hour accumulation.'}`;link(id('source'),'Open-Meteo / model documentation ↗',d.source_url);grid();update();health();}
+  function satelliteAge(){const f=satellite.frames?.at(-1),age=f?(Date.now()-Date.parse(f.observed_at))/60000:NaN;const stale=satellite.status==='stale'||!Number.isFinite(age)||age<0||age>45;id('sat-state').textContent=f?`${time(f.observed_at)} · ${Number.isFinite(age)?Math.max(0,Math.floor(age))+' min old':'Age unknown'} · ${stale?'STALE / AGE UNVERIFIED · ':''}${tileIssues?'Incomplete mosaic':tileCount===f.tiles.length?'Latest received scan':'Loading imagery'}`:satellite.detail||'Satellite unavailable';id('health-sat').textContent=!f?'Unavailable':tileIssues?'Incomplete':stale?'Stale':'Received';}
+  function health(){satelliteAge();const fetched=Date.parse(weather.fetched_at),old=!Number.isFinite(fetched)||Date.now()-fetched>3600000||fetched>Date.now()+300000;id('health-wx').textContent=!sites.length?'Unavailable':old?'Stale':weather.status==='partial'?'Partial':'Received';id('health-rail').textContent=railStatus;id('overview').textContent=`${sites.length} forecast points · ${sites.reduce((n,s)=>n+s.hours.length,0)} hourly records · rail status unverified`;}
+  function displaySatellite(d){satellite=d;const f=d.frames?.at(-1);link(id('sat-source'),d.source||'JMA Himawari ↗',d.source_url);id('satellite-meta').textContent=`Observed ${time(f?.observed_at)} · Retrieved ${time(d.fetched_at)}. Band 13 displayed imagery; no calibrated pixel-temperature field.`;if(!f?.tiles?.length){observed='';tileIssues=0;tileCount=0;mapBase();drawRail();roadOverlay();markers();health();return;}if(observed===f.observed_at&&!tileIssues){health();return;}observed=f.observed_at;tileIssues=0;tileCount=0;const g=d.grid;if(g)layout={zoom:g.zoom,x:g.x,y:g.y,cols:g.columns,rows:g.rows};mapBase();const ownTiles=tiles;f.tiles.forEach(url=>{const img=el('img');img.alt='';const done=failed=>{if(!ownTiles.isConnected)return;tileCount++;if(failed)tileIssues++;health();};img.onload=()=>done(false);img.onerror=()=>done(true);img.src=url;tiles.append(img);});drawRail();roadOverlay();markers();health();}
+  async function request(url,display){try{const r=await fetch(url);if(!r.ok)throw Error();display(await r.json());}catch{display({status:'unavailable',error:'Source unavailable. Refresh to retry.',detail:'Imagery unavailable. Geographic reference remains visible.'});}}
+  async function refresh(){if(loading)return;loading=true;lastAttempt=Date.now();id('refresh').disabled=true;id('refresh').textContent='Refreshing…';try{await Promise.all([request('/api/weather',displayWeather),request('/api/satellite',displaySatellite)]);}finally{loading=false;id('refresh').disabled=false;id('refresh').textContent='Refresh feeds';}}
+  id('refresh').onclick=refresh;id('site').onchange=()=>selectSite(Number(id('site').value));id('measure').onchange=grid;id('map-metric').onchange=markers;id('hour').oninput=()=>{hour=Number(id('hour').value);update();};['sat','rail','points'].forEach(n=>id('layer-'+n).onchange=layers);
+  id('play').onclick=()=>{if(playTimer){clearInterval(playTimer);playTimer=null;id('play').textContent='▶';id('play').setAttribute('aria-label','Play forecast timeline');}else{playTimer=setInterval(()=>{hour=(hour+1)%48;id('hour').value=hour;update();},900);id('play').textContent='Ⅱ';id('play').setAttribute('aria-label','Pause forecast timeline');}};
+  id('zoom-in').onclick=()=>{zoom=Math.min(4,zoom*1.35);mapTransform();};id('zoom-out').onclick=()=>{zoom=Math.max(1,zoom/1.35);if(zoom===1)panX=panY=0;mapTransform();};id('zoom-reset').onclick=()=>{zoom=1;panX=panY=0;mapTransform();};
+  id('image').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,px:panX,py:panY};id('image').setPointerCapture(e.pointerId);});id('image').addEventListener('pointermove',e=>{if(!drag)return;const rect=id('image').getBoundingClientRect(),maxX=rect.width*(zoom-.7)/2,maxY=rect.height*(zoom-.7)/2;panX=Math.max(-maxX,Math.min(maxX,drag.px+e.clientX-drag.x));panY=Math.max(-maxY,Math.min(maxY,drag.py+e.clientY-drag.y));mapTransform();});for(const event of ['pointerup','pointercancel'])id('image').addEventListener(event,()=>drag=null);
+  window.addEventListener('atlas-site',e=>{const i=sites.findIndex(s=>s.name===e.detail);if(i>=0&&selected()!==sites[i])selectSite(i,false);});window.addEventListener('atlas-road-plan',e=>{roadPlan=e.detail;roadOverlay();});
+  new ResizeObserver(fitMap).observe(id('image'));mapBase();fetch('/api/mapped-route').then(r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{rail=d.features.flatMap(f=>f.geometry.type==='MultiLineString'?f.geometry.coordinates:f.geometry.type==='LineString'?[f.geometry.coordinates]:[]);railStatus=rail.length?'Reference only':'Unavailable';drawRail();health();}).catch(()=>{railStatus='Unavailable';health();});
+  const tab=root.closest('[role=tabpanel]');function visible(){if(tab?.hidden||document.hidden){if(playTimer){clearInterval(playTimer);playTimer=null;id('play').textContent='▶';id('play').setAttribute('aria-label','Play forecast timeline');}return;}health();if(Date.now()-lastAttempt>=300000)refresh();}if(tab)new MutationObserver(visible).observe(tab,{attributes:true,attributeFilter:['hidden']});document.addEventListener('visibilitychange',visible);setInterval(visible,30000);visible();
 })();

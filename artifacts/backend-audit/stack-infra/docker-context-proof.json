@@ -1,0 +1,37 @@
+{
+  "method": "Static fnmatch check plus credential-free Python startup from a filtered .py-only package. Docker/Compose build/run NOT executed.",
+  "ignore_file": "deploy/mining-demo/Dockerfile.dockerignore",
+  "patterns": [
+    "**/.git",
+    "**/__pycache__",
+    "**/*.pyc",
+    "**/.env",
+    "**/.env.*",
+    "**/*secret*",
+    "**/*credentials*",
+    "output",
+    "research",
+    "creative",
+    "macos",
+    "brag-output",
+    "website"
+  ],
+  "matched_required_python": {
+    "corridor_lifeline/mining_credentials.py": [
+      "**/*credentials*"
+    ]
+  },
+  "command": [
+    "/Users/a111/.codex/worktrees/atlasiq-github/atlasiq-corridor-lifeline/.venv/bin/python",
+    "-m",
+    "corridor_lifeline.mining_server",
+    "--port",
+    "0"
+  ],
+  "cwd": "/tmp/atlasiq-backend-audit-stack/docker-context-simulation",
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/private/tmp/atlasiq-backend-audit-stack/docker-context-simulation/corridor_lifeline/mining_server.py\", line 426, in <module>\n    main()\n  File \"/private/tmp/atlasiq-backend-audit-stack/docker-context-simulation/corridor_lifeline/mining_server.py\", line 410, in main\n    from .mining_credentials import load_credentials\nModuleNotFoundError: No module named 'corridor_lifeline.mining_credentials'\n",
+  "docker_available": false,
+  "container_status": "BLOCKED: Docker runtime/daemon unavailable; Python reproduction proves missing-module consequence, not full image behavior"
+}

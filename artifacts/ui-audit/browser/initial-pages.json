@@ -1,0 +1,106 @@
+[
+  {
+    "route": "command",
+    "automationObservedMs": 349,
+    "activeNav": [
+      "command"
+    ],
+    "canvasCount": 1,
+    "documentWidth": 1440,
+    "height": 900,
+    "url": "http://127.0.0.1:8781/#command?scope=global",
+    "visible": "view-command",
+    "width": 1440
+  },
+  {
+    "route": "intelligence",
+    "automationObservedMs": 390,
+    "activeNav": [
+      "intelligence"
+    ],
+    "canvasCount": 1,
+    "documentWidth": 1440,
+    "height": 900,
+    "url": "http://127.0.0.1:8781/#intelligence?scope=global",
+    "visible": "view-intelligence",
+    "width": 1440
+  },
+  {
+    "route": "operations",
+    "automationObservedMs": 298,
+    "activeNav": [
+      "operations"
+    ],
+    "canvasCount": 1,
+    "documentWidth": 1440,
+    "height": 900,
+    "url": "http://127.0.0.1:8781/#operations?scope=mine&asset=mine&entity=a2457461-d027-5787-8b01-ae4315093c1b",
+    "visible": "view-operations",
+    "width": 1440
+  },
+  {
+    "route": "continuity",
+    "automationObservedMs": 284,
+    "activeNav": [
+      "continuity"
+    ],
+    "canvasCount": 1,
+    "documentWidth": 1440,
+    "height": 900,
+    "url": "http://127.0.0.1:8781/#continuity?scope=mine&asset=mine",
+    "visible": "view-continuity",
+    "width": 1440
+  },
+  {
+    "route": "investigations",
+    "automationObservedMs": 251,
+    "activeNav": [
+      "investigations"
+    ],
+    "canvasCount": 1,
+    "documentWidth": 1440,
+    "height": 900,
+    "url": "http://127.0.0.1:8781/#investigations?scope=mine&asset=mine",
+    "visible": "view-investigations",
+    "width": 1440
+  },
+  {
+    "route": "agents",
+    "automationObservedMs": 333,
+    "activeNav": [
+      "agents"
+    ],
+    "canvasCount": 1,
+    "documentWidth": 1440,
+    "height": 900,
+    "url": "http://127.0.0.1:8781/#agents?scope=mine&asset=mine",
+    "visible": "view-agents",
+    "width": 1440
+  },
+  {
+    "route": "resolve",
+    "automationObservedMs": 268,
+    "activeNav": [
+      "resolve"
+    ],
+    "canvasCount": 1,
+    "documentWidth": 1440,
+    "height": 900,
+    "url": "http://127.0.0.1:8781/#resolve?scope=mine&asset=mine",
+    "visible": "view-resolve",
+    "width": 1440
+  },
+  {
+    "route": "executive",
+    "automationObservedMs": 235,
+    "activeNav": [
+      "executive"
+    ],
+    "canvasCount": 1,
+    "documentWidth": 1440,
+    "height": 900,
+    "url": "http://127.0.0.1:8781/#executive?scope=mine&asset=mine",
+    "visible": "view-executive",
+    "width": 1440
+  }
+]

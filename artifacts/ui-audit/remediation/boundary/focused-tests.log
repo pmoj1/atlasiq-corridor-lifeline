@@ -1,0 +1,13 @@
+test_capacity_applies_before_snapshot_threshold (test_mining_boundary.MiningBoundaryTests.test_capacity_applies_before_snapshot_threshold) ... ok
+test_empty_snapshot_has_reached_thresholds_without_duration_cost (test_mining_boundary.MiningBoundaryTests.test_empty_snapshot_has_reached_thresholds_without_duration_cost) ... ok
+test_exact_horizon_thresholds_and_later_positive_burn (test_mining_boundary.MiningBoundaryTests.test_exact_horizon_thresholds_and_later_positive_burn) ... ok
+test_preserve_reserve_does_not_call_nonempty_stock_physically_empty (test_mining_boundary.MiningBoundaryTests.test_preserve_reserve_does_not_call_nonempty_stock_physically_empty) ... ok
+test_time_zero_delivery_precedes_threshold_evaluation (test_mining_boundary.MiningBoundaryTests.test_time_zero_delivery_precedes_threshold_evaluation) ... ok
+test_time_zero_positive_burn_change_is_effective (test_mining_boundary.MiningBoundaryTests.test_time_zero_positive_burn_change_is_effective) ... ok
+test_unconfirmed_time_zero_delivery_does_not_refill (test_mining_boundary.MiningBoundaryTests.test_unconfirmed_time_zero_delivery_does_not_refill) ... ok
+test_zero_effective_burn_preserves_null_thresholds (test_mining_boundary.MiningBoundaryTests.test_zero_effective_burn_preserves_null_thresholds) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK

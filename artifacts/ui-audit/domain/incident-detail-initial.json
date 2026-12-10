@@ -1,0 +1,124 @@
+{
+  "incident": {
+    "name": "Synthetic weather-related delivery delay",
+    "state": "open",
+    "version": 1,
+    "route_id": "79c50c62-4819-5153-ac5b-aee378eb5b99",
+    "resource_id": "fc355ba7-76bc-5d42-b512-d5ddaf09d443",
+    "verification": "synthetic_unverified",
+    "severity_basis": "Fictional scenario; no live closure established",
+    "id": "a681aeeb-f62d-5a07-9db0-f4a1ea8cda20",
+    "key": "weather-delay",
+    "tenant_id": "0e56c031-f4e9-542b-8680-8835803ea9a3",
+    "site_id": "a2457461-d027-5787-8b01-ae4315093c1b",
+    "simulated": true,
+    "source": "AtlasIQ fictional demonstration seed",
+    "created_at": "2026-12-09T16:43:15.639918+00:00",
+    "updated_at": "2026-12-09T16:43:15.639918+00:00"
+  },
+  "related": {
+    "resources": [
+      {
+        "name": "Diesel",
+        "unit": "L",
+        "consumption_unit": "L/hour",
+        "inventory_l": 96000,
+        "reserve_l": 0,
+        "consumption_lph": 2500,
+        "observation_basis": "Fictional seed assumption, not a verified tank reading",
+        "id": "fc355ba7-76bc-5d42-b512-d5ddaf09d443",
+        "key": "diesel",
+        "tenant_id": "0e56c031-f4e9-542b-8680-8835803ea9a3",
+        "site_id": "a2457461-d027-5787-8b01-ae4315093c1b",
+        "simulated": true,
+        "source": "AtlasIQ fictional demonstration seed",
+        "created_at": "2026-12-09T16:43:15.639918+00:00",
+        "updated_at": "2026-12-09T16:43:15.639918+00:00"
+      }
+    ],
+    "routes": [
+      {
+        "name": "Illustrative coastal supply corridor",
+        "geometry_kind": "schematic",
+        "coordinates": [
+          [
+            -4.0,
+            5.3
+          ],
+          [
+            -4.7,
+            6.1
+          ],
+          [
+            -5.6,
+            7.2
+          ]
+        ],
+        "operating_status": "unverified",
+        "id": "79c50c62-4819-5153-ac5b-aee378eb5b99",
+        "key": "primary-route",
+        "tenant_id": "0e56c031-f4e9-542b-8680-8835803ea9a3",
+        "site_id": "a2457461-d027-5787-8b01-ae4315093c1b",
+        "simulated": true,
+        "source": "AtlasIQ fictional demonstration seed",
+        "created_at": "2026-12-09T16:43:15.639918+00:00",
+        "updated_at": "2026-12-09T16:43:15.639918+00:00"
+      }
+    ],
+    "shipments": [
+      {
+        "name": "Fictional diesel delivery",
+        "resource_id": "fc355ba7-76bc-5d42-b512-d5ddaf09d443",
+        "supplier_id": "46b8c2f4-91f3-5441-874f-d90ed804c78f",
+        "route_id": "79c50c62-4819-5153-ac5b-aee378eb5b99",
+        "quantity_l": 120000,
+        "eta_hours": 48,
+        "status": "scenario_assumption",
+        "confirmed": false,
+        "id": "3f6d831f-86d6-566a-8daf-f50ce008b19c",
+        "key": "diesel-delivery",
+        "tenant_id": "0e56c031-f4e9-542b-8680-8835803ea9a3",
+        "site_id": "a2457461-d027-5787-8b01-ae4315093c1b",
+        "simulated": true,
+        "source": "AtlasIQ fictional demonstration seed",
+        "created_at": "2026-12-09T16:43:15.639918+00:00",
+        "updated_at": "2026-12-09T16:43:15.639918+00:00"
+      }
+    ],
+    "suppliers": [
+      {
+        "name": "Fictional coastal fuel supplier",
+        "asset_id": "5c618252-35c2-508d-b07c-1ed1763143ee",
+        "id": "46b8c2f4-91f3-5441-874f-d90ed804c78f",
+        "key": "supplier-coastal",
+        "tenant_id": "0e56c031-f4e9-542b-8680-8835803ea9a3",
+        "site_id": "a2457461-d027-5787-8b01-ae4315093c1b",
+        "simulated": true,
+        "source": "AtlasIQ fictional demonstration seed",
+        "created_at": "2026-12-09T16:43:15.639918+00:00",
+        "updated_at": "2026-12-09T16:43:15.639918+00:00"
+      }
+    ],
+    "sites": [
+      {
+        "name": "Demonstration Gold Mine",
+        "region": "West Africa",
+        "lat": 7.2,
+        "lon": -5.6,
+        "id": "a2457461-d027-5787-8b01-ae4315093c1b",
+        "key": "mine",
+        "tenant_id": "0e56c031-f4e9-542b-8680-8835803ea9a3",
+        "site_id": "a2457461-d027-5787-8b01-ae4315093c1b",
+        "simulated": true,
+        "source": "AtlasIQ fictional demonstration seed",
+        "created_at": "2026-12-09T16:43:15.639918+00:00",
+        "updated_at": "2026-12-09T16:43:15.639918+00:00"
+      }
+    ]
+  },
+  "allowed_transitions": [
+    "acknowledged"
+  ],
+  "scope": "fictional-demo",
+  "execution_status": "not_executed"
+}

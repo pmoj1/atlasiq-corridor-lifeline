@@ -1,0 +1,562 @@
+[
+  {
+    "id": "AUD-V01",
+    "requirement": "Read all three complete directives and retain their source hashes",
+    "source": "UI \u00a71; Build \u00a72; Technology \u00a71",
+    "implementation": "docs/AtlasIQ_Master_*.md",
+    "verification": "Read each complete file; represent repeated Build lines with occurrence counts and their capability scopes",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/spec-manifest.json",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V02",
+    "requirement": "Preserve the repository baseline and initial audit",
+    "source": "Build \u00a72; Audit \u00a727",
+    "implementation": "GitHub-based worktree and branch",
+    "verification": "Fetch main, establish clean baseline 284e17c, preserve initial evidence at 0140d10 and check seal hashes",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/initial-seal.json",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V03",
+    "requirement": "All eight implemented view routes and active navigation work",
+    "source": "UI \u00a74; Audit \u00a75",
+    "implementation": "mining.js / mining.html",
+    "verification": "Click every view; inspect active view/navigation and back/forward behavior",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/browser/initial-pages.json",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V04",
+    "requirement": "All 41 requested pages exist and meet their full requirements",
+    "source": "Audit \u00a79; UI \u00a77\u201313",
+    "implementation": "page-inventory-final.json",
+    "verification": "Compare requested pages with actual routes and APIs",
+    "status": "PARTIAL",
+    "evidence": "artifacts/ui-audit/remediation/page-inventory-final.json",
+    "fix": "Build the 13 missing pages and complete partial subpanels, subject to data, identity and entitlement gates."
+  },
+  {
+    "id": "AUD-V05",
+    "requirement": "Shared Atlas palette and controls across the eight current views",
+    "source": "UI \u00a73",
+    "implementation": "mining.css / mining.html",
+    "verification": "Review screenshots, computed styles and keyboard controls",
+    "status": "PARTIAL",
+    "evidence": "artifacts/ui-audit/screenshots/final/command-1440x900.jpg",
+    "fix": "Consolidate CSS/aliases, review 8\u201311 px metadata and complete the legacy shared-shell migration."
+  },
+  {
+    "id": "AUD-V06",
+    "requirement": "Original Australia views use the current persistent Atlas shell",
+    "source": "UI \u00a74; Build \u00a71",
+    "implementation": "dashboard.py / app.css / studio.css / scenario.js",
+    "verification": "Inspect seven routes in the separate browser service on port 8772",
+    "status": "FAIL",
+    "evidence": "artifacts/ui-audit/screenshots/initial/legacy-scenario.jpg",
+    "fix": "Migrate working weather, corridor, imagery and scenario features into the shared shell; retain regression coverage."
+  },
+  {
+    "id": "AUD-V07",
+    "requirement": "An unavailable legacy desk cannot appear as a working link",
+    "source": "Audit \u00a75,14",
+    "implementation": "mining_legacy.py / api_v1.py / workspace.js",
+    "verification": "Five offline health/redirect/proxy tests and browser observation of the disabled href",
+    "status": "PASS",
+    "evidence": "tests/test_mining_legacy.py",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V08",
+    "requirement": "Global map uses actual WebGL 2D/globe rendering and geography",
+    "source": "UI \u00a76; Audit \u00a77",
+    "implementation": "mining-map.mjs / vendored MapLibre",
+    "verification": "Inspect the actual canvas, toggle 2D/globe and capture screenshots",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/screenshots/initial/globe-1440x900.jpg",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V09",
+    "requirement": "Map asset selection retrieves persisted UUID context",
+    "source": "UI \u00a76,8",
+    "implementation": "Network API / mining-map.mjs / workspace.js",
+    "verification": "Cross-check coastal supplier selection through map, inspector and graph UUIDs",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/screenshots/initial/map-selection-1440x900.jpg",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V10",
+    "requirement": "Geographic/coordinate search, bookmarks, layer opacity/time controls and clustering",
+    "source": "UI \u00a76",
+    "implementation": "mining-map.mjs",
+    "verification": "Inventory source code and visible controls",
+    "status": "MISSING",
+    "evidence": "artifacts/ui-audit/frontend/source-findings.md",
+    "fix": "Implement bounded geospatial APIs and functional controls; mark unsupported capabilities unavailable."
+  },
+  {
+    "id": "AUD-V11",
+    "requirement": "Forecast/hazard geometry intersects the route within the relevant time",
+    "source": "Build \u00a75; Technology \u00a76; Audit \u00a723, steps 2\u20134",
+    "implementation": "No exposure service",
+    "verification": "Independent domain/API audit and current replay",
+    "status": "FAIL",
+    "evidence": "artifacts/ui-audit/remediation/e2e-final.json",
+    "fix": "Implement hazard geometry, temporal validity, route intersection and uncertainty evidence. Rain alone must never verify a closure."
+  },
+  {
+    "id": "AUD-V12",
+    "requirement": "Backend seed graph uses actual stored relationships",
+    "source": "UI \u00a78",
+    "implementation": "mining_domain.py dependency_graph",
+    "verification": "Read SQL/API records and test supplier/graph selection",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/domain/database-initial.json",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V13",
+    "requirement": "Original weather, road, signals and site imagery functions are preserved",
+    "source": "Build \u00a71; Audit \u00a711",
+    "implementation": "dashboard.py / weather.py / roadwatch.py",
+    "verification": "Inspect seven legacy views and current unit tests, with the audit scheduler paused",
+    "status": "PARTIAL",
+    "evidence": "artifacts/ui-audit/browser/legacy-routes.json",
+    "fix": "Integrate the current style/API and verify all live legacy failure paths. Availability alone does not complete migration."
+  },
+  {
+    "id": "AUD-V14",
+    "requirement": "Deterministic calculation for 96,000 L, 2,500 L/h and a 48-hour delivery",
+    "source": "Build \u00a79,18; Technology \u00a712",
+    "implementation": "mining.py",
+    "verification": "Fresh backend tests plus current browser checks and exports",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/remediation/browser/final-assessment.json",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V15",
+    "requirement": "The 10,000 L reserve threshold is separate from physical depletion",
+    "source": "UI \u00a79; Technology \u00a712",
+    "implementation": "mining.py",
+    "verification": "Recalculate 34.4 h to reserve, 38.4 h to physical depletion and 9.6 h interruption",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/browser/initial-interactions.json",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V16",
+    "requirement": "Engine supports confirmed arrivals, variable consumption, capacity and zero consumption",
+    "source": "Build \u00a79",
+    "implementation": "mining.py / planning.js",
+    "verification": "Run behavioral and combined-case tests; inspect the scheduled editor",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/remediation/tests/full-unittest.log",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V17",
+    "requirement": "Zero-horizon thresholds account for time-zero arrivals",
+    "source": "UI \u00a79; Build \u00a79",
+    "implementation": "mining.py boundary",
+    "verification": "Eight new edge tests and browser checks of zero-hour thresholds/outputs",
+    "status": "PASS",
+    "evidence": "tests/test_mining_boundary.py",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V18",
+    "requirement": "Primary currency and sensitivity matrix preserve cents and unknown values",
+    "source": "UI \u00a710; Technology \u00a712",
+    "implementation": "formatters.js / mining.js / planning.js",
+    "verification": "Three Node cases and an actual AUD 0.49 browser reproduction",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/screenshots/final/cents-preserved.jpg",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V19",
+    "requirement": "Partial-cost contingency limitations remain visible",
+    "source": "UI \u00a710,12",
+    "implementation": "mining.py / renderOptions / renderBrief",
+    "verification": "Regression tests, selected alternative and cost disclosures",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/remediation/browser/final-executive-brief.txt",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V20",
+    "requirement": "Sensitivity shows actual backend results and invalid cells",
+    "source": "UI \u00a710",
+    "implementation": "mining_sensitivity.py / planning.js",
+    "verification": "Bounded API tests, a 15-cell matrix, drilldown and invalid negative-arrival checks",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/remediation/tests/full-unittest.log",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V21",
+    "requirement": "Predictive uncertainty is calibrated and real contribution margin is modelled",
+    "source": "Build \u00a79\u201310; UI \u00a79\u201310",
+    "implementation": "No calibrated model",
+    "verification": "Inventory source code, data and tests",
+    "status": "MISSING",
+    "evidence": "artifacts/ui-audit/domain/findings.md",
+    "fix": "Obtain measured history and operating assumptions; calibrate/evaluate uncertainty and separate margin, revenue and cost models."
+  },
+  {
+    "id": "AUD-V22",
+    "requirement": "Historical Sentinel/Auditor run retains four stored receipts",
+    "source": "UI \u00a711; Build \u00a711",
+    "implementation": "mining_ai.py / live_agent_runs",
+    "verification": "Read-only inspection of database/API IDs, models, tokens and timestamps",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/domain/run-9454292ae0c869f0170013d10ac3ffda-provenance.json",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V23",
+    "requirement": "A fresh full-chain model run uses the current key",
+    "source": "Audit \u00a710,23",
+    "implementation": "Main provider configuration",
+    "verification": "Historical receipt inspection is not a fresh provider request; the one-attempt cap is used and analysis is paused",
+    "status": "UNVERIFIED",
+    "evidence": "artifacts/ui-audit/remediation/main-runtime-final.json",
+    "fix": "Perform an authorized, budgeted model run after causal-context integration. Do not bypass the founder\u2019s daily cap."
+  },
+  {
+    "id": "AUD-V24",
+    "requirement": "All nine logical roles and complete orchestration are implemented",
+    "source": "UI \u00a711; Technology \u00a711",
+    "implementation": "JobManager and two model roles only",
+    "verification": "Audit roles, tools and source code",
+    "status": "PARTIAL",
+    "evidence": "artifacts/ui-audit/domain/ai-role-audit.md",
+    "fix": "Implement permission-scoped roles and a bounded graph without decorative workforce activity or permanently running model personas."
+  },
+  {
+    "id": "AUD-V25",
+    "requirement": "Known unsupported closure/negation reproductions are rejected",
+    "source": "Audit \u00a72,10; Technology \u00a711",
+    "implementation": "mining_claims.py / mining_ai.py",
+    "verification": "Eight independent v3 probes and seven focused tests, with no external sockets",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/remediation/review/claims-independent-probes-v3.json",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V26",
+    "requirement": "General semantic grounding and prompt-injection resistance",
+    "source": "Technology \u00a711,13",
+    "implementation": "Conservative lexical screen and fixed tools",
+    "verification": "Known fixtures only; no general proof of factual truth",
+    "status": "PARTIAL",
+    "evidence": "artifacts/ui-audit/remediation/claims/RESULTS-v2.md",
+    "fix": "Use typed claims checked against closed-world evidence authority and broad evaluations. Retain human review; passing a lexical screen does not establish truth."
+  },
+  {
+    "id": "AUD-V27",
+    "requirement": "Unconfigured AI is explicit and does not fabricate execution",
+    "source": "UI \u00a711",
+    "implementation": "mining_jobs.py / mining.js",
+    "verification": "An isolated credential-free job displays \u201cNot configured\u201d and actual tool stages",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/browser/deterministic-ai-unconfigured.txt",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V28",
+    "requirement": "Human planning decisions persist without dispatch",
+    "source": "UI \u00a712",
+    "implementation": "Store.approve / approval-form",
+    "verification": "Record a QA approval, reload and read back the export",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/remediation/browser/final-assessment.json",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V29",
+    "requirement": "Incident state versions and audit records persist",
+    "source": "UI \u00a712",
+    "implementation": "Domain.transition / incident API",
+    "verification": "Check open \u2192 acknowledged \u2192 investigating QA chronology and stale-version tests",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/remediation/browser/final-history.txt",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V30",
+    "requirement": "Incident creation, assignment, notes, outcomes and notifications are implemented",
+    "source": "UI \u00a712\u201313; Build \u00a712",
+    "implementation": "Seeded transition/audit only",
+    "verification": "Inventory APIs, routes and controls",
+    "status": "PARTIAL",
+    "evidence": "artifacts/ui-audit/domain/findings.md",
+    "fix": "Add idempotent exposure-linked creation, identity, assignment, notes and outcomes. Keep notification delivery disabled until authorized."
+  },
+  {
+    "id": "AUD-V31",
+    "requirement": "Executive briefing matches the exact assessment and decision",
+    "source": "UI \u00a713",
+    "implementation": "renderBrief / exports",
+    "verification": "Read back JSON/text and cross-check assessment IDs",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/remediation/browser/final-executive-brief.txt",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V32",
+    "requirement": "Workflow builder uses a real automation graph",
+    "source": "UI \u00a713",
+    "implementation": "No general workflow builder",
+    "verification": "Inventory routes, code and APIs",
+    "status": "MISSING",
+    "evidence": "artifacts/ui-audit/remediation/page-inventory-final.json",
+    "fix": "Implement validated persisted nodes, safe test mode, permissions and execution/retry history."
+  },
+  {
+    "id": "AUD-V33",
+    "requirement": "Pilot identity, organisations, RBAC and tenant-object isolation",
+    "source": "Build \u00a714; Technology \u00a713",
+    "implementation": "Single-workspace gateway only",
+    "verification": "Fresh gateway tests and readiness showing tenant_isolation=false",
+    "status": "MISSING",
+    "evidence": "artifacts/ui-audit/remediation/main-runtime-final.json",
+    "fix": "Implement identity, membership, role and tenant boundaries; test cross-tenant APIs, jobs, reports and streams."
+  },
+  {
+    "id": "AUD-V34",
+    "requirement": "Local gateway enforces authentication, CSRF, Host and input validation",
+    "source": "Build \u00a714",
+    "implementation": "mining_server.py / api_v1.py",
+    "verification": "Fresh execution of the existing behavioral suite: 182 tests",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/remediation/tests/full-unittest.log",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V35",
+    "requirement": "Provider key is not returned by the API or placed in the repository",
+    "source": "UI \u00a713; Technology \u00a713",
+    "implementation": "mining_credentials.py / connection API",
+    "verification": "Credential-scrubbed tests, read-only status and path/permission review; no actual key was read",
+    "status": "PARTIAL",
+    "evidence": "artifacts/ui-audit/backend/runtime-record-audit.json",
+    "fix": "Use an approved cloud secret store. Full secret-history/external assessment was not run; the local private file has no application-level encryption."
+  },
+  {
+    "id": "AUD-V36",
+    "requirement": "Real-time SSE/WebSocket updates support missed-event replay",
+    "source": "UI \u00a711; Technology \u00a710",
+    "implementation": "Polling only",
+    "verification": "Inventory APIs and clients",
+    "status": "MISSING",
+    "evidence": "artifacts/ui-audit/frontend/source-findings.md",
+    "fix": "Implement authorized reconnection, replay and durable event publication."
+  },
+  {
+    "id": "AUD-V37",
+    "requirement": "Disconnection retains last-known records and recovers",
+    "source": "UI \u00a714\u201315",
+    "implementation": "loadBrief / monitor polling",
+    "verification": "Stop the isolated server, inspect the footer/retained records, restart and refresh",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/browser/offline-initial.txt",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V38",
+    "requirement": "Provider failure and stale/missing weather do not imply an all-clear",
+    "source": "Build \u00a717",
+    "implementation": "adapters/Monitor",
+    "verification": "Fresh mocked behavioral suite and retained-source UI checks",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/remediation/tests/full-unittest.log",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V39",
+    "requirement": "Live-agent client has a request deadline",
+    "source": "Audit \u00a713,15",
+    "implementation": "live-agents.js api",
+    "verification": "Independent source/syntax review of the 15-second abort; the main client retains a separate 90-second bound",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/remediation/review/frontend-review.md",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V40",
+    "requirement": "An unchanged hidden forecast does not rebuild the matrix",
+    "source": "Audit \u00a717",
+    "implementation": "mining.js refreshMonitor",
+    "verification": "Independent code-path review; navigation renders the cached forecast",
+    "status": "PARTIAL",
+    "evidence": "artifacts/ui-audit/remediation/review/frontend-review.md",
+    "fix": "Measure actual frame time, heap and render counts with a supported browser profiler before making performance claims."
+  },
+  {
+    "id": "AUD-V41",
+    "requirement": "Seven viewport sizes are checked across all eight views",
+    "source": "Audit \u00a716",
+    "implementation": "HTML/CSS shared shell",
+    "verification": "56 final screenshots and measured document widths",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/remediation/browser/responsive-final.json",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V42",
+    "requirement": "Weather page overflow at 390 px is fixed",
+    "source": "Audit \u00a716",
+    "implementation": "mining.css weather grid",
+    "verification": "Document width reduced from 770 to 390 px, with internal matrix scrolling retained",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/screenshots/final/weather-mobile-contained.jpg",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V43",
+    "requirement": "Width controls reflect restored CSS without losing deep-link context",
+    "source": "UI \u00a75",
+    "implementation": "workspace.js",
+    "verification": "Browser check: 320 px control/CSS and 614 px map persist; six controller cases",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/remediation/browser/layout-final.json",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V44",
+    "requirement": "Docking, reordering, maximizing, multiple tabs and per-user workspaces",
+    "source": "UI \u00a75; Audit \u00a78",
+    "implementation": "No implementation",
+    "verification": "Inventory visible controls and source code",
+    "status": "MISSING",
+    "evidence": "artifacts/ui-audit/frontend/source-findings.md",
+    "fix": "Implement a complete dockable workspace with identity-scoped persistence. Native height resizing alone is not Dockview functionality."
+  },
+  {
+    "id": "AUD-V45",
+    "requirement": "Skip, search, Escape and modal focus controls work",
+    "source": "UI \u00a74,15",
+    "implementation": "Main tabindex / skip handler / dialog",
+    "verification": "Actual keyboard checks; skip navigation retains mine/deep-link context",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/browser/initial-interactions.json",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V46",
+    "requirement": "Interactive SVG and definition-list semantics",
+    "source": "UI \u00a715",
+    "implementation": "SVG role=group / definition-list rows",
+    "verification": "Inspect source and current accessibility-tree widgets",
+    "status": "PARTIAL",
+    "evidence": "artifacts/ui-audit/remediation/frontend/README.md",
+    "fix": "Complete VoiceOver, focus-order and chart-semantics checks."
+  },
+  {
+    "id": "AUD-V47",
+    "requirement": "Formal WCAG 2.2 AA, VoiceOver, axe and 400% zoom coverage",
+    "source": "Audit \u00a718",
+    "implementation": "Not fully tested",
+    "verification": "Computed-style and label probes do not constitute certification",
+    "status": "UNVERIFIED",
+    "evidence": "artifacts/ui-audit/browser/accessibility-all-pages.json",
+    "fix": "Run axe and manual VoiceOver, focus, zoom, contrast and target-exemption reviews."
+  },
+  {
+    "id": "AUD-V48",
+    "requirement": "Measure loopback API latency and static asset bytes",
+    "source": "Audit \u00a717",
+    "implementation": "HTTP/API and filesystem",
+    "verification": "84 timed complete GETs and filesystem byte counts",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/performance/http-initial.json",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V49",
+    "requirement": "Measure browser Core Web Vitals, FPS, heap and load budgets",
+    "source": "UI \u00a715; Audit \u00a717",
+    "implementation": "Profiler unavailable within DOM access scope",
+    "verification": "Performance API attempt was blocked; no benchmarks were invented",
+    "status": "BLOCKED",
+    "evidence": "artifacts/ui-audit/performance/http-initial.json",
+    "fix": "Provide a supported browser profiler/load environment and record the actual method and versions."
+  },
+  {
+    "id": "AUD-V50",
+    "requirement": "Docker, TLS, deployment and production recovery are verified",
+    "source": "Technology \u00a714\u201316",
+    "implementation": "Prepared deploy/mining-demo",
+    "verification": "Docker binary is absent; no cloud/DNS release was authorized",
+    "status": "BLOCKED",
+    "evidence": "deploy/mining-demo/README.md",
+    "fix": "Provide a verified container environment with adequate storage, approved cloud account/budget and domain control; run staging TLS and restore tests."
+  },
+  {
+    "id": "AUD-V51",
+    "requirement": "An actual local backup restores to a new isolated destination",
+    "source": "Build \u00a714; Audit \u00a724",
+    "implementation": "mining_admin restore",
+    "verification": "Restore the pre-audit backup; integrity is OK, with nine assessments and one AI run",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/remediation/tests/restore-final.json",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V52",
+    "requirement": "Preferred-technology compatibility decisions are documented",
+    "source": "Technology \u00a71\u20135",
+    "implementation": "ADRs / pinned Python environment / vendored MapLibre",
+    "verification": "Check inventory and ADRs; target migration remains incomplete",
+    "status": "PARTIAL",
+    "evidence": "docs/adr/0001-incremental-platform-migration.md",
+    "fix": "Complete pilot stack, security and durable workers as needed. Do not rewrite working code solely to improve a score."
+  },
+  {
+    "id": "AUD-V53",
+    "requirement": "Fresh backend and focused frontend automated regressions pass",
+    "source": "Audit \u00a724",
+    "implementation": "unittest / Node built-in tests / controller adapter",
+    "verification": "182 backend tests, three formatter tests and six controller checks completed with zero errors",
+    "status": "PASS",
+    "evidence": "artifacts/ui-audit/remediation/tests/test-results.json",
+    "fix": "None within this narrowly scoped check."
+  },
+  {
+    "id": "AUD-V54",
+    "requirement": "TypeScript, Vitest, full Playwright, ESLint and Ruff pipeline",
+    "source": "UI \u00a716; Technology \u00a715",
+    "implementation": "No current React/TypeScript/Vitest stack",
+    "verification": "Six JS syntax checks and CUA Playwright actions are limited substitutes",
+    "status": "UNVERIFIED",
+    "evidence": "artifacts/ui-audit/remediation/tests/syntax-final.log",
+    "fix": "Add appropriate component, type, lint and browser regression tooling. Do not claim missing checks ran."
+  },
+  {
+    "id": "AUD-V55",
+    "requirement": "GitHub source is private, as preferred by the technical specification",
+    "source": "Technology \u00a72",
+    "implementation": "pmoj1/atlasiq-corridor-lifeline",
+    "verification": "Revisit the public GitHub page and confirm Public visibility",
+    "status": "FAIL",
+    "evidence": "https://github.com/pmoj1/atlasiq-corridor-lifeline",
+    "fix": "Decide source-visibility policy before storing customer/proprietary data. No authority to change visibility or publish new code is assumed."
+  },
+  {
+    "id": "AUD-V56",
+    "requirement": "Reference comparison uses AtlasIQ screenshots rather than copied assets",
+    "source": "Audit \u00a73,19",
+    "implementation": "Current Atlas UI and source evidence",
+    "verification": "Revisit all six URLs and state marketing/authentication access limits",
+    "status": "PARTIAL",
+    "evidence": "artifacts/ui-audit/browser/reference-revisit.json",
+    "fix": "Obtain usable public product demonstrations if needed; do not claim operation of proprietary workspaces."
+  }
+]

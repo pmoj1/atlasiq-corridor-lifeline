@@ -1,0 +1,45 @@
+# Mining demonstration deployment package
+
+This package runs the isolated mining demo, preserving the existing local dashboard. It does not deploy the weather desk, install scheduled collectors, publish a website or change DNS. No cloud environment has been provisioned. Container execution is unverified on this Mac because Docker is unavailable.
+
+## Run locally before a cloud release
+
+From the project root, run `python3 -m corridor_lifeline.mining_server --host 127.0.0.1 --port 8080` with the project's available Python. Review the root README for the bundled Mac interpreter. Open the address printed by the server and complete the synthetic workflow. Use no customer data during this demonstration.
+
+## Container preparation
+
+Use a host with Docker and Compose already installed. Set `ATLASIQ_ACCESS_TOKEN` to a randomly generated secret of at least 32 characters using the host's secret manager or environment. Never commit it. Set `ATLASIQ_PUBLIC_ORIGIN` to the exact confirmed HTTPS origin, such as `https://demo.example.com`, without a trailing path. Configure the reverse proxy to preserve that Host header. `OPENAI_API_KEY` and `OPENAI_MODEL` are optional and both required to enable AI. Use a model supported by your account with Responses API function calling. AI is requested only by the explicit checkbox and investigation action, with at most three model rounds and two read-only local tools. No credentials were supplied or paid calls made during this build.
+
+Run from this directory:
+
+```sh
+docker compose config --quiet
+docker compose build
+docker compose up -d
+docker compose ps
+docker compose logs --tail 50
+```
+
+The Dockerfile-specific `Dockerfile.dockerignore` limits accidental inclusion of generated caches and secrets. The Dockerfile copies `corridor_lifeline/` plus the schematic `config/locations.json` needed by the reused USGS parser. Review those paths before building and inspect the resulting image for unintended data. The Python base image must be resolved to a reviewed digest for a reproducible approved release; this preparation uses the version tag only.
+
+The service publishes port 8080 on the host's loopback interface. It refuses unauthenticated nonloopback service according to its application access-token checks. Place an independently configured HTTPS reverse proxy with authenticated access in front of it; retain firewall restrictions so clients cannot bypass the proxy. Do not expose the original dashboard on the public Internet. Verify unauthenticated requests fail, cookies and headers do not leak credentials, authenticated use succeeds, and the browser remains same-origin before publishing. A shared token is suitable only for a controlled demonstration; individual identities, authorization, revocation, abuse protection and a security review are needed for customer use.
+
+## Persistence, health and recovery
+
+`ATLASIQ_DATA_DIR=/data` is backed by the `mining-data` named volume. Keep one writer instance. Back up the volume using the hosting provider's approved encrypted volume snapshot/export process before an upgrade. Confirm a restore on an isolated test volume; snapshot creation alone does not verify recovery. Retain no operational secrets or API keys in the data volume. Approval records are review records, not purchase orders or dispatch instructions.
+
+The container checks `/api/health` every 30 seconds. Check both the health endpoint and the authenticated end-to-end workflow; a healthy process does not establish upstream data freshness. The page shell and health check are public; assessment APIs require a signed-in demo session when a token is configured. Sessions expire after eight hours and restart clears them. Cookies are HttpOnly and SameSite Strict; HTTPS origins add Secure. POST requests require the same Origin and a per-process CSRF header. Shared-token login and costly refresh/AI actions have basic per-minute global limits. The Python server is a controlled-demo foundation, not a production multi-tenant gateway. Request logs are suppressed to avoid credentials and query data. Configure proxy access logs with redaction and bounded retention. No ongoing external intelligence monitoring is claimed by this demo service.
+
+AI integration follows the [Responses API reference](https://developers.openai.com/api/reference/resources/responses/methods/create), with `store: false`, fixed read-only tools and sanitized failures. API responses and tool contracts were tested using mocks; live account/model access remains unverified. The model sees the stored synthetic assessment and source records. Do not enter customer data without an approved data-handling arrangement.
+
+For rollback, keep the previous reviewed image by immutable digest and its corresponding data backup. Stop the service, restore that image and a compatible data snapshot if the storage format changed, then repeat the health and workflow checks. Do not use `docker compose down -v` unless intentional data deletion is authorized.
+
+## Release blockers
+
+- Founder selected a subdomain of `atlasiqco.com`. Exact subdomain (proposed `demo.atlasiqco.com`) and authenticated ownership/control still need verification before any DNS change.
+- Authenticated evidence of control of the registrar/DNS and current web-host account. DNS resolution and a visible browser tab do not prove ownership.
+- Approved hosting account, region, recurring budget and API budget; none purchased here.
+- Container build/run verification, HTTPS proxy setup, access control checks, backup/restore rehearsal and final application review.
+- Source permissions for commercial use. Existing BOM RSS and free Open-Meteo evaluation feeds have restrictions; do not expose existing collectors as a commercial service without suitable rights.
+
+After those checks, prepare the exact provider-generated DNS record and the chosen subdomain for founder review. Preserve the corporate website and all existing mail records. No DNS edit is authorized by this package.

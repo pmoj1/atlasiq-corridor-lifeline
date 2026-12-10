@@ -1,0 +1,13 @@
+✔ hidden weather view still displays actual enabled monitoring without rebuilding charts (1.863875ms)
+✔ unchanged polls keep lightweight status correct and skip repeated heavy rendering (0.396333ms)
+✔ paused and stale backend state is displayed without an operational all-clear (0.364583ms)
+✔ visible weather refresh still rebuilds its chart (0.337084ms)
+✔ status request failure retains the previously displayed source state (0.352708ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.405

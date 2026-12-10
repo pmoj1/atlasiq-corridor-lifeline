@@ -1,0 +1,209 @@
+- link "Skip to workspace":
+  - /url: "#main"
+- complementary:
+  - link "AtlasIQ command centre":
+    - /url: /mining
+    - img "AtlasIQ"
+  - generic: M
+  - text: Mining intelligence
+  - generic: Controlled workspace
+  - navigation "Platform views":
+    - generic: Command
+    - button "Command centre" [active]:
+      - text: Command centre
+    - button "Intelligence":
+      - text: Intelligence
+    - generic: Operations & predict
+    - button "Operations":
+      - text: Operations
+    - button "Continuity":
+      - text: Continuity
+    - generic: AI & automation
+    - button "Investigations":
+      - text: Investigations
+    - button "Agent activity":
+      - text: Agent activity
+    - generic: Response
+    - button "Resolve":
+      - text: Resolve
+    - button "Executive":
+      - text: Executive
+  - link "Local Australia desk":
+    - /url: http://127.0.0.1:8770
+    - text: Local Australia desk
+  - generic: JH
+  - text: Founder workspace
+  - generic: Local demonstration
+- banner:
+  - text: AtlasIQ / Global intelligence /
+  - strong: Command centre
+  - generic: Search assets, evidence and jobs
+  - searchbox "Search assets, evidence and jobs"
+  - time: 06:10 AWST / 22:10 UTC
+  - generic: Synthetic operations
+  - button "Reset demo"
+- text: Workspace scope
+- combobox "Workspace scope":
+  - option "Global operations" [selected]
+  - option "Fictional West African mine"
+- generic: Layout
+- combobox "Layout":
+  - option "Global intelligence"
+  - option "Mining operations" [selected]
+  - option "Weather analyst"
+  - option "Executive"
+- button "Reset layout"
+- generic "Panel widths"
+- generic: Global external intelligence · No customer operation selected
+- link "Local Australia desk ↗":
+  - /url: http://127.0.0.1:8770
+- main:
+  - paragraph: Operational intelligence workspace
+  - heading "Command centre" [level=1]
+  - paragraph: External disruption. Operational consequence. Human decision.
+  - button "Configure OpenAI live agents": AI not configured
+  - button "Launch investigation":
+    - text: Launch investigation
+  - strong: Global intelligence / mining demo available
+  - generic: External reports are source context. Select the fictional mine to inspect supply continuity.
+  - status: Assessment loaded. Global intelligence is available; select the fictional mine to inspect continuity.
+  - generic: 10 Dec, 06:09 AWST
+  - region "Global record coverage":
+    - button "Configured assets 4 Synthetic / no telemetry":
+      - generic: Configured assets
+      - strong: "4"
+      - generic: Synthetic / no telemetry
+    - button "Incoming shipments 1 Synthetic / commitments unverified":
+      - generic: Incoming shipments
+      - strong: "1"
+      - generic: Synthetic / commitments unverified
+    - button "Resource models 1 Scenario assumptions":
+      - generic: Resource models
+      - strong: "1"
+      - generic: Scenario assumptions
+    - button "Forecast points 4 Cached forecast / ok":
+      - generic: Forecast points
+      - strong: "4"
+      - generic: Cached forecast / ok
+    - button "Loaded event reports 0 External context / impact unverified":
+      - generic: Loaded event reports
+      - strong: "0"
+      - generic: External context / impact unverified
+    - button "Recorded live analysis Completed 10 Dec 2026, 1:37 am AWST":
+      - generic: Recorded live analysis
+      - strong: Completed
+      - generic: 10 Dec 2026, 1:37 am AWST
+  - region "Command centre":
+    - complementary:
+      - heading "Intelligence queue" [level=2]
+      - generic: "1"
+      - button "All records"
+      - button "Source context"
+      - strong: No global source check loaded
+      - paragraph: Refresh source context to retrieve direct USGS reports. A missing feed is not an all-clear.
+      - button "Fuel continuity Synthetic Diesel supply delay Synthetic severe weather delays a diesel delivery to 48 hours. Open mining demonstration Synthetic example":
+        - generic: Fuel continuity
+        - generic: Synthetic
+        - strong: Diesel supply delay
+        - paragraph: Synthetic severe weather delays a diesel delivery to 48 hours.
+        - generic: Open mining demonstration
+        - generic: Synthetic example
+      - paragraph: No continuous monitoring enabled. Source checks are explicit.
+      - button "Refresh source context"
+    - heading "Operational exposure map" [level=2]
+    - generic: Global external-source context
+    - button "Fit assets"
+    - generic "Map layers":
+      - checkbox "Assets" [checked]
+      - text: Assets
+      - checkbox "Supply corridor" [checked]
+      - text: Supply corridor
+      - checkbox "Source context" [checked]
+      - text: Source context
+      - generic: Illustrative asset locations
+    - generic "Drag the lower-right corner of the panel to resize the workspace":
+      - generic "Interactive operational map":
+        - region "Map"
+        - button "Drag to rotate map, click to reset north"
+        - generic: 3000 km
+        - generic: Natural Earth public-domain geography · Synthetic operations
+      - generic: ⌖
+      - text: Global operations
+      - generic: External context / synthetic assets marked
+      - button "Toggle 2D map and globe": Globe
+      - button "Show accessible SVG map fallback": SVG
+      - button "Zoom in": +
+      - button "Zoom out": −
+      - button "Show world map": ◎
+      - generic: Mine
+      - generic: Supplier
+      - generic: Scenario route
+      - generic: MapLibre / Natural Earth reference
+      - generic: Illustrative locations & schematic route. No verified road closure.
+    - generic: Global external context / no customer operation selected
+    - generic: Operational asset locations are explicitly fictional. Select a map asset to open the mining demonstration.
+    - complementary:
+      - heading "Investigation workspace" [level=2]
+      - generic: Idle
+      - heading "Trace the disruption" [level=3]
+      - paragraph: Launch an investigation to connect source evidence, continuity and contingency options.
+      - checkbox "Request AI reasoning"
+      - text: Request AI reasoning
+      - checkbox "Refresh external context"
+      - text: Refresh external context
+      - paragraph: No model key configured. Real analytical tools run; AI reasoning waits for server configuration.
+      - paragraph: No investigation job selected. Launch a job or inspect a previous run.
+      - button "Open investigation"
+    - heading "Latest intelligence analysis" [level=2]
+    - generic: Recorded model findings / source freshness
+    - generic: "Current forecast: ok"
+    - generic: Feed retrieved 10 Dec 2026, 6:05 am AWST
+    - paragraph: Recorded analysis 10 Dec 2026, 1:37 am AWST · 4 provider responses
+    - paragraph: "As of December 9, 2026, 17:37 UTC, the ECMWF AIFS feed was partial: 186 of 192 hourly site records were labeled 'below threshold', six were 'unknown', and none were labeled above threshold. These are model forecasts at illustrative locations, not observations or an operational all-clear."
+    - button "Inspect recorded sources"
+    - paragraph: AI interpretation of real forecasts at illustrative coordinates. Mine impacts and the separate fuel scenario remain unverified.
+    - heading "Recorded live-agent execution" [level=2]
+    - article:
+      - strong: orchestrator
+      - generic: live analysis / running
+      - time: 10 Dec 2026, 1:37 am AWST
+    - article:
+      - strong: Sentinel weather analyst
+      - generic: model request / running
+      - time: 10 Dec 2026, 1:37 am AWST
+    - article:
+      - strong: Sentinel weather analyst
+      - generic: read live feed / running
+      - time: 10 Dec 2026, 1:37 am AWST
+    - article:
+      - strong: Sentinel weather analyst
+      - generic: read live feed / completed
+      - time: 10 Dec 2026, 1:37 am AWST
+    - article:
+      - strong: Sentinel weather analyst
+      - generic: model request / completed
+      - time: 10 Dec 2026, 1:37 am AWST
+    - article:
+      - strong: Auditor evidence reviewer
+      - generic: model request / running
+      - time: 10 Dec 2026, 1:37 am AWST
+    - article:
+      - strong: Auditor evidence reviewer
+      - generic: read feed and analyst findings / running
+      - time: 10 Dec 2026, 1:37 am AWST
+    - article:
+      - strong: Auditor evidence reviewer
+      - generic: read feed and analyst findings / completed
+      - time: 10 Dec 2026, 1:37 am AWST
+    - article:
+      - strong: Auditor evidence reviewer
+      - generic: model request / completed
+      - time: 10 Dec 2026, 1:37 am AWST
+    - article:
+      - strong: orchestrator
+      - generic: live analysis / completed
+      - time: 10 Dec 2026, 1:37 am AWST
+  - status: Forecast ok · AI unavailable · Demo workspace
+  - generic: Controlled prototype
+  - generic: "Operational data: synthetic · Incident: unverified"
+  - generic: Human decision retained

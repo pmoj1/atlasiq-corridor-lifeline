@@ -1,0 +1,96 @@
+{
+  "method": "12 sequential complete HTTP GETs per endpoint, urllib stdlib, loopback8781; warm-process API/transfer timings, not browser load/CWV or a load test",
+  "measured_at_unix": 1796854762.978857,
+  "environment": {
+    "model": "MacBookAir10,1",
+    "architecture": "arm64",
+    "physical_memory_bytes": 8589934592,
+    "logical_cpu": 8,
+    "python": "3.12",
+    "browser": "CUA in-app browser; browser performance/frame/heap profiler unavailable in read-only DOM scope"
+  },
+  "results": [
+    {
+      "path": "/",
+      "samples": 12,
+      "median_ms": 0.367,
+      "p95_ms_nearest_rank": 12.709,
+      "max_ms": 12.709,
+      "bytes": 32413,
+      "status_codes": [
+        200
+      ]
+    },
+    {
+      "path": "/api/v1/health/ready",
+      "samples": 12,
+      "median_ms": 0.844,
+      "p95_ms_nearest_rank": 1.362,
+      "max_ms": 1.362,
+      "bytes": 102,
+      "status_codes": [
+        200
+      ]
+    },
+    {
+      "path": "/api/v1/operations/network",
+      "samples": 12,
+      "median_ms": 1.587,
+      "p95_ms_nearest_rank": 3.736,
+      "max_ms": 3.736,
+      "bytes": 16023,
+      "status_codes": [
+        200
+      ]
+    },
+    {
+      "path": "/api/v1/intelligence/briefing",
+      "samples": 12,
+      "median_ms": 4.079,
+      "p95_ms_nearest_rank": 5.389,
+      "max_ms": 5.389,
+      "bytes": 28803,
+      "status_codes": [
+        200
+      ]
+    },
+    {
+      "path": "/api/mining/monitor",
+      "samples": 12,
+      "median_ms": 1.297,
+      "p95_ms_nearest_rank": 1.402,
+      "max_ms": 1.402,
+      "bytes": 46737,
+      "status_codes": [
+        200
+      ]
+    },
+    {
+      "path": "/assets/mining.js",
+      "samples": 12,
+      "median_ms": 0.337,
+      "p95_ms_nearest_rank": 0.952,
+      "max_ms": 0.952,
+      "bytes": 63741,
+      "status_codes": [
+        200
+      ]
+    },
+    {
+      "path": "/assets/vendor/maplibre-gl.mjs",
+      "samples": 12,
+      "median_ms": 0.727,
+      "p95_ms_nearest_rank": 1.972,
+      "max_ms": 1.972,
+      "bytes": 1124871,
+      "status_codes": [
+        200
+      ]
+    }
+  ],
+  "browser_performance_blockers": [
+    "performance.getEntriesByType unavailable in browser DOM evaluation",
+    "No supported INP/LCP/CLS/frame-time/heap profiling capability; those remain UNVERIFIED"
+  ],
+  "elapsed_s": 0.131
+}

@@ -1,0 +1,2126 @@
+{
+  "imports": {
+    "corridor_lifeline/roadwatch.py": [
+      {
+        "module": "copy",
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timedelta",
+          "timezone"
+        ],
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 4,
+        "relative": false
+      },
+      {
+        "module": "logging",
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "math",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "threading",
+        "names": [
+          "Condition",
+          "Thread"
+        ],
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "urllib.parse",
+        "names": [
+          "urlencode"
+        ],
+        "line": 9,
+        "relative": false
+      },
+      {
+        "module": "urllib.request",
+        "names": [
+          "urlopen"
+        ],
+        "line": 10,
+        "relative": false
+      },
+      {
+        "module": "satellite",
+        "names": [
+          "satellite"
+        ],
+        "line": 12,
+        "relative": true
+      },
+      {
+        "module": "weather",
+        "names": [
+          "MODEL",
+          "SOURCE",
+          "series"
+        ],
+        "line": 13,
+        "relative": true
+      },
+      {
+        "module": "road_cloud",
+        "names": [
+          "cloud_samples"
+        ],
+        "line": 205,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/alerts.py": [
+      {
+        "module": "email.message",
+        "names": [
+          "EmailMessage"
+        ],
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "email.policy",
+        "names": [
+          "SMTP"
+        ],
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "adapters",
+        "names": [
+          "text"
+        ],
+        "line": 4,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/mining_claims.py": [
+      {
+        "module": "re",
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "unicodedata",
+        "line": 8,
+        "relative": false
+      }
+    ],
+    "corridor_lifeline/road_cloud.py": [
+      {
+        "module": "math",
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "struct",
+        "line": 4,
+        "relative": false
+      },
+      {
+        "module": "subprocess",
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "tempfile",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "urllib.request",
+        "names": [
+          "urlopen"
+        ],
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "satellite",
+        "names": [
+          "BASE",
+          "GRID"
+        ],
+        "line": 9,
+        "relative": true
+      },
+      {
+        "module": "datetime",
+        "names": [
+          "datetime"
+        ],
+        "line": 36,
+        "relative": false
+      },
+      {
+        "module": "concurrent.futures",
+        "names": [
+          "ThreadPoolExecutor"
+        ],
+        "line": 47,
+        "relative": false
+      }
+    ],
+    "corridor_lifeline/pilot.py": [
+      {
+        "module": "copy",
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timedelta",
+          "timezone"
+        ],
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "hashlib",
+        "line": 9,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 10,
+        "relative": false
+      },
+      {
+        "module": "math",
+        "line": 11,
+        "relative": false
+      },
+      {
+        "module": "os",
+        "line": 12,
+        "relative": false
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 13,
+        "relative": false
+      },
+      {
+        "module": "re",
+        "line": 14,
+        "relative": false
+      },
+      {
+        "module": "threading",
+        "line": 15,
+        "relative": false
+      },
+      {
+        "module": "urllib.error",
+        "names": [
+          "HTTPError"
+        ],
+        "line": 16,
+        "relative": false
+      },
+      {
+        "module": "urllib.request",
+        "names": [
+          "Request",
+          "urlopen"
+        ],
+        "line": 17,
+        "relative": false
+      },
+      {
+        "module": "weather",
+        "names": [
+          "NATIONAL_SITES",
+          "SOURCE"
+        ],
+        "line": 19,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/mining_jobs.py": [
+      {
+        "module": "copy",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "concurrent.futures",
+        "names": [
+          "ThreadPoolExecutor"
+        ],
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "contextlib",
+        "names": [
+          "nullcontext"
+        ],
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone"
+        ],
+        "line": 9,
+        "relative": false
+      },
+      {
+        "module": "inspect",
+        "line": 10,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 11,
+        "relative": false
+      },
+      {
+        "module": "secrets",
+        "line": 12,
+        "relative": false
+      },
+      {
+        "module": "threading",
+        "line": 13,
+        "relative": false
+      },
+      {
+        "module": "",
+        "names": [
+          "mining"
+        ],
+        "line": 14,
+        "relative": true
+      },
+      {
+        "module": "mining_ai",
+        "names": [
+          "configuration",
+          "investigate_with_ai"
+        ],
+        "line": 15,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/mining.py": [
+      {
+        "module": "copy",
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "math",
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone"
+        ],
+        "line": 9,
+        "relative": false
+      },
+      {
+        "module": "decimal",
+        "names": [
+          "Decimal",
+          "DecimalException",
+          "ROUND_HALF_UP",
+          "localcontext"
+        ],
+        "line": 10,
+        "relative": false
+      },
+      {
+        "module": "fractions",
+        "names": [
+          "Fraction"
+        ],
+        "line": 11,
+        "relative": false
+      },
+      {
+        "module": "urllib.parse",
+        "names": [
+          "urlsplit"
+        ],
+        "line": 12,
+        "relative": false
+      }
+    ],
+    "corridor_lifeline/official_context.py": [
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone",
+          "timedelta"
+        ],
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "email.utils",
+        "names": [
+          "parsedate_to_datetime"
+        ],
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "concurrent.futures",
+        "names": [
+          "ThreadPoolExecutor"
+        ],
+        "line": 4,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "re",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "xml.etree.ElementTree",
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "urllib.request",
+        "names": [
+          "Request",
+          "urlopen"
+        ],
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "locations",
+        "names": [
+          "check_location"
+        ],
+        "line": 9,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/monitoring.py": [
+      {
+        "module": "copy",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timedelta",
+          "timezone"
+        ],
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 9,
+        "relative": false
+      },
+      {
+        "module": "threading",
+        "names": [
+          "Condition",
+          "Lock",
+          "Thread"
+        ],
+        "line": 10,
+        "relative": false
+      },
+      {
+        "module": "time",
+        "names": [
+          "monotonic"
+        ],
+        "line": 11,
+        "relative": false
+      },
+      {
+        "module": "uuid",
+        "line": 12,
+        "relative": false
+      },
+      {
+        "module": "weather",
+        "names": [
+          "forecast"
+        ],
+        "line": 39,
+        "relative": true
+      },
+      {
+        "module": "satellite",
+        "names": [
+          "satellite"
+        ],
+        "line": 40,
+        "relative": true
+      },
+      {
+        "module": "context",
+        "names": [
+          "fetch_all_context"
+        ],
+        "line": 41,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/mining_legacy.py": [
+      {
+        "module": "json",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "urllib.error",
+        "names": [
+          "HTTPError"
+        ],
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "urllib.request",
+        "names": [
+          "build_opener",
+          "HTTPRedirectHandler",
+          "ProxyHandler"
+        ],
+        "line": 8,
+        "relative": false
+      }
+    ],
+    "corridor_lifeline/rail_notices.py": [
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone"
+        ],
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "email.utils",
+        "names": [
+          "parsedate_to_datetime"
+        ],
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "urllib.parse",
+        "names": [
+          "urlparse"
+        ],
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "urllib.request",
+        "names": [
+          "Request",
+          "urlopen"
+        ],
+        "line": 9,
+        "relative": false
+      },
+      {
+        "module": "re",
+        "line": 10,
+        "relative": false
+      },
+      {
+        "module": "xml.etree.ElementTree",
+        "line": 11,
+        "relative": false
+      }
+    ],
+    "corridor_lifeline/mining_domain.py": [
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone"
+        ],
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "uuid",
+        "line": 7,
+        "relative": false
+      }
+    ],
+    "corridor_lifeline/satellite.py": [
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timedelta",
+          "timezone"
+        ],
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "urllib.request",
+        "names": [
+          "Request",
+          "urlopen"
+        ],
+        "line": 4,
+        "relative": false
+      }
+    ],
+    "corridor_lifeline/weather.py": [
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone",
+          "timedelta"
+        ],
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "math",
+        "line": 4,
+        "relative": false
+      },
+      {
+        "module": "threading",
+        "names": [
+          "Lock"
+        ],
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "time",
+        "names": [
+          "monotonic"
+        ],
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "urllib.parse",
+        "names": [
+          "urlencode"
+        ],
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "urllib.request",
+        "names": [
+          "urlopen"
+        ],
+        "line": 8,
+        "relative": false
+      }
+    ],
+    "corridor_lifeline/__init__.py": [],
+    "corridor_lifeline/mining_server.py": [
+      {
+        "module": "argparse",
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "copy",
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "hashlib",
+        "line": 4,
+        "relative": false
+      },
+      {
+        "module": "http.cookies",
+        "names": [
+          "SimpleCookie"
+        ],
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "http.server",
+        "names": [
+          "BaseHTTPRequestHandler",
+          "ThreadingHTTPServer"
+        ],
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "os",
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 9,
+        "relative": false
+      },
+      {
+        "module": "secrets",
+        "line": 10,
+        "relative": false
+      },
+      {
+        "module": "sqlite3",
+        "line": 11,
+        "relative": false
+      },
+      {
+        "module": "threading",
+        "line": 12,
+        "relative": false
+      },
+      {
+        "module": "time",
+        "line": 13,
+        "relative": false
+      },
+      {
+        "module": "urllib.parse",
+        "names": [
+          "urlsplit"
+        ],
+        "line": 14,
+        "relative": false
+      },
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone"
+        ],
+        "line": 15,
+        "relative": false
+      },
+      {
+        "module": "",
+        "names": [
+          "mining"
+        ],
+        "line": 16,
+        "relative": true
+      },
+      {
+        "module": "mining_ai",
+        "names": [
+          "configuration",
+          "investigate_with_ai"
+        ],
+        "line": 17,
+        "relative": true
+      },
+      {
+        "module": "mining_credentials",
+        "names": [
+          "load_credentials"
+        ],
+        "line": 410,
+        "relative": true
+      },
+      {
+        "module": "mining_jobs",
+        "names": [
+          "JobManager"
+        ],
+        "line": 105,
+        "relative": true
+      },
+      {
+        "module": "mining_domain",
+        "names": [
+          "Domain"
+        ],
+        "line": 110,
+        "relative": true
+      },
+      {
+        "module": "context",
+        "names": [
+          "fetch_context"
+        ],
+        "line": 163,
+        "relative": true
+      },
+      {
+        "module": "api_v1",
+        "names": [
+          "create_app",
+          "dispatch"
+        ],
+        "line": 130,
+        "relative": true
+      },
+      {
+        "module": "mining_monitor",
+        "names": [
+          "Monitor"
+        ],
+        "line": 117,
+        "relative": true
+      },
+      {
+        "module": "mining_live_agents",
+        "names": [
+          "LiveAgents"
+        ],
+        "line": 148,
+        "relative": true
+      },
+      {
+        "module": "mining_credentials",
+        "names": [
+          "save_credentials"
+        ],
+        "line": 330,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/mining_admin.py": [
+      {
+        "module": "argparse",
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "hashlib",
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 4,
+        "relative": false
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "sqlite3",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "mining_server",
+        "names": [
+          "Store"
+        ],
+        "line": 7,
+        "relative": true
+      },
+      {
+        "module": "mining_domain",
+        "names": [
+          "Domain"
+        ],
+        "line": 8,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/dashboard.py": [
+      {
+        "module": "argparse",
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone"
+        ],
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "html",
+        "names": [
+          "escape"
+        ],
+        "line": 4,
+        "relative": false
+      },
+      {
+        "module": "http.server",
+        "names": [
+          "BaseHTTPRequestHandler",
+          "ThreadingHTTPServer"
+        ],
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "secrets",
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "urllib.parse",
+        "names": [
+          "urlparse",
+          "parse_qs"
+        ],
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 9,
+        "relative": false
+      },
+      {
+        "module": "locations",
+        "names": [
+          "load_catalog",
+          "check_location"
+        ],
+        "line": 147,
+        "relative": true
+      },
+      {
+        "module": "mapped_route",
+        "names": [
+          "ROUTE_PATH",
+          "mapped_screen"
+        ],
+        "line": 148,
+        "relative": true
+      },
+      {
+        "module": "threading",
+        "names": [
+          "Lock"
+        ],
+        "line": 150,
+        "relative": false
+      },
+      {
+        "module": "time",
+        "names": [
+          "monotonic"
+        ],
+        "line": 151,
+        "relative": false
+      },
+      {
+        "module": "weather",
+        "names": [
+          "forecast"
+        ],
+        "line": 152,
+        "relative": true
+      },
+      {
+        "module": "satellite",
+        "names": [
+          "satellite"
+        ],
+        "line": 153,
+        "relative": true
+      },
+      {
+        "module": "workspace",
+        "names": [
+          "Workspace"
+        ],
+        "line": 274,
+        "relative": true
+      },
+      {
+        "module": "roadwatch",
+        "names": [
+          "RoadWatch"
+        ],
+        "line": 285,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/mining_ai.py": [
+      {
+        "module": "json",
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "os",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "urllib.error",
+        "names": [
+          "HTTPError"
+        ],
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "urllib.request",
+        "names": [
+          "Request",
+          "urlopen"
+        ],
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "mining_claims",
+        "names": [
+          "ClaimAuthorityError",
+          "authority_metadata",
+          "validate_interpretation"
+        ],
+        "line": 9,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/mapped_route.py": [
+      {
+        "module": "functools",
+        "names": [
+          "lru_cache"
+        ],
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 4,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "math",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "locations",
+        "names": [
+          "EARTH_RADIUS_KM",
+          "_angular_distance",
+          "_segment_distance"
+        ],
+        "line": 8,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/mining_sensitivity.py": [
+      {
+        "module": "copy",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone"
+        ],
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "decimal",
+        "names": [
+          "Decimal",
+          "DecimalException",
+          "localcontext"
+        ],
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "math",
+        "line": 9,
+        "relative": false
+      },
+      {
+        "module": "mining",
+        "names": [
+          "calculate_continuity"
+        ],
+        "line": 10,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/engine.py": [
+      {
+        "module": "re",
+        "line": 2,
+        "relative": false
+      }
+    ],
+    "corridor_lifeline/context.py": [
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone"
+        ],
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "math",
+        "line": 4,
+        "relative": false
+      },
+      {
+        "module": "os",
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "mapped_route",
+        "names": [
+          "mapped_screen"
+        ],
+        "line": 6,
+        "relative": true
+      },
+      {
+        "module": "urllib.request",
+        "names": [
+          "Request",
+          "urlopen"
+        ],
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "locations",
+        "names": [
+          "check_location",
+          "load_catalog"
+        ],
+        "line": 8,
+        "relative": true
+      },
+      {
+        "module": "concurrent.futures",
+        "names": [
+          "ThreadPoolExecutor"
+        ],
+        "line": 111,
+        "relative": false
+      },
+      {
+        "module": "official_context",
+        "names": [
+          "fetch_official_context"
+        ],
+        "line": 112,
+        "relative": true
+      },
+      {
+        "module": "rail_notices",
+        "names": [
+          "fetch_rail_notices"
+        ],
+        "line": 113,
+        "relative": true
+      },
+      {
+        "module": "hotspots",
+        "names": [
+          "fetch_hotspots"
+        ],
+        "line": 114,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/hotspots.py": [
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone"
+        ],
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "urllib.parse",
+        "names": [
+          "urlencode"
+        ],
+        "line": 4,
+        "relative": false
+      },
+      {
+        "module": "urllib.request",
+        "names": [
+          "Request",
+          "urlopen"
+        ],
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "mapped_route",
+        "names": [
+          "position"
+        ],
+        "line": 7,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/mining_live_agents.py": [
+      {
+        "module": "copy",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "contextlib",
+        "names": [
+          "nullcontext"
+        ],
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone",
+          "timedelta"
+        ],
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "hashlib",
+        "line": 9,
+        "relative": false
+      },
+      {
+        "module": "hmac",
+        "line": 10,
+        "relative": false
+      },
+      {
+        "module": "os",
+        "line": 11,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 12,
+        "relative": false
+      },
+      {
+        "module": "math",
+        "line": 13,
+        "relative": false
+      },
+      {
+        "module": "secrets",
+        "line": 14,
+        "relative": false
+      },
+      {
+        "module": "threading",
+        "line": 15,
+        "relative": false
+      },
+      {
+        "module": "mining_ai",
+        "names": [
+          "configuration"
+        ],
+        "line": 16,
+        "relative": true
+      },
+      {
+        "module": "mining_ai",
+        "names": [
+          "analyze_live_feed"
+        ],
+        "line": 24,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/road_monitor.py": [
+      {
+        "module": "json",
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "threading",
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "collections",
+        "names": [
+          "deque"
+        ],
+        "line": 4,
+        "relative": false
+      },
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone",
+          "timedelta"
+        ],
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "weather",
+        "names": [
+          "forecast"
+        ],
+        "line": 8,
+        "relative": true
+      },
+      {
+        "module": "satellite",
+        "names": [
+          "satellite"
+        ],
+        "line": 9,
+        "relative": true
+      },
+      {
+        "module": "road_watch",
+        "names": [
+          "assess"
+        ],
+        "line": 10,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/workspace.py": [
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone"
+        ],
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "threading",
+        "line": 4,
+        "relative": false
+      },
+      {
+        "module": "copy",
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "__main__",
+        "names": [
+          "load_config",
+          "run_once"
+        ],
+        "line": 6,
+        "relative": true
+      },
+      {
+        "module": "history",
+        "names": [
+          "recent"
+        ],
+        "line": 7,
+        "relative": true
+      },
+      {
+        "module": "context",
+        "names": [
+          "fetch_all_context"
+        ],
+        "line": 67,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/mining_credentials.py": [
+      {
+        "module": "json",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "os",
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "re",
+        "line": 9,
+        "relative": false
+      },
+      {
+        "module": "stat",
+        "line": 10,
+        "relative": false
+      },
+      {
+        "module": "tempfile",
+        "line": 11,
+        "relative": false
+      }
+    ],
+    "corridor_lifeline/mining_monitor.py": [
+      {
+        "module": "copy",
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone",
+          "timedelta"
+        ],
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 4,
+        "relative": false
+      },
+      {
+        "module": "math",
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "os",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "threading",
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "time",
+        "line": 9,
+        "relative": false
+      },
+      {
+        "module": "urllib.parse",
+        "names": [
+          "urlencode"
+        ],
+        "line": 10,
+        "relative": false
+      },
+      {
+        "module": "urllib.request",
+        "names": [
+          "urlopen"
+        ],
+        "line": 11,
+        "relative": false
+      },
+      {
+        "module": "weather",
+        "names": [
+          "ANALYST_FIELDS",
+          "MODEL",
+          "SOURCE",
+          "UNITS",
+          "series"
+        ],
+        "line": 12,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/__main__.py": [
+      {
+        "module": "argparse",
+        "line": 1,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "math",
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "os",
+        "line": 4,
+        "relative": false
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "sys",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "time",
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone"
+        ],
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "adapters",
+        "names": [
+          "collect",
+          "timestamp"
+        ],
+        "line": 9,
+        "relative": true
+      },
+      {
+        "module": "engine",
+        "names": [
+          "score"
+        ],
+        "line": 10,
+        "relative": true
+      },
+      {
+        "module": "alerts",
+        "names": [
+          "draft"
+        ],
+        "line": 11,
+        "relative": true
+      },
+      {
+        "module": "history",
+        "names": [
+          "record"
+        ],
+        "line": 12,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/locations.py": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "copy",
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 9,
+        "relative": false
+      },
+      {
+        "module": "math",
+        "line": 10,
+        "relative": false
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 11,
+        "relative": false
+      }
+    ],
+    "corridor_lifeline/api_v1.py": [
+      {
+        "module": "asyncio",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Annotated",
+          "Any",
+          "Literal"
+        ],
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "fastapi",
+        "names": [
+          "FastAPI",
+          "HTTPException"
+        ],
+        "line": 9,
+        "relative": false
+      },
+      {
+        "module": "fastapi.responses",
+        "names": [
+          "JSONResponse"
+        ],
+        "line": 10,
+        "relative": false
+      },
+      {
+        "module": "fastapi.exceptions",
+        "names": [
+          "RequestValidationError"
+        ],
+        "line": 11,
+        "relative": false
+      },
+      {
+        "module": "pydantic",
+        "names": [
+          "BaseModel",
+          "ConfigDict",
+          "Field",
+          "FiniteFloat",
+          "StrictBool",
+          "StrictInt",
+          "field_validator"
+        ],
+        "line": 12,
+        "relative": false
+      },
+      {
+        "module": "mining_intelligence",
+        "names": [
+          "Intelligence"
+        ],
+        "line": 240,
+        "relative": true
+      },
+      {
+        "module": "mining_legacy",
+        "names": [
+          "legacy_status"
+        ],
+        "line": 183,
+        "relative": true
+      },
+      {
+        "module": "mining",
+        "names": [
+          "demo_scenario"
+        ],
+        "line": 192,
+        "relative": true
+      },
+      {
+        "module": "mining_sensitivity",
+        "names": [
+          "sensitivity"
+        ],
+        "line": 213,
+        "relative": true
+      },
+      {
+        "module": "mining_ai",
+        "names": [
+          "configuration"
+        ],
+        "line": 198,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/mining_intelligence.py": [
+      {
+        "module": "copy",
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone"
+        ],
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "mining_domain",
+        "names": [
+          "TENANT"
+        ],
+        "line": 9,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/road_watch.py": [
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timedelta",
+          "timezone"
+        ],
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "math",
+        "line": 4,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "locations",
+        "names": [
+          "_segment_distance"
+        ],
+        "line": 7,
+        "relative": true
+      },
+      {
+        "module": "mapped_route",
+        "names": [
+          "position"
+        ],
+        "line": 8,
+        "relative": true
+      },
+      {
+        "module": "weather",
+        "names": [
+          "exposure"
+        ],
+        "line": 9,
+        "relative": true
+      }
+    ],
+    "corridor_lifeline/adapters.py": [
+      {
+        "module": "json",
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "math",
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "re",
+        "line": 4,
+        "relative": false
+      },
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone"
+        ],
+        "line": 5,
+        "relative": false
+      },
+      {
+        "module": "email.utils",
+        "names": [
+          "parsedate_to_datetime"
+        ],
+        "line": 6,
+        "relative": false
+      },
+      {
+        "module": "html",
+        "names": [
+          "unescape"
+        ],
+        "line": 7,
+        "relative": false
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 8,
+        "relative": false
+      },
+      {
+        "module": "urllib.request",
+        "names": [
+          "Request",
+          "urlopen"
+        ],
+        "line": 9,
+        "relative": false
+      },
+      {
+        "module": "urllib.parse",
+        "names": [
+          "urlparse"
+        ],
+        "line": 10,
+        "relative": false
+      },
+      {
+        "module": "xml.etree.ElementTree",
+        "line": 11,
+        "relative": false
+      },
+      {
+        "module": "http.client",
+        "names": [
+          "HTTPException"
+        ],
+        "line": 12,
+        "relative": false
+      }
+    ],
+    "corridor_lifeline/history.py": [
+      {
+        "module": "hashlib",
+        "line": 2,
+        "relative": false
+      },
+      {
+        "module": "json",
+        "line": 3,
+        "relative": false
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 4,
+        "relative": false
+      },
+      {
+        "module": "sqlite3",
+        "line": 5,
+        "relative": false
+      }
+    ]
+  },
+  "relative_import_graph": {
+    "roadwatch": [
+      "road_cloud",
+      "satellite",
+      "weather"
+    ],
+    "alerts": [
+      "adapters"
+    ],
+    "mining_claims": [],
+    "road_cloud": [
+      "satellite"
+    ],
+    "pilot": [
+      "weather"
+    ],
+    "mining_jobs": [
+      "mining",
+      "mining_ai"
+    ],
+    "mining": [],
+    "official_context": [
+      "locations"
+    ],
+    "monitoring": [
+      "context",
+      "satellite",
+      "weather"
+    ],
+    "mining_legacy": [],
+    "rail_notices": [],
+    "mining_domain": [],
+    "satellite": [],
+    "weather": [],
+    "__init__": [],
+    "mining_server": [
+      "api_v1",
+      "context",
+      "mining",
+      "mining_ai",
+      "mining_credentials",
+      "mining_domain",
+      "mining_jobs",
+      "mining_live_agents",
+      "mining_monitor"
+    ],
+    "mining_admin": [
+      "mining_domain",
+      "mining_server"
+    ],
+    "dashboard": [
+      "locations",
+      "mapped_route",
+      "roadwatch",
+      "satellite",
+      "weather",
+      "workspace"
+    ],
+    "mining_ai": [
+      "mining_claims"
+    ],
+    "mapped_route": [
+      "locations"
+    ],
+    "mining_sensitivity": [
+      "mining"
+    ],
+    "engine": [],
+    "context": [
+      "hotspots",
+      "locations",
+      "mapped_route",
+      "official_context",
+      "rail_notices"
+    ],
+    "hotspots": [
+      "mapped_route"
+    ],
+    "mining_live_agents": [
+      "mining_ai"
+    ],
+    "road_monitor": [
+      "road_watch",
+      "satellite",
+      "weather"
+    ],
+    "workspace": [
+      "__main__",
+      "context",
+      "history"
+    ],
+    "mining_credentials": [],
+    "mining_monitor": [
+      "weather"
+    ],
+    "__main__": [
+      "adapters",
+      "alerts",
+      "engine",
+      "history"
+    ],
+    "locations": [],
+    "api_v1": [
+      "mining",
+      "mining_ai",
+      "mining_intelligence",
+      "mining_legacy",
+      "mining_sensitivity"
+    ],
+    "mining_intelligence": [
+      "mining_domain"
+    ],
+    "road_watch": [
+      "locations",
+      "mapped_route",
+      "weather"
+    ],
+    "adapters": [],
+    "history": []
+  },
+  "cycles_static_including_lazy_imports": [],
+  "caveat": "AST graph includes function-local/lazy imports; a cycle is not proof of a startup failure. No application import executed here."
+}

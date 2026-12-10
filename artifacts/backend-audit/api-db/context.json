@@ -1,0 +1,62 @@
+{
+  "captured_at": "2026-12-09T23:20:51.896391+00:00",
+  "baseline": "f77946ee2a7164925d269fc9d513ae97612d67b4",
+  "files": [
+    {
+      "path": "/Users/a111/.codex/attachments/497a42f3-2b91-4b4a-9c1a-c9d1a86c478c/Pasted text.txt",
+      "lines": 2047,
+      "sha256": "e1e534f79d97bc5fad126d88869468ba8661bb9708fec0c665ca451b1dddc6e4"
+    },
+    {
+      "path": "docs/AtlasIQ_Master_Build_Prompt.md",
+      "lines": 1336,
+      "sha256": "bfcbd4ee3e9a0cd8af00adcc3b719670c94b2c5589122f2c7751cd0676316ef0"
+    },
+    {
+      "path": "docs/AtlasIQ_Master_Technology_Stack.md",
+      "lines": 293,
+      "sha256": "a1624d3b36961253053d6d821942da5787f4f19756147003176f9c4397749dc3"
+    },
+    {
+      "path": "docs/AtlasIQ_Master_UI_Redesign.md",
+      "lines": 69,
+      "sha256": "30e1a1f04b52e91c274be3a4a970a96686624909733cc2659c0df996aa467eae"
+    },
+    {
+      "path": "README.md",
+      "lines": 251,
+      "sha256": "e19f99bd888cb8ded1b9e06cbd8e15629f8654b64276e0cf55969443b43a9da6"
+    },
+    {
+      "path": "agents/STATUS.md",
+      "lines": 357,
+      "sha256": "4dcf13423e43015b44434ab3533e368a618448cbf0a0fd99b662c4b02efdce27"
+    },
+    {
+      "path": "AGENTS.md",
+      "lines": 27,
+      "sha256": "861e12a442500e899aafb879eb605667ccc3bcaaec18ba4ad3cc5d1a08fb1ac5"
+    },
+    {
+      "path": "agents/roles/builder.md",
+      "lines": 19,
+      "sha256": "47daf51ec445b76bb0915f96df31cb2865b55600af9312533dd8fd5649518c82"
+    }
+  ],
+  "reading": "Full files read; exact repeated master-build content deduplicated for inspection, all unique requirements retained.",
+  "restrictions": [
+    "No private credential file read",
+    "No paid model/live-provider request",
+    "No main service restart or operational mutations",
+    "Only new audit artifacts and isolated /tmp DB/service files changed"
+  ],
+  "runtime": "Real dynamicallyallocated loopback HTTP server, Python FastAPI gateway and SQLite; providers transparently mocked/blocked",
+  "counts": {
+    "typed_plus_compatibility_routes": 35,
+    "http_requests": 125,
+    "legacy_http_requests": 25,
+    "checks_passed": 18,
+    "checks_total": 33
+  },
+  "benchmark": "Separate shared fixture52691 stopped after stack agent confirmed own benchmark complete; no main service touched."
+}

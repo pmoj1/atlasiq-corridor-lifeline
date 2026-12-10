@@ -1,0 +1,252 @@
+- link "Skip to workspace":
+  - /url: "#main"
+- complementary:
+  - link "AtlasIQ command centre":
+    - /url: /mining
+    - img "AtlasIQ"
+  - generic: M
+  - text: Mining intelligence
+  - generic: Controlled workspace
+  - navigation "Platform views":
+    - generic: Command
+    - button "Command centre":
+      - text: Command centre
+    - button "Intelligence":
+      - text: Intelligence
+    - generic: Operations & predict
+    - button "Operations" [active]:
+      - text: Operations
+    - button "Continuity":
+      - text: Continuity
+    - generic: AI & automation
+    - button "Investigations":
+      - text: Investigations
+    - button "Agent activity":
+      - text: Agent activity
+    - generic: Response
+    - button "Resolve":
+      - text: Resolve
+    - button "Executive":
+      - text: Executive
+  - link "Local Australia desk":
+    - /url: http://127.0.0.1:8770
+    - text: Local Australia desk
+  - generic: JH
+  - text: Founder workspace
+  - generic: Local demonstration
+- banner:
+  - text: AtlasIQ / Global intelligence /
+  - strong: Operations
+  - generic: Search assets, evidence and jobs
+  - searchbox "Search assets, evidence and jobs"
+  - time: 06:10 AWST / 22:10 UTC
+  - generic: Synthetic operations
+  - button "Reset demo"
+- text: Workspace scope
+- combobox "Workspace scope":
+  - option "Global operations"
+  - option "Fictional West African mine" [selected]
+- generic: Layout
+- combobox "Layout":
+  - option "Global intelligence"
+  - option "Mining operations" [selected]
+  - option "Weather analyst"
+  - option "Executive"
+- button "Reset layout"
+- generic "Panel widths"
+- generic: Fictional West African mine · Synthetic operating inputs
+- link "Local Australia desk ↗":
+  - /url: http://127.0.0.1:8770
+- main:
+  - paragraph: Operational intelligence workspace
+  - heading "Operations" [level=1]
+  - paragraph: Sites, suppliers, resources and their critical dependencies.
+  - button "Configure OpenAI live agents": AI not configured
+  - button "Launch investigation":
+    - text: Launch investigation
+  - strong: Synthetic mining demonstration
+  - generic: Mine, inventory, suppliers and disruption are synthetic. External reports keep their original provenance.
+  - status: Assessment loaded. Global intelligence is available; select the fictional mine to inspect continuity.
+  - generic: 10 Dec, 06:09 AWST
+  - region "Selected assessment":
+    - generic: Fuel runway
+    - strong: 38.4 h
+    - generic: Until minimum reserve
+    - generic: Expected delivery
+    - strong: 48 h
+    - generic: Scenario arrival time
+    - generic: Production interruption
+    - strong: 9.6 h
+    - generic: Deterministic scenario
+    - generic: Downtime exposure
+    - strong: $240,000
+    - generic: AUD · illustrative
+    - generic: Modelled net cost avoidance
+    - strong: $205,000
+    - generic: Complete stated cost basis / feasibility unverified
+  - heading "Mining operations & dependencies" [level=2]
+  - paragraph: One illustrative operation with a critical diesel dependency and scenario suppliers.
+  - button "Open exposure map"
+  - heading "Asset register" [level=2]
+  - generic: Synthetic operating context
+  - table:
+    - rowgroup:
+      - row "Asset Type Operational role Location Verification":
+        - columnheader "Asset"
+        - columnheader "Type"
+        - columnheader "Operational role"
+        - columnheader "Location"
+        - columnheader "Verification"
+        - columnheader
+    - rowgroup:
+      - row "Alternative depot alternative depot Scenario supply network 6°, -6.5° Synthetic / unverified Inspect":
+        - cell "Alternative depot alternative":
+          - strong: Alternative depot
+          - generic: alternative
+        - cell "depot"
+        - cell "Scenario supply network"
+        - cell "6°, -6.5°"
+        - cell "Synthetic / unverified"
+        - cell "Inspect":
+          - button "Inspect"
+      - row "Coastal supplier supplier supplier Scenario supply network 5.3°, -4° Synthetic / unverified Inspect":
+        - cell "Coastal supplier supplier":
+          - strong: Coastal supplier
+          - generic: supplier
+        - cell "supplier"
+        - cell "Scenario supply network"
+        - cell "5.3°, -4°"
+        - cell "Synthetic / unverified"
+        - cell "Inspect":
+          - button "Inspect"
+      - row "Regional depot depot depot Scenario supply network 6.1°, -4.7° Synthetic / unverified Inspect":
+        - cell "Regional depot depot":
+          - strong: Regional depot
+          - generic: depot
+        - cell "depot"
+        - cell "Scenario supply network"
+        - cell "6.1°, -4.7°"
+        - cell "Synthetic / unverified"
+        - cell "Inspect":
+          - button "Inspect"
+      - row "Demo mine mine mine Scenario production dependency 7.2°, -5.6° Synthetic / unverified Inspect":
+        - cell "Demo mine mine":
+          - strong: Demo mine
+          - generic: mine
+        - cell "mine"
+        - cell "Scenario production dependency"
+        - cell "7.2°, -5.6°"
+        - cell "Synthetic / unverified"
+        - cell "Inspect":
+          - button "Inspect"
+  - heading "Critical dependency" [level=2]
+  - term: Site
+  - definition: Demonstration Gold Mine
+  - term: Critical resource
+  - definition: Diesel
+  - term: Production dependency
+  - definition: Fuel exhaustion halts production / scenario assumption
+  - term: Supplier relationship
+  - definition: Synthetic / no commercial relationship
+  - term: Supply route
+  - definition: Illustrative polyline / no road clearance
+  - term: Domain records
+  - definition: Persistent network records loaded
+  - heading "Selected asset" [level=2]
+  - term: Asset
+  - definition: Demo mine
+  - term: Type
+  - definition: mine
+  - term: Role
+  - definition: Scenario production dependency
+  - term: Latitude / longitude
+  - definition: 7.2, -5.6
+  - term: Record ID
+  - definition: a2457461-d027-5787-8b01-ae4315093c1b
+  - term: Source
+  - definition: AtlasIQ fictional demonstration seed
+  - term: Verification
+  - definition: No real facility or supplier commitment established
+  - heading "Operational dependency graph" [level=2]
+  - generic: Stored relationships / synthetic network
+  - generic: Select an entity to trace its dependencies
+  - text: Find entity
+  - searchbox "Find entity"
+  - text: Trace
+  - combobox "Trace":
+    - option "All related" [selected]
+    - option "Upstream"
+    - option "Downstream"
+  - button "Reset selection"
+  - region "Operational dependency graph":
+    - group "Stored operational dependency graph":
+      - generic "Supplier facility / source field asset_id"
+      - generic "Supplier facility / source field asset_id"
+      - generic "Supplies shipment / source field supplier_id"
+      - generic "Shipment uses route / source field route_id"
+      - generic "Unconfirmed scenario replenishment / source field resource_id"
+      - generic "Scenario association / impact unverified / source field route_id"
+      - generic "Scenario association / impact unverified / source field resource_id"
+      - generic "Assume fuel exhaustion halts production in this scenario only / source field from_id/to_id"
+      - button "Demonstration Gold Mine, sites, synthetic" [pressed]:
+        - generic: Demonstration Gold
+        - generic: Mine
+        - generic: sites / simulated
+      - button "Alternative depot, assets, synthetic":
+        - generic: Alternative depot
+        - generic: assets / simulated
+      - button "Coastal supplier, assets, synthetic":
+        - generic: Coastal supplier
+        - generic: assets / simulated
+      - button "Regional depot, assets, synthetic":
+        - generic: Regional depot
+        - generic: assets / simulated
+      - button "Fictional coastal fuel supplier, suppliers, synthetic":
+        - generic: Fictional coastal fuel
+        - generic: supplier
+        - generic: suppliers / simulated
+      - button "Fictional alternative supplier, suppliers, synthetic":
+        - generic: Fictional alternative
+        - generic: supplier
+        - generic: suppliers / simulated
+      - button "Illustrative alternative corridor, routes, synthetic":
+        - generic: Illustrative
+        - generic: alternative corridor
+        - generic: routes / simulated
+      - button "Illustrative coastal supply corridor, routes, synthetic":
+        - generic: Illustrative coastal
+        - generic: supply corridor
+        - generic: routes / simulated
+      - button "Fictional diesel delivery, shipments, synthetic":
+        - generic: Fictional diesel
+        - generic: delivery
+        - generic: shipments / simulated
+      - button "Diesel, resources, synthetic":
+        - generic: Diesel
+        - generic: resources / simulated
+      - button "Synthetic weather-related delivery delay, incidents, synthetic":
+        - generic: Synthetic
+        - generic: weather-related
+        - generic: incidents / simulated
+  - complementary "Selected dependency":
+    - heading "Demonstration Gold Mine" [level=3]
+    - term: Record ID
+    - definition: a2457461-d027-5787-8b01-ae4315093c1b
+    - term: Type
+    - definition: sites
+    - term: Source
+    - definition: AtlasIQ fictional demonstration seed
+    - term: Verification
+    - definition: Synthetic / unverified
+    - heading "Stored relationships" [level=3]
+    - 'button "Assume fuel exhaustion halts production in this scenario only: Diesel"'
+    - paragraph: Persisted foreign keys and declared dependencies only; no inferred live disruption.
+  - heading "Incoming shipment register" [level=2]
+  - article:
+    - strong: Fictional diesel delivery
+    - paragraph: 120000 L / ETA 48 h / unconfirmed scenario
+    - button "Trace shipment"
+  - status: Forecast ok · AI unavailable · Demo workspace
+  - generic: Controlled prototype
+  - generic: "Operational data: synthetic · Incident: unverified"
+  - generic: Human decision retained

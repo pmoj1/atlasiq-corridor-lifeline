@@ -1,0 +1,1220 @@
+{
+  "tracked_paths": 1227,
+  "omitted_worktree_paths": 761,
+  "source_files": [
+    {
+      "path": "artifacts/ui-audit/backend/reproduce_claim_validation.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.mining",
+        "corridor_lifeline.mining_ai",
+        "json",
+        "os",
+        "pathlib",
+        "socket",
+        "unittest.mock"
+      ]
+    },
+    {
+      "path": "artifacts/ui-audit/backend/run_audit_tests.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "datetime",
+        "ipaddress",
+        "json",
+        "os",
+        "pathlib",
+        "platform",
+        "socket",
+        "subprocess",
+        "sys",
+        "time",
+        "unittest"
+      ]
+    },
+    {
+      "path": "artifacts/ui-audit/frontend/build-inventory.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "json",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "artifacts/ui-audit/frontend/build-requirements.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "collections",
+        "hashlib",
+        "json",
+        "pathlib",
+        "re"
+      ]
+    },
+    {
+      "path": "artifacts/ui-audit/remediation/claims/evaluate_claim_guard.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.mining_ai",
+        "importlib.util",
+        "json",
+        "os",
+        "pathlib",
+        "socket",
+        "sys",
+        "unittest.mock"
+      ]
+    },
+    {
+      "path": "artifacts/ui-audit/remediation/claims/evaluate_claim_guard_v2.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.mining_ai",
+        "importlib.util",
+        "json",
+        "os",
+        "pathlib",
+        "socket",
+        "sys",
+        "unittest.mock"
+      ]
+    },
+    {
+      "path": "artifacts/ui-audit/remediation/tests/run_final_tests.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "datetime",
+        "ipaddress",
+        "json",
+        "os",
+        "pathlib",
+        "platform",
+        "socket",
+        "subprocess",
+        "sys",
+        "time",
+        "unittest"
+      ]
+    },
+    {
+      "path": "artifacts/ui-audit/scripts/serve_audit.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.dashboard",
+        "corridor_lifeline.mining_server",
+        "corridor_lifeline.roadwatch",
+        "corridor_lifeline.workspace",
+        "datetime",
+        "http.server",
+        "json",
+        "pathlib",
+        "secrets",
+        "threading"
+      ]
+    },
+    {
+      "path": "business-brand-kit/build-kit.py",
+      "present_in_working_tree": false,
+      "imports": [
+        "PIL",
+        "fontTools.pens.svgPathPen",
+        "fontTools.ttLib",
+        "fontTools.varLib.instancer",
+        "json",
+        "pathlib",
+        "shutil",
+        "sys",
+        "xml.etree.ElementTree"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/__init__.py",
+      "present_in_working_tree": true,
+      "imports": []
+    },
+    {
+      "path": "corridor_lifeline/__main__.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".adapters",
+        ".alerts",
+        ".engine",
+        ".history",
+        "argparse",
+        "datetime",
+        "json",
+        "math",
+        "os",
+        "pathlib",
+        "sys",
+        "time"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/adapters.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "datetime",
+        "email.utils",
+        "html",
+        "http.client",
+        "json",
+        "math",
+        "pathlib",
+        "re",
+        "urllib.parse",
+        "urllib.request",
+        "xml.etree.ElementTree"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/alerts.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".adapters",
+        "email.message",
+        "email.policy"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/api_v1.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".mining",
+        ".mining_ai",
+        ".mining_intelligence",
+        ".mining_legacy",
+        ".mining_sensitivity",
+        "asyncio",
+        "fastapi",
+        "fastapi.exceptions",
+        "fastapi.responses",
+        "json",
+        "pydantic",
+        "typing"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/context.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".hotspots",
+        ".locations",
+        ".mapped_route",
+        ".official_context",
+        ".rail_notices",
+        "concurrent.futures",
+        "datetime",
+        "json",
+        "math",
+        "os",
+        "urllib.request"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/dashboard.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".locations",
+        ".mapped_route",
+        ".roadwatch",
+        ".satellite",
+        ".weather",
+        ".workspace",
+        "argparse",
+        "datetime",
+        "html",
+        "http.server",
+        "json",
+        "pathlib",
+        "secrets",
+        "threading",
+        "time",
+        "urllib.parse"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/engine.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "re"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/history.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "hashlib",
+        "json",
+        "pathlib",
+        "sqlite3"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/hotspots.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".mapped_route",
+        "datetime",
+        "json",
+        "urllib.parse",
+        "urllib.request"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/locations.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "__future__",
+        "copy",
+        "json",
+        "math",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/mapped_route.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".locations",
+        "functools",
+        "json",
+        "math",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/mining.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "copy",
+        "datetime",
+        "decimal",
+        "fractions",
+        "math",
+        "urllib.parse"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/mining_admin.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".mining_domain",
+        ".mining_server",
+        "argparse",
+        "hashlib",
+        "json",
+        "pathlib",
+        "sqlite3"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/mining_ai.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".mining_claims",
+        "json",
+        "os",
+        "urllib.error",
+        "urllib.request"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/mining_claims.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "re",
+        "unicodedata"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/mining_credentials.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "stat",
+        "tempfile"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/mining_domain.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "datetime",
+        "json",
+        "uuid"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/mining_intelligence.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".mining_domain",
+        "copy",
+        "datetime",
+        "json"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/mining_jobs.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".",
+        ".mining_ai",
+        "concurrent.futures",
+        "contextlib",
+        "copy",
+        "datetime",
+        "inspect",
+        "json",
+        "secrets",
+        "threading"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/mining_legacy.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "json",
+        "urllib.error",
+        "urllib.request"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/mining_live_agents.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".mining_ai",
+        "contextlib",
+        "copy",
+        "datetime",
+        "hashlib",
+        "hmac",
+        "json",
+        "math",
+        "os",
+        "secrets",
+        "threading"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/mining_monitor.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".weather",
+        "copy",
+        "datetime",
+        "json",
+        "math",
+        "os",
+        "pathlib",
+        "threading",
+        "time",
+        "urllib.parse",
+        "urllib.request"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/mining_sensitivity.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".mining",
+        "copy",
+        "datetime",
+        "decimal",
+        "math"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/mining_server.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".",
+        ".api_v1",
+        ".context",
+        ".mining_ai",
+        ".mining_credentials",
+        ".mining_domain",
+        ".mining_jobs",
+        ".mining_live_agents",
+        ".mining_monitor",
+        "argparse",
+        "copy",
+        "datetime",
+        "hashlib",
+        "http.cookies",
+        "http.server",
+        "json",
+        "os",
+        "pathlib",
+        "secrets",
+        "sqlite3",
+        "threading",
+        "time",
+        "urllib.parse"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/monitoring.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".context",
+        ".satellite",
+        ".weather",
+        "copy",
+        "datetime",
+        "json",
+        "pathlib",
+        "threading",
+        "time",
+        "uuid"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/official_context.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".locations",
+        "concurrent.futures",
+        "datetime",
+        "email.utils",
+        "json",
+        "re",
+        "urllib.request",
+        "xml.etree.ElementTree"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/pilot.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".weather",
+        "copy",
+        "datetime",
+        "hashlib",
+        "json",
+        "math",
+        "os",
+        "pathlib",
+        "re",
+        "threading",
+        "urllib.error",
+        "urllib.request"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/rail_notices.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "datetime",
+        "email.utils",
+        "re",
+        "urllib.parse",
+        "urllib.request",
+        "xml.etree.ElementTree"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/road_cloud.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".satellite",
+        "concurrent.futures",
+        "datetime",
+        "math",
+        "pathlib",
+        "struct",
+        "subprocess",
+        "tempfile",
+        "urllib.request"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/road_monitor.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".road_watch",
+        ".satellite",
+        ".weather",
+        "collections",
+        "datetime",
+        "json",
+        "pathlib",
+        "threading"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/road_watch.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".locations",
+        ".mapped_route",
+        ".weather",
+        "datetime",
+        "json",
+        "math",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/roadwatch.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".road_cloud",
+        ".satellite",
+        ".weather",
+        "copy",
+        "datetime",
+        "json",
+        "logging",
+        "math",
+        "pathlib",
+        "threading",
+        "urllib.parse",
+        "urllib.request"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/satellite.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "datetime",
+        "json",
+        "urllib.request"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/weather.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "datetime",
+        "json",
+        "math",
+        "threading",
+        "time",
+        "urllib.parse",
+        "urllib.request"
+      ]
+    },
+    {
+      "path": "corridor_lifeline/workspace.py",
+      "present_in_working_tree": true,
+      "imports": [
+        ".__main__",
+        ".context",
+        ".history",
+        "copy",
+        "datetime",
+        "pathlib",
+        "threading"
+      ]
+    },
+    {
+      "path": "creative/corridor-explainer/package.py",
+      "present_in_working_tree": false,
+      "imports": [
+        "base64",
+        "json",
+        "pathlib",
+        "zipfile"
+      ]
+    },
+    {
+      "path": "creative/corridor-explainer/render.py",
+      "present_in_working_tree": false,
+      "imports": [
+        "PIL",
+        "html",
+        "imageio_ffmpeg",
+        "io",
+        "json",
+        "math",
+        "numpy",
+        "pathlib",
+        "subprocess",
+        "wave"
+      ]
+    },
+    {
+      "path": "creative/corridor-explainer/verify.py",
+      "present_in_working_tree": false,
+      "imports": [
+        "hashlib",
+        "imageio_ffmpeg",
+        "json",
+        "pathlib",
+        "re",
+        "subprocess",
+        "xml.etree.ElementTree"
+      ]
+    },
+    {
+      "path": "creative/corridor-film-30s/editor.py",
+      "present_in_working_tree": false,
+      "imports": [
+        "http.server",
+        "io",
+        "json",
+        "pathlib",
+        "render",
+        "subprocess",
+        "sys",
+        "threading",
+        "urllib.parse"
+      ]
+    },
+    {
+      "path": "creative/corridor-film-30s/package.py",
+      "present_in_working_tree": false,
+      "imports": [
+        "pathlib",
+        "zipfile"
+      ]
+    },
+    {
+      "path": "creative/corridor-film-30s/render.py",
+      "present_in_working_tree": false,
+      "imports": [
+        "PIL",
+        "cv2",
+        "functools",
+        "hashlib",
+        "imageio_ffmpeg",
+        "json",
+        "math",
+        "numpy",
+        "pathlib",
+        "scipy.signal",
+        "subprocess",
+        "sys",
+        "wave",
+        "xml.etree.ElementTree"
+      ]
+    },
+    {
+      "path": "creative/corridor-film-30s/verify.py",
+      "present_in_working_tree": false,
+      "imports": [
+        "hashlib",
+        "json",
+        "numpy",
+        "pathlib",
+        "render",
+        "subprocess",
+        "wave"
+      ]
+    },
+    {
+      "path": "creative/corridor-film-60s/editor.py",
+      "present_in_working_tree": false,
+      "imports": [
+        "http.server",
+        "io",
+        "json",
+        "pathlib",
+        "render",
+        "subprocess",
+        "sys",
+        "threading",
+        "urllib.parse"
+      ]
+    },
+    {
+      "path": "creative/corridor-film-60s/package.py",
+      "present_in_working_tree": false,
+      "imports": [
+        "pathlib",
+        "zipfile"
+      ]
+    },
+    {
+      "path": "creative/corridor-film-60s/render.py",
+      "present_in_working_tree": false,
+      "imports": [
+        "PIL",
+        "cv2",
+        "functools",
+        "hashlib",
+        "imageio_ffmpeg",
+        "json",
+        "math",
+        "numpy",
+        "pathlib",
+        "re",
+        "scipy.signal",
+        "subprocess",
+        "sys",
+        "textwrap",
+        "wave",
+        "xml.etree.ElementTree"
+      ]
+    },
+    {
+      "path": "creative/corridor-film-60s/verify.py",
+      "present_in_working_tree": false,
+      "imports": [
+        "hashlib",
+        "json",
+        "numpy",
+        "pathlib",
+        "render",
+        "subprocess",
+        "wave"
+      ]
+    },
+    {
+      "path": "research/rail-replay/render_report.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "csv",
+        "html",
+        "json",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "research/rail-replay/replay.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "argparse",
+        "collections",
+        "corridor_lifeline.locations",
+        "corridor_lifeline.mapped_route",
+        "csv",
+        "hashlib",
+        "json",
+        "pathlib",
+        "sys"
+      ]
+    },
+    {
+      "path": "research/rail-replay/route_build.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "collections",
+        "gzip",
+        "hashlib",
+        "heapq",
+        "json",
+        "math",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "scripts/export_openapi.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "argparse",
+        "corridor_lifeline.api_v1",
+        "corridor_lifeline.mining_server",
+        "json",
+        "pathlib",
+        "tempfile"
+      ]
+    },
+    {
+      "path": "tests/test_api_v1.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.api_v1",
+        "corridor_lifeline.mining",
+        "corridor_lifeline.mining_server",
+        "fastapi.testclient",
+        "importlib.util",
+        "json",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "path": "tests/test_context.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "copy",
+        "corridor_lifeline.context",
+        "datetime",
+        "unittest",
+        "unittest.mock"
+      ]
+    },
+    {
+      "path": "tests/test_corridor_workspace.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.__main__",
+        "corridor_lifeline.adapters",
+        "corridor_lifeline.dashboard",
+        "corridor_lifeline.history",
+        "corridor_lifeline.workspace",
+        "http.server",
+        "json",
+        "pathlib",
+        "tempfile",
+        "threading",
+        "time",
+        "unittest",
+        "unittest.mock",
+        "urllib.error",
+        "urllib.request"
+      ]
+    },
+    {
+      "path": "tests/test_dashboard.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.__main__",
+        "corridor_lifeline.adapters",
+        "corridor_lifeline.dashboard",
+        "datetime",
+        "io",
+        "json",
+        "pathlib",
+        "tempfile",
+        "types",
+        "unittest",
+        "unittest.mock"
+      ]
+    },
+    {
+      "path": "tests/test_hotspots.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.hotspots",
+        "datetime",
+        "unittest",
+        "unittest.mock"
+      ]
+    },
+    {
+      "path": "tests/test_lifeline.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "copy",
+        "corridor_lifeline.__main__",
+        "corridor_lifeline.adapters",
+        "corridor_lifeline.alerts",
+        "corridor_lifeline.engine",
+        "datetime",
+        "email",
+        "email.parser",
+        "json",
+        "pathlib",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "unittest",
+        "unittest.mock",
+        "urllib.error"
+      ]
+    },
+    {
+      "path": "tests/test_live_ai.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.mining_ai",
+        "json",
+        "os",
+        "unittest",
+        "unittest.mock"
+      ]
+    },
+    {
+      "path": "tests/test_locations.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "copy",
+        "corridor_lifeline.locations",
+        "math",
+        "unittest"
+      ]
+    },
+    {
+      "path": "tests/test_mapped_notice_screen.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.context",
+        "unittest"
+      ]
+    },
+    {
+      "path": "tests/test_mining.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.mining",
+        "datetime",
+        "json",
+        "math",
+        "unittest"
+      ]
+    },
+    {
+      "path": "tests/test_mining_boundary.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.mining",
+        "unittest"
+      ]
+    },
+    {
+      "path": "tests/test_mining_claims.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "copy",
+        "corridor_lifeline.mining_ai",
+        "corridor_lifeline.mining_claims",
+        "json",
+        "os",
+        "socket",
+        "unittest",
+        "unittest.mock"
+      ]
+    },
+    {
+      "path": "tests/test_mining_credentials.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.mining_credentials",
+        "json",
+        "os",
+        "pathlib",
+        "stat",
+        "tempfile",
+        "unittest",
+        "unittest.mock"
+      ]
+    },
+    {
+      "path": "tests/test_mining_domain.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.mining_domain",
+        "corridor_lifeline.mining_server",
+        "pathlib",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "path": "tests/test_mining_intelligence.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "copy",
+        "corridor_lifeline.mining_intelligence",
+        "corridor_lifeline.mining_live_agents",
+        "corridor_lifeline.mining_server",
+        "datetime",
+        "json",
+        "os",
+        "tempfile",
+        "unittest",
+        "unittest.mock"
+      ]
+    },
+    {
+      "path": "tests/test_mining_jobs.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.mining",
+        "corridor_lifeline.mining_jobs",
+        "corridor_lifeline.mining_server",
+        "json",
+        "pathlib",
+        "tempfile",
+        "threading",
+        "unittest"
+      ]
+    },
+    {
+      "path": "tests/test_mining_legacy.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.mining_legacy",
+        "io",
+        "unittest",
+        "unittest.mock",
+        "urllib.error",
+        "urllib.request"
+      ]
+    },
+    {
+      "path": "tests/test_mining_live_agents.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "copy",
+        "corridor_lifeline.mining_live_agents",
+        "corridor_lifeline.mining_server",
+        "datetime",
+        "json",
+        "pathlib",
+        "tempfile",
+        "threading",
+        "unittest",
+        "unittest.mock"
+      ]
+    },
+    {
+      "path": "tests/test_mining_monitor.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "copy",
+        "corridor_lifeline",
+        "datetime",
+        "io",
+        "json",
+        "pathlib",
+        "tempfile",
+        "threading",
+        "time",
+        "unittest",
+        "unittest.mock"
+      ]
+    },
+    {
+      "path": "tests/test_mining_planning.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "copy",
+        "corridor_lifeline.mining",
+        "unittest"
+      ]
+    },
+    {
+      "path": "tests/test_mining_sensitivity.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "copy",
+        "corridor_lifeline.api_v1",
+        "corridor_lifeline.mining",
+        "corridor_lifeline.mining_sensitivity",
+        "corridor_lifeline.mining_server",
+        "fastapi.testclient",
+        "json",
+        "math",
+        "tempfile",
+        "unittest",
+        "unittest.mock"
+      ]
+    },
+    {
+      "path": "tests/test_mining_service.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "copy",
+        "corridor_lifeline",
+        "corridor_lifeline.mining_ai",
+        "corridor_lifeline.mining_server",
+        "http.server",
+        "json",
+        "os",
+        "pathlib",
+        "tempfile",
+        "threading",
+        "time",
+        "unittest",
+        "unittest.mock",
+        "urllib.error",
+        "urllib.request"
+      ]
+    },
+    {
+      "path": "tests/test_rail_notices.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.rail_notices",
+        "datetime",
+        "unittest",
+        "unittest.mock"
+      ]
+    },
+    {
+      "path": "tests/test_road_watch.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.road_watch",
+        "datetime",
+        "unittest"
+      ]
+    },
+    {
+      "path": "tests/test_roadwatch.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.roadwatch",
+        "datetime",
+        "unittest"
+      ]
+    },
+    {
+      "path": "tests/test_satellite.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.satellite",
+        "datetime",
+        "unittest",
+        "unittest.mock"
+      ]
+    },
+    {
+      "path": "tests/test_weather.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline",
+        "datetime",
+        "json",
+        "pathlib",
+        "unittest",
+        "unittest.mock",
+        "urllib.parse"
+      ]
+    },
+    {
+      "path": "tests/test_weather_outlook.py",
+      "present_in_working_tree": true,
+      "imports": [
+        "corridor_lifeline.weather",
+        "datetime",
+        "unittest"
+      ]
+    },
+    {
+      "path": "website/tools/prepare_assets.py",
+      "present_in_working_tree": false,
+      "imports": [
+        "PIL",
+        "hashlib",
+        "json",
+        "pathlib",
+        "shutil"
+      ]
+    },
+    {
+      "path": "website/tools/verify_site.py",
+      "present_in_working_tree": false,
+      "imports": [
+        "collections",
+        "html.parser",
+        "json",
+        "pathlib",
+        "re",
+        "subprocess",
+        "urllib.parse"
+      ]
+    }
+  ],
+  "manifest_contents": {
+    ".github/workflows/atlas-demo.yml": "name: AtlasIQ controlled demo checks\non:\n  push:\n  pull_request:\npermissions:\n  contents: read\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    env:\n      OPENAI_API_KEY: ''\n      OPENAI_MODEL: ''\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - uses: actions/setup-node@v4\n        with:\n          node-version: '24'\n      - name: Install pinned platform environment\n        run: python -m pip install -r requirements-platform.lock\n      - name: Behavioral regression suite\n        run: python -m unittest discover -s tests -v\n      - name: Python compilation\n        run: python -m compileall -q corridor_lifeline\n      - name: Browser script syntax\n        run: |\n          node --check corridor_lifeline/dashboard_assets/mining.js\n          node --check corridor_lifeline/dashboard_assets/live-agents.js\n          node --check corridor_lifeline/dashboard_assets/workspace.js\n          node --check corridor_lifeline/dashboard_assets/planning.js\n          node --check corridor_lifeline/dashboard_assets/formatters.js\n          node --check corridor_lifeline/dashboard_assets/mining-map.mjs\n      - name: Financial display regressions\n        run: node --test tests/frontend-formatters.test.cjs\n      - name: Typed API contract drift\n        run: PYTHONPATH=. python scripts/export_openapi.py --check\n      - name: Offline corridor regression\n        run: python -m corridor_lifeline demo --out \"$RUNNER_TEMP/corridor-demo\"\n",
+    "brag-output/composition/package.json": "{\n  \"name\": \"composition\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"npx --yes hyperframes@0.9.21 preview\",\n    \"check\": \"npx --yes hyperframes@0.9.21 check\",\n    \"render\": \"npx --yes hyperframes@0.9.21 render\",\n    \"publish\": \"npx --yes hyperframes@0.9.21 publish\"\n  }\n}\n",
+    "creative/corridor-film-30s/requirements.txt": "Pillow\nnumpy\nscipy\nopencv-python-headless\nimageio-ffmpeg\nedge-tts\n",
+    "creative/corridor-film-60s/requirements.txt": "Pillow\nnumpy\nscipy\nopencv-python-headless\nimageio-ffmpeg\nedge-tts\n",
+    "deploy/mining-demo/.env.example": "# Copy values into the hosting secret manager. Do not commit real values.\nATLASIQ_ACCESS_TOKEN=\nATLASIQ_PUBLIC_ORIGIN=https://demo.example.com\nOPENAI_API_KEY=\nOPENAI_MODEL=\n",
+    "deploy/mining-demo/Dockerfile": "FROM python:3.12-slim\nENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 ATLASIQ_DATA_DIR=/data\nWORKDIR /app\nCOPY requirements-platform.lock /app/requirements-platform.lock\nRUN pip install --no-cache-dir -r /app/requirements-platform.lock\nRUN groupadd --gid 10001 atlasiq && useradd --uid 10001 --gid 10001 --no-create-home atlasiq && mkdir /data && chown atlasiq:atlasiq /data\nCOPY --chown=atlasiq:atlasiq corridor_lifeline/ /app/corridor_lifeline/\nCOPY --chown=atlasiq:atlasiq config/locations.json /app/config/locations.json\nUSER 10001:10001\nEXPOSE 8080\nHEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=3).read()\"\nCMD [\"python\", \"-m\", \"corridor_lifeline.mining_server\", \"--host\", \"0.0.0.0\", \"--port\", \"8080\"]\n",
+    "deploy/mining-demo/compose.yaml": "services:\n  mining-demo:\n    build:\n      context: ../..\n      dockerfile: deploy/mining-demo/Dockerfile\n    image: atlasiq-mining-demo:local\n    restart: unless-stopped\n    ports:\n      - \"127.0.0.1:8080:8080\"\n    environment:\n      ATLASIQ_ACCESS_TOKEN: \"${ATLASIQ_ACCESS_TOKEN:?Set a strong access token outside the repository}\"\n      ATLASIQ_DATA_DIR: /data\n      ATLASIQ_PUBLIC_ORIGIN: \"${ATLASIQ_PUBLIC_ORIGIN:?Set the confirmed HTTPS demo origin}\"\n      OPENAI_API_KEY: \"${OPENAI_API_KEY:-}\"\n      OPENAI_MODEL: \"${OPENAI_MODEL:-}\"\n    volumes:\n      - mining-data:/data\n    read_only: true\n    tmpfs:\n      - /tmp:size=16m,mode=1777\n    cap_drop:\n      - ALL\n    security_opt:\n      - no-new-privileges:true\n    pids_limit: 64\n    mem_limit: 256m\n    cpus: 1.0\n    logging:\n      driver: json-file\n      options:\n        max-size: \"5m\"\n        max-file: \"3\"\nvolumes:\n  mining-data:\n"
+  },
+  "git_head": "f77946ee2a7164925d269fc9d513ae97612d67b4",
+  "branch": "fix/ui-compliance-20261210",
+  "diff_initial": "?? artifacts/backend-audit/\n",
+  "no_secret_values": "Only tracked source manifests imported; actual key/environment contents not read."
+}

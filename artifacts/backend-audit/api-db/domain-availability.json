@@ -1,0 +1,307 @@
+{
+  "scope": "INITIAL audit, not remediation",
+  "domains": [
+    {
+      "domain": "Authentication",
+      "status": "PARTIAL",
+      "apis": [
+        "POST /api/login"
+      ],
+      "persistence": "Sessions memory-only; shared token in process",
+      "verified": "Real HTTP login/session/Host/Origin/CSRF/direct-ASGI denial verified in isolated service",
+      "missing": "No OIDC/OAuth identity, user membership, logout/refresh token or role authorization"
+    },
+    {
+      "domain": "Users",
+      "status": "MISSING",
+      "apis": [],
+      "persistence": null,
+      "verified": "Authenticated requests return404; fixed demonstration tenant is explicit",
+      "missing": "No creation/membership/scope API; two real organisations cannot be created/tested, so isolation is not verified"
+    },
+    {
+      "domain": "Organisations",
+      "status": "MISSING",
+      "apis": [],
+      "persistence": null,
+      "verified": "Authenticated requests return404; fixed demonstration tenant is explicit",
+      "missing": "No creation/membership/scope API; two real organisations cannot be created/tested, so isolation is not verified"
+    },
+    {
+      "domain": "Workspaces",
+      "status": "MISSING",
+      "apis": [],
+      "persistence": null,
+      "verified": "Authenticated requests return404; fixed demonstration tenant is explicit",
+      "missing": "No creation/membership/scope API; two real organisations cannot be created/tested, so isolation is not verified"
+    },
+    {
+      "domain": "Intelligence events",
+      "status": "PARTIAL",
+      "apis": [
+        "POST /api/mining/sources",
+        "legacy GET /api/context"
+      ],
+      "persistence": "Context cache memory-only; source snapshots retained within investigations/model runs",
+      "verified": "Source adapter executed with explicit injected fixture; live provider fetch not performed",
+      "missing": "No general canonical persisted event store or route/site relevance propagation"
+    },
+    {
+      "domain": "Data sources",
+      "status": "PARTIAL",
+      "apis": [
+        "GET /api/v1/sources/health",
+        "GET/POST /api/mining/monitor"
+      ],
+      "persistence": "Weather JSON cache; event context memory-only",
+      "verified": "No GET fetch; unconfigured/unknown/fixture state exposed",
+      "missing": "No complete persistent integration registry, per-provider entitlement/ingestion cursor history"
+    },
+    {
+      "domain": "Geographic assets",
+      "status": "PARTIAL",
+      "apis": [
+        "GET /api/v1/operations/network",
+        "legacy GET /api/locations",
+        "legacy GET /api/mapped-route"
+      ],
+      "persistence": "Fictional JSON domain records; reference GeoJSON files",
+      "verified": "Actual local geometry endpoint and persisted network read",
+      "missing": "No PostGIS geometry columns/index/authoritative hazard-route matching"
+    },
+    {
+      "domain": "Mining sites",
+      "status": "PARTIAL",
+      "apis": [
+        "GET /api/v1/operations/network",
+        "GET /api/v1/sites"
+      ],
+      "persistence": "SQLite domain_records JSON seeded fictional entities",
+      "verified": "Stored FK/declared-dependency graph survives restart and restore",
+      "missing": "No general entity CRUD/onboarding/observation API or customer-authorized integration; dedicated endpoints absent except sites read"
+    },
+    {
+      "domain": "Suppliers",
+      "status": "PARTIAL",
+      "apis": [
+        "GET /api/v1/operations/network"
+      ],
+      "persistence": "SQLite domain_records JSON seeded fictional entities",
+      "verified": "Stored FK/declared-dependency graph survives restart and restore",
+      "missing": "No general entity CRUD/onboarding/observation API or customer-authorized integration; dedicated endpoints absent except sites read"
+    },
+    {
+      "domain": "Shipments",
+      "status": "PARTIAL",
+      "apis": [
+        "GET /api/v1/operations/network"
+      ],
+      "persistence": "SQLite domain_records JSON seeded fictional entities",
+      "verified": "Stored FK/declared-dependency graph survives restart and restore",
+      "missing": "No general entity CRUD/onboarding/observation API or customer-authorized integration; dedicated endpoints absent except sites read"
+    },
+    {
+      "domain": "Transport corridors",
+      "status": "PARTIAL",
+      "apis": [
+        "GET /api/v1/operations/network"
+      ],
+      "persistence": "SQLite domain_records JSON seeded fictional entities",
+      "verified": "Stored FK/declared-dependency graph survives restart and restore",
+      "missing": "No general entity CRUD/onboarding/observation API or customer-authorized integration; dedicated endpoints absent except sites read"
+    },
+    {
+      "domain": "Operational dependencies",
+      "status": "PARTIAL",
+      "apis": [
+        "GET /api/v1/operations/network"
+      ],
+      "persistence": "SQLite domain_records JSON seeded fictional entities",
+      "verified": "Stored FK/declared-dependency graph survives restart and restore",
+      "missing": "No general entity CRUD/onboarding/observation API or customer-authorized integration; dedicated endpoints absent except sites read"
+    },
+    {
+      "domain": "Critical resources",
+      "status": "PARTIAL",
+      "apis": [
+        "GET /api/v1/operations/network"
+      ],
+      "persistence": "SQLite domain_records JSON seeded fictional entities",
+      "verified": "Stored FK/declared-dependency graph survives restart and restore",
+      "missing": "No general entity CRUD/onboarding/observation API or customer-authorized integration; dedicated endpoints absent except sites read"
+    },
+    {
+      "domain": "Inventory records",
+      "status": "PARTIAL",
+      "apis": [
+        "POST /api/v1/continuity/scenarios"
+      ],
+      "persistence": "Assumptions stored inside immutable assessment JSON",
+      "verified": "Input validation and deterministic saved scenario calculations work",
+      "missing": "No timestamped verified telemetry/observation model, stale inventory validation, unit conversion or source reconciliation"
+    },
+    {
+      "domain": "Consumption records",
+      "status": "PARTIAL",
+      "apis": [
+        "POST /api/v1/continuity/scenarios"
+      ],
+      "persistence": "Assumptions stored inside immutable assessment JSON",
+      "verified": "Input validation and deterministic saved scenario calculations work",
+      "missing": "No timestamped verified telemetry/observation model, stale inventory validation, unit conversion or source reconciliation"
+    },
+    {
+      "domain": "Forecasts",
+      "status": "PARTIAL",
+      "apis": [
+        "POST /api/v1/continuity/scenarios",
+        "POST /api/v1/continuity/sensitivity",
+        "legacy GET /api/weather"
+      ],
+      "persistence": "Saved deterministic outputs; weather JSON cache",
+      "verified": "Mandatory arithmetic, zero burn, sensitivity and negative inputs exercised via real HTTP",
+      "missing": "No calibrated closure probabilities, uncertainty bands, live customer resource forecasts or PostGIS exposure"
+    },
+    {
+      "domain": "Financial scenarios",
+      "status": "PARTIAL",
+      "apis": [
+        "POST /api/v1/continuity/scenarios",
+        "POST /api/v1/continuity/sensitivity"
+      ],
+      "persistence": "Cent-rounded financial snapshots in JSON",
+      "verified": "240000AUD/205000AUD mandatory example verified through API",
+      "missing": "No full contribution-margin/cost ledger/accounting model or economic completeness of reduced-burn option"
+    },
+    {
+      "domain": "AI agents",
+      "status": "PARTIAL",
+      "apis": [
+        "GET/POST /api/mining/live-agents",
+        "GET /api/v1/live-agents",
+        "GET /api/v1/live-agents/runs/{run_id}/provenance"
+      ],
+      "persistence": "SQLite attempts/settings/events",
+      "verified": "Status/provenance storage paths exercised using explicitly synthetic no-model run; unconfigured boundary tested",
+      "missing": "No fresh paid execution here; LangGraph and six specialist roles absent; no RAG/authorised-document retrieval"
+    },
+    {
+      "domain": "Investigations",
+      "status": "PARTIAL",
+      "apis": [
+        "POST /api/v1/investigations",
+        "GET /api/v1/jobs/{job_id}",
+        "GET/POST /api/mining/jobs",
+        "POST /api/mining/investigate"
+      ],
+      "persistence": "SQLite jobs/events/briefs; in-process executor",
+      "verified": "Real queued deterministic background job completes, persists and survives restart",
+      "missing": "No durable cross-process Celery broker/replay guarantees or tenant-scoped incident orchestration"
+    },
+    {
+      "domain": "Workflow definitions",
+      "status": "MISSING",
+      "apis": [],
+      "persistence": null,
+      "verified": "No workflow API/definition store found; requests404",
+      "missing": "Generic fixed investigation jobs are not configurable/versioned workflow graphs"
+    },
+    {
+      "domain": "Workflow executions",
+      "status": "MISSING",
+      "apis": [],
+      "persistence": null,
+      "verified": "No workflow API/definition store found; requests404",
+      "missing": "Generic fixed investigation jobs are not configurable/versioned workflow graphs"
+    },
+    {
+      "domain": "Incidents",
+      "status": "PARTIAL",
+      "apis": [
+        "GET /api/v1/incidents/{id}",
+        "GET /api/v1/incidents/{id}/audit",
+        "POST /api/v1/incidents/{id}/transitions"
+      ],
+      "persistence": "SQLite domain_records+domain_audit",
+      "verified": "Versioned transitions, persistence and atomic rollback on forced audit failure verified",
+      "missing": "No general incident creation/source deduplication, assignment/owner, evidence-linked affected asset lifecycle"
+    },
+    {
+      "domain": "Contingencies",
+      "status": "PARTIAL",
+      "apis": [
+        "POST /api/v1/continuity/scenarios",
+        "POST /api/mining/approval"
+      ],
+      "persistence": "Options within assessments; separate approvals",
+      "verified": "Fixed-horizon comparisons and cross-assessment option rejection verified",
+      "missing": "Supplier feasibility/prices/delivery commitments unverified; no operational external action"
+    },
+    {
+      "domain": "Notifications",
+      "status": "MISSING",
+      "apis": [],
+      "persistence": null,
+      "verified": "Authenticated request404; no send endpoint invoked",
+      "missing": "No subscriptions/delivery/retry/audit; external sending not authorized"
+    },
+    {
+      "domain": "Executive briefings",
+      "status": "PARTIAL",
+      "apis": [
+        "GET /api/v1/intelligence/briefing"
+      ],
+      "persistence": "Stored model/investigation results projected read-only",
+      "verified": "Real API returns fixture/historical record projections and current freshness separately",
+      "missing": "No complete incident-to-report causal chain, enterprise authorisation or server-side combined report archive"
+    },
+    {
+      "domain": "Reports",
+      "status": "PARTIAL",
+      "apis": [
+        "GET /api/mining/history"
+      ],
+      "persistence": "Investigation briefs persisted; text/JSON client export",
+      "verified": "Investigation snapshots restored and retrievable",
+      "missing": "No dedicated report lifecycle/storage, scheduling/export authorization APIs"
+    },
+    {
+      "domain": "Integrations",
+      "status": "PARTIAL",
+      "apis": [
+        "GET/POST /api/mining/ai/connection",
+        "GET /api/v1/ai/connection"
+      ],
+      "persistence": "Model environment/private local setup; not accessed here",
+      "verified": "Current unconfigured state and invalid credential validation observed; no key file read/write",
+      "missing": "No comprehensive provider registry or enterprise secret manager/OIDC connector settings"
+    },
+    {
+      "domain": "System health",
+      "status": "PARTIAL",
+      "apis": [
+        "GET /api/health",
+        "GET /api/v1/health/ready"
+      ],
+      "persistence": "Live status only",
+      "verified": "Healthy SQLite SELECT1 and actual startup verified",
+      "missing": "Readiness false positive reproduced with incompatible schema and failing writes; no dependent worker/broker/schema readiness"
+    },
+    {
+      "domain": "Audit records",
+      "status": "PARTIAL",
+      "apis": [
+        "GET /api/v1/incidents/{id}/audit",
+        "GET /api/mining/history"
+      ],
+      "persistence": "SQLite incident transitions/decisions/tool events",
+      "verified": "Actual transaction rollback+restart+restore verified",
+      "missing": "No full access/auth/config audit, immutable external ledger or idempotent decision retries"
+    }
+  ],
+  "organisation_isolation": {
+    "status": "MISSING",
+    "actual_test": "POST /api/v1/organisations returns404; cannot provision organisationA/B or membership",
+    "not_claimed": "No fake cross-tenant test or customer isolation pass"
+  }
+}

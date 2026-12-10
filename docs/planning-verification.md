@@ -1,0 +1,34 @@
+# Scheduled planning and sensitivity verification
+
+10 December 2026. This increment extends the connected GitHub-based application; it does not complete the enterprise platform. No packages were installed, no paid model request was made and no remote publication occurred.
+
+## Implemented
+
+Continuity now edits and explicitly saves a fixed comparison horizon, optional tank capacity, multiple planned arrivals with individual scenario-confirmation flags, and consumption changes at elapsed hours. An empty explicit arrivals list means no replenishment. Unconfirmed deliveries never add inventory. Capacity can be supplied in basic or scheduled mode. The projected chart and accessible event ledger use the backend inventory trace. Capacity overflow and ignored unconfirmed entries appear in details and briefings.
+
+Contingency controls explicitly choose whether to inherit the baseline plan or replace arrivals with one assumed confirmed delivery, or consumption with a constant rate. Rule version 1.2 records replacement effects in comparison output, assumptions and briefing. Explicit option arrays remain authoritative if supplied through the API. The unchanged baseline and all options share one horizon. A planning confirmation does not verify supplier availability.
+
+`POST /api/v1/continuity/sensitivity` reads an immutable saved assessment and runs the existing calculation engine for each arrival-offset/consumption-multiplier pair. The default matrix has 15 variations; the API permits at most 9 × 7, plus an explicit baseline. Every initial and scheduled rate is scaled; every planned arrival is shifted without changing quantity or confirmation. Negative shifted arrivals, overflow and underflow remain invalid with null metrics, never zero exposure. Ten requests per minute are allowed by the existing shared-process limiter. This is not an enterprise quota or an asynchronous durable workload.
+
+Results retain assessment ID, original scenario inputs, source provenance, fixed horizon, calculation version and exact cell inputs. The UI discards stale async results, blocks calculation while edits are unsaved and marks the old matrix as belonging to saved assumptions. Sensitivity never writes an assessment or decision, changes options, fetches sources or calls a model. JSON export includes a matching matrix only when assumptions are saved; the text briefing identifies its axes, valid/invalid counts and boundaries.
+
+Typed API contracts now bound and validate each delivery and consumption record. Validation errors omit input values and safely reject nonfinite JSON values rather than failing while serializing the error. Existing gateway authentication, Host, Origin and CSRF protections still apply.
+
+## Actual checks
+
+- Full repository suite: **162 tests passed in 3.697 seconds**, zero failures/errors. The successful run used an in-memory test log to avoid an additional disk write. An earlier attempt failed with 69 temporary-directory errors during a no-space episode; that run did not pass. These are separate outcomes, not cumulative counts.
+- Independent reviewer: 43 focused tests passed, plus combined scheduled-case, unchanged-input and option-inheritance probes. No new financial, provenance or security blocker found within the reviewed scope.
+- `make lint`: Python compilation and all five browser-script syntax checks passed. `make contracts` regenerated the actual OpenAPI; the subsequent `--check` matched. The initial export attempt was blocked by disk space before a successful retry.
+- Offline corridor CLI reproduced historical LOW 0 and CRITICAL 100 under `/tmp/atlasiq-planning-corridor-demo`; these illustrative fixtures do not validate forecasting accuracy.
+- Browser QA used an isolated empty database on port8781. No QA decisions or incident writes were copied into the main workspace. The QA service was stopped after verification.
+- Saved case: 96,000 L initial stock, 2,500 L/h initial rate, rate change to 3,000 L/h at hour12, 150,000 L capacity, 72-hour horizon. Assumed confirmed 60,000 L at hour24; unconfirmed 120,000 L at hour48. Actual output: physical depletion54h, interruption18h, exposureAUD450,000, one unconfirmed arrival ignored. Checking the second arrival and saving produced interruption0h, exposure0 and ending stock66,000 L. These are hypothetical inputs.
+- Actual default matrix returned 15 cells and per-cell drilldown. The recovered two-confirmed-arrival case's +12h/1.2× variation returned AUD366,666.67 and14.67h interruption. Changing the first arrival to hour4 made negative-shift cells invalid, with inspectable reasons.
+- Unsaved edits disabled the run button and marked retained results; saving cleared the matrix. Reload plus Agent activity → Load assessment restored the saved horizon, capacity, both arrivals and rate change.
+- Downloaded JSON was read back: exact assessment ID matched its15-cell matrix, two arrivals and one rate change. Downloaded text briefing included deterministic sensitivity and schedule-replacement disclosure. Files are the local synthetic QA downloads `atlasiq-assessment.json` and `atlasiq-executive-brief (3).txt`; they are not customer records.
+- Measured document width matched viewport at1280×800,1920×1080,2560×1440 and390×844. The1440×900 desktop workspace and matrix were visually inspected; screenshots are in [planning evidence](verification/planning-20261210/). No browser console errors were observed. Internal matrix scrolling remains intentional on narrow screens. No complete mobile/accessibility/performance certification is claimed.
+
+## Preserved runtime and remaining limits
+
+Before restarting the main service, SQLite backup `/Users/a111/.codex/backups/atlasiq/pre-planning-20261210.sqlite3` passed integrity checking. Main database integrity also passed. Main service restarted from the GitHub worktree on loopback8780 with the same off-cloud data directory and explicit weather monitoring. After restart, the main browser visibly showed the new planning controls and completed a15-cell sensitivity run for the default240,000AUDsaved assessment. Its real historical Sentinel/Auditor run remains available; automatic AI stays disabled after restart with the founder's one-attempt cap preserved. No credential was read or moved into this repository.
+
+Storage fluctuated around150–170MB free and briefly prevented temporary files and tests. Several GB must be freed before reliable builds, writes or larger infrastructure work. No personal files were removed. PostgreSQL/PostGIS, enterprise identity/isolation, durable external workers, full original-desk shell migration, calibrated uncertainty, licensed operational feeds, container/TLS/cloud acceptance and full frontend automation remain incomplete. No deployment, DNS change, purchase, notification, order or GitHub push occurred.

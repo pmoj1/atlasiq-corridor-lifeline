@@ -1,0 +1,810 @@
+- link "Skip to workspace":
+  - /url: "#main"
+- complementary:
+  - link "AtlasIQ command centre":
+    - /url: /mining
+    - img "AtlasIQ"
+  - generic: M
+  - text: Mining intelligence
+  - generic: Controlled workspace
+  - navigation "Platform views":
+    - generic: Command
+    - button "Command centre":
+      - text: Command centre
+    - button "Intelligence":
+      - text: Intelligence
+    - generic: Operations & predict
+    - button "Operations":
+      - text: Operations
+    - button "Continuity":
+      - text: Continuity
+    - generic: AI & automation
+    - button "Investigations":
+      - text: Investigations
+    - button "Agent activity":
+      - text: Agent activity
+    - generic: Response
+    - button "Resolve":
+      - text: Resolve
+    - button "Executive":
+      - text: Executive
+  - link "Local Australia desk":
+    - /url: http://127.0.0.1:8770
+    - text: Local Australia desk
+  - generic: JH
+  - text: Founder workspace
+  - generic: Local demonstration
+- banner:
+  - text: AtlasIQ / Global intelligence /
+  - strong: Global intelligence
+  - generic: Search assets, evidence and jobs
+  - searchbox "Search assets, evidence and jobs"
+  - time: 06:19 AWST / 22:19 UTC
+  - generic: Synthetic operations
+  - button "Reset demo"
+- text: Workspace scope
+- combobox "Workspace scope":
+  - option "Global operations"
+  - option "Fictional West African mine" [selected]
+- generic: Layout
+- combobox "Layout":
+  - option "Global intelligence"
+  - option "Mining operations" [selected]
+  - option "Weather analyst"
+  - option "Executive"
+- button "Reset layout"
+- generic "Panel widths"
+- generic: Fictional West African mine · Synthetic operating inputs
+- link "Local Australia desk ↗":
+  - /url: http://127.0.0.1:8770
+- main:
+  - paragraph: Operational intelligence workspace
+  - heading "Global intelligence" [level=1]
+  - paragraph: Source evidence, model forecasts and visible data quality.
+  - button "Configure OpenAI live agents": AI not configured
+  - button "Launch investigation":
+    - text: Launch investigation
+  - strong: Synthetic mining demonstration
+  - generic: Mine, inventory, suppliers and disruption are synthetic. External reports keep their original provenance.
+  - status: Failed to fetch
+  - generic: 10 Dec, 06:15 AWST
+  - region "Selected assessment":
+    - generic: Fuel runway
+    - strong: 0 h
+    - generic: Until minimum reserve
+    - generic: Expected delivery
+    - strong: 1 h
+    - generic: Scenario arrival time
+    - generic: Production interruption
+    - strong: 1 h
+    - generic: Deterministic scenario
+    - generic: Downtime exposure
+    - strong: $0
+    - generic: AUD · illustrative
+    - generic: Modelled net cost avoidance
+    - strong: "-$35,000"
+    - generic: Complete stated cost basis / feasibility unverified
+  - heading "Source intelligence" [level=2]
+  - paragraph: Direct-source context, timestamps and evidence gaps. Context alone does not verify the demonstration incident.
+  - button "Refresh USGS context"
+  - generic: USGS magnitude 2.5+ earthquakes from the past seven days. These reports do not establish a weather delay or road closure.
+  - heading "Evidence-linked analysis" [level=2]
+  - generic: Recorded result and current source condition are separate
+  - generic: "Current forecast: ok"
+  - generic: Feed retrieved 10 Dec 2026, 6:05 am AWST
+  - paragraph: Recorded analysis 10 Dec 2026, 1:37 am AWST · 4 provider responses
+  - paragraph: "As of December 9, 2026, 17:37 UTC, the ECMWF AIFS feed was partial: 186 of 192 hourly site records were labeled 'below threshold', six were 'unknown', and none were labeled above threshold. These are model forecasts at illustrative locations, not observations or an operational all-clear."
+  - button "Inspect recorded sources"
+  - generic "Sentinel weather analyst"
+  - generic "Auditor evidence reviewer"
+  - paragraph: AI interpretation of real forecasts at illustrative coordinates. Mine impacts and the separate fuel scenario remain unverified.
+  - paragraph: "Refresh failed: Failed to fetch. Displayed records retain their original timestamps."
+  - heading "Point weather analyst" [level=2]
+  - generic: Actual model forecasts at illustrative asset locations · Not mine telemetry
+  - generic: Available
+  - button "Enable monitoring"
+  - button "Refresh forecast status"
+  - generic: Monitoring paused · Last 10 Dec, 06:05 AWST · Next Not recorded
+  - complementary:
+    - button "Demo mine 7.2°, -5.6° / illustrative location 0":
+      - text: Demo mine
+      - generic: 7.2°, -5.6° / illustrative location
+      - generic: "0"
+    - button "Regional depot 6.1°, -4.7° / illustrative location 0":
+      - text: Regional depot
+      - generic: 6.1°, -4.7° / illustrative location
+      - generic: "0"
+    - button "Coastal supplier 5.3°, -4° / illustrative location 0":
+      - text: Coastal supplier
+      - generic: 5.3°, -4° / illustrative location
+      - generic: "0"
+    - button "Alternative depot 6°, -6.5° / illustrative location 0":
+      - text: Alternative depot
+      - generic: 6°, -6.5° / illustrative location
+      - generic: "0"
+    - paragraph: "Source: Available"
+    - paragraph: Forecast values at illustrative coordinates; no operational impact is verified.
+  - heading "Demo mine / Preceding-hour precipitation / mm" [level=3]
+  - text: Field
+  - combobox "Field":
+    - option "Precipitation / mm" [selected]
+    - option "Wind / km/h"
+    - option "Temperature / °C"
+    - option "Pressure / hPa"
+    - option "Relative humidity / %"
+  - text: Precipitation
+  - strong: 0 mm
+  - text: Wind
+  - strong: 1 km/h
+  - text: Temperature
+  - strong: 26.2 °C
+  - text: Pressure
+  - strong: 1,010.7 hPa
+  - img "Selected point forecast timeline":
+    - generic: "-0.12"
+    - generic: "-0.04"
+    - generic: "0.04"
+    - generic: "0.12"
+    - generic: +0h
+    - generic: +12h
+    - generic: +24h
+    - generic: +36h
+    - generic: +47h
+  - generic: Forecast hour
+  - slider "Forecast hour": "0"
+  - status: 10 Dec, 06:00 AWST
+  - heading "Time–location forecast matrix" [level=2]
+  - generic: Individual model points / no continuous spatial coverage
+  - table:
+    - rowgroup:
+      - row "Forecast point +0h +6h +12h +18h +24h +30h +36h +42h":
+        - columnheader "Forecast point"
+        - columnheader "+0h"
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader "+6h"
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader "+12h"
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader "+18h"
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader "+24h"
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader "+30h"
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader "+36h"
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader "+42h"
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader
+        - columnheader
+    - rowgroup:
+      - row:
+        - rowheader "Demo mine"
+        - 'cell "Demo mine, 10 Dec, 06:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 06:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 10 Dec, 07:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 07:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 10 Dec, 08:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 08:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 10 Dec, 09:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 09:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 10 Dec, 10:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 10:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 10 Dec, 11:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 11:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 10 Dec, 12:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 12:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 10 Dec, 13:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 13:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 10 Dec, 14:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 14:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 10 Dec, 15:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 15:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 10 Dec, 16:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 16:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 10 Dec, 17:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 17:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 10 Dec, 18:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 18:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 10 Dec, 19:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 19:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 10 Dec, 20:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 20:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 10 Dec, 21:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 21:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 10 Dec, 22:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 22:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 10 Dec, 23:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 10 Dec, 23:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 00:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 00:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 01:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 01:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 02:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 02:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 03:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 03:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 04:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 04:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 05:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 05:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 06:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 06:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 07:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 07:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 08:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 08:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 09:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 09:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 10:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 10:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 11:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 11:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 12:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 12:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 13:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 13:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 14:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 14:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 15:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 15:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 16:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 16:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 17:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 17:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 18:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 18:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 19:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 19:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 20:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 20:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 21:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 21:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 22:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 22:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 11 Dec, 23:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 11 Dec, 23:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 12 Dec, 00:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 12 Dec, 00:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 12 Dec, 01:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 12 Dec, 01:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 12 Dec, 02:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 12 Dec, 02:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 12 Dec, 03:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 12 Dec, 03:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 12 Dec, 04:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 12 Dec, 04:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Demo mine, 12 Dec, 05:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Demo mine, 12 Dec, 05:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+      - row:
+        - rowheader "Regional depot"
+        - 'cell "Regional depot, 10 Dec, 06:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 06:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 10 Dec, 07:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 07:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 10 Dec, 08:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 08:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 10 Dec, 09:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 09:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 10 Dec, 10:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 10:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 10 Dec, 11:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 11:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 10 Dec, 12:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 12:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 10 Dec, 13:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 13:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 10 Dec, 14:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 14:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 10 Dec, 15:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 15:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 10 Dec, 16:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 16:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 10 Dec, 17:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 17:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 10 Dec, 18:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 18:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 10 Dec, 19:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 19:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 10 Dec, 20:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 20:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 10 Dec, 21:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 21:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 10 Dec, 22:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 22:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 10 Dec, 23:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 10 Dec, 23:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 00:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 00:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 01:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 01:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 02:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 02:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 03:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 03:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 04:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 04:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 05:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 05:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 06:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 06:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 07:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 07:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 08:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 08:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 09:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 09:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 10:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 10:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 11:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 11:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 12:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 12:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 13:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 13:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 14:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 14:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 15:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 15:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 16:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 16:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 17:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 17:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 18:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 18:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 19:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 19:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 20:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 20:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 21:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 21:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 22:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 22:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 11 Dec, 23:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 11 Dec, 23:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 12 Dec, 00:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 12 Dec, 00:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 12 Dec, 01:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 12 Dec, 01:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 12 Dec, 02:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 12 Dec, 02:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 12 Dec, 03:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 12 Dec, 03:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 12 Dec, 04:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 12 Dec, 04:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Regional depot, 12 Dec, 05:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Regional depot, 12 Dec, 05:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+      - row:
+        - rowheader "Coastal supplier"
+        - 'cell "Coastal supplier, 10 Dec, 06:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 10 Dec, 06:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 10 Dec, 07:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 10 Dec, 07:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 10 Dec, 08:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 10 Dec, 08:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 10 Dec, 09:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 10 Dec, 09:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 10 Dec, 10:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 10 Dec, 10:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 10 Dec, 11:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 10 Dec, 11:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 10 Dec, 12:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 10 Dec, 12:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 10 Dec, 13:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 10 Dec, 13:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 10 Dec, 14:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 10 Dec, 14:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 10 Dec, 15:00 AWST, Preceding-hour precipitation / mm: 0.02"':
+          - 'button "Coastal supplier, 10 Dec, 15:00 AWST, Preceding-hour precipitation / mm: 0.02"': "0.02"
+        - 'cell "Coastal supplier, 10 Dec, 16:00 AWST, Preceding-hour precipitation / mm: 0.02"':
+          - 'button "Coastal supplier, 10 Dec, 16:00 AWST, Preceding-hour precipitation / mm: 0.02"': "0.02"
+        - 'cell "Coastal supplier, 10 Dec, 17:00 AWST, Preceding-hour precipitation / mm: 0.02"':
+          - 'button "Coastal supplier, 10 Dec, 17:00 AWST, Preceding-hour precipitation / mm: 0.02"': "0.02"
+        - 'cell "Coastal supplier, 10 Dec, 18:00 AWST, Preceding-hour precipitation / mm: 0.02"':
+          - 'button "Coastal supplier, 10 Dec, 18:00 AWST, Preceding-hour precipitation / mm: 0.02"': "0.02"
+        - 'cell "Coastal supplier, 10 Dec, 19:00 AWST, Preceding-hour precipitation / mm: 0.02"':
+          - 'button "Coastal supplier, 10 Dec, 19:00 AWST, Preceding-hour precipitation / mm: 0.02"': "0.02"
+        - 'cell "Coastal supplier, 10 Dec, 20:00 AWST, Preceding-hour precipitation / mm: 0.02"':
+          - 'button "Coastal supplier, 10 Dec, 20:00 AWST, Preceding-hour precipitation / mm: 0.02"': "0.02"
+        - 'cell "Coastal supplier, 10 Dec, 21:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 10 Dec, 21:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 10 Dec, 22:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 10 Dec, 22:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 10 Dec, 23:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 10 Dec, 23:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 11 Dec, 00:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 11 Dec, 00:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 11 Dec, 01:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 11 Dec, 01:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 11 Dec, 02:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 11 Dec, 02:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 11 Dec, 03:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 11 Dec, 03:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 11 Dec, 04:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 11 Dec, 04:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 11 Dec, 05:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 11 Dec, 05:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 11 Dec, 06:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 11 Dec, 06:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 11 Dec, 07:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 11 Dec, 07:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 11 Dec, 08:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 11 Dec, 08:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 11 Dec, 09:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 11 Dec, 09:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 11 Dec, 10:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 11 Dec, 10:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 11 Dec, 11:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 11 Dec, 11:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 11 Dec, 12:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 11 Dec, 12:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 11 Dec, 13:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 11 Dec, 13:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 11 Dec, 14:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 11 Dec, 14:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 11 Dec, 15:00 AWST, Preceding-hour precipitation / mm: 0.08"':
+          - 'button "Coastal supplier, 11 Dec, 15:00 AWST, Preceding-hour precipitation / mm: 0.08"': "0.08"
+        - 'cell "Coastal supplier, 11 Dec, 16:00 AWST, Preceding-hour precipitation / mm: 0.08"':
+          - 'button "Coastal supplier, 11 Dec, 16:00 AWST, Preceding-hour precipitation / mm: 0.08"': "0.08"
+        - 'cell "Coastal supplier, 11 Dec, 17:00 AWST, Preceding-hour precipitation / mm: 0.08"':
+          - 'button "Coastal supplier, 11 Dec, 17:00 AWST, Preceding-hour precipitation / mm: 0.08"': "0.08"
+        - 'cell "Coastal supplier, 11 Dec, 18:00 AWST, Preceding-hour precipitation / mm: 0.08"':
+          - 'button "Coastal supplier, 11 Dec, 18:00 AWST, Preceding-hour precipitation / mm: 0.08"': "0.08"
+        - 'cell "Coastal supplier, 11 Dec, 19:00 AWST, Preceding-hour precipitation / mm: 0.08"':
+          - 'button "Coastal supplier, 11 Dec, 19:00 AWST, Preceding-hour precipitation / mm: 0.08"': "0.08"
+        - 'cell "Coastal supplier, 11 Dec, 20:00 AWST, Preceding-hour precipitation / mm: 0.08"':
+          - 'button "Coastal supplier, 11 Dec, 20:00 AWST, Preceding-hour precipitation / mm: 0.08"': "0.08"
+        - 'cell "Coastal supplier, 11 Dec, 21:00 AWST, Preceding-hour precipitation / mm: 0.05"':
+          - 'button "Coastal supplier, 11 Dec, 21:00 AWST, Preceding-hour precipitation / mm: 0.05"': "0.05"
+        - 'cell "Coastal supplier, 11 Dec, 22:00 AWST, Preceding-hour precipitation / mm: 0.05"':
+          - 'button "Coastal supplier, 11 Dec, 22:00 AWST, Preceding-hour precipitation / mm: 0.05"': "0.05"
+        - 'cell "Coastal supplier, 11 Dec, 23:00 AWST, Preceding-hour precipitation / mm: 0.05"':
+          - 'button "Coastal supplier, 11 Dec, 23:00 AWST, Preceding-hour precipitation / mm: 0.05"': "0.05"
+        - 'cell "Coastal supplier, 12 Dec, 00:00 AWST, Preceding-hour precipitation / mm: 0.05"':
+          - 'button "Coastal supplier, 12 Dec, 00:00 AWST, Preceding-hour precipitation / mm: 0.05"': "0.05"
+        - 'cell "Coastal supplier, 12 Dec, 01:00 AWST, Preceding-hour precipitation / mm: 0.05"':
+          - 'button "Coastal supplier, 12 Dec, 01:00 AWST, Preceding-hour precipitation / mm: 0.05"': "0.05"
+        - 'cell "Coastal supplier, 12 Dec, 02:00 AWST, Preceding-hour precipitation / mm: 0.05"':
+          - 'button "Coastal supplier, 12 Dec, 02:00 AWST, Preceding-hour precipitation / mm: 0.05"': "0.05"
+        - 'cell "Coastal supplier, 12 Dec, 03:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 12 Dec, 03:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 12 Dec, 04:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 12 Dec, 04:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Coastal supplier, 12 Dec, 05:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Coastal supplier, 12 Dec, 05:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+      - row:
+        - rowheader "Alternative depot"
+        - 'cell "Alternative depot, 10 Dec, 06:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 06:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 10 Dec, 07:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 07:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 10 Dec, 08:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 08:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 10 Dec, 09:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 09:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 10 Dec, 10:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 10:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 10 Dec, 11:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 11:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 10 Dec, 12:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 12:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 10 Dec, 13:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 13:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 10 Dec, 14:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 14:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 10 Dec, 15:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 15:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 10 Dec, 16:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 16:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 10 Dec, 17:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 17:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 10 Dec, 18:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 18:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 10 Dec, 19:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 19:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 10 Dec, 20:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 20:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 10 Dec, 21:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 21:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 10 Dec, 22:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 22:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 10 Dec, 23:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 10 Dec, 23:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 00:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 00:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 01:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 01:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 02:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 02:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 03:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 03:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 04:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 04:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 05:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 05:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 06:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 06:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 07:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 07:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 08:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 08:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 09:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 09:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 10:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 10:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 11:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 11:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 12:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 12:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 13:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 13:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 14:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 14:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 15:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 15:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 16:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 16:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 17:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 17:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 18:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 18:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 19:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 19:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 20:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 20:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 21:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 21:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 22:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 22:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 11 Dec, 23:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 11 Dec, 23:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 12 Dec, 00:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 12 Dec, 00:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 12 Dec, 01:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 12 Dec, 01:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 12 Dec, 02:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 12 Dec, 02:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 12 Dec, 03:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 12 Dec, 03:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 12 Dec, 04:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 12 Dec, 04:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+        - 'cell "Alternative depot, 12 Dec, 05:00 AWST, Preceding-hour precipitation / mm: 0"':
+          - 'button "Alternative depot, 12 Dec, 05:00 AWST, Preceding-hour precipitation / mm: 0"': "0"
+  - text: Lower
+  - text: Higher · Shaded cells indicate unavailable data. Weather does not verify a closure.
+  - paragraph: ECMWF AIFS Single · Retrieved 10 Dec, 06:05 AWST · Model initialization not supplied by provider
+  - paragraph: Hourly API interpolation from native 6-hour AIFS output · Preceding hour total; not instantaneous rain rate · Evaluation prototype; commercial API licence not configured
+  - link "Source documentation & attribution":
+    - /url: https://open-meteo.com/en/docs/ecmwf-api
+  - heading "Evidence register" [level=2]
+  - generic: "21"
+  - article:
+    - heading "USGS earthquake catalogue · M2.5+ · past 7 days Not checked" [level=3]:
+      - text: USGS earthquake catalogue · M2.5+ · past 7 days
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson":
+      - /url: https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson
+    - paragraph: Earthquake catalogue context only. Does not establish a flood, road closure, or impact on the synthetic mine.
+    - generic: Observed 10 Dec, 06:16 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "37 km S of Kimbe, Papua New Guinea Not checked" [level=3]:
+      - text: 37 km S of Kimbe, Papua New Guinea
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uhct":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/us6000uhct
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 10 Dec, 05:41 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "32 km N of Benton, California Not checked" [level=3]:
+      - text: 32 km N of Benton, California
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/nn00928021":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/nn00928021
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 10 Dec, 05:24 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "Rat Islands, Aleutian Islands, Alaska Not checked" [level=3]:
+      - text: Rat Islands, Aleutian Islands, Alaska
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yjgvvw":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yjgvvw
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 10 Dec, 04:40 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "80 km SSW of Lakatoro, Vanuatu Not checked" [level=3]:
+      - text: 80 km SSW of Lakatoro, Vanuatu
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uhc0":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/us6000uhc0
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 10 Dec, 04:21 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "61 km S of Whites City, New Mexico Not checked" [level=3]:
+      - text: 61 km S of Whites City, New Mexico
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/tx2026yfgzgl":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/tx2026yfgzgl
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 10 Dec, 03:25 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "47 km N of Karluk, Alaska Not checked" [level=3]:
+      - text: 47 km N of Karluk, Alaska
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yjcygf":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yjcygf
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 10 Dec, 02:43 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "61 km SSW of Trenggalek, Indonesia Not checked" [level=3]:
+      - text: 61 km SSW of Trenggalek, Indonesia
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uhb3":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/us6000uhb3
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 10 Dec, 02:01 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "Rat Islands, Aleutian Islands, Alaska Not checked" [level=3]:
+      - text: Rat Islands, Aleutian Islands, Alaska
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uhb2":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/us6000uhb2
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 10 Dec, 01:56 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "79 km SE of Phek, India Not checked" [level=3]:
+      - text: 79 km SE of Phek, India
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uhau":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/us6000uhau
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 10 Dec, 01:32 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "southeast of the Loyalty Islands Not checked" [level=3]:
+      - text: southeast of the Loyalty Islands
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uhaa":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/us6000uhaa
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 10 Dec, 00:47 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "Rat Islands, Aleutian Islands, Alaska Not checked" [level=3]:
+      - text: Rat Islands, Aleutian Islands, Alaska
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yiyoof":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yiyoof
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 10 Dec, 00:32 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "22 km ENE of Calingasta, Argentina Not checked" [level=3]:
+      - text: 22 km ENE of Calingasta, Argentina
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uh99":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/us6000uh99
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 10 Dec, 00:07 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "4 km WSW of Colma, CA Not checked" [level=3]:
+      - text: 4 km WSW of Colma, CA
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/nc75475941":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/nc75475941
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 10 Dec, 00:06 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "62 km N of Charlotte Amalie, U.S. Virgin Islands Not checked" [level=3]:
+      - text: 62 km N of Charlotte Amalie, U.S. Virgin Islands
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/pr71541213":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/pr71541213
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 09 Dec, 23:39 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "western Indian-Antarctic Ridge Not checked" [level=3]:
+      - text: western Indian-Antarctic Ridge
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uh7x":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/us6000uh7x
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 09 Dec, 22:49 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "south of the Fiji Islands Not checked" [level=3]:
+      - text: south of the Fiji Islands
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uh9k":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/us6000uh9k
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 09 Dec, 22:26 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "133 km SW of Bandar Lampung, Indonesia Not checked" [level=3]:
+      - text: 133 km SW of Bandar Lampung, Indonesia
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uh7f":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/us6000uh7f
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 09 Dec, 20:03 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "22 km WNW of Four Mile Road, Alaska Not checked" [level=3]:
+      - text: 22 km WNW of Four Mile Road, Alaska
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yipfed":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yipfed
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 09 Dec, 19:51 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "9 km S of Santa Isabel, Puerto Rico Not checked" [level=3]:
+      - text: 9 km S of Santa Isabel, Puerto Rico
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/pr71541193":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/pr71541193
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 09 Dec, 19:41 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - article:
+    - heading "121 km ENE of Murghob, Tajikistan Not checked" [level=3]:
+      - text: 121 km ENE of Murghob, Tajikistan
+      - generic: Not checked
+    - link "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uh78":
+      - /url: https://earthquake.usgs.gov/earthquakes/eventpage/us6000uh78
+    - paragraph: USGS earthquake report; no mine impact or supply disruption verified.
+    - generic: Observed 09 Dec, 19:10 AWST
+    - generic: Retrieved 10 Dec, 06:17 AWST
+  - complementary:
+    - heading "Coverage & verification" [level=2]
+    - paragraph: Global earthquake context does not verify a weather delay, mine impact or road closure.
+    - heading "Incident confidence" [level=3]
+    - paragraph: The severe-weather delivery delay is a synthetic scenario. No model output or earthquake report verifies that event.
+    - heading "Source freshness" [level=3]
+    - paragraph: Observation time determines age. Fetch time does not renew an older observation.
+  - status: Connection unavailable / retaining last known records
+  - generic: Controlled prototype
+  - generic: USGS Available · 10 Dec, 06:17 AWST · Operating inputs synthetic
+  - generic: Human decision retained

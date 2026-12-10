@@ -1,0 +1,26 @@
+{
+  "incident_id": "a681aeeb-f62d-5a07-9db0-f4a1ea8cda20",
+  "items": [
+    {
+      "id": "4dfd0d37-0f24-4efb-a880-a598d01e6857",
+      "incident_id": "a681aeeb-f62d-5a07-9db0-f4a1ea8cda20",
+      "from_state": "open",
+      "state": "acknowledged",
+      "actor": "Backend compliance QA",
+      "reason": "backend-audit-40fb5d6d4ae209bb: explicit synthetic review only; no causal mine impact established.",
+      "at": "2026-12-09T23:33:00.773045+00:00",
+      "notice": "Self-reported demonstration review; no external action executed."
+    },
+    {
+      "id": "0da258a2-18df-4510-95ab-c4305004a0a8",
+      "incident_id": "a681aeeb-f62d-5a07-9db0-f4a1ea8cda20",
+      "from_state": "acknowledged",
+      "state": "investigating",
+      "actor": "Backend compliance QA",
+      "reason": "backend-audit-40fb5d6d4ae209bb: explicit synthetic review only; no causal mine impact established.",
+      "at": "2026-12-09T23:33:00.776394+00:00",
+      "notice": "Self-reported demonstration review; no external action executed."
+    }
+  ],
+  "scope": "fictional-demo"
+}

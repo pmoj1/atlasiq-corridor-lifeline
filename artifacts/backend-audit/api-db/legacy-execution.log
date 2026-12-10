@@ -1,0 +1,158 @@
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /api/road-watch HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /api/weather HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /api/satellite HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /api/mapped-route HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /api/context HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /api/locations HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /api/location-check?lat=-30.75&lon=121.47 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /api/status HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /api/history HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /api/draft HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /road-simulation HTTP/1.1" 400 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /rail-replay HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /rail-replay.csv HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /api/location-check?lat=NaN&lon=121 HTTP/1.1" 400 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "POST /api/collect HTTP/1.1" 403 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "POST /api/collect HTTP/1.1" 202 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "POST /api/context-refresh HTTP/1.1" 403 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "POST /api/context-refresh HTTP/1.1" 202 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "POST /api/road-watch HTTP/1.1" 403 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "POST /api/road-watch HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /api/status HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /api/history HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /api/context HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 07:16:44] "GET /api/weather HTTP/1.1" 200 -
+2024-03-27T08:00:00+00:00 | CRITICAL 100/100 | complete for configured inputs | /tmp/atlasiq-backend-audit-api-db/legacy-fixture
+2026-12-09T23:16:44.802857+00:00 | UNKNOWN    0/100 | incomplete | /private/tmp/atlasiq-backend-audit-api-db/legacy-fixture
+{
+  "requests": 25,
+  "history_rows": 2,
+  "statuses": [
+    [
+      "GET",
+      "/api/health",
+      200
+    ],
+    [
+      "GET",
+      "/api/road-watch",
+      200
+    ],
+    [
+      "GET",
+      "/api/weather",
+      200
+    ],
+    [
+      "GET",
+      "/api/satellite",
+      200
+    ],
+    [
+      "GET",
+      "/api/mapped-route",
+      200
+    ],
+    [
+      "GET",
+      "/api/context",
+      200
+    ],
+    [
+      "GET",
+      "/api/locations",
+      200
+    ],
+    [
+      "GET",
+      "/api/location-check?lat=-30.75&lon=121.47",
+      200
+    ],
+    [
+      "GET",
+      "/api/status",
+      200
+    ],
+    [
+      "GET",
+      "/api/history",
+      200
+    ],
+    [
+      "GET",
+      "/api/draft",
+      200
+    ],
+    [
+      "GET",
+      "/road-simulation",
+      400
+    ],
+    [
+      "GET",
+      "/rail-replay",
+      200
+    ],
+    [
+      "GET",
+      "/rail-replay.csv",
+      200
+    ],
+    [
+      "GET",
+      "/api/location-check?lat=NaN&lon=121",
+      400
+    ],
+    [
+      "POST",
+      "/api/collect",
+      403
+    ],
+    [
+      "POST",
+      "/api/collect",
+      202
+    ],
+    [
+      "POST",
+      "/api/context-refresh",
+      403
+    ],
+    [
+      "POST",
+      "/api/context-refresh",
+      202
+    ],
+    [
+      "POST",
+      "/api/road-watch",
+      403
+    ],
+    [
+      "POST",
+      "/api/road-watch",
+      200
+    ],
+    [
+      "GET",
+      "/api/status",
+      200
+    ],
+    [
+      "GET",
+      "/api/history",
+      200
+    ],
+    [
+      "GET",
+      "/api/context",
+      200
+    ],
+    [
+      "GET",
+      "/api/weather",
+      200
+    ]
+  ]
+}

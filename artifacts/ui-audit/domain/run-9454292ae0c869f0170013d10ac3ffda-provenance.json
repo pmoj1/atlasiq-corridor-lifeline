@@ -1,0 +1,2797 @@
+{
+  "run": {
+    "id": "9454292ae0c869f0170013d10ac3ffda",
+    "status": "completed",
+    "started_at": "2026-12-09T17:37:20.393949+00:00",
+    "finished_at": "2026-12-09T17:37:44.158398+00:00",
+    "error": null,
+    "narrative": "As of December 9, 2026, 17:37 UTC, the ECMWF AIFS feed was partial: 186 of 192 hourly site records were labeled 'below threshold', six were 'unknown', and none were labeled above threshold. These are model forecasts at illustrative locations, not observations or an operational all-clear.",
+    "artifact": {
+      "agent": "Auditor evidence reviewer",
+      "summary": "As of December 9, 2026, 17:37 UTC, the ECMWF AIFS feed was partial: 186 of 192 hourly site records were labeled 'below threshold', six were 'unknown', and none were labeled above threshold. These are model forecasts at illustrative locations, not observations or an operational all-clear.",
+      "findings": [
+        {
+          "source_id": "weather:Coastal supplier",
+          "finding": "Precipitation is missing and exposure is 'unknown' for all six hourly entries from 01:00 through 06:00 UTC on December 10. On December 11, each entry from 07:00 through 12:00 UTC shows 0.07 mm for the preceding hour and is labeled 'below threshold'."
+        },
+        {
+          "source_id": "weather:Demo mine",
+          "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast wind peaks at 6.6 km/h at 10:00 UTC on December 10."
+        },
+        {
+          "source_id": "weather:Regional depot",
+          "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast relative humidity reaches 100% at 03:00 and 04:00 UTC on December 11; this does not establish wet surfaces."
+        },
+        {
+          "source_id": "weather:Alternative depot",
+          "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast relative humidity reaches 99% at 04:00 and 05:00 UTC on December 11."
+        }
+      ],
+      "gaps": [
+        "Check the six missing Coastal supplier precipitation entries against a later forecast or an independent source. Missing values are not zero.",
+        "The model initialization time is unknown. The 17:26 UTC timestamp marks the request start, not the model run or an observation. Hourly values are interpolated from native six-hour model output.",
+        "Only one weather check is recorded, so changes between forecast updates cannot be assessed. The feed does not define its exposure threshold, so the labels cannot support an independent safety assessment.",
+        "No external event sources were checked. The snapshot does not verify flooding, road conditions, mine impacts, or safe operation."
+      ],
+      "requires_human_review": true
+    },
+    "agents": [
+      {
+        "agent": "Sentinel weather analyst",
+        "summary": "As of 2026-12-09 17:37 UTC, the ECMWF AIFS point forecast feed was partial. No available hourly record was flagged above the feed\u2019s exposure threshold, but exposure was unknown for six hours at Coastal supplier because precipitation data were missing. These are model forecasts at illustrative coordinates, not observations or an operational all-clear.",
+        "findings": [
+          {
+            "source_id": "weather:Coastal supplier",
+            "finding": "On Dec 10, all six hourly entries from 01:00 through 06:00 UTC lack precipitation values and are marked 'unknown' for exposure. On Dec 11, the six entries from 07:00 through 12:00 UTC each show 0.07 mm of precipitation in the preceding hour and are marked 'below threshold'."
+          },
+          {
+            "source_id": "weather:Demo mine",
+            "finding": "All 48 hourly entries show 0.0 mm precipitation and are marked 'below threshold'. Forecast wind peaks at 6.6 km/h at 10:00 UTC on Dec 10."
+          },
+          {
+            "source_id": "weather:Regional depot",
+            "finding": "All 48 hourly entries show 0.0 mm precipitation and are marked 'below threshold'. Relative humidity reaches 100% at 03:00 and 04:00 UTC on Dec 11; this does not establish rain or wet surfaces."
+          },
+          {
+            "source_id": "weather:Alternative depot",
+            "finding": "All 48 hourly entries show 0.0 mm precipitation and are marked 'below threshold'. Relative humidity reaches 99% at 04:00 and 05:00 UTC on Dec 11."
+          }
+        ],
+        "gaps": [
+          "Verify the six missing Coastal supplier precipitation entries against a subsequent forecast or independent source. Missing values are not zero.",
+          "The model initialization time is unavailable. The 17:26 UTC fetch timestamp marks request start, not model initialization or observation time. Hourly entries are interpolated from native six-hour model output.",
+          "No external event sources were checked. The snapshot does not verify flooding, road conditions, mine impacts, or safe operation.",
+          "Only one weather check is recorded, so changes between forecast updates cannot be assessed. The snapshot does not specify the exposure threshold, so its labels are not an independent safety assessment."
+        ],
+        "requires_human_review": true
+      },
+      {
+        "agent": "Auditor evidence reviewer",
+        "summary": "As of December 9, 2026, 17:37 UTC, the ECMWF AIFS feed was partial: 186 of 192 hourly site records were labeled 'below threshold', six were 'unknown', and none were labeled above threshold. These are model forecasts at illustrative locations, not observations or an operational all-clear.",
+        "findings": [
+          {
+            "source_id": "weather:Coastal supplier",
+            "finding": "Precipitation is missing and exposure is 'unknown' for all six hourly entries from 01:00 through 06:00 UTC on December 10. On December 11, each entry from 07:00 through 12:00 UTC shows 0.07 mm for the preceding hour and is labeled 'below threshold'."
+          },
+          {
+            "source_id": "weather:Demo mine",
+            "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast wind peaks at 6.6 km/h at 10:00 UTC on December 10."
+          },
+          {
+            "source_id": "weather:Regional depot",
+            "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast relative humidity reaches 100% at 03:00 and 04:00 UTC on December 11; this does not establish wet surfaces."
+          },
+          {
+            "source_id": "weather:Alternative depot",
+            "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast relative humidity reaches 99% at 04:00 and 05:00 UTC on December 11."
+          }
+        ],
+        "gaps": [
+          "Check the six missing Coastal supplier precipitation entries against a later forecast or an independent source. Missing values are not zero.",
+          "The model initialization time is unknown. The 17:26 UTC timestamp marks the request start, not the model run or an observation. Hourly values are interpolated from native six-hour model output.",
+          "Only one weather check is recorded, so changes between forecast updates cannot be assessed. The feed does not define its exposure threshold, so the labels cannot support an independent safety assessment.",
+          "No external event sources were checked. The snapshot does not verify flooding, road conditions, mine impacts, or safe operation."
+        ],
+        "requires_human_review": true
+      }
+    ],
+    "model_calls": [
+      {
+        "agent": "Sentinel weather analyst",
+        "response_id": "resp_09d5819718763f64016b1991d30da087d0857002bdd2cff191",
+        "model": "gpt-6.2-sol",
+        "usage": {
+          "input_tokens": 195,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 15,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 210
+        }
+      },
+      {
+        "agent": "Sentinel weather analyst",
+        "response_id": "resp_09d5819718763f64016b1991d4b9c487d08ac4aa93b3a728b3",
+        "model": "gpt-6.2-sol",
+        "usage": {
+          "input_tokens": 20354,
+          "input_tokens_details": {
+            "cache_write_tokens": 20157,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 20157
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 524,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 20878
+        }
+      },
+      {
+        "agent": "Auditor evidence reviewer",
+        "response_id": "resp_02190da48d32fe0d016b1991de2af887d0a3e84a1ceb42dcc5",
+        "model": "gpt-6.2-sol",
+        "usage": {
+          "input_tokens": 200,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 20,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 220
+        }
+      },
+      {
+        "agent": "Auditor evidence reviewer",
+        "response_id": "resp_02190da48d32fe0d016b1991dfd46887d0b6c23f3530cf0d8a",
+        "model": "gpt-6.2-sol",
+        "usage": {
+          "input_tokens": 20860,
+          "input_tokens_details": {
+            "cache_write_tokens": 20663,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 20663
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 524,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 21384
+        }
+      }
+    ],
+    "source_snapshot_at": "2026-12-09T17:37:20.387968+00:00",
+    "provenance_url": "/api/v1/live-agents/runs/9454292ae0c869f0170013d10ac3ffda/provenance"
+  },
+  "recorded_snapshot": {
+    "mode": "live_feed_analysis",
+    "as_of": "2026-12-09T17:37:20.387968+00:00",
+    "weather_context": {
+      "enabled": true,
+      "interval_seconds": 900,
+      "last_check_at": "2026-12-09T17:26:42.893045+00:00",
+      "next_check_at": "2026-12-09T17:41:44.357253+00:00",
+      "status": "partial",
+      "weather": {
+        "status": "partial",
+        "fetched_at": "2026-12-09T17:26:42.893049+00:00",
+        "model": "ECMWF AIFS Single",
+        "source_url": "https://open-meteo.com/en/docs/ecmwf-api",
+        "model_run_at": null,
+        "sites": [
+          {
+            "name": "Demo mine",
+            "lat": 7.2,
+            "lon": -5.6,
+            "hours": [
+              {
+                "time": "2026-12-09T17:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.5,
+                "temp_c": 30.3,
+                "exposure": "below threshold",
+                "rh_pct": 43,
+                "dewpoint_c": 16.3,
+                "pressure_hpa": 1009.0,
+                "wind_direction_deg": 98,
+                "cloud_pct": 28
+              },
+              {
+                "time": "2026-12-09T18:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 1.6,
+                "temp_c": 29.7,
+                "exposure": "below threshold",
+                "rh_pct": 47,
+                "dewpoint_c": 17.2,
+                "pressure_hpa": 1008.8,
+                "wind_direction_deg": 117,
+                "cloud_pct": 27
+              },
+              {
+                "time": "2026-12-09T19:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 1.1,
+                "temp_c": 29.0,
+                "exposure": "below threshold",
+                "rh_pct": 50,
+                "dewpoint_c": 17.5,
+                "pressure_hpa": 1008.9,
+                "wind_direction_deg": 108,
+                "cloud_pct": 27
+              },
+              {
+                "time": "2026-12-09T20:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 1.1,
+                "temp_c": 28.0,
+                "exposure": "below threshold",
+                "rh_pct": 54,
+                "dewpoint_c": 17.8,
+                "pressure_hpa": 1009.4,
+                "wind_direction_deg": 90,
+                "cloud_pct": 29
+              },
+              {
+                "time": "2026-12-09T21:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 1.8,
+                "temp_c": 26.8,
+                "exposure": "below threshold",
+                "rh_pct": 58,
+                "dewpoint_c": 17.8,
+                "pressure_hpa": 1010.0,
+                "wind_direction_deg": 53,
+                "cloud_pct": 31
+              },
+              {
+                "time": "2026-12-09T22:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.8,
+                "temp_c": 25.6,
+                "exposure": "below threshold",
+                "rh_pct": 62,
+                "dewpoint_c": 17.8,
+                "pressure_hpa": 1010.6,
+                "wind_direction_deg": 50,
+                "cloud_pct": 34
+              },
+              {
+                "time": "2026-12-09T23:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.8,
+                "temp_c": 24.5,
+                "exposure": "below threshold",
+                "rh_pct": 66,
+                "dewpoint_c": 17.7,
+                "pressure_hpa": 1011.2,
+                "wind_direction_deg": 41,
+                "cloud_pct": 37
+              },
+              {
+                "time": "2026-12-10T00:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.4,
+                "temp_c": 23.6,
+                "exposure": "below threshold",
+                "rh_pct": 68,
+                "dewpoint_c": 17.3,
+                "pressure_hpa": 1011.5,
+                "wind_direction_deg": 35,
+                "cloud_pct": 40
+              },
+              {
+                "time": "2026-12-10T01:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.7,
+                "temp_c": 22.8,
+                "exposure": "below threshold",
+                "rh_pct": 69,
+                "dewpoint_c": 16.9,
+                "pressure_hpa": 1011.6,
+                "wind_direction_deg": 32,
+                "cloud_pct": 44
+              },
+              {
+                "time": "2026-12-10T02:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.2,
+                "temp_c": 22.1,
+                "exposure": "below threshold",
+                "rh_pct": 70,
+                "dewpoint_c": 16.4,
+                "pressure_hpa": 1011.5,
+                "wind_direction_deg": 25,
+                "cloud_pct": 48
+              },
+              {
+                "time": "2026-12-10T03:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.5,
+                "temp_c": 21.4,
+                "exposure": "below threshold",
+                "rh_pct": 71,
+                "dewpoint_c": 16.0,
+                "pressure_hpa": 1011.3,
+                "wind_direction_deg": 23,
+                "cloud_pct": 53
+              },
+              {
+                "time": "2026-12-10T04:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.7,
+                "temp_c": 21.0,
+                "exposure": "below threshold",
+                "rh_pct": 70,
+                "dewpoint_c": 15.3,
+                "pressure_hpa": 1011.1,
+                "wind_direction_deg": 18,
+                "cloud_pct": 58
+              },
+              {
+                "time": "2026-12-10T05:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.0,
+                "temp_c": 20.8,
+                "exposure": "below threshold",
+                "rh_pct": 69,
+                "dewpoint_c": 15.0,
+                "pressure_hpa": 1010.9,
+                "wind_direction_deg": 17,
+                "cloud_pct": 62
+              },
+              {
+                "time": "2026-12-10T06:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.0,
+                "temp_c": 21.1,
+                "exposure": "below threshold",
+                "rh_pct": 67,
+                "dewpoint_c": 14.8,
+                "pressure_hpa": 1010.8,
+                "wind_direction_deg": 17,
+                "cloud_pct": 64
+              },
+              {
+                "time": "2026-12-10T07:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.2,
+                "temp_c": 22.1,
+                "exposure": "below threshold",
+                "rh_pct": 63,
+                "dewpoint_c": 14.7,
+                "pressure_hpa": 1010.8,
+                "wind_direction_deg": 21,
+                "cloud_pct": 65
+              },
+              {
+                "time": "2026-12-10T08:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.1,
+                "temp_c": 23.7,
+                "exposure": "below threshold",
+                "rh_pct": 57,
+                "dewpoint_c": 14.7,
+                "pressure_hpa": 1011.0,
+                "wind_direction_deg": 28,
+                "cloud_pct": 65
+              },
+              {
+                "time": "2026-12-10T09:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.4,
+                "temp_c": 25.5,
+                "exposure": "below threshold",
+                "rh_pct": 50,
+                "dewpoint_c": 14.4,
+                "pressure_hpa": 1011.1,
+                "wind_direction_deg": 38,
+                "cloud_pct": 64
+              },
+              {
+                "time": "2026-12-10T10:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.6,
+                "temp_c": 27.5,
+                "exposure": "below threshold",
+                "rh_pct": 44,
+                "dewpoint_c": 14.2,
+                "pressure_hpa": 1011.3,
+                "wind_direction_deg": 45,
+                "cloud_pct": 62
+              },
+              {
+                "time": "2026-12-10T11:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.4,
+                "temp_c": 29.1,
+                "exposure": "below threshold",
+                "rh_pct": 39,
+                "dewpoint_c": 13.8,
+                "pressure_hpa": 1011.3,
+                "wind_direction_deg": 52,
+                "cloud_pct": 60
+              },
+              {
+                "time": "2026-12-10T12:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.0,
+                "temp_c": 30.2,
+                "exposure": "below threshold",
+                "rh_pct": 36,
+                "dewpoint_c": 13.5,
+                "pressure_hpa": 1011.3,
+                "wind_direction_deg": 57,
+                "cloud_pct": 57
+              },
+              {
+                "time": "2026-12-10T13:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.5,
+                "temp_c": 30.7,
+                "exposure": "below threshold",
+                "rh_pct": 36,
+                "dewpoint_c": 13.9,
+                "pressure_hpa": 1011.1,
+                "wind_direction_deg": 61,
+                "cloud_pct": 53
+              },
+              {
+                "time": "2026-12-10T14:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.7,
+                "temp_c": 30.8,
+                "exposure": "below threshold",
+                "rh_pct": 38,
+                "dewpoint_c": 14.9,
+                "pressure_hpa": 1010.7,
+                "wind_direction_deg": 67,
+                "cloud_pct": 48
+              },
+              {
+                "time": "2026-12-10T15:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 0.8,
+                "temp_c": 30.7,
+                "exposure": "below threshold",
+                "rh_pct": 41,
+                "dewpoint_c": 16.0,
+                "pressure_hpa": 1010.2,
+                "wind_direction_deg": 117,
+                "cloud_pct": 42
+              },
+              {
+                "time": "2026-12-10T16:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.3,
+                "temp_c": 30.4,
+                "exposure": "below threshold",
+                "rh_pct": 45,
+                "dewpoint_c": 17.2,
+                "pressure_hpa": 1009.8,
+                "wind_direction_deg": 219,
+                "cloud_pct": 37
+              },
+              {
+                "time": "2026-12-10T17:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.8,
+                "temp_c": 29.9,
+                "exposure": "below threshold",
+                "rh_pct": 49,
+                "dewpoint_c": 18.1,
+                "pressure_hpa": 1009.5,
+                "wind_direction_deg": 229,
+                "cloud_pct": 32
+              },
+              {
+                "time": "2026-12-10T18:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.9,
+                "temp_c": 29.4,
+                "exposure": "below threshold",
+                "rh_pct": 52,
+                "dewpoint_c": 18.5,
+                "pressure_hpa": 1009.5,
+                "wind_direction_deg": 234,
+                "cloud_pct": 29
+              },
+              {
+                "time": "2026-12-10T19:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.8,
+                "temp_c": 28.6,
+                "exposure": "below threshold",
+                "rh_pct": 55,
+                "dewpoint_c": 18.7,
+                "pressure_hpa": 1009.8,
+                "wind_direction_deg": 243,
+                "cloud_pct": 28
+              },
+              {
+                "time": "2026-12-10T20:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.0,
+                "temp_c": 27.6,
+                "exposure": "below threshold",
+                "rh_pct": 59,
+                "dewpoint_c": 18.9,
+                "pressure_hpa": 1010.3,
+                "wind_direction_deg": 260,
+                "cloud_pct": 28
+              },
+              {
+                "time": "2026-12-10T21:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.8,
+                "temp_c": 26.4,
+                "exposure": "below threshold",
+                "rh_pct": 62,
+                "dewpoint_c": 18.5,
+                "pressure_hpa": 1011.0,
+                "wind_direction_deg": 287,
+                "cloud_pct": 28
+              },
+              {
+                "time": "2026-12-10T22:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.3,
+                "temp_c": 25.2,
+                "exposure": "below threshold",
+                "rh_pct": 66,
+                "dewpoint_c": 18.4,
+                "pressure_hpa": 1011.7,
+                "wind_direction_deg": 318,
+                "cloud_pct": 29
+              },
+              {
+                "time": "2026-12-10T23:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.2,
+                "temp_c": 24.1,
+                "exposure": "below threshold",
+                "rh_pct": 69,
+                "dewpoint_c": 18.1,
+                "pressure_hpa": 1012.4,
+                "wind_direction_deg": 335,
+                "cloud_pct": 31
+              },
+              {
+                "time": "2026-12-11T00:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.0,
+                "temp_c": 23.2,
+                "exposure": "below threshold",
+                "rh_pct": 71,
+                "dewpoint_c": 17.7,
+                "pressure_hpa": 1012.8,
+                "wind_direction_deg": 343,
+                "cloud_pct": 32
+              },
+              {
+                "time": "2026-12-11T01:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.3,
+                "temp_c": 22.5,
+                "exposure": "below threshold",
+                "rh_pct": 73,
+                "dewpoint_c": 17.5,
+                "pressure_hpa": 1013.1,
+                "wind_direction_deg": 347,
+                "cloud_pct": 33
+              },
+              {
+                "time": "2026-12-11T02:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.9,
+                "temp_c": 21.9,
+                "exposure": "below threshold",
+                "rh_pct": 75,
+                "dewpoint_c": 17.3,
+                "pressure_hpa": 1013.2,
+                "wind_direction_deg": 346,
+                "cloud_pct": 35
+              },
+              {
+                "time": "2026-12-11T03:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.6,
+                "temp_c": 21.3,
+                "exposure": "below threshold",
+                "rh_pct": 76,
+                "dewpoint_c": 16.9,
+                "pressure_hpa": 1013.3,
+                "wind_direction_deg": 345,
+                "cloud_pct": 37
+              },
+              {
+                "time": "2026-12-11T04:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.9,
+                "temp_c": 21.0,
+                "exposure": "below threshold",
+                "rh_pct": 77,
+                "dewpoint_c": 16.8,
+                "pressure_hpa": 1013.3,
+                "wind_direction_deg": 343,
+                "cloud_pct": 39
+              },
+              {
+                "time": "2026-12-11T05:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.5,
+                "temp_c": 20.9,
+                "exposure": "below threshold",
+                "rh_pct": 76,
+                "dewpoint_c": 16.6,
+                "pressure_hpa": 1013.3,
+                "wind_direction_deg": 346,
+                "cloud_pct": 40
+              },
+              {
+                "time": "2026-12-11T06:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.0,
+                "temp_c": 21.3,
+                "exposure": "below threshold",
+                "rh_pct": 74,
+                "dewpoint_c": 16.5,
+                "pressure_hpa": 1013.3,
+                "wind_direction_deg": 350,
+                "cloud_pct": 40
+              },
+              {
+                "time": "2026-12-11T07:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.0,
+                "temp_c": 22.2,
+                "exposure": "below threshold",
+                "rh_pct": 70,
+                "dewpoint_c": 16.5,
+                "pressure_hpa": 1013.3,
+                "wind_direction_deg": 360,
+                "cloud_pct": 39
+              },
+              {
+                "time": "2026-12-11T08:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.5,
+                "temp_c": 23.8,
+                "exposure": "below threshold",
+                "rh_pct": 63,
+                "dewpoint_c": 16.3,
+                "pressure_hpa": 1013.3,
+                "wind_direction_deg": 14,
+                "cloud_pct": 38
+              },
+              {
+                "time": "2026-12-11T09:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.0,
+                "temp_c": 25.6,
+                "exposure": "below threshold",
+                "rh_pct": 55,
+                "dewpoint_c": 15.9,
+                "pressure_hpa": 1013.3,
+                "wind_direction_deg": 30,
+                "cloud_pct": 36
+              },
+              {
+                "time": "2026-12-11T10:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.9,
+                "temp_c": 27.5,
+                "exposure": "below threshold",
+                "rh_pct": 47,
+                "dewpoint_c": 15.2,
+                "pressure_hpa": 1013.3,
+                "wind_direction_deg": 38,
+                "cloud_pct": 34
+              },
+              {
+                "time": "2026-12-11T11:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.4,
+                "temp_c": 29.1,
+                "exposure": "below threshold",
+                "rh_pct": 41,
+                "dewpoint_c": 14.5,
+                "pressure_hpa": 1013.2,
+                "wind_direction_deg": 43,
+                "cloud_pct": 31
+              },
+              {
+                "time": "2026-12-11T12:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.1,
+                "temp_c": 30.1,
+                "exposure": "below threshold",
+                "rh_pct": 37,
+                "dewpoint_c": 13.9,
+                "pressure_hpa": 1013.0,
+                "wind_direction_deg": 45,
+                "cloud_pct": 29
+              },
+              {
+                "time": "2026-12-11T13:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.8,
+                "temp_c": 30.7,
+                "exposure": "below threshold",
+                "rh_pct": 36,
+                "dewpoint_c": 13.9,
+                "pressure_hpa": 1012.7,
+                "wind_direction_deg": 48,
+                "cloud_pct": 26
+              },
+              {
+                "time": "2026-12-11T14:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.8,
+                "temp_c": 30.9,
+                "exposure": "below threshold",
+                "rh_pct": 37,
+                "dewpoint_c": 14.5,
+                "pressure_hpa": 1012.2,
+                "wind_direction_deg": 50,
+                "cloud_pct": 23
+              },
+              {
+                "time": "2026-12-11T15:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 0.5,
+                "temp_c": 30.9,
+                "exposure": "below threshold",
+                "rh_pct": 40,
+                "dewpoint_c": 15.7,
+                "pressure_hpa": 1011.6,
+                "wind_direction_deg": 45,
+                "cloud_pct": 19
+              },
+              {
+                "time": "2026-12-11T16:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 1.8,
+                "temp_c": 30.6,
+                "exposure": "below threshold",
+                "rh_pct": 43,
+                "dewpoint_c": 16.6,
+                "pressure_hpa": 1011.1,
+                "wind_direction_deg": 233,
+                "cloud_pct": 16
+              }
+            ]
+          },
+          {
+            "name": "Regional depot",
+            "lat": 6.1,
+            "lon": -4.7,
+            "hours": [
+              {
+                "time": "2026-12-09T17:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.8,
+                "temp_c": 31.2,
+                "exposure": "below threshold",
+                "rh_pct": 41,
+                "dewpoint_c": 16.4,
+                "pressure_hpa": 1008.8,
+                "wind_direction_deg": 63,
+                "cloud_pct": 21
+              },
+              {
+                "time": "2026-12-09T18:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.1,
+                "temp_c": 30.5,
+                "exposure": "below threshold",
+                "rh_pct": 44,
+                "dewpoint_c": 16.9,
+                "pressure_hpa": 1008.6,
+                "wind_direction_deg": 75,
+                "cloud_pct": 21
+              },
+              {
+                "time": "2026-12-09T19:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.2,
+                "temp_c": 29.6,
+                "exposure": "below threshold",
+                "rh_pct": 49,
+                "dewpoint_c": 17.8,
+                "pressure_hpa": 1008.8,
+                "wind_direction_deg": 90,
+                "cloud_pct": 21
+              },
+              {
+                "time": "2026-12-09T20:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.9,
+                "temp_c": 28.5,
+                "exposure": "below threshold",
+                "rh_pct": 55,
+                "dewpoint_c": 18.6,
+                "pressure_hpa": 1009.2,
+                "wind_direction_deg": 120,
+                "cloud_pct": 22
+              },
+              {
+                "time": "2026-12-09T21:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.4,
+                "temp_c": 27.2,
+                "exposure": "below threshold",
+                "rh_pct": 63,
+                "dewpoint_c": 19.6,
+                "pressure_hpa": 1009.7,
+                "wind_direction_deg": 148,
+                "cloud_pct": 24
+              },
+              {
+                "time": "2026-12-09T22:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.5,
+                "temp_c": 26.0,
+                "exposure": "below threshold",
+                "rh_pct": 71,
+                "dewpoint_c": 20.3,
+                "pressure_hpa": 1010.3,
+                "wind_direction_deg": 166,
+                "cloud_pct": 26
+              },
+              {
+                "time": "2026-12-09T23:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.1,
+                "temp_c": 24.9,
+                "exposure": "below threshold",
+                "rh_pct": 78,
+                "dewpoint_c": 20.8,
+                "pressure_hpa": 1010.8,
+                "wind_direction_deg": 176,
+                "cloud_pct": 29
+              },
+              {
+                "time": "2026-12-10T00:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.4,
+                "temp_c": 24.1,
+                "exposure": "below threshold",
+                "rh_pct": 83,
+                "dewpoint_c": 21.0,
+                "pressure_hpa": 1011.1,
+                "wind_direction_deg": 180,
+                "cloud_pct": 33
+              },
+              {
+                "time": "2026-12-10T01:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.1,
+                "temp_c": 23.4,
+                "exposure": "below threshold",
+                "rh_pct": 87,
+                "dewpoint_c": 21.1,
+                "pressure_hpa": 1011.1,
+                "wind_direction_deg": 184,
+                "cloud_pct": 38
+              },
+              {
+                "time": "2026-12-10T02:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.0,
+                "temp_c": 22.8,
+                "exposure": "below threshold",
+                "rh_pct": 92,
+                "dewpoint_c": 21.4,
+                "pressure_hpa": 1011.0,
+                "wind_direction_deg": 190,
+                "cloud_pct": 45
+              },
+              {
+                "time": "2026-12-10T03:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.7,
+                "temp_c": 22.2,
+                "exposure": "below threshold",
+                "rh_pct": 95,
+                "dewpoint_c": 21.4,
+                "pressure_hpa": 1010.8,
+                "wind_direction_deg": 203,
+                "cloud_pct": 53
+              },
+              {
+                "time": "2026-12-10T04:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 1.8,
+                "temp_c": 22.0,
+                "exposure": "below threshold",
+                "rh_pct": 97,
+                "dewpoint_c": 21.5,
+                "pressure_hpa": 1010.6,
+                "wind_direction_deg": 233,
+                "cloud_pct": 60
+              },
+              {
+                "time": "2026-12-10T05:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 1.5,
+                "temp_c": 22.1,
+                "exposure": "below threshold",
+                "rh_pct": 97,
+                "dewpoint_c": 21.6,
+                "pressure_hpa": 1010.4,
+                "wind_direction_deg": 284,
+                "cloud_pct": 66
+              },
+              {
+                "time": "2026-12-10T06:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 1.8,
+                "temp_c": 22.6,
+                "exposure": "below threshold",
+                "rh_pct": 95,
+                "dewpoint_c": 21.8,
+                "pressure_hpa": 1010.3,
+                "wind_direction_deg": 323,
+                "cloud_pct": 69
+              },
+              {
+                "time": "2026-12-10T07:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.2,
+                "temp_c": 23.9,
+                "exposure": "below threshold",
+                "rh_pct": 88,
+                "dewpoint_c": 21.8,
+                "pressure_hpa": 1010.3,
+                "wind_direction_deg": 351,
+                "cloud_pct": 70
+              },
+              {
+                "time": "2026-12-10T08:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.6,
+                "temp_c": 26.0,
+                "exposure": "below threshold",
+                "rh_pct": 78,
+                "dewpoint_c": 21.9,
+                "pressure_hpa": 1010.4,
+                "wind_direction_deg": 16,
+                "cloud_pct": 68
+              },
+              {
+                "time": "2026-12-10T09:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.4,
+                "temp_c": 28.3,
+                "exposure": "below threshold",
+                "rh_pct": 66,
+                "dewpoint_c": 21.4,
+                "pressure_hpa": 1010.5,
+                "wind_direction_deg": 32,
+                "cloud_pct": 65
+              },
+              {
+                "time": "2026-12-10T10:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.1,
+                "temp_c": 30.7,
+                "exposure": "below threshold",
+                "rh_pct": 53,
+                "dewpoint_c": 20.1,
+                "pressure_hpa": 1010.6,
+                "wind_direction_deg": 45,
+                "cloud_pct": 61
+              },
+              {
+                "time": "2026-12-10T11:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.9,
+                "temp_c": 32.7,
+                "exposure": "below threshold",
+                "rh_pct": 43,
+                "dewpoint_c": 18.5,
+                "pressure_hpa": 1010.6,
+                "wind_direction_deg": 54,
+                "cloud_pct": 57
+              },
+              {
+                "time": "2026-12-10T12:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.0,
+                "temp_c": 33.9,
+                "exposure": "below threshold",
+                "rh_pct": 36,
+                "dewpoint_c": 16.8,
+                "pressure_hpa": 1010.6,
+                "wind_direction_deg": 60,
+                "cloud_pct": 54
+              },
+              {
+                "time": "2026-12-10T13:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.8,
+                "temp_c": 34.3,
+                "exposure": "below threshold",
+                "rh_pct": 34,
+                "dewpoint_c": 16.2,
+                "pressure_hpa": 1010.4,
+                "wind_direction_deg": 63,
+                "cloud_pct": 51
+              },
+              {
+                "time": "2026-12-10T14:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.1,
+                "temp_c": 34.2,
+                "exposure": "below threshold",
+                "rh_pct": 34,
+                "dewpoint_c": 16.1,
+                "pressure_hpa": 1010.1,
+                "wind_direction_deg": 75,
+                "cloud_pct": 47
+              },
+              {
+                "time": "2026-12-10T15:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.3,
+                "temp_c": 33.8,
+                "exposure": "below threshold",
+                "rh_pct": 36,
+                "dewpoint_c": 16.6,
+                "pressure_hpa": 1009.7,
+                "wind_direction_deg": 84,
+                "cloud_pct": 43
+              },
+              {
+                "time": "2026-12-10T16:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.6,
+                "temp_c": 33.0,
+                "exposure": "below threshold",
+                "rh_pct": 39,
+                "dewpoint_c": 17.2,
+                "pressure_hpa": 1009.3,
+                "wind_direction_deg": 106,
+                "cloud_pct": 39
+              },
+              {
+                "time": "2026-12-10T17:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.5,
+                "temp_c": 32.2,
+                "exposure": "below threshold",
+                "rh_pct": 43,
+                "dewpoint_c": 18.0,
+                "pressure_hpa": 1009.1,
+                "wind_direction_deg": 135,
+                "cloud_pct": 35
+              },
+              {
+                "time": "2026-12-10T18:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.7,
+                "temp_c": 31.4,
+                "exposure": "below threshold",
+                "rh_pct": 48,
+                "dewpoint_c": 19.1,
+                "pressure_hpa": 1009.1,
+                "wind_direction_deg": 157,
+                "cloud_pct": 33
+              },
+              {
+                "time": "2026-12-10T19:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.3,
+                "temp_c": 30.5,
+                "exposure": "below threshold",
+                "rh_pct": 54,
+                "dewpoint_c": 20.1,
+                "pressure_hpa": 1009.4,
+                "wind_direction_deg": 174,
+                "cloud_pct": 31
+              },
+              {
+                "time": "2026-12-10T20:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.4,
+                "temp_c": 29.3,
+                "exposure": "below threshold",
+                "rh_pct": 62,
+                "dewpoint_c": 21.3,
+                "pressure_hpa": 1010.0,
+                "wind_direction_deg": 189,
+                "cloud_pct": 30
+              },
+              {
+                "time": "2026-12-10T21:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.4,
+                "temp_c": 28.1,
+                "exposure": "below threshold",
+                "rh_pct": 71,
+                "dewpoint_c": 22.3,
+                "pressure_hpa": 1010.7,
+                "wind_direction_deg": 200,
+                "cloud_pct": 30
+              },
+              {
+                "time": "2026-12-10T22:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.3,
+                "temp_c": 26.9,
+                "exposure": "below threshold",
+                "rh_pct": 79,
+                "dewpoint_c": 22.9,
+                "pressure_hpa": 1011.4,
+                "wind_direction_deg": 204,
+                "cloud_pct": 30
+              },
+              {
+                "time": "2026-12-10T23:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.9,
+                "temp_c": 25.8,
+                "exposure": "below threshold",
+                "rh_pct": 87,
+                "dewpoint_c": 23.5,
+                "pressure_hpa": 1012.1,
+                "wind_direction_deg": 208,
+                "cloud_pct": 31
+              },
+              {
+                "time": "2026-12-11T00:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 7.0,
+                "temp_c": 25.0,
+                "exposure": "below threshold",
+                "rh_pct": 92,
+                "dewpoint_c": 23.6,
+                "pressure_hpa": 1012.5,
+                "wind_direction_deg": 215,
+                "cloud_pct": 33
+              },
+              {
+                "time": "2026-12-11T01:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.4,
+                "temp_c": 24.3,
+                "exposure": "below threshold",
+                "rh_pct": 96,
+                "dewpoint_c": 23.7,
+                "pressure_hpa": 1012.7,
+                "wind_direction_deg": 223,
+                "cloud_pct": 37
+              },
+              {
+                "time": "2026-12-11T02:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.7,
+                "temp_c": 23.8,
+                "exposure": "below threshold",
+                "rh_pct": 98,
+                "dewpoint_c": 23.5,
+                "pressure_hpa": 1012.9,
+                "wind_direction_deg": 235,
+                "cloud_pct": 42
+              },
+              {
+                "time": "2026-12-11T03:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.9,
+                "temp_c": 23.4,
+                "exposure": "below threshold",
+                "rh_pct": 100,
+                "dewpoint_c": 23.4,
+                "pressure_hpa": 1012.9,
+                "wind_direction_deg": 253,
+                "cloud_pct": 48
+              },
+              {
+                "time": "2026-12-11T04:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.7,
+                "temp_c": 23.2,
+                "exposure": "below threshold",
+                "rh_pct": 100,
+                "dewpoint_c": 23.2,
+                "pressure_hpa": 1012.9,
+                "wind_direction_deg": 279,
+                "cloud_pct": 54
+              },
+              {
+                "time": "2026-12-11T05:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.0,
+                "temp_c": 23.3,
+                "exposure": "below threshold",
+                "rh_pct": 98,
+                "dewpoint_c": 23.0,
+                "pressure_hpa": 1012.8,
+                "wind_direction_deg": 300,
+                "cloud_pct": 59
+              },
+              {
+                "time": "2026-12-11T06:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.6,
+                "temp_c": 23.8,
+                "exposure": "below threshold",
+                "rh_pct": 95,
+                "dewpoint_c": 22.9,
+                "pressure_hpa": 1012.8,
+                "wind_direction_deg": 310,
+                "cloud_pct": 62
+              },
+              {
+                "time": "2026-12-11T07:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.9,
+                "temp_c": 24.9,
+                "exposure": "below threshold",
+                "rh_pct": 89,
+                "dewpoint_c": 23.0,
+                "pressure_hpa": 1012.7,
+                "wind_direction_deg": 317,
+                "cloud_pct": 63
+              },
+              {
+                "time": "2026-12-11T08:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.1,
+                "temp_c": 26.6,
+                "exposure": "below threshold",
+                "rh_pct": 79,
+                "dewpoint_c": 22.7,
+                "pressure_hpa": 1012.6,
+                "wind_direction_deg": 320,
+                "cloud_pct": 62
+              },
+              {
+                "time": "2026-12-11T09:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.2,
+                "temp_c": 28.6,
+                "exposure": "below threshold",
+                "rh_pct": 68,
+                "dewpoint_c": 22.2,
+                "pressure_hpa": 1012.5,
+                "wind_direction_deg": 324,
+                "cloud_pct": 60
+              },
+              {
+                "time": "2026-12-11T10:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.7,
+                "temp_c": 30.6,
+                "exposure": "below threshold",
+                "rh_pct": 57,
+                "dewpoint_c": 21.2,
+                "pressure_hpa": 1012.4,
+                "wind_direction_deg": 325,
+                "cloud_pct": 57
+              },
+              {
+                "time": "2026-12-11T11:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.3,
+                "temp_c": 32.3,
+                "exposure": "below threshold",
+                "rh_pct": 48,
+                "dewpoint_c": 19.9,
+                "pressure_hpa": 1012.2,
+                "wind_direction_deg": 332,
+                "cloud_pct": 54
+              },
+              {
+                "time": "2026-12-11T12:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.8,
+                "temp_c": 33.4,
+                "exposure": "below threshold",
+                "rh_pct": 42,
+                "dewpoint_c": 18.7,
+                "pressure_hpa": 1012.0,
+                "wind_direction_deg": 333,
+                "cloud_pct": 51
+              },
+              {
+                "time": "2026-12-11T13:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.2,
+                "temp_c": 33.7,
+                "exposure": "below threshold",
+                "rh_pct": 39,
+                "dewpoint_c": 17.9,
+                "pressure_hpa": 1011.7,
+                "wind_direction_deg": 340,
+                "cloud_pct": 47
+              },
+              {
+                "time": "2026-12-11T14:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.3,
+                "temp_c": 33.7,
+                "exposure": "below threshold",
+                "rh_pct": 39,
+                "dewpoint_c": 17.8,
+                "pressure_hpa": 1011.4,
+                "wind_direction_deg": 347,
+                "cloud_pct": 42
+              },
+              {
+                "time": "2026-12-11T15:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.2,
+                "temp_c": 33.3,
+                "exposure": "below threshold",
+                "rh_pct": 40,
+                "dewpoint_c": 17.9,
+                "pressure_hpa": 1011.0,
+                "wind_direction_deg": 360,
+                "cloud_pct": 36
+              },
+              {
+                "time": "2026-12-11T16:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 1.3,
+                "temp_c": 32.7,
+                "exposure": "below threshold",
+                "rh_pct": 42,
+                "dewpoint_c": 18.1,
+                "pressure_hpa": 1010.6,
+                "wind_direction_deg": 34,
+                "cloud_pct": 31
+              }
+            ]
+          },
+          {
+            "name": "Coastal supplier",
+            "lat": 5.3,
+            "lon": -4.0,
+            "hours": [
+              {
+                "time": "2026-12-09T17:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.5,
+                "temp_c": 29.9,
+                "exposure": "below threshold",
+                "rh_pct": 66,
+                "dewpoint_c": 22.9,
+                "pressure_hpa": 1008.9,
+                "wind_direction_deg": 169,
+                "cloud_pct": 13
+              },
+              {
+                "time": "2026-12-09T18:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.8,
+                "temp_c": 29.3,
+                "exposure": "below threshold",
+                "rh_pct": 70,
+                "dewpoint_c": 23.2,
+                "pressure_hpa": 1008.8,
+                "wind_direction_deg": 177,
+                "cloud_pct": 14
+              },
+              {
+                "time": "2026-12-09T19:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 7.2,
+                "temp_c": 28.7,
+                "exposure": "below threshold",
+                "rh_pct": 74,
+                "dewpoint_c": 23.6,
+                "pressure_hpa": 1009.0,
+                "wind_direction_deg": 180,
+                "cloud_pct": 15
+              },
+              {
+                "time": "2026-12-09T20:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 7.2,
+                "temp_c": 28.0,
+                "exposure": "below threshold",
+                "rh_pct": 78,
+                "dewpoint_c": 23.8,
+                "pressure_hpa": 1009.3,
+                "wind_direction_deg": 186,
+                "cloud_pct": 17
+              },
+              {
+                "time": "2026-12-09T21:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.6,
+                "temp_c": 27.2,
+                "exposure": "below threshold",
+                "rh_pct": 83,
+                "dewpoint_c": 24.1,
+                "pressure_hpa": 1009.9,
+                "wind_direction_deg": 189,
+                "cloud_pct": 20
+              },
+              {
+                "time": "2026-12-09T22:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.9,
+                "temp_c": 26.5,
+                "exposure": "below threshold",
+                "rh_pct": 87,
+                "dewpoint_c": 24.2,
+                "pressure_hpa": 1010.4,
+                "wind_direction_deg": 194,
+                "cloud_pct": 23
+              },
+              {
+                "time": "2026-12-09T23:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.0,
+                "temp_c": 25.9,
+                "exposure": "below threshold",
+                "rh_pct": 91,
+                "dewpoint_c": 24.3,
+                "pressure_hpa": 1010.8,
+                "wind_direction_deg": 201,
+                "cloud_pct": 27
+              },
+              {
+                "time": "2026-12-10T00:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.3,
+                "temp_c": 25.4,
+                "exposure": "below threshold",
+                "rh_pct": 94,
+                "dewpoint_c": 24.3,
+                "pressure_hpa": 1011.1,
+                "wind_direction_deg": 204,
+                "cloud_pct": 32
+              },
+              {
+                "time": "2026-12-10T01:00:00+00:00",
+                "rain_mm": null,
+                "wind_kmh": 3.4,
+                "temp_c": 24.9,
+                "exposure": "unknown",
+                "rh_pct": 96,
+                "dewpoint_c": 24.2,
+                "pressure_hpa": 1011.1,
+                "wind_direction_deg": 212,
+                "cloud_pct": 39
+              },
+              {
+                "time": "2026-12-10T02:00:00+00:00",
+                "rain_mm": null,
+                "wind_kmh": 2.3,
+                "temp_c": 24.4,
+                "exposure": "unknown",
+                "rh_pct": 98,
+                "dewpoint_c": 24.0,
+                "pressure_hpa": 1011.0,
+                "wind_direction_deg": 231,
+                "cloud_pct": 47
+              },
+              {
+                "time": "2026-12-10T03:00:00+00:00",
+                "rain_mm": null,
+                "wind_kmh": 1.4,
+                "temp_c": 24.0,
+                "exposure": "unknown",
+                "rh_pct": 100,
+                "dewpoint_c": 24.0,
+                "pressure_hpa": 1010.8,
+                "wind_direction_deg": 270,
+                "cloud_pct": 57
+              },
+              {
+                "time": "2026-12-10T04:00:00+00:00",
+                "rain_mm": null,
+                "wind_kmh": 1.8,
+                "temp_c": 23.7,
+                "exposure": "unknown",
+                "rh_pct": 100,
+                "dewpoint_c": 23.7,
+                "pressure_hpa": 1010.5,
+                "wind_direction_deg": 307,
+                "cloud_pct": 65
+              },
+              {
+                "time": "2026-12-10T05:00:00+00:00",
+                "rain_mm": null,
+                "wind_kmh": 2.4,
+                "temp_c": 23.8,
+                "exposure": "unknown",
+                "rh_pct": 100,
+                "dewpoint_c": 23.8,
+                "pressure_hpa": 1010.3,
+                "wind_direction_deg": 333,
+                "cloud_pct": 72
+              },
+              {
+                "time": "2026-12-10T06:00:00+00:00",
+                "rain_mm": null,
+                "wind_kmh": 3.0,
+                "temp_c": 24.2,
+                "exposure": "unknown",
+                "rh_pct": 97,
+                "dewpoint_c": 23.7,
+                "pressure_hpa": 1010.2,
+                "wind_direction_deg": 346,
+                "cloud_pct": 76
+              },
+              {
+                "time": "2026-12-10T07:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.9,
+                "temp_c": 25.2,
+                "exposure": "below threshold",
+                "rh_pct": 91,
+                "dewpoint_c": 23.6,
+                "pressure_hpa": 1010.2,
+                "wind_direction_deg": 353,
+                "cloud_pct": 76
+              },
+              {
+                "time": "2026-12-10T08:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.9,
+                "temp_c": 26.9,
+                "exposure": "below threshold",
+                "rh_pct": 82,
+                "dewpoint_c": 23.5,
+                "pressure_hpa": 1010.2,
+                "wind_direction_deg": 7,
+                "cloud_pct": 74
+              },
+              {
+                "time": "2026-12-10T09:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.3,
+                "temp_c": 28.8,
+                "exposure": "below threshold",
+                "rh_pct": 72,
+                "dewpoint_c": 23.3,
+                "pressure_hpa": 1010.3,
+                "wind_direction_deg": 18,
+                "cloud_pct": 70
+              },
+              {
+                "time": "2026-12-10T10:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.0,
+                "temp_c": 30.8,
+                "exposure": "below threshold",
+                "rh_pct": 62,
+                "dewpoint_c": 22.6,
+                "pressure_hpa": 1010.4,
+                "wind_direction_deg": 45,
+                "cloud_pct": 65
+              },
+              {
+                "time": "2026-12-10T11:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 1.9,
+                "temp_c": 32.3,
+                "exposure": "below threshold",
+                "rh_pct": 54,
+                "dewpoint_c": 21.8,
+                "pressure_hpa": 1010.4,
+                "wind_direction_deg": 68,
+                "cloud_pct": 59
+              },
+              {
+                "time": "2026-12-10T12:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 1.8,
+                "temp_c": 33.2,
+                "exposure": "below threshold",
+                "rh_pct": 50,
+                "dewpoint_c": 21.4,
+                "pressure_hpa": 1010.4,
+                "wind_direction_deg": 101,
+                "cloud_pct": 54
+              },
+              {
+                "time": "2026-12-10T13:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.3,
+                "temp_c": 33.4,
+                "exposure": "below threshold",
+                "rh_pct": 50,
+                "dewpoint_c": 21.5,
+                "pressure_hpa": 1010.3,
+                "wind_direction_deg": 141,
+                "cloud_pct": 49
+              },
+              {
+                "time": "2026-12-10T14:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.8,
+                "temp_c": 33.0,
+                "exposure": "below threshold",
+                "rh_pct": 53,
+                "dewpoint_c": 22.1,
+                "pressure_hpa": 1010.1,
+                "wind_direction_deg": 163,
+                "cloud_pct": 43
+              },
+              {
+                "time": "2026-12-10T15:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.8,
+                "temp_c": 32.2,
+                "exposure": "below threshold",
+                "rh_pct": 58,
+                "dewpoint_c": 22.9,
+                "pressure_hpa": 1009.8,
+                "wind_direction_deg": 180,
+                "cloud_pct": 37
+              },
+              {
+                "time": "2026-12-10T16:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 7.6,
+                "temp_c": 31.3,
+                "exposure": "below threshold",
+                "rh_pct": 64,
+                "dewpoint_c": 23.7,
+                "pressure_hpa": 1009.6,
+                "wind_direction_deg": 185,
+                "cloud_pct": 31
+              },
+              {
+                "time": "2026-12-10T17:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 9.5,
+                "temp_c": 30.4,
+                "exposure": "below threshold",
+                "rh_pct": 69,
+                "dewpoint_c": 24.1,
+                "pressure_hpa": 1009.5,
+                "wind_direction_deg": 189,
+                "cloud_pct": 26
+              },
+              {
+                "time": "2026-12-10T18:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 10.3,
+                "temp_c": 29.7,
+                "exposure": "below threshold",
+                "rh_pct": 74,
+                "dewpoint_c": 24.5,
+                "pressure_hpa": 1009.6,
+                "wind_direction_deg": 192,
+                "cloud_pct": 22
+              },
+              {
+                "time": "2026-12-10T19:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 10.4,
+                "temp_c": 29.0,
+                "exposure": "below threshold",
+                "rh_pct": 78,
+                "dewpoint_c": 24.8,
+                "pressure_hpa": 1009.9,
+                "wind_direction_deg": 194,
+                "cloud_pct": 20
+              },
+              {
+                "time": "2026-12-10T20:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 9.9,
+                "temp_c": 28.4,
+                "exposure": "below threshold",
+                "rh_pct": 82,
+                "dewpoint_c": 25.0,
+                "pressure_hpa": 1010.3,
+                "wind_direction_deg": 199,
+                "cloud_pct": 18
+              },
+              {
+                "time": "2026-12-10T21:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 9.4,
+                "temp_c": 27.7,
+                "exposure": "below threshold",
+                "rh_pct": 85,
+                "dewpoint_c": 25.0,
+                "pressure_hpa": 1010.9,
+                "wind_direction_deg": 203,
+                "cloud_pct": 17
+              },
+              {
+                "time": "2026-12-10T22:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 8.2,
+                "temp_c": 27.1,
+                "exposure": "below threshold",
+                "rh_pct": 89,
+                "dewpoint_c": 25.1,
+                "pressure_hpa": 1011.5,
+                "wind_direction_deg": 209,
+                "cloud_pct": 17
+              },
+              {
+                "time": "2026-12-10T23:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 7.2,
+                "temp_c": 26.5,
+                "exposure": "below threshold",
+                "rh_pct": 92,
+                "dewpoint_c": 25.1,
+                "pressure_hpa": 1012.0,
+                "wind_direction_deg": 217,
+                "cloud_pct": 18
+              },
+              {
+                "time": "2026-12-11T00:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.6,
+                "temp_c": 26.0,
+                "exposure": "below threshold",
+                "rh_pct": 94,
+                "dewpoint_c": 25.0,
+                "pressure_hpa": 1012.3,
+                "wind_direction_deg": 225,
+                "cloud_pct": 20
+              },
+              {
+                "time": "2026-12-11T01:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.7,
+                "temp_c": 25.6,
+                "exposure": "below threshold",
+                "rh_pct": 96,
+                "dewpoint_c": 24.9,
+                "pressure_hpa": 1012.5,
+                "wind_direction_deg": 235,
+                "cloud_pct": 24
+              },
+              {
+                "time": "2026-12-11T02:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.4,
+                "temp_c": 25.1,
+                "exposure": "below threshold",
+                "rh_pct": 98,
+                "dewpoint_c": 24.7,
+                "pressure_hpa": 1012.6,
+                "wind_direction_deg": 250,
+                "cloud_pct": 31
+              },
+              {
+                "time": "2026-12-11T03:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.7,
+                "temp_c": 24.7,
+                "exposure": "below threshold",
+                "rh_pct": 100,
+                "dewpoint_c": 24.7,
+                "pressure_hpa": 1012.6,
+                "wind_direction_deg": 266,
+                "cloud_pct": 38
+              },
+              {
+                "time": "2026-12-11T04:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.8,
+                "temp_c": 24.4,
+                "exposure": "below threshold",
+                "rh_pct": 100,
+                "dewpoint_c": 24.4,
+                "pressure_hpa": 1012.6,
+                "wind_direction_deg": 283,
+                "cloud_pct": 45
+              },
+              {
+                "time": "2026-12-11T05:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.3,
+                "temp_c": 24.5,
+                "exposure": "below threshold",
+                "rh_pct": 99,
+                "dewpoint_c": 24.3,
+                "pressure_hpa": 1012.5,
+                "wind_direction_deg": 298,
+                "cloud_pct": 51
+              },
+              {
+                "time": "2026-12-11T06:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.7,
+                "temp_c": 24.8,
+                "exposure": "below threshold",
+                "rh_pct": 97,
+                "dewpoint_c": 24.3,
+                "pressure_hpa": 1012.5,
+                "wind_direction_deg": 305,
+                "cloud_pct": 55
+              },
+              {
+                "time": "2026-12-11T07:00:00+00:00",
+                "rain_mm": 0.07,
+                "wind_kmh": 6.1,
+                "temp_c": 25.8,
+                "exposure": "below threshold",
+                "rh_pct": 92,
+                "dewpoint_c": 24.4,
+                "pressure_hpa": 1012.4,
+                "wind_direction_deg": 310,
+                "cloud_pct": 56
+              },
+              {
+                "time": "2026-12-11T08:00:00+00:00",
+                "rain_mm": 0.07,
+                "wind_kmh": 6.4,
+                "temp_c": 27.3,
+                "exposure": "below threshold",
+                "rh_pct": 83,
+                "dewpoint_c": 24.1,
+                "pressure_hpa": 1012.4,
+                "wind_direction_deg": 313,
+                "cloud_pct": 55
+              },
+              {
+                "time": "2026-12-11T09:00:00+00:00",
+                "rain_mm": 0.07,
+                "wind_kmh": 6.4,
+                "temp_c": 29.0,
+                "exposure": "below threshold",
+                "rh_pct": 74,
+                "dewpoint_c": 23.9,
+                "pressure_hpa": 1012.3,
+                "wind_direction_deg": 313,
+                "cloud_pct": 54
+              },
+              {
+                "time": "2026-12-11T10:00:00+00:00",
+                "rain_mm": 0.07,
+                "wind_kmh": 6.1,
+                "temp_c": 30.7,
+                "exposure": "below threshold",
+                "rh_pct": 65,
+                "dewpoint_c": 23.4,
+                "pressure_hpa": 1012.2,
+                "wind_direction_deg": 310,
+                "cloud_pct": 51
+              },
+              {
+                "time": "2026-12-11T11:00:00+00:00",
+                "rain_mm": 0.07,
+                "wind_kmh": 5.9,
+                "temp_c": 32.1,
+                "exposure": "below threshold",
+                "rh_pct": 57,
+                "dewpoint_c": 22.5,
+                "pressure_hpa": 1012.0,
+                "wind_direction_deg": 308,
+                "cloud_pct": 48
+              },
+              {
+                "time": "2026-12-11T12:00:00+00:00",
+                "rain_mm": 0.07,
+                "wind_kmh": 5.5,
+                "temp_c": 32.9,
+                "exposure": "below threshold",
+                "rh_pct": 53,
+                "dewpoint_c": 22.1,
+                "pressure_hpa": 1011.9,
+                "wind_direction_deg": 302,
+                "cloud_pct": 45
+              },
+              {
+                "time": "2026-12-11T13:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.6,
+                "temp_c": 33.0,
+                "exposure": "below threshold",
+                "rh_pct": 53,
+                "dewpoint_c": 22.2,
+                "pressure_hpa": 1011.7,
+                "wind_direction_deg": 288,
+                "cloud_pct": 42
+              },
+              {
+                "time": "2026-12-11T14:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.0,
+                "temp_c": 32.6,
+                "exposure": "below threshold",
+                "rh_pct": 55,
+                "dewpoint_c": 22.4,
+                "pressure_hpa": 1011.5,
+                "wind_direction_deg": 260,
+                "cloud_pct": 38
+              },
+              {
+                "time": "2026-12-11T15:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.8,
+                "temp_c": 31.9,
+                "exposure": "below threshold",
+                "rh_pct": 60,
+                "dewpoint_c": 23.2,
+                "pressure_hpa": 1011.3,
+                "wind_direction_deg": 228,
+                "cloud_pct": 34
+              },
+              {
+                "time": "2026-12-11T16:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.3,
+                "temp_c": 31.1,
+                "exposure": "below threshold",
+                "rh_pct": 65,
+                "dewpoint_c": 23.7,
+                "pressure_hpa": 1011.1,
+                "wind_direction_deg": 211,
+                "cloud_pct": 29
+              }
+            ]
+          },
+          {
+            "name": "Alternative depot",
+            "lat": 6.0,
+            "lon": -6.5,
+            "hours": [
+              {
+                "time": "2026-12-09T17:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.4,
+                "temp_c": 30.0,
+                "exposure": "below threshold",
+                "rh_pct": 50,
+                "dewpoint_c": 18.5,
+                "pressure_hpa": 1009.3,
+                "wind_direction_deg": 37,
+                "cloud_pct": 18
+              },
+              {
+                "time": "2026-12-09T18:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.3,
+                "temp_c": 29.4,
+                "exposure": "below threshold",
+                "rh_pct": 52,
+                "dewpoint_c": 18.5,
+                "pressure_hpa": 1009.1,
+                "wind_direction_deg": 42,
+                "cloud_pct": 17
+              },
+              {
+                "time": "2026-12-09T19:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.1,
+                "temp_c": 28.6,
+                "exposure": "below threshold",
+                "rh_pct": 55,
+                "dewpoint_c": 18.6,
+                "pressure_hpa": 1009.3,
+                "wind_direction_deg": 54,
+                "cloud_pct": 17
+              },
+              {
+                "time": "2026-12-09T20:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.5,
+                "temp_c": 27.4,
+                "exposure": "below threshold",
+                "rh_pct": 60,
+                "dewpoint_c": 19.0,
+                "pressure_hpa": 1009.7,
+                "wind_direction_deg": 90,
+                "cloud_pct": 19
+              },
+              {
+                "time": "2026-12-09T21:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.8,
+                "temp_c": 26.1,
+                "exposure": "below threshold",
+                "rh_pct": 66,
+                "dewpoint_c": 19.3,
+                "pressure_hpa": 1010.2,
+                "wind_direction_deg": 130,
+                "cloud_pct": 22
+              },
+              {
+                "time": "2026-12-09T22:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.0,
+                "temp_c": 24.8,
+                "exposure": "below threshold",
+                "rh_pct": 72,
+                "dewpoint_c": 19.4,
+                "pressure_hpa": 1010.8,
+                "wind_direction_deg": 153,
+                "cloud_pct": 26
+              },
+              {
+                "time": "2026-12-09T23:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.2,
+                "temp_c": 23.6,
+                "exposure": "below threshold",
+                "rh_pct": 78,
+                "dewpoint_c": 19.6,
+                "pressure_hpa": 1011.3,
+                "wind_direction_deg": 164,
+                "cloud_pct": 30
+              },
+              {
+                "time": "2026-12-10T00:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.9,
+                "temp_c": 22.8,
+                "exposure": "below threshold",
+                "rh_pct": 82,
+                "dewpoint_c": 19.5,
+                "pressure_hpa": 1011.6,
+                "wind_direction_deg": 169,
+                "cloud_pct": 35
+              },
+              {
+                "time": "2026-12-10T01:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.4,
+                "temp_c": 22.1,
+                "exposure": "below threshold",
+                "rh_pct": 86,
+                "dewpoint_c": 19.7,
+                "pressure_hpa": 1011.7,
+                "wind_direction_deg": 176,
+                "cloud_pct": 42
+              },
+              {
+                "time": "2026-12-10T02:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.3,
+                "temp_c": 21.6,
+                "exposure": "below threshold",
+                "rh_pct": 90,
+                "dewpoint_c": 19.9,
+                "pressure_hpa": 1011.6,
+                "wind_direction_deg": 185,
+                "cloud_pct": 51
+              },
+              {
+                "time": "2026-12-10T03:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.9,
+                "temp_c": 21.1,
+                "exposure": "below threshold",
+                "rh_pct": 93,
+                "dewpoint_c": 19.9,
+                "pressure_hpa": 1011.4,
+                "wind_direction_deg": 210,
+                "cloud_pct": 61
+              },
+              {
+                "time": "2026-12-10T04:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.3,
+                "temp_c": 21.0,
+                "exposure": "below threshold",
+                "rh_pct": 96,
+                "dewpoint_c": 20.3,
+                "pressure_hpa": 1011.2,
+                "wind_direction_deg": 252,
+                "cloud_pct": 70
+              },
+              {
+                "time": "2026-12-10T05:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.6,
+                "temp_c": 21.1,
+                "exposure": "below threshold",
+                "rh_pct": 97,
+                "dewpoint_c": 20.6,
+                "pressure_hpa": 1011.1,
+                "wind_direction_deg": 286,
+                "cloud_pct": 77
+              },
+              {
+                "time": "2026-12-10T06:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.4,
+                "temp_c": 21.6,
+                "exposure": "below threshold",
+                "rh_pct": 95,
+                "dewpoint_c": 20.7,
+                "pressure_hpa": 1011.0,
+                "wind_direction_deg": 302,
+                "cloud_pct": 80
+              },
+              {
+                "time": "2026-12-10T07:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.6,
+                "temp_c": 22.7,
+                "exposure": "below threshold",
+                "rh_pct": 90,
+                "dewpoint_c": 21.0,
+                "pressure_hpa": 1011.0,
+                "wind_direction_deg": 315,
+                "cloud_pct": 79
+              },
+              {
+                "time": "2026-12-10T08:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.4,
+                "temp_c": 24.4,
+                "exposure": "below threshold",
+                "rh_pct": 81,
+                "dewpoint_c": 20.9,
+                "pressure_hpa": 1011.1,
+                "wind_direction_deg": 328,
+                "cloud_pct": 75
+              },
+              {
+                "time": "2026-12-10T09:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.0,
+                "temp_c": 26.5,
+                "exposure": "below threshold",
+                "rh_pct": 71,
+                "dewpoint_c": 20.8,
+                "pressure_hpa": 1011.2,
+                "wind_direction_deg": 346,
+                "cloud_pct": 68
+              },
+              {
+                "time": "2026-12-10T10:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.9,
+                "temp_c": 28.5,
+                "exposure": "below threshold",
+                "rh_pct": 60,
+                "dewpoint_c": 20.0,
+                "pressure_hpa": 1011.3,
+                "wind_direction_deg": 7,
+                "cloud_pct": 60
+              },
+              {
+                "time": "2026-12-10T11:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.1,
+                "temp_c": 30.3,
+                "exposure": "below threshold",
+                "rh_pct": 52,
+                "dewpoint_c": 19.3,
+                "pressure_hpa": 1011.3,
+                "wind_direction_deg": 21,
+                "cloud_pct": 53
+              },
+              {
+                "time": "2026-12-10T12:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.2,
+                "temp_c": 31.4,
+                "exposure": "below threshold",
+                "rh_pct": 46,
+                "dewpoint_c": 18.4,
+                "pressure_hpa": 1011.3,
+                "wind_direction_deg": 27,
+                "cloud_pct": 48
+              },
+              {
+                "time": "2026-12-10T13:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 3.2,
+                "temp_c": 31.9,
+                "exposure": "below threshold",
+                "rh_pct": 44,
+                "dewpoint_c": 18.1,
+                "pressure_hpa": 1011.1,
+                "wind_direction_deg": 27,
+                "cloud_pct": 44
+              },
+              {
+                "time": "2026-12-10T14:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.6,
+                "temp_c": 32.0,
+                "exposure": "below threshold",
+                "rh_pct": 43,
+                "dewpoint_c": 17.8,
+                "pressure_hpa": 1010.7,
+                "wind_direction_deg": 16,
+                "cloud_pct": 40
+              },
+              {
+                "time": "2026-12-10T15:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.5,
+                "temp_c": 31.8,
+                "exposure": "below threshold",
+                "rh_pct": 45,
+                "dewpoint_c": 18.4,
+                "pressure_hpa": 1010.3,
+                "wind_direction_deg": 360,
+                "cloud_pct": 37
+              },
+              {
+                "time": "2026-12-10T16:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 1.9,
+                "temp_c": 31.3,
+                "exposure": "below threshold",
+                "rh_pct": 47,
+                "dewpoint_c": 18.7,
+                "pressure_hpa": 1009.9,
+                "wind_direction_deg": 338,
+                "cloud_pct": 34
+              },
+              {
+                "time": "2026-12-10T17:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.0,
+                "temp_c": 30.7,
+                "exposure": "below threshold",
+                "rh_pct": 51,
+                "dewpoint_c": 19.4,
+                "pressure_hpa": 1009.7,
+                "wind_direction_deg": 315,
+                "cloud_pct": 32
+              },
+              {
+                "time": "2026-12-10T18:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 1.9,
+                "temp_c": 30.1,
+                "exposure": "below threshold",
+                "rh_pct": 54,
+                "dewpoint_c": 19.7,
+                "pressure_hpa": 1009.7,
+                "wind_direction_deg": 292,
+                "cloud_pct": 30
+              },
+              {
+                "time": "2026-12-10T19:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 1.8,
+                "temp_c": 29.2,
+                "exposure": "below threshold",
+                "rh_pct": 58,
+                "dewpoint_c": 20.1,
+                "pressure_hpa": 1010.0,
+                "wind_direction_deg": 259,
+                "cloud_pct": 29
+              },
+              {
+                "time": "2026-12-10T20:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 2.8,
+                "temp_c": 28.0,
+                "exposure": "below threshold",
+                "rh_pct": 64,
+                "dewpoint_c": 20.6,
+                "pressure_hpa": 1010.6,
+                "wind_direction_deg": 220,
+                "cloud_pct": 28
+              },
+              {
+                "time": "2026-12-10T21:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.2,
+                "temp_c": 26.7,
+                "exposure": "below threshold",
+                "rh_pct": 71,
+                "dewpoint_c": 21.0,
+                "pressure_hpa": 1011.3,
+                "wind_direction_deg": 200,
+                "cloud_pct": 27
+              },
+              {
+                "time": "2026-12-10T22:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.6,
+                "temp_c": 25.4,
+                "exposure": "below threshold",
+                "rh_pct": 78,
+                "dewpoint_c": 21.3,
+                "pressure_hpa": 1012.1,
+                "wind_direction_deg": 195,
+                "cloud_pct": 27
+              },
+              {
+                "time": "2026-12-10T23:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.6,
+                "temp_c": 24.3,
+                "exposure": "below threshold",
+                "rh_pct": 83,
+                "dewpoint_c": 21.2,
+                "pressure_hpa": 1012.7,
+                "wind_direction_deg": 193,
+                "cloud_pct": 28
+              },
+              {
+                "time": "2026-12-11T00:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 7.0,
+                "temp_c": 23.4,
+                "exposure": "below threshold",
+                "rh_pct": 88,
+                "dewpoint_c": 21.3,
+                "pressure_hpa": 1013.2,
+                "wind_direction_deg": 192,
+                "cloud_pct": 30
+              },
+              {
+                "time": "2026-12-11T01:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.4,
+                "temp_c": 22.8,
+                "exposure": "below threshold",
+                "rh_pct": 92,
+                "dewpoint_c": 21.4,
+                "pressure_hpa": 1013.4,
+                "wind_direction_deg": 196,
+                "cloud_pct": 34
+              },
+              {
+                "time": "2026-12-11T02:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.3,
+                "temp_c": 22.3,
+                "exposure": "below threshold",
+                "rh_pct": 95,
+                "dewpoint_c": 21.5,
+                "pressure_hpa": 1013.5,
+                "wind_direction_deg": 208,
+                "cloud_pct": 39
+              },
+              {
+                "time": "2026-12-11T03:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.3,
+                "temp_c": 22.0,
+                "exposure": "below threshold",
+                "rh_pct": 98,
+                "dewpoint_c": 21.6,
+                "pressure_hpa": 1013.6,
+                "wind_direction_deg": 228,
+                "cloud_pct": 46
+              },
+              {
+                "time": "2026-12-11T04:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.4,
+                "temp_c": 21.9,
+                "exposure": "below threshold",
+                "rh_pct": 99,
+                "dewpoint_c": 21.7,
+                "pressure_hpa": 1013.5,
+                "wind_direction_deg": 261,
+                "cloud_pct": 52
+              },
+              {
+                "time": "2026-12-11T05:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.8,
+                "temp_c": 22.0,
+                "exposure": "below threshold",
+                "rh_pct": 99,
+                "dewpoint_c": 21.9,
+                "pressure_hpa": 1013.4,
+                "wind_direction_deg": 283,
+                "cloud_pct": 56
+              },
+              {
+                "time": "2026-12-11T06:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.6,
+                "temp_c": 22.5,
+                "exposure": "below threshold",
+                "rh_pct": 97,
+                "dewpoint_c": 22.0,
+                "pressure_hpa": 1013.4,
+                "wind_direction_deg": 297,
+                "cloud_pct": 58
+              },
+              {
+                "time": "2026-12-11T07:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.2,
+                "temp_c": 23.5,
+                "exposure": "below threshold",
+                "rh_pct": 92,
+                "dewpoint_c": 22.1,
+                "pressure_hpa": 1013.4,
+                "wind_direction_deg": 306,
+                "cloud_pct": 56
+              },
+              {
+                "time": "2026-12-11T08:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.1,
+                "temp_c": 25.1,
+                "exposure": "below threshold",
+                "rh_pct": 83,
+                "dewpoint_c": 22.0,
+                "pressure_hpa": 1013.3,
+                "wind_direction_deg": 315,
+                "cloud_pct": 52
+              },
+              {
+                "time": "2026-12-11T09:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.4,
+                "temp_c": 26.9,
+                "exposure": "below threshold",
+                "rh_pct": 73,
+                "dewpoint_c": 21.7,
+                "pressure_hpa": 1013.3,
+                "wind_direction_deg": 322,
+                "cloud_pct": 46
+              },
+              {
+                "time": "2026-12-11T10:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.3,
+                "temp_c": 28.8,
+                "exposure": "below threshold",
+                "rh_pct": 63,
+                "dewpoint_c": 21.0,
+                "pressure_hpa": 1013.2,
+                "wind_direction_deg": 329,
+                "cloud_pct": 39
+              },
+              {
+                "time": "2026-12-11T11:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.3,
+                "temp_c": 30.3,
+                "exposure": "below threshold",
+                "rh_pct": 54,
+                "dewpoint_c": 20.0,
+                "pressure_hpa": 1013.1,
+                "wind_direction_deg": 336,
+                "cloud_pct": 33
+              },
+              {
+                "time": "2026-12-11T12:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.2,
+                "temp_c": 31.3,
+                "exposure": "below threshold",
+                "rh_pct": 48,
+                "dewpoint_c": 19.0,
+                "pressure_hpa": 1012.9,
+                "wind_direction_deg": 339,
+                "cloud_pct": 29
+              },
+              {
+                "time": "2026-12-11T13:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 6.2,
+                "temp_c": 31.8,
+                "exposure": "below threshold",
+                "rh_pct": 45,
+                "dewpoint_c": 18.4,
+                "pressure_hpa": 1012.6,
+                "wind_direction_deg": 339,
+                "cloud_pct": 26
+              },
+              {
+                "time": "2026-12-11T14:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.7,
+                "temp_c": 31.9,
+                "exposure": "below threshold",
+                "rh_pct": 44,
+                "dewpoint_c": 18.1,
+                "pressure_hpa": 1012.2,
+                "wind_direction_deg": 342,
+                "cloud_pct": 24
+              },
+              {
+                "time": "2026-12-11T15:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 5.5,
+                "temp_c": 31.7,
+                "exposure": "below threshold",
+                "rh_pct": 45,
+                "dewpoint_c": 18.3,
+                "pressure_hpa": 1011.7,
+                "wind_direction_deg": 337,
+                "cloud_pct": 22
+              },
+              {
+                "time": "2026-12-11T16:00:00+00:00",
+                "rain_mm": 0.0,
+                "wind_kmh": 4.8,
+                "temp_c": 31.3,
+                "exposure": "below threshold",
+                "rh_pct": 46,
+                "dewpoint_c": 18.3,
+                "pressure_hpa": 1011.3,
+                "wind_direction_deg": 333,
+                "cloud_pct": 20
+              }
+            ]
+          }
+        ],
+        "error": "Some forecast measurements are unavailable.",
+        "fetched_at_basis": "Request started; not observation or model initialization time",
+        "temporal_resolution": "Hourly API interpolation from native 6-hour AIFS output",
+        "precipitation_period": "Preceding hour total; not instantaneous rain rate",
+        "coverage": "Real model point forecasts at illustrative coordinates; not verified mine telemetry, flooding or road status",
+        "service_use": "Evaluation prototype; commercial API licence not configured",
+        "request_url": "https://api.open-meteo.com/v1/forecast?latitude=7.2%2C6.1%2C5.3%2C6.0&longitude=-5.6%2C-4.7%2C-4.0%2C-6.5&hourly=temperature_2m%2Cwind_speed_10m%2Cprecipitation%2Crelative_humidity_2m%2Cdew_point_2m%2Cpressure_msl%2Cwind_direction_10m%2Ccloud_cover&forecast_hours=48&models=ecmwf_aifs025_single&timezone=GMT"
+      },
+      "history": [
+        {
+          "checked_at": "2026-12-09T17:26:42.893045+00:00",
+          "status": "partial",
+          "source_fetched_at": "2026-12-09T17:26:42.893049+00:00",
+          "site_count": 4
+        }
+      ],
+      "error": null,
+      "restart_policy": "Monitoring is disabled after restart; enable explicitly.",
+      "notice": "Weather checks run while this server is running; no verified mine impact, road closure or AI monitoring implied."
+    },
+    "source_context": {
+      "status": "not_fetched",
+      "evidence": [],
+      "error": null,
+      "notice": "No real source check yet. The flood scenario remains synthetic.",
+      "gaps": [
+        "No external event evidence is available; absence of records is not an all-clear."
+      ],
+      "freshness_as_of": "2026-12-09T17:37:20.387968+00:00"
+    },
+    "scope": "Real point forecasts at illustrative coordinates and available external event evidence; no fictional mine inventory, losses or incident assumptions.",
+    "limitations": [
+      "Forecast validity times are not observed conditions.",
+      "Missing model initialization time cannot be replaced by fetch time.",
+      "No verified mine impact, road closure, supplier commitment or production outcome established."
+    ]
+  },
+  "sources": [
+    {
+      "id": "weather:Demo mine",
+      "kind": "forecast",
+      "title": "Demo mine",
+      "lat": 7.2,
+      "lon": -5.6,
+      "url": "https://open-meteo.com/en/docs/ecmwf-api",
+      "request_url": "https://api.open-meteo.com/v1/forecast?latitude=7.2%2C6.1%2C5.3%2C6.0&longitude=-5.6%2C-4.7%2C-4.0%2C-6.5&hourly=temperature_2m%2Cwind_speed_10m%2Cprecipitation%2Crelative_humidity_2m%2Cdew_point_2m%2Cpressure_msl%2Cwind_direction_10m%2Ccloud_cover&forecast_hours=48&models=ecmwf_aifs025_single&timezone=GMT",
+      "model": "ECMWF AIFS Single",
+      "observed_at": null,
+      "model_run_at": null,
+      "retrieved_at": "2026-12-09T17:26:42.893049+00:00",
+      "forecast_valid_at": "2026-12-09T17:00:00+00:00",
+      "forecast_valid_until": "2026-12-11T16:00:00+00:00",
+      "health": "partial",
+      "gaps": [
+        "Model initialization time unavailable; fetch time is not observation or model-run time.",
+        "Some forecast measurements are unavailable."
+      ],
+      "temporal_resolution": "Hourly API interpolation from native 6-hour AIFS output",
+      "precipitation_period": "Preceding hour total; not instantaneous rain rate"
+    },
+    {
+      "id": "weather:Regional depot",
+      "kind": "forecast",
+      "title": "Regional depot",
+      "lat": 6.1,
+      "lon": -4.7,
+      "url": "https://open-meteo.com/en/docs/ecmwf-api",
+      "request_url": "https://api.open-meteo.com/v1/forecast?latitude=7.2%2C6.1%2C5.3%2C6.0&longitude=-5.6%2C-4.7%2C-4.0%2C-6.5&hourly=temperature_2m%2Cwind_speed_10m%2Cprecipitation%2Crelative_humidity_2m%2Cdew_point_2m%2Cpressure_msl%2Cwind_direction_10m%2Ccloud_cover&forecast_hours=48&models=ecmwf_aifs025_single&timezone=GMT",
+      "model": "ECMWF AIFS Single",
+      "observed_at": null,
+      "model_run_at": null,
+      "retrieved_at": "2026-12-09T17:26:42.893049+00:00",
+      "forecast_valid_at": "2026-12-09T17:00:00+00:00",
+      "forecast_valid_until": "2026-12-11T16:00:00+00:00",
+      "health": "partial",
+      "gaps": [
+        "Model initialization time unavailable; fetch time is not observation or model-run time.",
+        "Some forecast measurements are unavailable."
+      ],
+      "temporal_resolution": "Hourly API interpolation from native 6-hour AIFS output",
+      "precipitation_period": "Preceding hour total; not instantaneous rain rate"
+    },
+    {
+      "id": "weather:Coastal supplier",
+      "kind": "forecast",
+      "title": "Coastal supplier",
+      "lat": 5.3,
+      "lon": -4.0,
+      "url": "https://open-meteo.com/en/docs/ecmwf-api",
+      "request_url": "https://api.open-meteo.com/v1/forecast?latitude=7.2%2C6.1%2C5.3%2C6.0&longitude=-5.6%2C-4.7%2C-4.0%2C-6.5&hourly=temperature_2m%2Cwind_speed_10m%2Cprecipitation%2Crelative_humidity_2m%2Cdew_point_2m%2Cpressure_msl%2Cwind_direction_10m%2Ccloud_cover&forecast_hours=48&models=ecmwf_aifs025_single&timezone=GMT",
+      "model": "ECMWF AIFS Single",
+      "observed_at": null,
+      "model_run_at": null,
+      "retrieved_at": "2026-12-09T17:26:42.893049+00:00",
+      "forecast_valid_at": "2026-12-09T17:00:00+00:00",
+      "forecast_valid_until": "2026-12-11T16:00:00+00:00",
+      "health": "partial",
+      "gaps": [
+        "Model initialization time unavailable; fetch time is not observation or model-run time.",
+        "Some forecast measurements are unavailable."
+      ],
+      "temporal_resolution": "Hourly API interpolation from native 6-hour AIFS output",
+      "precipitation_period": "Preceding hour total; not instantaneous rain rate"
+    },
+    {
+      "id": "weather:Alternative depot",
+      "kind": "forecast",
+      "title": "Alternative depot",
+      "lat": 6.0,
+      "lon": -6.5,
+      "url": "https://open-meteo.com/en/docs/ecmwf-api",
+      "request_url": "https://api.open-meteo.com/v1/forecast?latitude=7.2%2C6.1%2C5.3%2C6.0&longitude=-5.6%2C-4.7%2C-4.0%2C-6.5&hourly=temperature_2m%2Cwind_speed_10m%2Cprecipitation%2Crelative_humidity_2m%2Cdew_point_2m%2Cpressure_msl%2Cwind_direction_10m%2Ccloud_cover&forecast_hours=48&models=ecmwf_aifs025_single&timezone=GMT",
+      "model": "ECMWF AIFS Single",
+      "observed_at": null,
+      "model_run_at": null,
+      "retrieved_at": "2026-12-09T17:26:42.893049+00:00",
+      "forecast_valid_at": "2026-12-09T17:00:00+00:00",
+      "forecast_valid_until": "2026-12-11T16:00:00+00:00",
+      "health": "partial",
+      "gaps": [
+        "Model initialization time unavailable; fetch time is not observation or model-run time.",
+        "Some forecast measurements are unavailable."
+      ],
+      "temporal_resolution": "Hourly API interpolation from native 6-hour AIFS output",
+      "precipitation_period": "Preceding hour total; not instantaneous rain rate"
+    }
+  ],
+  "events": [
+    {
+      "stage": "started",
+      "status": "running",
+      "tool": "live_analysis",
+      "message": "Starting real model analysis of changed cached feed content.",
+      "actor": "orchestrator",
+      "at": "2026-12-09T17:37:20.397276+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 5
+    },
+    {
+      "stage": "tool_started",
+      "status": "running",
+      "actor": "Sentinel weather analyst",
+      "tool": "model_request",
+      "message": "Requesting an actual OpenAI tool decision.",
+      "at": "2026-12-09T17:37:20.404062+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 6
+    },
+    {
+      "stage": "tool_started",
+      "status": "running",
+      "actor": "Sentinel weather analyst",
+      "tool": "read_live_feed",
+      "message": "Model requested the actual platform feed snapshot.",
+      "at": "2026-12-09T17:37:24.418452+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 7
+    },
+    {
+      "stage": "tool_completed",
+      "status": "completed",
+      "actor": "Sentinel weather analyst",
+      "tool": "read_live_feed",
+      "message": "Returned source records and their original timestamps.",
+      "at": "2026-12-09T17:37:24.422062+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 8
+    },
+    {
+      "stage": "tool_completed",
+      "status": "completed",
+      "actor": "Sentinel weather analyst",
+      "tool": "model_request",
+      "message": "Received and validated evidence-linked model findings.",
+      "at": "2026-12-09T17:37:31.413726+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 9
+    },
+    {
+      "stage": "tool_started",
+      "status": "running",
+      "actor": "Auditor evidence reviewer",
+      "tool": "model_request",
+      "message": "Requesting an actual OpenAI tool decision.",
+      "at": "2026-12-09T17:37:31.415703+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 10
+    },
+    {
+      "stage": "tool_started",
+      "status": "running",
+      "actor": "Auditor evidence reviewer",
+      "tool": "read_feed_and_analyst_findings",
+      "message": "Model requested the actual platform feed snapshot.",
+      "at": "2026-12-09T17:37:35.453914+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 11
+    },
+    {
+      "stage": "tool_completed",
+      "status": "completed",
+      "actor": "Auditor evidence reviewer",
+      "tool": "read_feed_and_analyst_findings",
+      "message": "Returned source records and their original timestamps.",
+      "at": "2026-12-09T17:37:35.457033+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 12
+    },
+    {
+      "stage": "tool_completed",
+      "status": "completed",
+      "actor": "Auditor evidence reviewer",
+      "tool": "model_request",
+      "message": "Received and validated evidence-linked model findings.",
+      "at": "2026-12-09T17:37:44.156117+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 13
+    },
+    {
+      "stage": "completed",
+      "status": "completed",
+      "tool": "live_analysis",
+      "message": "Live feed analyst artifact saved; no operational action executed.",
+      "actor": "orchestrator",
+      "at": "2026-12-09T17:37:44.163540+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 14
+    }
+  ],
+  "recorded_gaps": [
+    "No external event evidence is available; absence of records is not an all-clear.",
+    "Forecast validity times are not observed conditions.",
+    "Missing model initialization time cannot be replaced by fetch time.",
+    "No verified mine impact, road closure, supplier commitment or production outcome established."
+  ],
+  "current_freshness": {
+    "as_of": "2026-12-09T22:09:03.968737+00:00",
+    "basis": "Current cached source state; no source or model request performed.",
+    "weather": {
+      "status": "ok",
+      "enabled": true,
+      "last_check_at": "2026-12-09T22:05:47.172129+00:00",
+      "next_check_at": "2026-12-09T22:20:48.251212+00:00",
+      "error": null,
+      "fetched_at": "2026-12-09T22:05:47.172134+00:00",
+      "model_run_at": null,
+      "source_url": "https://open-meteo.com/en/docs/ecmwf-api",
+      "request_url": "https://api.open-meteo.com/v1/forecast?latitude=7.2%2C6.1%2C5.3%2C6.0&longitude=-5.6%2C-4.7%2C-4.0%2C-6.5&hourly=temperature_2m%2Cwind_speed_10m%2Cprecipitation%2Crelative_humidity_2m%2Cdew_point_2m%2Cpressure_msl%2Cwind_direction_10m%2Ccloud_cover&forecast_hours=48&models=ecmwf_aifs025_single&timezone=GMT",
+      "site_count": 4
+    },
+    "context": {
+      "status": "not_fetched",
+      "gaps": [
+        "No external event evidence is available; absence of records is not an all-clear."
+      ],
+      "error": null,
+      "freshness_as_of": "2026-12-09T22:09:03.968737+00:00",
+      "evidence": []
+    }
+  },
+  "notice": "Recorded snapshot is immutable historical evidence; current freshness does not revalidate prior findings."
+}

@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-09T23:32:11.410725+00:00",
+  "port": 8781,
+  "directory": "/var/folders/0m/hb36v0d526sdtfyrh3wvf3j00000gn/T/atlasiq-backend-final-qa-1wtg5g_n",
+  "database_backup": {
+    "path": "/private/var/folders/0m/hb36v0d526sdtfyrh3wvf3j00000gn/T/atlasiq-backend-final-qa-1wtg5g_n/mining.sqlite3",
+    "sha256": "05208375d5dcf378a8d8563ce4efd9a1162bdd136f23a597fafcd967b029a47c",
+    "integrity": "ok",
+    "encrypted": false
+  },
+  "model": "unconfigured; real credential file not read",
+  "monitor": "disabled; copied real forecast retains source times",
+  "sources": "Captured earlier real public snapshot, no new source collection"
+}

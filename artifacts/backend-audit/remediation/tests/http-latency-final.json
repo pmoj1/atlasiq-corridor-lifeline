@@ -1,0 +1,31 @@
+{
+  "scope": "Post-repair actual loopback main service,30serial completeGETrequests, existing small synthetic ledger, no provider/model work or writes. Not load/browser/cloud sizing acceptance.",
+  "concurrency": 1,
+  "method": "time.perf_counter; complete response read; no warmup exclusion",
+  "rows": [
+    {
+      "path": "/api/health",
+      "requests": 10,
+      "status": 200,
+      "bytes": 71,
+      "median_ms": 0.32629149973217864,
+      "max_ms": 2.965417000268644
+    },
+    {
+      "path": "/api/v1/health/ready",
+      "requests": 10,
+      "status": 200,
+      "bytes": 468,
+      "median_ms": 1.018666499930987,
+      "max_ms": 1.8227079999633133
+    },
+    {
+      "path": "/api/v1/operations/network",
+      "requests": 10,
+      "status": 200,
+      "bytes": 16007,
+      "median_ms": 1.6224790001615474,
+      "max_ms": 2.6563329993223306
+    }
+  ]
+}

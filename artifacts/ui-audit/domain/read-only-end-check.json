@@ -1,0 +1,12 @@
+{
+  "checked_at": "2026-12-09T22:13:21.038080+00:00",
+  "counts": {
+    "assessments": 9,
+    "approvals": 1,
+    "domain_audit": 0,
+    "investigations": 4,
+    "mining_jobs": 4,
+    "live_agent_runs": 1
+  },
+  "note": "Main operational/model counts unchanged from initial capture. Existing weather monitor may continue scheduled checks independently."
+}

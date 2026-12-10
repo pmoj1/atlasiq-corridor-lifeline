@@ -1,0 +1,191 @@
+{
+  "checked_at_utc": "2026-12-09T23:13:32Z",
+  "method": "Read-only public DNS via dig and bounded HTTPS HEAD, normal TLS verification, no credentials or authenticated hosting access",
+  "dns": [
+    {
+      "host": "atlasiqco.com",
+      "type": "A",
+      "exit_code": 0,
+      "answer": "atlasiqco.com.\t\t3600\tIN\tA\t99.83.190.102\natlasiqco.com.\t\t3600\tIN\tA\t75.2.60.5",
+      "error": ""
+    },
+    {
+      "host": "atlasiqco.com",
+      "type": "AAAA",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "atlasiqco.com",
+      "type": "CNAME",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "app.atlasiqco.com",
+      "type": "A",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "app.atlasiqco.com",
+      "type": "AAAA",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "app.atlasiqco.com",
+      "type": "CNAME",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "api.atlasiqco.com",
+      "type": "A",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "api.atlasiqco.com",
+      "type": "AAAA",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "api.atlasiqco.com",
+      "type": "CNAME",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "demo.atlasiqco.com",
+      "type": "A",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "demo.atlasiqco.com",
+      "type": "AAAA",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "demo.atlasiqco.com",
+      "type": "CNAME",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "docs.atlasiqco.com",
+      "type": "A",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "docs.atlasiqco.com",
+      "type": "AAAA",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "docs.atlasiqco.com",
+      "type": "CNAME",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "status.atlasiqco.com",
+      "type": "A",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "status.atlasiqco.com",
+      "type": "AAAA",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "status.atlasiqco.com",
+      "type": "CNAME",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "atlasiqai.com",
+      "type": "A",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "atlasiqai.com",
+      "type": "AAAA",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    },
+    {
+      "host": "atlasiqai.com",
+      "type": "CNAME",
+      "exit_code": 0,
+      "answer": "",
+      "error": ""
+    }
+  ],
+  "https": [
+    {
+      "host": "atlasiqco.com",
+      "error_type": "URLError",
+      "error": "<urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1011)>"
+    },
+    {
+      "host": "app.atlasiqco.com",
+      "error_type": "URLError",
+      "error": "<urlopen error [Errno 8] nodename nor servname provided, or not known>"
+    },
+    {
+      "host": "api.atlasiqco.com",
+      "error_type": "URLError",
+      "error": "<urlopen error [Errno 8] nodename nor servname provided, or not known>"
+    },
+    {
+      "host": "demo.atlasiqco.com",
+      "error_type": "URLError",
+      "error": "<urlopen error [Errno 8] nodename nor servname provided, or not known>"
+    },
+    {
+      "host": "docs.atlasiqco.com",
+      "error_type": "URLError",
+      "error": "<urlopen error [Errno 8] nodename nor servname provided, or not known>"
+    },
+    {
+      "host": "status.atlasiqco.com",
+      "error_type": "URLError",
+      "error": "<urlopen error [Errno 8] nodename nor servname provided, or not known>"
+    },
+    {
+      "host": "atlasiqai.com",
+      "error_type": "URLError",
+      "error": "<urlopen error [Errno 8] nodename nor servname provided, or not known>"
+    }
+  ],
+  "ownership": "UNVERIFIED. DNS/HTTP reachability and hosting headers do not prove registrar, DNS or hosting-account control. No DNS changes or provisioning occurred."
+}

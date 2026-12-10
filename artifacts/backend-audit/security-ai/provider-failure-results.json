@@ -1,0 +1,34 @@
+[
+  {
+    "case": "unauthorized",
+    "status": "error",
+    "narrative_empty": true,
+    "error": "OpenAI authentication failed. Check the locally configured key.",
+    "upstream_private_detail_leaked": false,
+    "passed": true
+  },
+  {
+    "case": "rate_limit",
+    "status": "error",
+    "narrative_empty": true,
+    "error": "OpenAI quota or rate limit reached.",
+    "upstream_private_detail_leaked": false,
+    "passed": true
+  },
+  {
+    "case": "timeout",
+    "status": "error",
+    "narrative_empty": true,
+    "error": "Live agent model request failed or returned unsupported findings. No successful analysis confirmed.",
+    "upstream_private_detail_leaked": false,
+    "passed": true
+  },
+  {
+    "case": "malformed",
+    "status": "error",
+    "narrative_empty": true,
+    "error": "Live agent model request failed or returned unsupported findings. No successful analysis confirmed.",
+    "upstream_private_detail_leaked": false,
+    "passed": true
+  }
+]

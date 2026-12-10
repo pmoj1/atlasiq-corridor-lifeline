@@ -1,0 +1,79 @@
+- link "Skip to workspace":
+  - /url: "#workspace"
+- complementary:
+  - link "AtlasIQ home":
+    - /url: /
+    - text: Atlas
+    - generic: IQ
+  - paragraph: WORKSPACE
+  - tablist "Workspace":
+    - tab "National outlook":
+      - generic: National outlook
+    - tab "Signals":
+      - generic: Signals
+    - tab "Site imagery":
+      - generic: Site imagery
+  - generic: AU
+  - text: Australia Operations
+  - generic: Local workspace
+- main:
+  - text: Workspace /
+  - strong: Australian operations
+  - button "Reload workspace"
+  - generic "East–west corridor tools"
+  - link "Rail alignment":
+    - /url: "#locations"
+  - link "Assessment":
+    - /url: "#overview"
+  - link "Evidence":
+    - /url: "#evidence"
+  - link "Supply scenario":
+    - /url: "#scenario"
+  - text: Port Hedland Kalgoorlie Darwin Gove Mount Isa Moranbah Roxby Downs Port Augusta Newcastle Canberra Portland Burnie Perth Rawlinna Forrest Cook Tarcoola
+  - tabpanel:
+    - paragraph: ROUTE REFERENCE
+    - heading "Location explorer" [level=2]
+    - generic: 50 km screening area
+    - heading "East–west corridor" [level=3]
+    - paragraph: Forrestfield freight terminal to Port Augusta
+    - generic: N ↑
+    - generic "Freight rail location map":
+      - img "Freight railway, original town route and selected point":
+        - generic: Perth
+        - generic: Kalgoorlie
+        - generic: Rawlinna
+        - generic: Forrest
+        - generic: Cook
+        - generic: Tarcoola
+        - generic: Port Augusta
+    - generic: Solid mint · Mapped freight rail
+    - generic: Dashed amber · Original town route
+    - generic: Reference place
+    - generic: Selected position
+    - paragraph: Australian Government National Key Freight Routes · rail layer 6. The original town route starts in central Perth.
+    - paragraph: CHOOSE A PLACE
+    - heading "Start with a location" [level=3]
+    - generic: Search reference places
+    - searchbox "Search reference places"
+    - button "Perth"
+    - button "Kalgoorlie"
+    - button "Rawlinna"
+    - button "Forrest"
+    - button "Cook"
+    - button "Tarcoola"
+    - button "Port Augusta"
+    - generic "Check coordinates or your position"
+    - text: Latitude
+    - spinbutton "Latitude"
+    - text: Longitude
+    - spinbutton "Longitude"
+    - button "Check this location ↗"
+    - button "◎ Use my location once"
+    - paragraph: Your browser asks for permission. Coordinates go to this local server for one check; no background tracking. Server access logs may include the coordinates.
+    - status: 7 reference places available. Choose a place or enter coordinates.
+    - paragraph: COVERAGE
+    - heading "Local monitoring coverage" [level=3]
+    - paragraph: A location check measures the shortest distance to the mapped freight rail sections. It cannot confirm train movement, road access, local flooding or a safe route. The saved corridor assessment and its timestamps remain separate evidence.
+  - generic: Local workspace · Review evidence before operational decisions · No alert delivery.
+  - button "Export assessment"
+  - button "Print brief"

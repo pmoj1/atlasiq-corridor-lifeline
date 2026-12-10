@@ -1,0 +1,8 @@
+{
+  "tests_run": 17,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "success": true,
+  "scope": "Isolated engine/SSE tests, real SQLite+loopback HTTP, no external network/provider."
+}

@@ -1,0 +1,135 @@
+[
+  {
+    "cls": "",
+    "id": "",
+    "scrollWidth": 745,
+    "tag": "ASIDE",
+    "width": 744.984375
+  },
+  {
+    "cls": "weather-stations",
+    "id": "weather-stations",
+    "scrollWidth": 745,
+    "tag": "DIV",
+    "width": 744.984375
+  },
+  {
+    "cls": "weather-meta",
+    "id": "weather-source-health",
+    "scrollWidth": 745,
+    "tag": "DIV",
+    "width": 744.984375
+  },
+  {
+    "cls": "",
+    "id": "",
+    "scrollWidth": 745,
+    "tag": "P",
+    "width": 744.984375
+  },
+  {
+    "cls": "",
+    "id": "",
+    "scrollWidth": 745,
+    "tag": "P",
+    "width": 744.984375
+  },
+  {
+    "cls": "",
+    "id": "",
+    "scrollWidth": 745,
+    "tag": "DIV",
+    "width": 744.984375
+  },
+  {
+    "cls": "weather-toolbar",
+    "id": "",
+    "scrollWidth": 745,
+    "tag": "DIV",
+    "width": 744.984375
+  },
+  {
+    "cls": "forecast-summary",
+    "id": "forecast-summary",
+    "scrollWidth": 745,
+    "tag": "DIV",
+    "width": 744.984375
+  },
+  {
+    "cls": "weather-chart",
+    "id": "weather-chart",
+    "scrollWidth": 745,
+    "tag": "svg",
+    "width": 744.984375
+  },
+  {
+    "cls": "weather-slider",
+    "id": "",
+    "scrollWidth": 745,
+    "tag": "DIV",
+    "width": 744.984375
+  },
+  {
+    "cls": "",
+    "id": "weather-hour",
+    "scrollWidth": 504,
+    "tag": "INPUT",
+    "width": 505.7578125
+  },
+  {
+    "cls": "",
+    "id": "",
+    "scrollWidth": 1000,
+    "tag": "TABLE",
+    "width": 1000
+  },
+  {
+    "cls": "",
+    "id": "",
+    "scrollWidth": 996,
+    "tag": "THEAD",
+    "width": 996
+  },
+  {
+    "cls": "",
+    "id": "",
+    "scrollWidth": 996,
+    "tag": "TR",
+    "width": 996
+  },
+  {
+    "cls": "",
+    "id": "",
+    "scrollWidth": 996,
+    "tag": "TBODY",
+    "width": 996
+  },
+  {
+    "cls": "",
+    "id": "",
+    "scrollWidth": 996,
+    "tag": "TR",
+    "width": 996
+  },
+  {
+    "cls": "",
+    "id": "",
+    "scrollWidth": 996,
+    "tag": "TR",
+    "width": 996
+  },
+  {
+    "cls": "",
+    "id": "",
+    "scrollWidth": 996,
+    "tag": "TR",
+    "width": 996
+  },
+  {
+    "cls": "",
+    "id": "",
+    "scrollWidth": 996,
+    "tag": "TR",
+    "width": 996
+  }
+]

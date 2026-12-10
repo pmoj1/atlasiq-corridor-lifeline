@@ -1,0 +1,397 @@
+{
+  "method": "Static literal/template call inventory; generic wrappers and runtime-computed URLs require separate source tracing. No browser execution claimed.",
+  "calls": [
+    {
+      "file": "corridor_lifeline/dashboard_assets/context.js",
+      "line": 104,
+      "wrapper": "request",
+      "literal": "/api/context",
+      "normalized_path": "/api/context",
+      "matched_routes": [
+        "legacy:/api/context"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/context.js",
+      "line": 110,
+      "wrapper": "request",
+      "literal": "/api/context-refresh",
+      "normalized_path": "/api/context-refresh",
+      "matched_routes": [
+        "legacy:/api/context-refresh"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/earth.js",
+      "line": 31,
+      "wrapper": "fetch",
+      "literal": "/api/weather",
+      "normalized_path": "/api/weather",
+      "matched_routes": [
+        "legacy:/api/weather"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/live-agents.js",
+      "line": 26,
+      "wrapper": "api",
+      "literal": "/api/mining/ai/connection",
+      "normalized_path": "/api/mining/ai/connection",
+      "matched_routes": [
+        "/api/mining/ai/connection",
+        "/api/mining/ai/connection"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/live-agents.js",
+      "line": 26,
+      "wrapper": "api",
+      "literal": "/api/mining/live-agents",
+      "normalized_path": "/api/mining/live-agents",
+      "matched_routes": [
+        "/api/mining/live-agents",
+        "/api/mining/live-agents"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/live-agents.js",
+      "line": 27,
+      "wrapper": "api",
+      "literal": "/api/mining/ai/connection",
+      "normalized_path": "/api/mining/ai/connection",
+      "matched_routes": [
+        "/api/mining/ai/connection",
+        "/api/mining/ai/connection"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/live-agents.js",
+      "line": 28,
+      "wrapper": "api",
+      "literal": "/api/mining/live-agents",
+      "normalized_path": "/api/mining/live-agents",
+      "matched_routes": [
+        "/api/mining/live-agents",
+        "/api/mining/live-agents"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/locations.js",
+      "line": 20,
+      "wrapper": "fetch",
+      "literal": "/api/location-check?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}",
+      "normalized_path": "/api/location-check",
+      "matched_routes": [
+        "legacy:/api/location-check"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/locations.js",
+      "line": 22,
+      "wrapper": "fetch",
+      "literal": "/api/locations",
+      "normalized_path": "/api/locations",
+      "matched_routes": [
+        "legacy:/api/locations"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/locations.js",
+      "line": 23,
+      "wrapper": "fetch",
+      "literal": "/api/mapped-route",
+      "normalized_path": "/api/mapped-route",
+      "matched_routes": [
+        "legacy:/api/mapped-route"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/mining.js",
+      "line": 70,
+      "wrapper": "api",
+      "literal": "/api/mining/jobs/${encodeURIComponent(id)}",
+      "normalized_path": "/api/mining/jobs/parameter",
+      "matched_routes": [
+        "/api/mining/jobs/{job_id}"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/mining.js",
+      "line": 80,
+      "wrapper": "api",
+      "literal": "/api/v1/investigations",
+      "normalized_path": "/api/v1/investigations",
+      "matched_routes": [
+        "/api/v1/investigations"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/mining.js",
+      "line": 82,
+      "wrapper": "api",
+      "literal": "/api/mining/jobs",
+      "normalized_path": "/api/mining/jobs",
+      "matched_routes": [
+        "/api/mining/jobs",
+        "/api/mining/jobs"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/mining.js",
+      "line": 83,
+      "wrapper": "api",
+      "literal": "/api/mining/history",
+      "normalized_path": "/api/mining/history",
+      "matched_routes": [
+        "/api/mining/history"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/mining.js",
+      "line": 83,
+      "wrapper": "api",
+      "literal": "/api/mining/assessments/${encodeURIComponent(record.assessment_id)}",
+      "normalized_path": "/api/mining/assessments/parameter",
+      "matched_routes": [
+        "/api/mining/assessments/{assessment_id}"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/mining.js",
+      "line": 84,
+      "wrapper": "api",
+      "literal": "/api/mining/sources",
+      "normalized_path": "/api/mining/sources",
+      "matched_routes": [
+        "/api/mining/sources"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/mining.js",
+      "line": 94,
+      "wrapper": "api",
+      "literal": "/api/mining/monitor",
+      "normalized_path": "/api/mining/monitor",
+      "matched_routes": [
+        "/api/mining/monitor",
+        "/api/mining/monitor"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/mining.js",
+      "line": 97,
+      "wrapper": "api",
+      "literal": "/api/mining/demo",
+      "normalized_path": "/api/mining/demo",
+      "matched_routes": [
+        "/api/mining/demo"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/mining.js",
+      "line": 113,
+      "wrapper": "api",
+      "literal": "/api/v1/continuity/scenarios",
+      "normalized_path": "/api/v1/continuity/scenarios",
+      "matched_routes": [
+        "/api/v1/continuity/scenarios"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/mining.js",
+      "line": 114,
+      "wrapper": "api",
+      "literal": "/api/mining/approval",
+      "normalized_path": "/api/mining/approval",
+      "matched_routes": [
+        "/api/mining/approval"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/mining.js",
+      "line": 115,
+      "wrapper": "api",
+      "literal": "/api/login",
+      "normalized_path": "/api/login",
+      "matched_routes": [
+        "/api/login"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/mining.js",
+      "line": 118,
+      "wrapper": "api",
+      "literal": "/api/mining/monitor",
+      "normalized_path": "/api/mining/monitor",
+      "matched_routes": [
+        "/api/mining/monitor",
+        "/api/mining/monitor"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/mining.js",
+      "line": 130,
+      "wrapper": "api",
+      "literal": "/api/v1/operations/network",
+      "normalized_path": "/api/v1/operations/network",
+      "matched_routes": [
+        "/api/v1/operations/network"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/monitor.js",
+      "line": 16,
+      "wrapper": "request",
+      "literal": "/api/history",
+      "normalized_path": "/api/history",
+      "matched_routes": [
+        "legacy:/api/history"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/monitor.js",
+      "line": 31,
+      "wrapper": "request",
+      "literal": "/api/status",
+      "normalized_path": "/api/status",
+      "matched_routes": [
+        "legacy:/api/status"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/monitor.js",
+      "line": 44,
+      "wrapper": "request",
+      "literal": "/api/collect",
+      "normalized_path": "/api/collect",
+      "matched_routes": [
+        "legacy:/api/collect"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/planning.js",
+      "line": 127,
+      "wrapper": "api",
+      "literal": "/api/v1/continuity/sensitivity",
+      "normalized_path": "/api/v1/continuity/sensitivity",
+      "matched_routes": [
+        "/api/v1/continuity/sensitivity"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/weather.js",
+      "line": 46,
+      "wrapper": "request",
+      "literal": "/api/weather",
+      "normalized_path": "/api/weather",
+      "matched_routes": [
+        "legacy:/api/weather"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/weather.js",
+      "line": 46,
+      "wrapper": "request",
+      "literal": "/api/satellite",
+      "normalized_path": "/api/satellite",
+      "matched_routes": [
+        "legacy:/api/satellite"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/weather.js",
+      "line": 52,
+      "wrapper": "fetch",
+      "literal": "/api/mapped-route",
+      "normalized_path": "/api/mapped-route",
+      "matched_routes": [
+        "legacy:/api/mapped-route"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/workspace.js",
+      "line": 89,
+      "wrapper": "request",
+      "literal": "/api/v1/intelligence/briefing",
+      "normalized_path": "/api/v1/intelligence/briefing",
+      "matched_routes": [
+        "/api/v1/intelligence/briefing"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/workspace.js",
+      "line": 141,
+      "wrapper": "request",
+      "literal": "/api/v1/incidents/${id}",
+      "normalized_path": "/api/v1/incidents/parameter",
+      "matched_routes": [
+        "/api/v1/incidents/{incident_id}"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/workspace.js",
+      "line": 141,
+      "wrapper": "request",
+      "literal": "/api/v1/incidents/${id}/audit",
+      "normalized_path": "/api/v1/incidents/parameter/audit",
+      "matched_routes": [
+        "/api/v1/incidents/{incident_id}/audit"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/workspace.js",
+      "line": 145,
+      "wrapper": "request",
+      "literal": "/api/v1/incidents/${incident.id}/transitions",
+      "normalized_path": "/api/v1/incidents/parameter/transitions",
+      "matched_routes": [
+        "/api/v1/incidents/{incident_id}/transitions"
+      ],
+      "status": "MATCHED"
+    },
+    {
+      "file": "corridor_lifeline/dashboard_assets/workspace.js",
+      "line": 172,
+      "wrapper": "request",
+      "literal": "/api/v1/legacy/status",
+      "normalized_path": "/api/v1/legacy/status",
+      "matched_routes": [
+        "/api/v1/legacy/status"
+      ],
+      "status": "MATCHED"
+    }
+  ]
+}

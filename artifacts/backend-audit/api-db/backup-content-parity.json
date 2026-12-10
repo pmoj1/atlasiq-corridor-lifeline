@@ -1,0 +1,96 @@
+{
+  "comparison": "Actual main read-only backup vs restored copy; no application started against these copies",
+  "all_tables_identical": true,
+  "backup": {
+    "approvals": {
+      "rows": 1,
+      "sha256": "9ade112d580903ef09b7a4dea958e0d437d2c7e70cdebf71e6d11e8cdcfdf1e0"
+    },
+    "assessments": {
+      "rows": 10,
+      "sha256": "08621e83787c7c12516604d096accf52104bb3d4ea0e5c7368ef1ad08e6612ae"
+    },
+    "domain_audit": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "domain_records": {
+      "rows": 14,
+      "sha256": "ee8966f9b903ba3870cbbe204e27bd0c41e7bc0bf2503db07d3ce68d66937799"
+    },
+    "investigations": {
+      "rows": 4,
+      "sha256": "15ed090064a5e26a58bc08560b1fcb1898e0d0c81e9288a718c0a346f47e0ba8"
+    },
+    "live_agent_events": {
+      "rows": 15,
+      "sha256": "bb295d40c065e86966391e20490d4251dc7c1e13a7738a97a59ea4b8b88af34b"
+    },
+    "live_agent_runs": {
+      "rows": 1,
+      "sha256": "023df7d62afaba7bc440e1b867bff151b141c4e9fe0c82ce02506054aa1f00e1"
+    },
+    "live_agent_settings": {
+      "rows": 1,
+      "sha256": "52c6eedf27bf1e0c1d7ca3681592bede0fae1768940b6c994b5124ae04595ca2"
+    },
+    "mining_job_events": {
+      "rows": 76,
+      "sha256": "7a1cea8581b6226d33ebb8d0a5dd0862cce00b8fff89a98ae75f4f430ba53b27"
+    },
+    "mining_jobs": {
+      "rows": 4,
+      "sha256": "b379db4c4bf2150293efd4768e09be3b7793c0201cba9920c79b4c175c99137d"
+    },
+    "sqlite_sequence": {
+      "rows": 1,
+      "sha256": "d23aea86e7a80af174b63e7742e18cc385d8fb6d0deb29386a59273aadb13666"
+    }
+  },
+  "restore": {
+    "approvals": {
+      "rows": 1,
+      "sha256": "9ade112d580903ef09b7a4dea958e0d437d2c7e70cdebf71e6d11e8cdcfdf1e0"
+    },
+    "assessments": {
+      "rows": 10,
+      "sha256": "08621e83787c7c12516604d096accf52104bb3d4ea0e5c7368ef1ad08e6612ae"
+    },
+    "domain_audit": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "domain_records": {
+      "rows": 14,
+      "sha256": "ee8966f9b903ba3870cbbe204e27bd0c41e7bc0bf2503db07d3ce68d66937799"
+    },
+    "investigations": {
+      "rows": 4,
+      "sha256": "15ed090064a5e26a58bc08560b1fcb1898e0d0c81e9288a718c0a346f47e0ba8"
+    },
+    "live_agent_events": {
+      "rows": 15,
+      "sha256": "bb295d40c065e86966391e20490d4251dc7c1e13a7738a97a59ea4b8b88af34b"
+    },
+    "live_agent_runs": {
+      "rows": 1,
+      "sha256": "023df7d62afaba7bc440e1b867bff151b141c4e9fe0c82ce02506054aa1f00e1"
+    },
+    "live_agent_settings": {
+      "rows": 1,
+      "sha256": "52c6eedf27bf1e0c1d7ca3681592bede0fae1768940b6c994b5124ae04595ca2"
+    },
+    "mining_job_events": {
+      "rows": 76,
+      "sha256": "7a1cea8581b6226d33ebb8d0a5dd0862cce00b8fff89a98ae75f4f430ba53b27"
+    },
+    "mining_jobs": {
+      "rows": 4,
+      "sha256": "b379db4c4bf2150293efd4768e09be3b7793c0201cba9920c79b4c175c99137d"
+    },
+    "sqlite_sequence": {
+      "rows": 1,
+      "sha256": "d23aea86e7a80af174b63e7742e18cc385d8fb6d0deb29386a59273aadb13666"
+    }
+  }
+}

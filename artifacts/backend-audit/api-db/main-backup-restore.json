@@ -1,0 +1,444 @@
+{
+  "source_open_mode": "read-only",
+  "backup": {
+    "path": "/private/tmp/atlasiq-backend-audit-api-db/main-readonly-backup.sqlite3",
+    "sha256": "05208375d5dcf378a8d8563ce4efd9a1162bdd136f23a597fafcd967b029a47c",
+    "integrity": "ok",
+    "encrypted": false
+  },
+  "restore": {
+    "path": "/private/tmp/atlasiq-backend-audit-api-db/main-restored.sqlite3",
+    "sha256": "05208375d5dcf378a8d8563ce4efd9a1162bdd136f23a597fafcd967b029a47c",
+    "integrity": "ok",
+    "encrypted": false
+  },
+  "restored_schema": {
+    "database": "/tmp/atlasiq-backend-audit-api-db/main-restored.sqlite3",
+    "sqlite_version": "3.53.1",
+    "mode": "read-only",
+    "integrity": "ok",
+    "foreign_keys_connection_setting": 0,
+    "foreign_key_check": [],
+    "user_version": 0,
+    "application_id": 0,
+    "journal_mode": "delete",
+    "tables": {
+      "approvals": {
+        "sql": "CREATE TABLE approvals (id TEXT PRIMARY KEY, assessment_id TEXT NOT NULL, payload TEXT NOT NULL)",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "TEXT",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 1
+          },
+          {
+            "cid": 1,
+            "name": "assessment_id",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0
+          },
+          {
+            "cid": 2,
+            "name": "payload",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_approvals_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0
+          }
+        ],
+        "row_count": 1
+      },
+      "assessments": {
+        "sql": "CREATE TABLE assessments (id TEXT PRIMARY KEY, payload TEXT NOT NULL)",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "TEXT",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 1
+          },
+          {
+            "cid": 1,
+            "name": "payload",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_assessments_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0
+          }
+        ],
+        "row_count": 10
+      },
+      "domain_audit": {
+        "sql": "CREATE TABLE domain_audit (id TEXT PRIMARY KEY, tenant_id TEXT, payload TEXT)",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "TEXT",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 1
+          },
+          {
+            "cid": 1,
+            "name": "tenant_id",
+            "type": "TEXT",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0
+          },
+          {
+            "cid": 2,
+            "name": "payload",
+            "type": "TEXT",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_domain_audit_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0
+          }
+        ],
+        "row_count": 0
+      },
+      "domain_records": {
+        "sql": "CREATE TABLE domain_records (kind TEXT, id TEXT, tenant_id TEXT, payload TEXT, PRIMARY KEY(kind,id))",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "kind",
+            "type": "TEXT",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 1
+          },
+          {
+            "cid": 1,
+            "name": "id",
+            "type": "TEXT",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 2
+          },
+          {
+            "cid": 2,
+            "name": "tenant_id",
+            "type": "TEXT",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0
+          },
+          {
+            "cid": 3,
+            "name": "payload",
+            "type": "TEXT",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_domain_records_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0
+          }
+        ],
+        "row_count": 14
+      },
+      "investigations": {
+        "sql": "CREATE TABLE investigations (id TEXT PRIMARY KEY, assessment_id TEXT NOT NULL, payload TEXT NOT NULL)",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "TEXT",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 1
+          },
+          {
+            "cid": 1,
+            "name": "assessment_id",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0
+          },
+          {
+            "cid": 2,
+            "name": "payload",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_investigations_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0
+          }
+        ],
+        "row_count": 4
+      },
+      "live_agent_events": {
+        "sql": "CREATE TABLE live_agent_events (id INTEGER PRIMARY KEY AUTOINCREMENT,run_id TEXT,payload TEXT NOT NULL)",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "INTEGER",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 1
+          },
+          {
+            "cid": 1,
+            "name": "run_id",
+            "type": "TEXT",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0
+          },
+          {
+            "cid": 2,
+            "name": "payload",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [],
+        "row_count": 15
+      },
+      "live_agent_runs": {
+        "sql": "CREATE TABLE live_agent_runs (id TEXT PRIMARY KEY,fingerprint TEXT NOT NULL,status TEXT NOT NULL,started_at TEXT NOT NULL,payload TEXT NOT NULL)",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "TEXT",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 1
+          },
+          {
+            "cid": 1,
+            "name": "fingerprint",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0
+          },
+          {
+            "cid": 2,
+            "name": "status",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0
+          },
+          {
+            "cid": 3,
+            "name": "started_at",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0
+          },
+          {
+            "cid": 4,
+            "name": "payload",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_live_agent_runs_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0
+          }
+        ],
+        "row_count": 1
+      },
+      "live_agent_settings": {
+        "sql": "CREATE TABLE live_agent_settings (id TEXT PRIMARY KEY,payload TEXT NOT NULL)",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "TEXT",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 1
+          },
+          {
+            "cid": 1,
+            "name": "payload",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_live_agent_settings_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0
+          }
+        ],
+        "row_count": 1
+      },
+      "mining_job_events": {
+        "sql": "CREATE TABLE mining_job_events (job_id TEXT NOT NULL, seq INTEGER NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(job_id,seq))",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "job_id",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 1
+          },
+          {
+            "cid": 1,
+            "name": "seq",
+            "type": "INTEGER",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 2
+          },
+          {
+            "cid": 2,
+            "name": "payload",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_mining_job_events_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0
+          }
+        ],
+        "row_count": 76
+      },
+      "mining_jobs": {
+        "sql": "CREATE TABLE mining_jobs (id TEXT PRIMARY KEY, payload TEXT NOT NULL)",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "id",
+            "type": "TEXT",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 1
+          },
+          {
+            "cid": 1,
+            "name": "payload",
+            "type": "TEXT",
+            "notnull": 1,
+            "dflt_value": null,
+            "pk": 0
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "seq": 0,
+            "name": "sqlite_autoindex_mining_jobs_1",
+            "unique": 1,
+            "origin": "pk",
+            "partial": 0
+          }
+        ],
+        "row_count": 4
+      },
+      "sqlite_sequence": {
+        "sql": "CREATE TABLE sqlite_sequence(name,seq)",
+        "columns": [
+          {
+            "cid": 0,
+            "name": "name",
+            "type": "",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0
+          },
+          {
+            "cid": 1,
+            "name": "seq",
+            "type": "",
+            "notnull": 0,
+            "dflt_value": null,
+            "pk": 0
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [],
+        "row_count": 1
+      }
+    }
+  }
+}

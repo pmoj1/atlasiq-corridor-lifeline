@@ -1,0 +1,222 @@
+{
+  "method": "Evidence-based rubric ratings for the12 required macro-categories; weighted sum(weight*rating/100). Ratings use only0/25/50/75/100. Source obligations are not an independent statistical denominator: composite parents/children and repeated boilerplate must not be double counted. This is not the percentage of2755 atoms passed. All missing/deferred scope reduces the relevant category; critical gates override aggregate.",
+  "baseline": "284e17c",
+  "categories": [
+    {
+      "category": "Design system consistency",
+      "weight_percent": 10,
+      "score_percent": 50,
+      "status": "PARTIAL",
+      "evidence": "screenshots/initial/command-1440x900.jpg",
+      "justification": "Exact palette/shared eight-view shell verified; duplicate CSS, tiny metadata and original separate visual system remain.",
+      "required_fix": "Consolidate tokens and migrate original routes without deleting them."
+    },
+    {
+      "category": "Visual sophistication and reference alignment",
+      "weight_percent": 10,
+      "score_percent": 50,
+      "status": "PARTIAL",
+      "evidence": "screenshots/initial/globe-1440x900.jpg",
+      "justification": "Map/globe, source inspectors, graph and dense numerical views are operational-terminal elements. Fixed card grids, sparse global feed and shallow financial graphics limit sophistication.",
+      "required_fix": "Reduce chrome, strengthen connected analytical workspaces and usable density."
+    },
+    {
+      "category": "Global application shell and navigation",
+      "weight_percent": 8,
+      "score_percent": 50,
+      "status": "PARTIAL",
+      "evidence": "browser/initial-pages.json",
+      "justification": "All eight views, active state, back/forward, source dialog and keyboard search exercised. Organisation/RBAC, tabs, profiles/notifications and shared legacy shell absent.",
+      "required_fix": "Implement identity-aware navigation and complete original-desk migration."
+    },
+    {
+      "category": "Command Centre",
+      "weight_percent": 10,
+      "score_percent": 50,
+      "status": "PARTIAL",
+      "evidence": "browser/initial-interactions.json",
+      "justification": "Backend counts, genuine map selection and recorded execution work. No automatic event-to-impact chain, rich global filters or verified affected-shipment exposure.",
+      "required_fix": "Connect exposure detection and retain source/uncertainty context."
+    },
+    {
+      "category": "Geospatial engine",
+      "weight_percent": 12,
+      "score_percent": 50,
+      "status": "PARTIAL",
+      "evidence": "screenshots/initial/map-selection-1440x900.jpg",
+      "justification": "Actual WebGL 2D/globe and reference geometry; selectable backend assets/routes and fallback. No hazard polygons, spatial/temporal matching, tracking entitlement, clustering or geographic search.",
+      "required_fix": "Implement bounded spatial exposure with validated geometry/time and authorised layers."
+    },
+    {
+      "category": "Workspace customisation",
+      "weight_percent": 5,
+      "score_percent": 25,
+      "status": "PARTIAL",
+      "evidence": "browser/layout-resize.json",
+      "justification": "Preset switching, reset and keyboard width adjustment work; width320 resets228 after reload. Docking/reordering/maximising/tabs/per-user preferences missing.",
+      "required_fix": "Repair saved widths; add full workspace system when scope permits."
+    },
+    {
+      "category": "Mining operational intelligence",
+      "weight_percent": 10,
+      "score_percent": 50,
+      "status": "PARTIAL",
+      "evidence": "browser/cents-disagreement.txt",
+      "justification": "Stored fictional graph, reserve/depletion separation, schedules, finance and decisions work. Real operational data/causal exposure and calibrated uncertainty absent; cents display defect confirmed.",
+      "required_fix": "Fix display precision; connect a labelled exposure chain and later authorised measurements."
+    },
+    {
+      "category": "AI Command Centre",
+      "weight_percent": 10,
+      "score_percent": 25,
+      "status": "PARTIAL",
+      "evidence": "backend/adversarial-results.json",
+      "justification": "Historical two-role/four-receipt run inspected, deterministic/unconfigured flow exercised. Unsupported closure assertion accepted in injected test; six specialist roles, full graph and knowledge/workflow tools absent.",
+      "required_fix": "Reject unsupported operational assertions; implement remaining evidence-scoped orchestration."
+    },
+    {
+      "category": "Frontend and backend integration",
+      "weight_percent": 10,
+      "score_percent": 50,
+      "status": "PARTIAL",
+      "evidence": "backend/full-unittest.log",
+      "justification": "Fresh162 tests and actual save/job/audit/export/reload checks. Demo gateway works; enterprise identity, tenant isolation, typed client, general CRUD/idempotency incomplete.",
+      "required_fix": "Implement customer isolation before pilot use; preserve validated API boundaries."
+    },
+    {
+      "category": "Real-time functionality",
+      "weight_percent": 5,
+      "score_percent": 25,
+      "status": "PARTIAL",
+      "evidence": "browser/offline-initial.txt",
+      "justification": "Genuine15-minute weather worker, job/source polling and read-time freshness. Outage retains records and reconnects. No SSE/WebSocket/replay or automatic exposure/continuity propagation.",
+      "required_fix": "Complete durable event/reconnect flow; avoid background render churn."
+    },
+    {
+      "category": "Performance",
+      "weight_percent": 5,
+      "score_percent": 25,
+      "status": "PARTIAL",
+      "evidence": "performance/http-initial.json",
+      "justification": "84 measured HTTP GETs and exact static bytes; no invented CWV/heap/FPS. Browser profiling unavailable and hidden10s forecast rebuild identified.",
+      "required_fix": "Reduce unnecessary render/polling; profile frame time, heap and CWV on target browser."
+    },
+    {
+      "category": "Accessibility and responsiveness",
+      "weight_percent": 5,
+      "score_percent": 50,
+      "status": "PARTIAL",
+      "evidence": "browser/responsive-initial.json",
+      "justification": "56 route/viewport screenshots plus original desk; labels and modal focus/keyboard checks. Intelligence390px overflows770px; SVGrole/target semantics and full screen-reader/WCAG audit incomplete.",
+      "required_fix": "Fix weather grid min-width and SVG semantics; complete assistive-technology testing."
+    }
+  ],
+  "overall_master_percent": 43.75,
+  "demo_scope_method": "Equal-weight20 fixed P0 acceptance obligations, drawn from Build19/UI16/Technology16. No narrow redefinition as calculator-only; fresh full-chain AI unverified scores0.",
+  "demo_items": [
+    {
+      "id": "DEMO-01",
+      "requirement": "Repository baseline and source preservation",
+      "score_percent": 100
+    },
+    {
+      "id": "DEMO-02",
+      "requirement": "Consistent shared implemented shell",
+      "score_percent": 75
+    },
+    {
+      "id": "DEMO-03",
+      "requirement": "Original global capabilities in same shell",
+      "score_percent": 25
+    },
+    {
+      "id": "DEMO-04",
+      "requirement": "Real weather source received with original provenance",
+      "score_percent": 100
+    },
+    {
+      "id": "DEMO-05",
+      "requirement": "Clearly synthetic event and mine records",
+      "score_percent": 100
+    },
+    {
+      "id": "DEMO-06",
+      "requirement": "Geographic event/corridor exposure calculation",
+      "score_percent": 0
+    },
+    {
+      "id": "DEMO-07",
+      "requirement": "Affected shipment derived from exposure",
+      "score_percent": 0
+    },
+    {
+      "id": "DEMO-08",
+      "requirement": "Stored supplier/resource/site dependency trace",
+      "score_percent": 100
+    },
+    {
+      "id": "DEMO-09",
+      "requirement": "Continuity and reserve/depletion arithmetic",
+      "score_percent": 100
+    },
+    {
+      "id": "DEMO-10",
+      "requirement": "Financial scenario and cent-preserving display",
+      "score_percent": 50
+    },
+    {
+      "id": "DEMO-11",
+      "requirement": "Saved assumption editing and sensitivity",
+      "score_percent": 100
+    },
+    {
+      "id": "DEMO-12",
+      "requirement": "Persisted analytical investigation",
+      "score_percent": 100
+    },
+    {
+      "id": "DEMO-13",
+      "requirement": "Fresh integrated AI investigation",
+      "score_percent": 0
+    },
+    {
+      "id": "DEMO-14",
+      "requirement": "Honest unconfigured provider fallback",
+      "score_percent": 100
+    },
+    {
+      "id": "DEMO-15",
+      "requirement": "Evidence source inspection",
+      "score_percent": 100
+    },
+    {
+      "id": "DEMO-16",
+      "requirement": "Contingency/cost limitations",
+      "score_percent": 100
+    },
+    {
+      "id": "DEMO-17",
+      "requirement": "Human planning approval persistence",
+      "score_percent": 100
+    },
+    {
+      "id": "DEMO-18",
+      "requirement": "Incident lifecycle/audit persistence",
+      "score_percent": 100
+    },
+    {
+      "id": "DEMO-19",
+      "requirement": "Executive export and reset/history",
+      "score_percent": 75
+    },
+    {
+      "id": "DEMO-20",
+      "requirement": "Backup recording and stable launch/recovery",
+      "score_percent": 25
+    }
+  ],
+  "demo_percent": 72.5,
+  "readiness": "EARLY PROTOTYPE",
+  "full_causal_e2e": "FAIL at step2; geographic disruption detection absent. Step3event-route matching absent.",
+  "critical_gate": "Not demonstration-ready under the directive full16step test even if the synthetic planning subset is usable."
+}

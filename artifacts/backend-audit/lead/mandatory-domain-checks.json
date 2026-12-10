@@ -1,0 +1,204 @@
+{
+  "checked_at": "2026-12-09T23:16:42.942989+00:00",
+  "correlation_id": "backend-audit-lead-mandatory-calculations",
+  "data_kind": "Synthetic assumptions; not inventory observations or verified supplier delivery",
+  "inputs": {
+    "fuel_l": 96000,
+    "consumption_lph": 2500,
+    "reserve_l": 10000,
+    "delivery_hours": 48,
+    "delivery_l": 120000,
+    "downtime_cost_audph": 25000
+  },
+  "checks": {
+    "hours_to_reserve": {
+      "actual": 34.4,
+      "expected": 34.4,
+      "passed": true
+    },
+    "hours_to_physical_depletion": {
+      "actual": 38.4,
+      "expected": 38.4,
+      "passed": true
+    },
+    "interruption_hours": {
+      "actual": 9.600000000000001,
+      "expected": 9.6,
+      "passed": true
+    },
+    "exposure_aud": {
+      "actual": 240000.0,
+      "expected": 240000.0,
+      "passed": true
+    },
+    "net_benefit_aud": {
+      "actual": 205000.0,
+      "expected": 205000.0,
+      "passed": true
+    }
+  },
+  "baseline": {
+    "rule_version": "1.3",
+    "currency": "AUD",
+    "monetary_rounding": {
+      "quantum": "0.01",
+      "currency": "AUD",
+      "mode": "ROUND_HALF_UP",
+      "basis": "Decimal(str(value)); exposure and cost line items rounded before comparison arithmetic.",
+      "timing_basis": "Exact rational inventory segments from canonical decimal inputs; engineering durations retain floating-point precision."
+    },
+    "cost_coverage": "complete_within_stated_model",
+    "usable_fuel_l": 96000.0,
+    "hours_to_reserve": 34.4,
+    "reserve_breach_hours": 34.4,
+    "hours_to_physical_depletion": 38.4,
+    "hours_to_empty_without_delivery": 38.4,
+    "delivery_hours": 48.0,
+    "delivery_l": 120000.0,
+    "horizon_hours": 48.0,
+    "interruption_hours": 9.600000000000001,
+    "exposure_aud": 240000.0,
+    "fuel_at_horizon_l": 120000.0,
+    "preserve_reserve": false,
+    "inventory_trace": [
+      {
+        "hours": 0.0,
+        "fuel_l": 96000.0,
+        "consumption_lph": 2500.0,
+        "received_l": 0,
+        "capacity_overflow_l": 0.0
+      },
+      {
+        "hours": 38.4,
+        "fuel_l": 0.0,
+        "consumption_lph": 2500.0,
+        "event": "physical_depletion"
+      },
+      {
+        "hours": 48.0,
+        "fuel_l": 0.0,
+        "consumption_lph": 2500.0,
+        "running_hours": 38.4,
+        "interruption_hours": 9.600000000000001
+      },
+      {
+        "hours": 48.0,
+        "fuel_l": 120000.0,
+        "consumption_lph": 2500.0,
+        "received_l": 120000.0,
+        "capacity_overflow_l": 0.0
+      }
+    ],
+    "capacity_overflow_l": 0.0,
+    "ignored_unconfirmed_deliveries": 0,
+    "assumptions": [
+      "Consumption follows supplied schedule while production runs; no fuel burn during interruption.",
+      "Reserve is advisory; production stops at physical depletion unless preserve_reserve is explicitly enabled.",
+      "Only confirmed deliveries replenish stock; arrival times and quantities remain planning assumptions.",
+      "Threshold times are null when not reached within the planning horizon.",
+      "Legacy hours_to_empty_without_delivery assumes initial consumption remains constant.",
+      "Capacity overflow is excluded from usable inventory.",
+      "Fuel exhaustion is assumed to halt the dependent production; delivery restores fuel availability.",
+      "Financial exposure is interruption hours \u00d7 stated hourly loss; not a probability."
+    ]
+  },
+  "alternative": {
+    "id": "alternative",
+    "name": "Alternative supplier (synthetic)",
+    "cost_aud": 35000.0,
+    "avoided_exposure_aud": 240000.0,
+    "cost_coverage": "complete_within_stated_model",
+    "excluded_costs": [],
+    "comparison_requires_verification": true,
+    "override_effects": [],
+    "net_benefit_aud": 205000.0,
+    "total_cost_aud": 35000.0,
+    "continuity": {
+      "rule_version": "1.3",
+      "currency": "AUD",
+      "monetary_rounding": {
+        "quantum": "0.01",
+        "currency": "AUD",
+        "mode": "ROUND_HALF_UP",
+        "basis": "Decimal(str(value)); exposure and cost line items rounded before comparison arithmetic.",
+        "timing_basis": "Exact rational inventory segments from canonical decimal inputs; engineering durations retain floating-point precision."
+      },
+      "cost_coverage": "complete_within_stated_model",
+      "usable_fuel_l": 96000.0,
+      "hours_to_reserve": null,
+      "reserve_breach_hours": null,
+      "hours_to_physical_depletion": null,
+      "hours_to_empty_without_delivery": 38.4,
+      "delivery_hours": 30.0,
+      "delivery_l": 120000.0,
+      "horizon_hours": 48.0,
+      "interruption_hours": 0.0,
+      "exposure_aud": 0.0,
+      "fuel_at_horizon_l": 96000.0,
+      "preserve_reserve": false,
+      "inventory_trace": [
+        {
+          "hours": 0.0,
+          "fuel_l": 96000.0,
+          "consumption_lph": 2500.0,
+          "received_l": 0,
+          "capacity_overflow_l": 0.0
+        },
+        {
+          "hours": 30.0,
+          "fuel_l": 21000.0,
+          "consumption_lph": 2500.0,
+          "running_hours": 30.0,
+          "interruption_hours": 0.0
+        },
+        {
+          "hours": 30.0,
+          "fuel_l": 141000.0,
+          "consumption_lph": 2500.0,
+          "received_l": 120000.0,
+          "capacity_overflow_l": 0.0
+        },
+        {
+          "hours": 48.0,
+          "fuel_l": 96000.0,
+          "consumption_lph": 2500.0,
+          "running_hours": 18.0,
+          "interruption_hours": 0.0
+        },
+        {
+          "hours": 48.0,
+          "fuel_l": 96000.0,
+          "consumption_lph": 2500.0,
+          "received_l": 0,
+          "capacity_overflow_l": 0.0
+        }
+      ],
+      "capacity_overflow_l": 0.0,
+      "ignored_unconfirmed_deliveries": 0,
+      "assumptions": [
+        "Consumption follows supplied schedule while production runs; no fuel burn during interruption.",
+        "Reserve is advisory; production stops at physical depletion unless preserve_reserve is explicitly enabled.",
+        "Only confirmed deliveries replenish stock; arrival times and quantities remain planning assumptions.",
+        "Threshold times are null when not reached within the planning horizon.",
+        "Legacy hours_to_empty_without_delivery assumes initial consumption remains constant.",
+        "Capacity overflow is excluded from usable inventory.",
+        "Fuel exhaustion is assumed to halt the dependent production; delivery restores fuel availability.",
+        "Financial exposure is interruption hours \u00d7 stated hourly loss; not a probability."
+      ]
+    },
+    "approval_status": "requires_human_approval",
+    "execution_status": "not_executed"
+  },
+  "geospatial": {
+    "scope": "Existing Python spherical/schematic geographic helpers; not PostGIS, hazard polygons or mining route exposure.",
+    "one_degree_equator_km": 111.1950802335329,
+    "one_degree_cross_track_km": 111.19508023353288,
+    "mapped_australian_screen": {
+      "section": "Forrestfield terminal approach",
+      "object_id": 205,
+      "distance_km": 2.395,
+      "within_screening_buffer": true
+    },
+    "invalid_longitude_rejected": true
+  }
+}

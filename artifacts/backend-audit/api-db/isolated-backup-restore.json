@@ -1,0 +1,40 @@
+{
+  "backup": {
+    "path": "/private/tmp/atlasiq-backend-audit-api-db/exercise-backup.sqlite3",
+    "sha256": "8f9f04324dbd5881b9c40048dda17d876d46b8db94160a53d1f7bc4d3985c18b",
+    "integrity": "ok",
+    "encrypted": false
+  },
+  "restore": {
+    "path": "/private/tmp/atlasiq-backend-audit-api-db/exercise-restored/mining.sqlite3",
+    "sha256": "8f9f04324dbd5881b9c40048dda17d876d46b8db94160a53d1f7bc4d3985c18b",
+    "integrity": "ok",
+    "encrypted": false
+  },
+  "row_counts_before": {
+    "approvals": 3,
+    "assessments": 10,
+    "domain_audit": 2,
+    "domain_records": 14,
+    "investigations": 4,
+    "live_agent_events": 1,
+    "live_agent_runs": 1,
+    "live_agent_settings": 1,
+    "mining_job_events": 57,
+    "mining_jobs": 3,
+    "sqlite_sequence": 1
+  },
+  "row_counts_restored": {
+    "approvals": 3,
+    "assessments": 10,
+    "domain_audit": 2,
+    "domain_records": 14,
+    "investigations": 4,
+    "live_agent_events": 1,
+    "live_agent_runs": 1,
+    "live_agent_settings": 1,
+    "mining_job_events": 57,
+    "mining_jobs": 3,
+    "sqlite_sequence": 1
+  }
+}

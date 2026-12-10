@@ -1,0 +1,22 @@
+[
+  {
+    "trigger_type": "event",
+    "fired": [
+      "c52a112150f025f04c2f2ee7b944f9a6"
+    ],
+    "execution_versions": [
+      1
+    ],
+    "expected": "No retired version execution after v2 inactive publication"
+  },
+  {
+    "trigger_type": "interval",
+    "fired": [
+      "17f39943997492f4bd160cffd989c6bc"
+    ],
+    "execution_versions": [
+      1
+    ],
+    "expected": "No retired version execution after v2 inactive publication"
+  }
+]

@@ -1,0 +1,480 @@
+- link "Skip to workspace":
+  - /url: "#main"
+- complementary:
+  - link "AtlasIQ command centre":
+    - /url: /mining
+    - img "AtlasIQ"
+  - generic: M
+  - text: Mining intelligence
+  - generic: Controlled workspace
+  - navigation "Platform views":
+    - generic: Command
+    - button "Command centre":
+      - text: Command centre
+    - button "Intelligence":
+      - text: Intelligence
+    - generic: Operations & predict
+    - button "Operations":
+      - text: Operations
+    - button "Continuity":
+      - text: Continuity
+    - generic: AI & automation
+    - button "Investigations":
+      - text: Investigations
+    - button "Agent activity":
+      - text: Agent activity
+    - generic: Response
+    - button "Resolve":
+      - text: Resolve
+    - button "Executive":
+      - text: Executive
+  - link "Legacy Australia desk unavailable" [disabled]:
+    - generic: Legacy Australia desk unavailable
+  - generic: JH
+  - text: Founder workspace
+  - generic: Local demonstration
+- banner:
+  - text: AtlasIQ / Global intelligence /
+  - strong: Agent activity
+  - generic: Search assets, evidence and jobs
+  - searchbox "Search assets, evidence and jobs"
+  - time: 06:37 AWST / 22:37 UTC
+  - generic: Synthetic operations
+  - button "Reset demo"
+- text: Workspace scope
+- combobox "Workspace scope":
+  - option "Global operations"
+  - option "Fictional West African mine" [selected]
+- generic: Layout
+- combobox "Layout":
+  - option "Global intelligence" [selected]
+  - option "Mining operations"
+  - option "Weather analyst"
+  - option "Executive"
+- button "Reset layout"
+- generic "Panel widths"
+- generic: Fictional West African mine · Synthetic operating inputs
+- link "Legacy Australia desk unavailable" [disabled]
+- main:
+  - paragraph: Operational intelligence workspace
+  - heading "Agent activity" [level=1]
+  - paragraph: Actual investigation jobs, tool invocations and execution history.
+  - button "Configure OpenAI live agents": AI not configured
+  - button "Launch investigation":
+    - text: Launch investigation
+  - strong: Synthetic mining demonstration
+  - generic: Mine, inventory, suppliers and disruption are synthetic. External reports keep their original provenance.
+  - status: Durable assessment and decision history refreshed.
+  - generic: 10 Dec, 06:37 AWST
+  - region "Selected assessment":
+    - generic: Fuel runway
+    - strong: 38.4 h
+    - generic: Until minimum reserve
+    - generic: Expected delivery
+    - strong: 48 h
+    - generic: Scenario arrival time
+    - generic: Production interruption
+    - strong: 9.6 h
+    - generic: Deterministic scenario
+    - generic: Downtime exposure
+    - strong: $240,000.00
+    - generic: AUD · illustrative
+    - generic: Modelled net cost avoidance
+    - strong: $205,000.00
+    - generic: Complete stated cost basis / feasibility unverified
+  - heading "Live-feed agents / OpenAI" [level=2]
+  - generic: disabled
+  - heading "Connect locally" [level=3]
+  - paragraph: The API key stays on this Mac in a private file outside the project. Saving does not test the key or start paid calls.
+  - text: OpenAI API key
+  - textbox "OpenAI API key":
+    - /placeholder: Enter your key locally
+  - text: Model ID
+  - textbox "Model ID":
+    - /placeholder: Model enabled in your OpenAI account
+  - button "Save local connection"
+  - status: No API key/model configured.
+  - heading "Automatic investigation" [level=3]
+  - paragraph: Sentinel reads changed real weather/source records. Auditor checks the findings against the same evidence. No fictional inventory or simulated disruption is used by these agents.
+  - text: Maximum runs per UTC day
+  - spinbutton "Maximum runs per UTC day": "1"
+  - paragraph: OpenAI API charges apply. Each run makes at most four model requests. Failed attempts count toward the daily limit. Unchanged feeds are deduplicated.
+  - button "Enable live agents"
+  - status: 1 of 1 daily attempts used. Only changed, current source content triggers a model run.
+  - button "Refresh agent status"
+  - status
+  - article:
+    - heading "completed / 9454292ae0c869f0170013d10ac3ffda" [level=3]
+    - paragraph: Started 2026-12-09T17:37:20.393949+00:00 · Finished 2026-12-09T17:37:44.158398+00:00
+    - heading "Sentinel weather analyst" [level=3]
+    - paragraph: As of 2026-12-09 17:37 UTC, the ECMWF AIFS point forecast feed was partial. No available hourly record was flagged above the feed’s exposure threshold, but exposure was unknown for six hours at Coastal supplier because precipitation data were missing. These are model forecasts at illustrative coordinates, not observations or an operational all-clear.
+    - paragraph: "weather:Coastal supplier: On Dec 10, all six hourly entries from 01:00 through 06:00 UTC lack precipitation values and are marked 'unknown' for exposure. On Dec 11, the six entries from 07:00 through 12:00 UTC each show 0.07 mm of precipitation in the preceding hour and are marked 'below threshold'."
+    - paragraph: "weather:Demo mine: All 48 hourly entries show 0.0 mm precipitation and are marked 'below threshold'. Forecast wind peaks at 6.6 km/h at 10:00 UTC on Dec 10."
+    - paragraph: "weather:Regional depot: All 48 hourly entries show 0.0 mm precipitation and are marked 'below threshold'. Relative humidity reaches 100% at 03:00 and 04:00 UTC on Dec 11; this does not establish rain or wet surfaces."
+    - paragraph: "weather:Alternative depot: All 48 hourly entries show 0.0 mm precipitation and are marked 'below threshold'. Relative humidity reaches 99% at 04:00 and 05:00 UTC on Dec 11."
+    - paragraph: "Gap: Verify the six missing Coastal supplier precipitation entries against a subsequent forecast or independent source. Missing values are not zero."
+    - paragraph: "Gap: The model initialization time is unavailable. The 17:26 UTC fetch timestamp marks request start, not model initialization or observation time. Hourly entries are interpolated from native six-hour model output."
+    - paragraph: "Gap: No external event sources were checked. The snapshot does not verify flooding, road conditions, mine impacts, or safe operation."
+    - paragraph: "Gap: Only one weather check is recorded, so changes between forecast updates cannot be assessed. The snapshot does not specify the exposure threshold, so its labels are not an independent safety assessment."
+    - heading "Auditor evidence reviewer" [level=3]
+    - paragraph: "As of December 9, 2026, 17:37 UTC, the ECMWF AIFS feed was partial: 186 of 192 hourly site records were labeled 'below threshold', six were 'unknown', and none were labeled above threshold. These are model forecasts at illustrative locations, not observations or an operational all-clear."
+    - paragraph: "weather:Coastal supplier: Precipitation is missing and exposure is 'unknown' for all six hourly entries from 01:00 through 06:00 UTC on December 10. On December 11, each entry from 07:00 through 12:00 UTC shows 0.07 mm for the preceding hour and is labeled 'below threshold'."
+    - paragraph: "weather:Demo mine: All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast wind peaks at 6.6 km/h at 10:00 UTC on December 10."
+    - paragraph: "weather:Regional depot: All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast relative humidity reaches 100% at 03:00 and 04:00 UTC on December 11; this does not establish wet surfaces."
+    - paragraph: "weather:Alternative depot: All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast relative humidity reaches 99% at 04:00 and 05:00 UTC on December 11."
+    - paragraph: "Gap: Check the six missing Coastal supplier precipitation entries against a later forecast or an independent source. Missing values are not zero."
+    - paragraph: "Gap: The model initialization time is unknown. The 17:26 UTC timestamp marks the request start, not the model run or an observation. Hourly values are interpolated from native six-hour model output."
+    - paragraph: "Gap: Only one weather check is recorded, so changes between forecast updates cannot be assessed. The feed does not define its exposure threshold, so the labels cannot support an independent safety assessment."
+    - paragraph: "Gap: No external event sources were checked. The snapshot does not verify flooding, road conditions, mine impacts, or safe operation."
+    - generic "Model request IDs and token usage"
+  - generic "Actual live-agent execution events"
+  - article:
+    - heading "orchestrator / live_analysis" [level=3]
+    - paragraph: disabled · 2026-12-09T17:34:26.461986+00:00
+    - paragraph: Live feed analysis disabled; daily cap 4 attempts (UTC day).
+  - article:
+    - heading "orchestrator / live_analysis" [level=3]
+    - paragraph: disabled · 2026-12-09T17:36:08.921433+00:00
+    - paragraph: Live feed analysis disabled; daily cap 4 attempts (UTC day).
+  - article:
+    - heading "orchestrator / live_analysis" [level=3]
+    - paragraph: disabled · 2026-12-09T17:37:15.767913+00:00
+    - paragraph: Live feed analysis disabled; daily cap 4 attempts (UTC day).
+  - article:
+    - heading "orchestrator / live_analysis" [level=3]
+    - paragraph: enabled · 2026-12-09T17:37:20.378113+00:00
+    - paragraph: Live feed analysis enabled; daily cap 1 attempts (UTC day).
+  - article:
+    - heading "orchestrator / live_analysis" [level=3]
+    - paragraph: running · 2026-12-09T17:37:20.397276+00:00
+    - paragraph: Starting real model analysis of changed cached feed content.
+  - article:
+    - heading "Sentinel weather analyst / model_request" [level=3]
+    - paragraph: running · 2026-12-09T17:37:20.404062+00:00
+    - paragraph: Requesting an actual OpenAI tool decision.
+  - article:
+    - heading "Sentinel weather analyst / read_live_feed" [level=3]
+    - paragraph: running · 2026-12-09T17:37:24.418452+00:00
+    - paragraph: Model requested the actual platform feed snapshot.
+  - article:
+    - heading "Sentinel weather analyst / read_live_feed" [level=3]
+    - paragraph: completed · 2026-12-09T17:37:24.422062+00:00
+    - paragraph: Returned source records and their original timestamps.
+  - article:
+    - heading "Sentinel weather analyst / model_request" [level=3]
+    - paragraph: completed · 2026-12-09T17:37:31.413726+00:00
+    - paragraph: Received and validated evidence-linked model findings.
+  - article:
+    - heading "Auditor evidence reviewer / model_request" [level=3]
+    - paragraph: running · 2026-12-09T17:37:31.415703+00:00
+    - paragraph: Requesting an actual OpenAI tool decision.
+  - article:
+    - heading "Auditor evidence reviewer / read_feed_and_analyst_findings" [level=3]
+    - paragraph: running · 2026-12-09T17:37:35.453914+00:00
+    - paragraph: Model requested the actual platform feed snapshot.
+  - article:
+    - heading "Auditor evidence reviewer / read_feed_and_analyst_findings" [level=3]
+    - paragraph: completed · 2026-12-09T17:37:35.457033+00:00
+    - paragraph: Returned source records and their original timestamps.
+  - article:
+    - heading "Auditor evidence reviewer / model_request" [level=3]
+    - paragraph: completed · 2026-12-09T17:37:44.156117+00:00
+    - paragraph: Received and validated evidence-linked model findings.
+  - article:
+    - heading "orchestrator / live_analysis" [level=3]
+    - paragraph: completed · 2026-12-09T17:37:44.163540+00:00
+    - paragraph: Live feed analyst artifact saved; no operational action executed.
+  - article:
+    - heading "orchestrator / live_analysis" [level=3]
+    - paragraph: budget_blocked · 2026-12-09T17:38:14.186272+00:00
+    - paragraph: Daily model attempt cap reached; no further calls until the next UTC day.
+  - heading "Agent activity & tool execution" [level=2]
+  - paragraph: Actual server jobs and tool events. Deterministic tools, source connections and AI model calls are identified separately.
+  - button "Refresh jobs"
+  - heading "Investigation runs" [level=2]
+  - generic: "6"
+  - table:
+    - rowgroup:
+      - row "Job Assessment Started Requested analysis Status":
+        - columnheader "Job"
+        - columnheader "Assessment"
+        - columnheader "Started"
+        - columnheader "Requested analysis"
+        - columnheader "Status"
+        - columnheader
+    - rowgroup:
+      - row "a026f8ff8ed52c Recorded tool events c0682179e26d 10 Dec, 06:36 AWST Analytical tools Complete Inspect":
+        - cell "a026f8ff8ed52c Recorded tool events":
+          - strong: a026f8ff8ed52c
+          - generic: Recorded tool events
+        - cell "c0682179e26d"
+        - cell "10 Dec, 06:36 AWST"
+        - cell "Analytical tools"
+        - cell "Complete"
+        - cell "Inspect":
+          - button "Inspect"
+      - row "dda2db1d6b6dbf Recorded tool events 12d5ce748780 10 Dec, 06:13 AWST Tools + requested AI Complete Inspect":
+        - cell "dda2db1d6b6dbf Recorded tool events":
+          - strong: dda2db1d6b6dbf
+          - generic: Recorded tool events
+        - cell "12d5ce748780"
+        - cell "10 Dec, 06:13 AWST"
+        - cell "Tools + requested AI"
+        - cell "Complete"
+        - cell "Inspect":
+          - button "Inspect"
+      - row "7539d85878f3c6 Recorded tool events 0c20e498be34 10 Dec, 05:29 AWST Analytical tools Complete Inspect":
+        - cell "7539d85878f3c6 Recorded tool events":
+          - strong: 7539d85878f3c6
+          - generic: Recorded tool events
+        - cell "0c20e498be34"
+        - cell "10 Dec, 05:29 AWST"
+        - cell "Analytical tools"
+        - cell "Complete"
+        - cell "Inspect":
+          - button "Inspect"
+      - row "77e6aab9ca7658 Recorded tool events 0c20e498be34 10 Dec, 05:29 AWST Analytical tools Complete Inspect":
+        - cell "77e6aab9ca7658 Recorded tool events":
+          - strong: 77e6aab9ca7658
+          - generic: Recorded tool events
+        - cell "0c20e498be34"
+        - cell "10 Dec, 05:29 AWST"
+        - cell "Analytical tools"
+        - cell "Complete"
+        - cell "Inspect":
+          - button "Inspect"
+      - row "19a68fa5d968d0 Recorded tool events 026d22be5ab9 10 Dec, 00:49 AWST Analytical tools Complete Inspect":
+        - cell "19a68fa5d968d0 Recorded tool events":
+          - strong: 19a68fa5d968d0
+          - generic: Recorded tool events
+        - cell "026d22be5ab9"
+        - cell "10 Dec, 00:49 AWST"
+        - cell "Analytical tools"
+        - cell "Complete"
+        - cell "Inspect":
+          - button "Inspect"
+      - row "523dd36a009be6 Recorded tool events 026d22be5ab9 10 Dec, 00:43 AWST Analytical tools Complete Inspect":
+        - cell "523dd36a009be6 Recorded tool events":
+          - strong: 523dd36a009be6
+          - generic: Recorded tool events
+        - cell "026d22be5ab9"
+        - cell "10 Dec, 00:43 AWST"
+        - cell "Analytical tools"
+        - cell "Complete"
+        - cell "Inspect":
+          - button "Inspect"
+  - heading "Selected run / tool events" [level=2]
+  - paragraph: No investigation job selected. Launch a job or inspect a previous run.
+  - heading "Saved assessments & audit history" [level=2]
+  - button "Refresh history"
+  - table:
+    - rowgroup:
+      - row "Assessment Created Mode Human decisions":
+        - columnheader "Assessment"
+        - columnheader "Created"
+        - columnheader "Mode"
+        - columnheader "Human decisions"
+        - columnheader
+    - rowgroup:
+      - row "Synthetic West African mine fuel disruption a73ccce8c3fc5ad0 10 Dec, 06:37 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption a73ccce8c3fc5ad0":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: a73ccce8c3fc5ad0
+        - cell "10 Dec, 06:37 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption c0682179e26d3123 10 Dec, 06:36 AWST synthetic 1 Load assessment":
+        - cell "Synthetic West African mine fuel disruption c0682179e26d3123":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: c0682179e26d3123
+        - cell "10 Dec, 06:36 AWST"
+        - cell "synthetic"
+        - cell "1"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption 6e6ebdd3ab0692e6 10 Dec, 06:35 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption 6e6ebdd3ab0692e6":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: 6e6ebdd3ab0692e6
+        - cell "10 Dec, 06:35 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption 9944b22037d16ffa 10 Dec, 06:35 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption 9944b22037d16ffa":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: 9944b22037d16ffa
+        - cell "10 Dec, 06:35 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption 7d404823fe023dbb 10 Dec, 06:34 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption 7d404823fe023dbb":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: 7d404823fe023dbb
+        - cell "10 Dec, 06:34 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption 3f72f88a7afffff2 10 Dec, 06:34 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption 3f72f88a7afffff2":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: 3f72f88a7afffff2
+        - cell "10 Dec, 06:34 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption 3014822ac9db1c39 10 Dec, 06:34 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption 3014822ac9db1c39":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: 3014822ac9db1c39
+        - cell "10 Dec, 06:34 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption eaa2d4bea17cc10a 10 Dec, 06:23 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption eaa2d4bea17cc10a":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: eaa2d4bea17cc10a
+        - cell "10 Dec, 06:23 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption c6ce2a7181508723 10 Dec, 06:22 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption c6ce2a7181508723":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: c6ce2a7181508723
+        - cell "10 Dec, 06:22 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption c8cf0ee3a3cfe8c0 10 Dec, 06:15 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption c8cf0ee3a3cfe8c0":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: c8cf0ee3a3cfe8c0
+        - cell "10 Dec, 06:15 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption 019bb4e4265a5db2 10 Dec, 06:15 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption 019bb4e4265a5db2":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: 019bb4e4265a5db2
+        - cell "10 Dec, 06:15 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption 12d5ce748780d3dd 10 Dec, 06:13 AWST synthetic 1 Load assessment":
+        - cell "Synthetic West African mine fuel disruption 12d5ce748780d3dd":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: 12d5ce748780d3dd
+        - cell "10 Dec, 06:13 AWST"
+        - cell "synthetic"
+        - cell "1"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption f161548584677530 10 Dec, 06:09 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption f161548584677530":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: f161548584677530
+        - cell "10 Dec, 06:09 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption d0d1fbe689379a02 10 Dec, 06:05 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption d0d1fbe689379a02":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: d0d1fbe689379a02
+        - cell "10 Dec, 06:05 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption 0c20e498be34f851 10 Dec, 05:28 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption 0c20e498be34f851":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: 0c20e498be34f851
+        - cell "10 Dec, 05:28 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption 87107d854957daea 10 Dec, 04:59 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption 87107d854957daea":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: 87107d854957daea
+        - cell "10 Dec, 04:59 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption 7333a0c374cf2fa8 10 Dec, 02:05 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption 7333a0c374cf2fa8":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: 7333a0c374cf2fa8
+        - cell "10 Dec, 02:05 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption 3f5a3a4d31e7e584 10 Dec, 01:28 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption 3f5a3a4d31e7e584":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: 3f5a3a4d31e7e584
+        - cell "10 Dec, 01:28 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption 2bb980073eb7d586 10 Dec, 01:07 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption 2bb980073eb7d586":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: 2bb980073eb7d586
+        - cell "10 Dec, 01:07 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption 480f283b532243c7 10 Dec, 00:47 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption 480f283b532243c7":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: 480f283b532243c7
+        - cell "10 Dec, 00:47 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption 78ab4dff3264c7e1 10 Dec, 00:47 AWST synthetic 0 Load assessment":
+        - cell "Synthetic West African mine fuel disruption 78ab4dff3264c7e1":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: 78ab4dff3264c7e1
+        - cell "10 Dec, 00:47 AWST"
+        - cell "synthetic"
+        - cell "0"
+        - cell "Load assessment":
+          - button "Load assessment"
+      - row "Synthetic West African mine fuel disruption 026d22be5ab93c83 10 Dec, 00:43 AWST synthetic 1 Load assessment":
+        - cell "Synthetic West African mine fuel disruption 026d22be5ab93c83":
+          - strong: Synthetic West African mine fuel disruption
+          - generic: 026d22be5ab93c83
+        - cell "10 Dec, 00:43 AWST"
+        - cell "synthetic"
+        - cell "1"
+        - cell "Load assessment":
+          - button "Load assessment"
+  - status: Forecast ok · AI unavailable · Demo workspace
+  - generic: Controlled prototype
+  - generic: "Operational data: synthetic · Incident: unverified"
+  - generic: Human decision retained

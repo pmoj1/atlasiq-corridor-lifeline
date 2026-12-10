@@ -1,0 +1,818 @@
+[
+  {
+    "phase": "initial",
+    "documentWidth": 1280,
+    "height": 800,
+    "mapBounds": {
+      "bottom": 816.953125,
+      "height": 366.0546875,
+      "left": 305,
+      "right": 979,
+      "top": 450.8984375,
+      "width": 674,
+      "x": 305,
+      "y": 450.8984375
+    },
+    "view": "view-command",
+    "width": 1280
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 1280,
+    "height": 800,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-intelligence",
+    "width": 1280
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 1280,
+    "height": 800,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-operations",
+    "width": 1280
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 1280,
+    "height": 800,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-continuity",
+    "width": 1280
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 1280,
+    "height": 800,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-investigations",
+    "width": 1280
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 1280,
+    "height": 800,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-agents",
+    "width": 1280
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 1280,
+    "height": 800,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-resolve",
+    "width": 1280
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 1280,
+    "height": 800,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-executive",
+    "width": 1280
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 1920,
+    "height": 1080,
+    "mapBounds": {
+      "bottom": 1009.25,
+      "height": 572.0546875,
+      "left": 437,
+      "right": 1615,
+      "top": 437.1953125,
+      "width": 1178,
+      "x": 437,
+      "y": 437.1953125
+    },
+    "view": "view-command",
+    "width": 1920
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 1920,
+    "height": 1080,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-intelligence",
+    "width": 1920
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 1920,
+    "height": 1080,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-operations",
+    "width": 1920
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 1920,
+    "height": 1080,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-continuity",
+    "width": 1920
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 1920,
+    "height": 1080,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-investigations",
+    "width": 1920
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 1920,
+    "height": 1080,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-agents",
+    "width": 1920
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 1920,
+    "height": 1080,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-resolve",
+    "width": 1920
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 1920,
+    "height": 1080,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-executive",
+    "width": 1920
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 2560,
+    "height": 1440,
+    "mapBounds": {
+      "bottom": 1009.25,
+      "height": 572.0546875,
+      "left": 437,
+      "right": 2255,
+      "top": 437.1953125,
+      "width": 1818,
+      "x": 437,
+      "y": 437.1953125
+    },
+    "view": "view-command",
+    "width": 2560
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 2560,
+    "height": 1440,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-intelligence",
+    "width": 2560
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 2560,
+    "height": 1440,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-operations",
+    "width": 2560
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 2560,
+    "height": 1440,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-continuity",
+    "width": 2560
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 2560,
+    "height": 1440,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-investigations",
+    "width": 2560
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 2560,
+    "height": 1440,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-agents",
+    "width": 2560
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 2560,
+    "height": 1440,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-resolve",
+    "width": 2560
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 2560,
+    "height": 1440,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-executive",
+    "width": 2560
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 3440,
+    "height": 1440,
+    "mapBounds": {
+      "bottom": 1009.25,
+      "height": 572.0546875,
+      "left": 437,
+      "right": 3135,
+      "top": 437.1953125,
+      "width": 2698,
+      "x": 437,
+      "y": 437.1953125
+    },
+    "view": "view-command",
+    "width": 3440
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 3440,
+    "height": 1440,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-intelligence",
+    "width": 3440
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 3440,
+    "height": 1440,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-operations",
+    "width": 3440
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 3440,
+    "height": 1440,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-continuity",
+    "width": 3440
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 3440,
+    "height": 1440,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-investigations",
+    "width": 3440
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 3440,
+    "height": 1440,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-agents",
+    "width": 3440
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 3440,
+    "height": 1440,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-resolve",
+    "width": 3440
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 3440,
+    "height": 1440,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-executive",
+    "width": 3440
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 768,
+    "height": 1024,
+    "mapBounds": {
+      "bottom": 908.453125,
+      "height": 412.0546875,
+      "left": 273,
+      "right": 751,
+      "top": 496.3984375,
+      "width": 478,
+      "x": 273,
+      "y": 496.3984375
+    },
+    "view": "view-command",
+    "width": 768
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 768,
+    "height": 1024,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-intelligence",
+    "width": 768
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 768,
+    "height": 1024,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-operations",
+    "width": 768
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 768,
+    "height": 1024,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-continuity",
+    "width": 768
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 768,
+    "height": 1024,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-investigations",
+    "width": 768
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 768,
+    "height": 1024,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-agents",
+    "width": 768
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 768,
+    "height": 1024,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-resolve",
+    "width": 768
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 768,
+    "height": 1024,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-executive",
+    "width": 768
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 390,
+    "height": 844,
+    "mapBounds": {
+      "bottom": 1023.1796875,
+      "height": 259,
+      "left": 13,
+      "right": 377,
+      "top": 764.1796875,
+      "width": 364,
+      "x": 13,
+      "y": 764.1796875
+    },
+    "view": "view-command",
+    "width": 390
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 770,
+    "height": 844,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-intelligence",
+    "width": 390
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 390,
+    "height": 844,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-operations",
+    "width": 390
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 390,
+    "height": 844,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-continuity",
+    "width": 390
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 390,
+    "height": 844,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-investigations",
+    "width": 390
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 390,
+    "height": 844,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-agents",
+    "width": 390
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 390,
+    "height": 844,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-resolve",
+    "width": 390
+  },
+  {
+    "phase": "initial",
+    "documentWidth": 390,
+    "height": 844,
+    "mapBounds": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "view": "view-executive",
+    "width": 390
+  }
+]

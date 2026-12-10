@@ -1,0 +1,49 @@
+{
+  "scope": "Real isolated SQLite, actual deterministic engine, separate workflow_worker subprocess; no frontend, network, AI or notifications. Schedule due time advanced in test DB instead of waiting60seconds.",
+  "scheduled_actual_cli": {
+    "exit_code": 0,
+    "execution_count": 1,
+    "status": "WAITING_FOR_APPROVAL",
+    "persisted_node_states": [
+      "COMPLETED",
+      "COMPLETED",
+      "COMPLETED",
+      "WAITING_FOR_APPROVAL",
+      "PENDING"
+    ],
+    "event_types": [
+      "workflow.queued",
+      "workflow.started",
+      "node.started",
+      "node.completed",
+      "node.started",
+      "node.completed",
+      "node.started",
+      "node.completed",
+      "approval.requested"
+    ]
+  },
+  "approval_restart_continuation": {
+    "exit_code": 0,
+    "same_execution": true,
+    "status": "COMPLETED",
+    "artifacts": 1,
+    "reserve_hours": 34.4,
+    "physical_hours": 38.4,
+    "interruption_hours": 9.600000000000001,
+    "exposure_aud": 240000.0,
+    "external_actions": "none"
+  },
+  "duplicate_delivery": {
+    "same_execution": true,
+    "execution_count": 1,
+    "artifact_count": 1
+  },
+  "foreign_organization_definition_rejected": true,
+  "expired_claim_recovery": {
+    "status": "WAITING_FOR_APPROVAL",
+    "recovery_events": 1,
+    "recovered_first_attempt_count": 2
+  },
+  "passed": true
+}

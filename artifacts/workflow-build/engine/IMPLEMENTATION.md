@@ -1,0 +1,31 @@
+# Workflow engine foundation — 10 December 2026
+
+Implemented files: workflow_engine.py, workflow_nodes.py, workflow_templates.py and test_workflow_engine.py. This is a genuine persisted deterministic workflow executor backed by the existing SQLite ledger. PostgreSQL/Celery/LangGraph are target infrastructure; this implementation does not pretend to provide them. No provider, network, model, purchase or external-action handler is registered.
+
+## Public interface
+
+`WorkflowEngine(service, start_worker=True)` requires only `service.store.connect()` and `service.store.load(assessment_id)`. `registry()`, `templates()`, `definitions()`, `executions()` return bare lists. `create(body)` creates a new immutable draft version; `publish(workflow_id)` publishes its latest draft. New versions use `workflow_id` and next integer `version`, omitting returned metadata. `execute(workflow_id, {inputs:{assessment_id}, version?, idempotency_key?})` queues an execution and returns its durable state. Optional version selects an exact published historical version; default is latest published. A manual run does not require trigger activation.
+
+`get_execution(id)` returns the immutable definition snapshot, inputs, node records, output, persisted events/artifacts/approvals. `events(id,after=0)` retrieves up to 1,000 ordered events after an integer cursor in SQLite's nonnegative signed-64-bit range. `approve(id,{decision:'approve'|'reject',reviewer,reason})` records a nonblank human attribution and resumes or cancels. The past-tense approved/rejected aliases are supported. Identical decisions are idempotent; changed decisions are rejected. No external action follows approval. `cancel(id)` is idempotent and prevents an in-flight result from overriding cancellation.
+
+`run_due()` durably queues eligible interval runs; `trigger({id,type,organisation_id:'demo',inputs:{assessment_id}})` queues eligible event workflows with deduplication. Both default inactive. `run_pending()` either submits local work or synchronously executes eligible persisted work when start_worker=False. A separate backend loop must call these tick methods; browser code does not execute nodes. `close()` stops local submission, cancels local unstarted futures and leaves durable pending work resumable. All handlers are deterministic; shutdown can finish the current handler.
+
+## Actual execution and integrity
+
+SQLite tables hold versions, executions, node execution claims, events, artifacts and approval records. Added tables enforce foreign keys, JSON validity, primary keys and uniqueness. Each engine connection enables foreign keys. Existing application tables are unchanged. A node claim is acquired inside BEGIN IMMEDIATE, with owner token and 60-second expiry. Nonexpired claims cannot be stolen. Completed nodes are retained; expired deterministic claims can safely recalculate and record a recovery event. This is not exactly-once computation or multi-host lease heartbeating.
+
+Node result, completed event and local artifact share a transaction. Approval request and pause share a transaction; the decision and resumed state share a transaction. On SQLite outage the durable state is retained for a subsequent backend tick, not marked falsely complete. A 20-active-run queue bound and per-process submitted-run deduplication bound worker submissions. The DAG has at most 32 nodes/96 edges; cycles, duplicate/invalid edges, unsupported node types/config, forward condition references, conflicting organisation scope and unsupported inputs are rejected using strict Pydantic models. Payload serialization rejects nonfinite JSON and caps individual payloads at 2 MB.
+
+Published versions remain immutable. Publishing a new version retires older schedules. Event/interval eligibility is rechecked under the enqueue writer transaction, so publication cannot race a stale candidate into execution. Interval advancement and execution insertion are atomic. Missed intervals coalesce to a single execution; no catch-up storm is generated. Historical manual executions remain available explicitly.
+
+Branches have restricted field comparisons. Ordinary merges accept an eligible incoming edge; control.join requires every incoming branch to complete/pass. Dependencies/fan-out are evaluated by one sequential executor; simultaneous parallel branch execution is not implemented or claimed. Invalid/missing condition values fail visibly. Arbitrary expressions, code, SQL and tools are unavailable.
+
+## Functional template
+
+Mining continuity and human review loads a real saved assessment record (which can be labelled synthetic), calls the authoritative continuity calculator and comparison function, pauses durably for a human, then persists JSON including outputs and original assessment provenance. The fixture verifies AUD240,000 estimated exposure and 9.6-hour interruption. Existing calculation behavior/formula is unchanged. The template does not create actual weather exposure, verified supplier availability or a realized loss.
+
+## Verification and limits
+
+15 focused engine tests passed; actual output is tests.log. They cover calculations, approval/restart/artifact, immutable versions, strict validation, input idempotency, cancellation/rejection including an in-flight claim, sanitized failure, transactional rollback on event-write failure, claim recovery, two engines sharing one ledger, conditional skips/join, trigger deduplication, interval eligibility, version retirement/publication races, event cursor bounds and queue bounds. Tests use real temporary SQLite and block socket connections. Lead owns integrated API/SSE/browser/full-suite verification; the independent worker specialist owns separate CLI verification.
+
+This is explicitly one demo organisation with existing shared-token gateway authorization. It does not implement enterprise identities, OIDC, tenant membership, arbitrary schema mappings/variables, cron/timezones, true parallelism, delayed nodes, model orchestration/checkpoints, automatic business retry policies, external notifications, spatial exposure, PDF/XLSX exports, PostgreSQL migrations, Celery delivery, Redis or cloud deployment. Unsupported node types are rejected rather than displayed as operational.

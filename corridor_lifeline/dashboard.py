@@ -9,6 +9,22 @@ from urllib.parse import urlparse, parse_qs
 from pathlib import Path
 
 MAX_BYTES = 2_000_000
+SERVICE_VERSION = 'desktop-4'
+ASSET_NAMES = ('app.css', 'studio.css', 'app.js', 'scenario.js', 'locations.js',
+               'monitor.js', 'context.js', 'weather.js', 'weather.css',
+               'earth.js', 'road.js', 'road.css')
+
+
+def load_ui_resources():
+    """Read immutable UI files before accepting requests, not during page loads."""
+    package = Path(__file__).resolve().parent
+    assets = package / 'dashboard_assets'
+    templates = {name: (assets / name).read_text() for name in
+                 ('locations.html', 'context.html', 'weather.html', 'road.html', 'earth.html')}
+    templates['scenario.html'] = (package / 'scenario.html').read_text()
+    files = {'/assets/' + name: ((package if name == 'scenario.js' else assets) / name).read_bytes()
+             for name in ASSET_NAMES}
+    return templates, files
 
 
 def text(value):
@@ -55,7 +71,7 @@ def listing(items):
     return '<ul>' + ''.join('<li>' + text(item) + '</li>' for item in items) + '</ul>'
 
 
-def render(path, max_age_minutes=60, now=None, token="", mode="saved"):
+def render(path, max_age_minutes=60, now=None, token="", mode="saved", templates=None):
     now = now or datetime.now(timezone.utc)
     views = (
         ('weather', 'National outlook', 'M4 13a4 4 0 0 1 1-8 5 5 0 0 1 9 2 3 3 0 0 1 1 6z'),
@@ -96,16 +112,13 @@ def render(path, max_age_minutes=60, now=None, token="", mode="saved"):
     body += listing(data['sources']) + '</section>'
     if data.get('event_facts'):
         body += '<section class="panel"><h2>Historical provenance</h2><pre>' + text(json.dumps(data['event_facts'], indent=2)) + '</pre></section>'
-    scenario_path = Path(__file__).with_name('scenario.html')
-    scenario = scenario_path.read_text() if scenario_path.exists() else '<p>Supply scenario is being prepared.</p>'
+    templates = templates if templates is not None else load_ui_resources()[0]
+    scenario = templates['scenario.html']
     payload = json.dumps(data).replace('<', '\\u003c')
-    locations_path = Path(__file__).with_name('dashboard_assets') / 'locations.html'
-    locations = locations_path.read_text() if locations_path.exists() else '<p>Location workspace unavailable.</p>'
-    context_path = Path(__file__).with_name('dashboard_assets') / 'context.html'
-    weather_html = (context_path.parent / "weather.html").read_text()
-    weather_html += (context_path.parent / "road.html").read_text()
-    earth_html = (context_path.parent / 'earth.html').read_text()
-    context_html = context_path.read_text() if context_path.exists() else '<p>Context unavailable</p>'
+    locations = templates['locations.html']
+    weather_html = templates['weather.html'] + templates['road.html']
+    earth_html = templates['earth.html']
+    context_html = templates['context.html']
     settings = json.dumps({'token': token, 'mode': mode}).replace('<', '\\u003c')
     return head + body + '</section><section id="context" role="tabpanel" aria-labelledby="nav-context" class="view" hidden>' + context_html + '</section><section id="weather" role="tabpanel" aria-labelledby="nav-weather" class="view">' + weather_html + '</section><section id="earth" class="view" hidden>' + earth_html + '</section><section id="locations" role="tabpanel" aria-labelledby="nav-locations" class="view" hidden>' + locations + '</section><section id="scenario" role="tabpanel" aria-labelledby="nav-scenario" class="view panel" hidden>' + scenario + '</section><footer><span>Local workspace · Review evidence before operational decisions · No alert delivery.</span><div><button id="export-result">Export assessment</button><button onclick="window.print()">Print brief</button></div></footer></main><script type="application/json" id="saved-result">' + payload + '</script><script type="application/json" id="workspace-settings">' + settings + '</script><script src="/assets/app.js"></script><script src="/assets/scenario.js"></script><script src="/assets/locations.js"></script><script src="/assets/monitor.js"></script><script src="/assets/context.js"></script><script src="/assets/weather.js"></script><script src="/assets/earth.js"></script><script src="/assets/road.js"></script></html>'
 
@@ -141,17 +154,22 @@ def make_handler(input_path, max_age_minutes, workspace, token):
     feeds = {'/api/weather': forecast, '/api/satellite': satellite}
     feed_locks = {path: Lock() for path in feeds}
     cache = {}
+    templates, asset_files = load_ui_resources()
 
     class Handler(BaseHTTPRequestHandler):
         def reply(self, value, status=200, content_type='application/json'):
             content = json.dumps(value, allow_nan=False).encode() if content_type == 'application/json' else value
-            self.send_response(status)
-            self.send_header('Content-Type', content_type)
-            self.send_header('Cache-Control', 'no-store')
-            self.send_header('X-Content-Type-Options', 'nosniff')
-            self.send_header('Content-Length', str(len(content)))
-            self.end_headers()
-            self.wfile.write(content)
+            try:
+                self.send_response(status)
+                self.send_header('Content-Type', content_type)
+                self.send_header('Cache-Control', 'no-store')
+                self.send_header('X-Content-Type-Options', 'nosniff')
+                self.send_header('Content-Length', str(len(content)))
+                self.end_headers()
+                self.wfile.write(content)
+            except (BrokenPipeError, ConnectionResetError):
+                # Client navigated away or timed out; never write a second response.
+                self.close_connection = True
 
         def allowed(self):
             port = self.server.server_port
@@ -165,6 +183,9 @@ def make_handler(input_path, max_age_minutes, workspace, token):
             query = parse_qs(request.query)
             path = request.path
             try:
+                if path == '/api/health':
+                    return self.reply({'service': 'AtlasIQ', 'version': SERVICE_VERSION,
+                                       'ui_ready': True})
                 if path == '/api/road-watch':
                     return self.reply(workspace.road_monitor.status())
                 if path in feeds:
@@ -204,17 +225,15 @@ def make_handler(input_path, max_age_minutes, workspace, token):
                     if not draft.exists():
                         return self.reply({'error': 'No current collection draft yet. Check sources first.'}, 404)
                     return self.reply(draft.read_bytes(), content_type='text/plain; charset=utf-8')
-                assets = {'/assets/' + name: name for name in ('app.css', 'studio.css', 'app.js', 'scenario.js', 'locations.js', 'monitor.js', 'context.js', 'weather.js', 'weather.css', 'earth.js', 'road.js', 'road.css')}
-                if path in assets:
-                    asset = Path(__file__).with_name('scenario.js') if path == '/assets/scenario.js' else Path(__file__).with_name('dashboard_assets') / assets[path]
-                    return self.reply(asset.read_bytes(), content_type='text/css' if asset.suffix == '.css' else 'text/javascript')
+                if path in asset_files:
+                    return self.reply(asset_files[path], content_type='text/css' if path.endswith('.css') else 'text/javascript')
                 if path not in ('/', '/index.html'):
                     return self.reply({'error': 'Not found'}, 404)
                 mode = query.get('view', ['saved'])[0]
                 paths = {'saved': input_path, 'live': workspace.out / 'latest.json', 'demo2024': root / 'output/demo/2024/latest.json', 'demo2022': root / 'output/demo/2022/latest.json'}
                 if mode not in paths:
                     raise ValueError('Unknown assessment view')
-                return self.reply(render(paths[mode], max_age_minutes, token=token, mode=mode).encode(), content_type='text/html; charset=utf-8')
+                return self.reply(render(paths[mode], max_age_minutes, token=token, mode=mode, templates=templates).encode(), content_type='text/html; charset=utf-8')
             except (ValueError, OSError, KeyError) as exc:
                 self.reply({'error': str(exc)}, 400)
 

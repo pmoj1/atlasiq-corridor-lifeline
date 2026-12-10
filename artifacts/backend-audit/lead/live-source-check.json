@@ -1,0 +1,24 @@
+{
+  "checked_at": "2026-12-09T23:12:02.043119+00:00",
+  "duration_seconds": 2.630013500000132,
+  "source": {
+    "id": "usgs",
+    "name": "USGS earthquake catalogue \u00b7 M2.5+ \u00b7 past 7 days",
+    "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson",
+    "status": "ok",
+    "generated_at": "2026-12-09T23:12:00Z",
+    "fetched_at": "2026-12-09T23:11:59.407426Z",
+    "count": 524,
+    "rejected_count": 0,
+    "error": null
+  },
+  "event_count": 524,
+  "scope": "New explicit direct public USGS collection and actual parser; persisted only as audit evidence, not PostgreSQL or operational exposure. Main source cache unchanged.",
+  "weather": {
+    "enabled": true,
+    "status": "stale",
+    "last_check_at": "2026-12-09T22:59:06.462820+00:00",
+    "next_check_at": "2026-12-09T23:14:07.517286+00:00",
+    "error": null
+  }
+}

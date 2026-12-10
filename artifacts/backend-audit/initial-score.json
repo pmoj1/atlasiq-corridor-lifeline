@@ -1,0 +1,659 @@
+{
+  "baseline": "f77946e",
+  "method": "Reviewjudgements using0/25/50/75/100; all missing/incomplete/unverified target scope retained in relevant category. Weighted sum(weight*score/100). Technology mean is computed from82 fixed target responsibility rows. This is not percent of allsource clauses passed; release gates override score.",
+  "technology_denominator": 82,
+  "technology_components": [
+    {
+      "id": "STACK-001",
+      "software": "Git",
+      "status": "VERIFIED",
+      "score_percent": 100
+    },
+    {
+      "id": "STACK-002",
+      "software": "GitHub",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-003",
+      "software": "GitHub Actions",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-004",
+      "software": "Node.js LTS",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-005",
+      "software": "pnpm",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-006",
+      "software": "TypeScript",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-007",
+      "software": "React",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-008",
+      "software": "Vite",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-009",
+      "software": "React Router",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-010",
+      "software": "Tailwind CSS",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-011",
+      "software": "Radix UI",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-012",
+      "software": "Lucide React",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-013",
+      "software": "TanStack Query",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-014",
+      "software": "Zustand",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-015",
+      "software": "TanStack Table",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-016",
+      "software": "TanStack Virtual",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-017",
+      "software": "React Hook Form",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-018",
+      "software": "Zod",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-019",
+      "software": "MapLibre GL JS",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-020",
+      "software": "deck.gl",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-021",
+      "software": "Turf.js",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-022",
+      "software": "Apache ECharts",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-023",
+      "software": "React Flow (@xyflow/react)",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-024",
+      "software": "Dockview",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-025",
+      "software": "Motion or CSS transitions",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-029",
+      "software": "Python",
+      "status": "VERIFIED",
+      "score_percent": 100
+    },
+    {
+      "id": "STACK-030",
+      "software": "uv",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-031",
+      "software": "FastAPI",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-032",
+      "software": "Uvicorn",
+      "status": "INSTALLED BUT UNUSED",
+      "score_percent": 25
+    },
+    {
+      "id": "STACK-033",
+      "software": "Pydantic",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-034",
+      "software": "pydantic-settings",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-035",
+      "software": "SQLAlchemy 2",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-036",
+      "software": "Alembic",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-037",
+      "software": "psycopg",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-038",
+      "software": "GeoAlchemy2",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-039",
+      "software": "HTTPX",
+      "status": "INSTALLED BUT UNUSED",
+      "score_percent": 25
+    },
+    {
+      "id": "STACK-040",
+      "software": "Tenacity",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-041",
+      "software": "Celery",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-042",
+      "software": "Celery Beat",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-043",
+      "software": "Redis",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-044",
+      "software": "PostgreSQL",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-045",
+      "software": "PostGIS",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-046",
+      "software": "pgvector",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-047",
+      "software": "Shapely",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-048",
+      "software": "pyproj",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-049",
+      "software": "pandas",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-050",
+      "software": "NumPy",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-051",
+      "software": "LangGraph",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-052",
+      "software": "OpenAI Python SDK",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-054",
+      "software": "PyMuPDF or pypdf",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-055",
+      "software": "S3-compatible object storage",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-056",
+      "software": "boto3",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-057",
+      "software": "Keycloak or managed OIDC provider",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-058",
+      "software": "Authlib",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-060",
+      "software": "Docker Engine",
+      "status": "BLOCKED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-061",
+      "software": "Docker Compose",
+      "status": "BLOCKED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-062",
+      "software": "Coolify",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-063",
+      "software": "Caddy or Traefik",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-064",
+      "software": "Ubuntu LTS",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-065",
+      "software": "DigitalOcean or equivalent",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-066",
+      "software": "Cloudflare",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-067",
+      "software": "OpenTelemetry",
+      "status": "INSTALLED BUT UNUSED",
+      "score_percent": 25
+    },
+    {
+      "id": "STACK-068",
+      "software": "Prometheus",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-069",
+      "software": "Grafana",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-070",
+      "software": "Sentry",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-071",
+      "software": "Uptime Kuma",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-072",
+      "software": "structlog or standard JSON logging",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-073",
+      "software": "Pytest",
+      "status": "PARTIALLY IMPLEMENTED",
+      "score_percent": 50
+    },
+    {
+      "id": "STACK-074",
+      "software": "pytest-asyncio",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-075",
+      "software": "Testcontainers",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-076",
+      "software": "Ruff",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-077",
+      "software": "mypy or Pyright",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-078",
+      "software": "ESLint",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-079",
+      "software": "Prettier",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-080",
+      "software": "Vitest",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-081",
+      "software": "React Testing Library",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-082",
+      "software": "Playwright",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-083",
+      "software": "axe-core",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-084",
+      "software": "k6 or Locust",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-085",
+      "software": "Trivy",
+      "status": "DEFERRED",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-086",
+      "software": "Gitleaks",
+      "status": "MISSING",
+      "score_percent": 0
+    },
+    {
+      "id": "STACK-087",
+      "software": "Dependabot or Renovate",
+      "status": "DEFERRED",
+      "score_percent": 0
+    }
+  ],
+  "optional_exclusions": [
+    {
+      "id": "STACK-026",
+      "software": "CesiumJS",
+      "reason": "Later/conditional choice has no demonstrated present requirement; not a mandatory current deployment dependency."
+    },
+    {
+      "id": "STACK-027",
+      "software": "Tauri",
+      "reason": "Later/conditional choice has no demonstrated present requirement; not a mandatory current deployment dependency."
+    },
+    {
+      "id": "STACK-028",
+      "software": "Rust toolchain",
+      "reason": "Later/conditional choice has no demonstrated present requirement; not a mandatory current deployment dependency."
+    },
+    {
+      "id": "STACK-053",
+      "software": "LangChain Core",
+      "reason": "Later/conditional choice has no demonstrated present requirement; not a mandatory current deployment dependency."
+    },
+    {
+      "id": "STACK-059",
+      "software": "Argon2-cffi",
+      "reason": "Later/conditional choice has no demonstrated present requirement; not a mandatory current deployment dependency."
+    },
+    {
+      "id": "STACK-088",
+      "software": "Terraform or OpenTofu",
+      "reason": "Later/conditional choice has no demonstrated present requirement; not a mandatory current deployment dependency."
+    }
+  ],
+  "categories": [
+    {
+      "category": "Technology stack compliance",
+      "weight_percent": 10,
+      "score_percent": 21.646341463414632,
+      "reason": "All82 Core/Pilot/credential-available responsibilities; six optional/conditional items listed separately. Compatible implemented responsibilities get partial credit even without preferred package.",
+      "evidence": "stack-infra/inventory.json"
+    },
+    {
+      "category": "Backend API",
+      "weight_percent": 10,
+      "score_percent": 50,
+      "reason": "Genuine gateway/typed routes and persistent calculations work; complete auth/users/organisations/workflows and validation/parity/readiness gaps remain.",
+      "evidence": "api-db/endpoint-inventory.json"
+    },
+    {
+      "category": "Database infrastructure",
+      "weight_percent": 10,
+      "score_percent": 25,
+      "reason": "SQLite persists local records and rollback/restore work. PostgreSQL/PostGIS/vector, FKs, versioned migrations, tenant isolation and container lifecycle absent.",
+      "evidence": "api-db/main-schema.json"
+    },
+    {
+      "category": "Intelligence ingestion",
+      "weight_percent": 10,
+      "score_percent": 50,
+      "reason": "Real validated point forecasts and USGS collection; source-specific caches/snapshots rather than unified durable geographic event ingestion. Broad providers absent.",
+      "evidence": "lead/live-source-check.json"
+    },
+    {
+      "category": "Background processing",
+      "weight_percent": 8,
+      "score_percent": 50,
+      "reason": "Actual headless scheduled thread and persisted jobs; in-process lifecycle, failed live-thread recovery, independent durable broker/worker/retry gaps.",
+      "evidence": "security-ai/failure-probes.json"
+    },
+    {
+      "category": "AI orchestration",
+      "weight_percent": 10,
+      "score_percent": 25,
+      "reason": "Bounded two-role tools/history exist; full specialist graph/RAG/fresh integrated proof/semantic support missing and manual receipts discarded.",
+      "evidence": "security-ai/ai-worker-inventory.json"
+    },
+    {
+      "category": "Operational intelligence engines",
+      "weight_percent": 12,
+      "score_percent": 50,
+      "reason": "Mandatory continuity/finance and persisted fictional dependencies verified. Geographic causal exposure, measured observations, unit/uncertainty/full financial categories incomplete.",
+      "evidence": "lead/mandatory-domain-checks.json"
+    },
+    {
+      "category": "Real-time communication",
+      "weight_percent": 5,
+      "score_percent": 25,
+      "reason": "Actual records polled with retained-state recovery. No authenticated SSE/WebSocket event stream, replay/outbox or exposure propagation.",
+      "evidence": "security-ai/failure-matrix.md"
+    },
+    {
+      "category": "Security and organisation isolation",
+      "weight_percent": 10,
+      "score_percent": 25,
+      "reason": "Shared demo gate/CSRF/Host/input checks tested. OIDC/RBAC/tenancy, cloud TLS/secret governance and comprehensive security assurance absent.",
+      "evidence": "security-ai/api-probes.json"
+    },
+    {
+      "category": "Cloud and container infrastructure",
+      "weight_percent": 5,
+      "score_percent": 0,
+      "reason": "No running container/cloud acceptance; static context omits required module. Domain ownership/access, Docker and approved release environment unavailable.",
+      "evidence": "stack-infra/docker-context-proof.json"
+    },
+    {
+      "category": "Automated testing",
+      "weight_percent": 5,
+      "score_percent": 50,
+      "reason": "Fresh182 tests and independent API/provider/failure probes run; missing true PostGIS/Redis/tenant/container/CI/frontend end-to-end coverage.",
+      "evidence": "security-ai/test-results.json"
+    },
+    {
+      "category": "Monitoring and recovery",
+      "weight_percent": 5,
+      "score_percent": 50,
+      "reason": "Real weather history, readiness, job/incident records and isolated actual restore; no central logs/metrics/offhost encrypted recovery and dead-worker/readiness/freshness defects.",
+      "evidence": "api-db/main-backup-restore.json"
+    }
+  ],
+  "overall_weighted_percent": 35.91463414634146,
+  "separate_scores": {
+    "approved_technology_stack_percent": 21.646341463414632,
+    "backend_functionality_percent": 40.38461538461539,
+    "infrastructure_readiness_percent": 0,
+    "security_readiness_percent": 25,
+    "demonstration_readiness_percent": 56.25
+  },
+  "demo_step_scores": [
+    100,
+    100,
+    0,
+    0,
+    0,
+    50,
+    50,
+    50,
+    50,
+    100,
+    100,
+    100,
+    25,
+    25,
+    50,
+    50,
+    25,
+    50,
+    25,
+    50,
+    50,
+    100,
+    100,
+    100
+  ],
+  "demo_first_failed_step": 3,
+  "readiness": "LEVEL1 \u2014 BASIC PROTOTYPE",
+  "critical_gates": [
+    "Unified event normalization/persistence and actual spatial exposure absent",
+    "PostgreSQL/PostGIS and independent durable workers not operational",
+    "Customer identity/RBAC/tenant isolation absent",
+    "Container/TLS/cloud and complete correlated24step demonstration not verified"
+  ]
+}

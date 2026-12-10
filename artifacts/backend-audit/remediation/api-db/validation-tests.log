@@ -1,0 +1,9 @@
+test_even_canonical_metadata_is_not_a_published_input_field (test_mining_validation_parity.UnitValidationTests.test_even_canonical_metadata_is_not_a_published_input_field) ... ok
+test_exact_conflicting_unit_currency_repro_rejected_everywhere (test_mining_validation_parity.UnitValidationTests.test_exact_conflicting_unit_currency_repro_rejected_everywhere) ... ok
+test_nested_delivery_burn_and_option_metadata_rejected (test_mining_validation_parity.UnitValidationTests.test_nested_delivery_burn_and_option_metadata_rejected) ... ok
+test_published_canonical_inputs_schedules_and_money_unchanged (test_mining_validation_parity.UnitValidationTests.test_published_canonical_inputs_schedules_and_money_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.253s
+
+OK

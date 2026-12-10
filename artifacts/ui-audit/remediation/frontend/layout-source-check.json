@@ -1,0 +1,12 @@
+{
+  "scope": "Actual workspace layout-controller behavior using DOM/storage adapter; no browser claim",
+  "cases": [
+    "Restored width controls match stored CSS preferences",
+    "Explicit URL view/scope/entity is not overwritten",
+    "Saved perspective applies only to empty URL context",
+    "Width edits persist and restore",
+    "Native fractional map height persists and restores",
+    "Reset clears geometry and resets displayed width controls"
+  ],
+  "passed": 6
+}

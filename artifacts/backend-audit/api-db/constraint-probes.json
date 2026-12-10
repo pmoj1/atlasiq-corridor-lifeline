@@ -1,0 +1,7 @@
+{
+  "scope": "Isolated DB, all inserts rolled back",
+  "nullable_text_primary_key_accepted": true,
+  "malformed_json_payload_accepted": true,
+  "orphan_approval_accepted": true,
+  "consequence": "Application-level guards exist, but schema cannot enforce these relationships/JSON/ID invariants"
+}

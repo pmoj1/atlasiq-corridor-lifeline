@@ -1,0 +1,124 @@
+- link "Skip to workspace":
+  - /url: "#main"
+- complementary:
+  - link "AtlasIQ command centre":
+    - /url: /mining
+    - img "AtlasIQ"
+  - generic: M
+  - text: Mining intelligence
+  - generic: Controlled workspace
+  - navigation "Platform views":
+    - generic: Command
+    - button "Command centre":
+      - text: Command centre
+    - button "Intelligence":
+      - text: Intelligence
+    - generic: Operations & predict
+    - button "Operations":
+      - text: Operations
+    - button "Continuity":
+      - text: Continuity
+    - generic: AI & automation
+    - button "Investigations" [active]:
+      - text: Investigations
+    - button "Agent activity":
+      - text: Agent activity
+    - generic: Response
+    - button "Resolve":
+      - text: Resolve
+    - button "Executive":
+      - text: Executive
+  - link "Local Australia desk":
+    - /url: http://127.0.0.1:8770
+    - text: Local Australia desk
+  - generic: JH
+  - text: Founder workspace
+  - generic: Local demonstration
+- banner:
+  - text: AtlasIQ / Global intelligence /
+  - strong: Investigations
+  - generic: Search assets, evidence and jobs
+  - searchbox "Search assets, evidence and jobs"
+  - time: 06:10 AWST / 22:10 UTC
+  - generic: Synthetic operations
+  - button "Reset demo"
+- text: Workspace scope
+- combobox "Workspace scope":
+  - option "Global operations"
+  - option "Fictional West African mine" [selected]
+- generic: Layout
+- combobox "Layout":
+  - option "Global intelligence"
+  - option "Mining operations" [selected]
+  - option "Weather analyst"
+  - option "Executive"
+- button "Reset layout"
+- generic "Panel widths"
+- generic: Fictional West African mine · Synthetic operating inputs
+- link "Local Australia desk ↗":
+  - /url: http://127.0.0.1:8770
+- main:
+  - paragraph: Operational intelligence workspace
+  - heading "Investigations" [level=1]
+  - paragraph: Real source checks and analytical tools, with optional AI reasoning.
+  - button "Configure OpenAI live agents": AI not configured
+  - button "Launch investigation":
+    - text: Launch investigation
+  - strong: Synthetic mining demonstration
+  - generic: Mine, inventory, suppliers and disruption are synthetic. External reports keep their original provenance.
+  - status: Assessment loaded. Global intelligence is available; select the fictional mine to inspect continuity.
+  - generic: 10 Dec, 06:09 AWST
+  - region "Selected assessment":
+    - generic: Fuel runway
+    - strong: 38.4 h
+    - generic: Until minimum reserve
+    - generic: Expected delivery
+    - strong: 48 h
+    - generic: Scenario arrival time
+    - generic: Production interruption
+    - strong: 9.6 h
+    - generic: Deterministic scenario
+    - generic: Downtime exposure
+    - strong: $240,000
+    - generic: AUD · illustrative
+    - generic: Modelled net cost avoidance
+    - strong: $205,000
+    - generic: Complete stated cost basis / feasibility unverified
+  - heading "Incident investigation" [level=2]
+  - paragraph: Source checks and analytical tools run on the selected assessment. The model connection is optional.
+  - button "Launch investigation":
+    - text: Launch investigation
+  - heading "Investigation findings" [level=2]
+  - generic: Not started
+  - heading "Launch a traceable investigation" [level=3]
+  - paragraph: Execute source checks, continuity calculations and option comparison for this assessment. The timeline shows actual work; AI reasoning runs only when requested and configured.
+  - heading "Execution timeline" [level=2]
+  - button "All jobs ↗"
+  - paragraph: No investigation job selected. Launch a job or inspect a previous run.
+  - heading "Incident lifecycle & audit" [level=2]
+  - generic: Stored state / version-checked transitions
+  - heading "Synthetic weather-related delivery delay" [level=3]
+  - term: State
+  - definition: open
+  - term: Version
+  - definition: "1"
+  - term: Verification
+  - definition: synthetic unverified
+  - term: Record ID
+  - definition: a681aeeb-f62d-5a07-9db0-f4a1ea8cda20
+  - paragraph: Lifecycle status records internal demonstration review. It does not verify a real weather event or execute an action.
+  - text: Next state
+  - combobox "Next state":
+    - option "acknowledged" [selected]
+  - text: Reviewer / actor
+  - textbox "Reviewer / actor"
+  - text: Reason for transition
+  - textbox "Reason for transition"
+  - button "Record state transition"
+  - paragraph: Records an incident state only. No external instruction is issued.
+  - heading "Immutable incident chronology" [level=3]
+  - paragraph: No lifecycle transition recorded.
+  - status: Forecast ok · AI unavailable · Demo workspace
+  - generic: Controlled prototype
+  - generic: "Operational data: synthetic · Incident: unverified"
+  - generic: Human decision retained

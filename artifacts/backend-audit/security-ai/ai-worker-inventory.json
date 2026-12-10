@@ -1,0 +1,106 @@
+{
+  "provider": {
+    "transport": "urllib OpenAI Responses REST equivalent, fixed endpoint; OpenAI SDK and LangGraph absent",
+    "credentials": "environment or explicit owner-only external local file; real file not inspected",
+    "fresh_paid_verification": "NOT EXECUTED",
+    "historical_evidence": "historical-ai-records.json"
+  },
+  "roles": [
+    {
+      "role": "Atlas Prime",
+      "implementation": "JobManager deterministic coordinator",
+      "tools": "load assessment;source snapshot;continuity;comparison;brief",
+      "status": "PARTIAL"
+    },
+    {
+      "role": "Sentinel",
+      "implementation": "analyze_live_feed role1",
+      "tools": "read_live_feed",
+      "status": "BOUNDED IMPLEMENTATION"
+    },
+    {
+      "role": "Auditor",
+      "implementation": "analyze_live_feed role2",
+      "tools": "read_feed_and_analyst_findings",
+      "status": "BOUNDED IMPLEMENTATION"
+    },
+    {
+      "role": "Vanguard",
+      "implementation": "none",
+      "tools": "none",
+      "status": "MISSING"
+    },
+    {
+      "role": "Navigator",
+      "implementation": "none",
+      "tools": "none",
+      "status": "MISSING"
+    },
+    {
+      "role": "Supply",
+      "implementation": "deterministic continuity tool only",
+      "tools": "no dedicated role",
+      "status": "PARTIAL"
+    },
+    {
+      "role": "Quant",
+      "implementation": "deterministic exposure arithmetic only",
+      "tools": "no dedicated role",
+      "status": "PARTIAL"
+    },
+    {
+      "role": "Oracle",
+      "implementation": "scenario outputs only",
+      "tools": "no dedicated predictive role",
+      "status": "PARTIAL"
+    },
+    {
+      "role": "Resolve",
+      "implementation": "deterministic compare_contingencies",
+      "tools": "no independent AI agent",
+      "status": "PARTIAL"
+    }
+  ],
+  "workers": [
+    {
+      "name": "Weather Monitor",
+      "runtime": "in-process daemon thread",
+      "schedule": "900 seconds default, explicit enable; restart disabled",
+      "persistence": "JSON last snapshot/history",
+      "verified": "full suite actual thread + injected source; no fresh external fetch"
+    },
+    {
+      "name": "LiveAgents",
+      "runtime": "in-process daemon thread",
+      "schedule": "30-second cached-feed checks; changed usable evidence; explicit opt-in",
+      "persistence": "SQLite run/events/UTC attempt count",
+      "verified": "actual headless success; failure recovery FAIL SEC-AI-01"
+    },
+    {
+      "name": "JobManager",
+      "runtime": "ThreadPoolExecutor max_workers1",
+      "queue": "max6 active/5 queued, same-assessment duplicate reject",
+      "persistence": "SQLite job/events; unfinished interrupted after restart",
+      "verified": "full-suite isolated actual execution, no Redis/Celery"
+    }
+  ],
+  "permissions": "Read-only fixed tools; no operational dispatch, unrestricted SQL/shell/network/upload tool; no customer role/tenant authorization",
+  "cost_controls": {
+    "automatic_attempt_cap": "default4 UTC daily; configurable1\u201324; failures count",
+    "automatic_requests_per_attempt": 4,
+    "automatic_output_token_limits": [
+      300,
+      1000,
+      300,
+      1000
+    ],
+    "manual_requests_max": 3,
+    "manual_output_tokens_per_request": 1800,
+    "provider_socket_timeout_seconds": 25,
+    "provider_response_limit_bytes": 1000000,
+    "monetary_budget": "MISSING",
+    "manual_receipts": "MISSING baseline reproduction",
+    "input_token_limit": "MISSING"
+  },
+  "semantic_grounding": "PARTIAL; known lexical screen, mandatory human review, authority never established; not truth verification"
+}

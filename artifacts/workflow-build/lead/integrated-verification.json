@@ -1,0 +1,57 @@
+{
+  "backend_tests": 233,
+  "frontend_tests": 11,
+  "engine_tests": 15,
+  "worker_harness_tests": 4,
+  "full_directive_status": "partial",
+  "local_worker": {
+    "status": "running",
+    "checked_at": "2026-12-10T05:00:17.844751+00:00",
+    "last_successful_tick_at": "2026-12-10T05:00:17.844735+00:00",
+    "pid": 28821,
+    "scope": "Local deterministic workflow scheduler; not provider, AI, cloud or tenant readiness."
+  },
+  "main_workflow_execution": {
+    "id": "5cc87c1f5edf2623e68acefd99f30726",
+    "status": "WAITING_FOR_APPROVAL",
+    "nodes": [
+      {
+        "id": "assessment",
+        "status": "COMPLETED"
+      },
+      {
+        "id": "continuity",
+        "status": "COMPLETED"
+      },
+      {
+        "id": "comparison",
+        "status": "COMPLETED"
+      },
+      {
+        "id": "review",
+        "status": "WAITING_FOR_APPROVAL"
+      },
+      {
+        "id": "report",
+        "status": "PENDING"
+      }
+    ],
+    "external_actions": "none"
+  },
+  "browser": {
+    "isolated_flow": "save/publish/run/approval/completed/artifact/reload/navigation verified",
+    "main_flow": "published, deterministic nodes completed, waiting for founder review",
+    "console_errors_in_isolated_flow": 0,
+    "main_viewport": {
+      "width": 911,
+      "scroll_width": 911
+    },
+    "screenshot": "workflow-studio.jpg"
+  },
+  "coverage_percentage": "not_measured",
+  "container_build": "not_performed_docker_unavailable",
+  "cloud_deployment": "not_performed",
+  "new_paid_model_calls": 0,
+  "secret_scan_candidate_files": [],
+  "broken_handover_links": []
+}

@@ -1,0 +1,7 @@
+{
+  "scope": "Local restore of actual pre-remediation backup into a new temporary destination; main ledger untouched",
+  "integrity": "ok",
+  "assessments": 9,
+  "live_agent_runs": 1,
+  "off_host_encryption": "UNVERIFIED"
+}

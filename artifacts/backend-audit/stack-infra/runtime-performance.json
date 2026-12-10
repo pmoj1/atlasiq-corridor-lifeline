@@ -1,0 +1,1416 @@
+{
+  "baseline": "f77946e",
+  "scope": "One new isolated fixture ledger/service, no main mutations, no monitoring/provider/model calls, not enterprise load or container performance",
+  "method": {
+    "runtime": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+    "machine": "arm64",
+    "host_cpus": 8,
+    "port": 52471,
+    "network": "Only loopback socket.connect allowed",
+    "credential_policy": "Environment model variables unset; credential loader forbidden; main() not called",
+    "timer": "time.perf_counter",
+    "serial_per_path": 10,
+    "concurrency_requests_per_level": 48
+  },
+  "cold_start_through_first_typed_readiness_ms": 193.31870800033357,
+  "first_readiness": {
+    "path": "/api/v1/health/ready",
+    "status": 200,
+    "bytes": 102,
+    "ms": 170.7953750001252
+  },
+  "serial": [
+    {
+      "path": "/api/health",
+      "status": 200,
+      "bytes": 71,
+      "ms": 0.5553749997488922
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "bytes": 71,
+      "ms": 0.36666699998022523
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "bytes": 71,
+      "ms": 0.3434169993852265
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "bytes": 71,
+      "ms": 0.3145000000586151
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "bytes": 71,
+      "ms": 0.30804100060777273
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "bytes": 71,
+      "ms": 0.2981669995278935
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "bytes": 71,
+      "ms": 0.3070419998039142
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "bytes": 71,
+      "ms": 0.28087499958928674
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "bytes": 71,
+      "ms": 0.278958999842871
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "bytes": 71,
+      "ms": 0.27833399963128613
+    },
+    {
+      "path": "/api/v1/health/ready",
+      "status": 200,
+      "bytes": 102,
+      "ms": 0.9451659998376272
+    },
+    {
+      "path": "/api/v1/health/ready",
+      "status": 200,
+      "bytes": 102,
+      "ms": 0.8703749999767751
+    },
+    {
+      "path": "/api/v1/health/ready",
+      "status": 200,
+      "bytes": 102,
+      "ms": 0.8139169995047268
+    },
+    {
+      "path": "/api/v1/health/ready",
+      "status": 200,
+      "bytes": 102,
+      "ms": 0.8087079995675595
+    },
+    {
+      "path": "/api/v1/health/ready",
+      "status": 200,
+      "bytes": 102,
+      "ms": 0.8295420002468745
+    },
+    {
+      "path": "/api/v1/health/ready",
+      "status": 200,
+      "bytes": 102,
+      "ms": 0.7861670001148013
+    },
+    {
+      "path": "/api/v1/health/ready",
+      "status": 200,
+      "bytes": 102,
+      "ms": 0.8139999999912106
+    },
+    {
+      "path": "/api/v1/health/ready",
+      "status": 200,
+      "bytes": 102,
+      "ms": 0.7875829996919492
+    },
+    {
+      "path": "/api/v1/health/ready",
+      "status": 200,
+      "bytes": 102,
+      "ms": 0.8123329998852569
+    },
+    {
+      "path": "/api/v1/health/ready",
+      "status": 200,
+      "bytes": 102,
+      "ms": 0.779791000240948
+    },
+    {
+      "path": "/api/v1/operations/network",
+      "status": 200,
+      "bytes": 16007,
+      "ms": 1.8354170006205095
+    },
+    {
+      "path": "/api/v1/operations/network",
+      "status": 200,
+      "bytes": 16007,
+      "ms": 1.5081669998835423
+    },
+    {
+      "path": "/api/v1/operations/network",
+      "status": 200,
+      "bytes": 16007,
+      "ms": 1.518499999292544
+    },
+    {
+      "path": "/api/v1/operations/network",
+      "status": 200,
+      "bytes": 16007,
+      "ms": 1.5161669998633442
+    },
+    {
+      "path": "/api/v1/operations/network",
+      "status": 200,
+      "bytes": 16007,
+      "ms": 1.5127919996302808
+    },
+    {
+      "path": "/api/v1/operations/network",
+      "status": 200,
+      "bytes": 16007,
+      "ms": 1.5324160003729048
+    },
+    {
+      "path": "/api/v1/operations/network",
+      "status": 200,
+      "bytes": 16007,
+      "ms": 1.501333000305749
+    },
+    {
+      "path": "/api/v1/operations/network",
+      "status": 200,
+      "bytes": 16007,
+      "ms": 1.5175419994193362
+    },
+    {
+      "path": "/api/v1/operations/network",
+      "status": 200,
+      "bytes": 16007,
+      "ms": 1.4789999995628023
+    },
+    {
+      "path": "/api/v1/operations/network",
+      "status": 200,
+      "bytes": 16007,
+      "ms": 1.4765420000912854
+    },
+    {
+      "path": "/api/mining/history",
+      "status": 200,
+      "bytes": 265,
+      "ms": 0.548916999832727
+    },
+    {
+      "path": "/api/mining/history",
+      "status": 200,
+      "bytes": 265,
+      "ms": 0.5023339999752352
+    },
+    {
+      "path": "/api/mining/history",
+      "status": 200,
+      "bytes": 265,
+      "ms": 0.4824580000786227
+    },
+    {
+      "path": "/api/mining/history",
+      "status": 200,
+      "bytes": 265,
+      "ms": 0.5150410006535822
+    },
+    {
+      "path": "/api/mining/history",
+      "status": 200,
+      "bytes": 265,
+      "ms": 0.4832919994441909
+    },
+    {
+      "path": "/api/mining/history",
+      "status": 200,
+      "bytes": 265,
+      "ms": 0.4760829997394467
+    },
+    {
+      "path": "/api/mining/history",
+      "status": 200,
+      "bytes": 265,
+      "ms": 0.47870799971860833
+    },
+    {
+      "path": "/api/mining/history",
+      "status": 200,
+      "bytes": 265,
+      "ms": 0.4620000008799252
+    },
+    {
+      "path": "/api/mining/history",
+      "status": 200,
+      "bytes": 265,
+      "ms": 0.46875000043655746
+    },
+    {
+      "path": "/api/mining/history",
+      "status": 200,
+      "bytes": 265,
+      "ms": 0.4778339998665615
+    },
+    {
+      "path": "/api/mining/monitor",
+      "status": 200,
+      "bytes": 365,
+      "ms": 1.4119589995971182
+    },
+    {
+      "path": "/api/mining/monitor",
+      "status": 200,
+      "bytes": 365,
+      "ms": 0.3578329997253604
+    },
+    {
+      "path": "/api/mining/monitor",
+      "status": 200,
+      "bytes": 365,
+      "ms": 0.35208299959776923
+    },
+    {
+      "path": "/api/mining/monitor",
+      "status": 200,
+      "bytes": 365,
+      "ms": 0.2990829998452682
+    },
+    {
+      "path": "/api/mining/monitor",
+      "status": 200,
+      "bytes": 365,
+      "ms": 0.293541999781155
+    },
+    {
+      "path": "/api/mining/monitor",
+      "status": 200,
+      "bytes": 365,
+      "ms": 0.29858300058549503
+    },
+    {
+      "path": "/api/mining/monitor",
+      "status": 200,
+      "bytes": 365,
+      "ms": 0.2840839997588773
+    },
+    {
+      "path": "/api/mining/monitor",
+      "status": 200,
+      "bytes": 365,
+      "ms": 0.27866700020240387
+    },
+    {
+      "path": "/api/mining/monitor",
+      "status": 200,
+      "bytes": 365,
+      "ms": 0.285791999885987
+    },
+    {
+      "path": "/api/mining/monitor",
+      "status": 200,
+      "bytes": 365,
+      "ms": 0.28054100039298646
+    },
+    {
+      "path": "/assets/mining.js",
+      "status": 200,
+      "bytes": 64150,
+      "ms": 0.36691700006485917
+    },
+    {
+      "path": "/assets/mining.js",
+      "status": 200,
+      "bytes": 64150,
+      "ms": 0.3533329991114442
+    },
+    {
+      "path": "/assets/mining.js",
+      "status": 200,
+      "bytes": 64150,
+      "ms": 0.339833999532857
+    },
+    {
+      "path": "/assets/mining.js",
+      "status": 200,
+      "bytes": 64150,
+      "ms": 0.33600000006117625
+    },
+    {
+      "path": "/assets/mining.js",
+      "status": 200,
+      "bytes": 64150,
+      "ms": 0.32774999999674037
+    },
+    {
+      "path": "/assets/mining.js",
+      "status": 200,
+      "bytes": 64150,
+      "ms": 0.3655419995993725
+    },
+    {
+      "path": "/assets/mining.js",
+      "status": 200,
+      "bytes": 64150,
+      "ms": 0.4024999998364365
+    },
+    {
+      "path": "/assets/mining.js",
+      "status": 200,
+      "bytes": 64150,
+      "ms": 0.36354100029711844
+    },
+    {
+      "path": "/assets/mining.js",
+      "status": 200,
+      "bytes": 64150,
+      "ms": 0.3565419992810348
+    },
+    {
+      "path": "/assets/mining.js",
+      "status": 200,
+      "bytes": 64150,
+      "ms": 0.3700840006786166
+    },
+    {
+      "path": "/assets/vendor/maplibre-gl.mjs",
+      "status": 200,
+      "bytes": 1124871,
+      "ms": 1.2169169995104312
+    },
+    {
+      "path": "/assets/vendor/maplibre-gl.mjs",
+      "status": 200,
+      "bytes": 1124871,
+      "ms": 1.0388340006102226
+    },
+    {
+      "path": "/assets/vendor/maplibre-gl.mjs",
+      "status": 200,
+      "bytes": 1124871,
+      "ms": 1.0682920001272578
+    },
+    {
+      "path": "/assets/vendor/maplibre-gl.mjs",
+      "status": 200,
+      "bytes": 1124871,
+      "ms": 1.059332999830076
+    },
+    {
+      "path": "/assets/vendor/maplibre-gl.mjs",
+      "status": 200,
+      "bytes": 1124871,
+      "ms": 1.028334000693576
+    },
+    {
+      "path": "/assets/vendor/maplibre-gl.mjs",
+      "status": 200,
+      "bytes": 1124871,
+      "ms": 1.0272500003338791
+    },
+    {
+      "path": "/assets/vendor/maplibre-gl.mjs",
+      "status": 200,
+      "bytes": 1124871,
+      "ms": 1.015124999867112
+    },
+    {
+      "path": "/assets/vendor/maplibre-gl.mjs",
+      "status": 200,
+      "bytes": 1124871,
+      "ms": 1.0429169997223653
+    },
+    {
+      "path": "/assets/vendor/maplibre-gl.mjs",
+      "status": 200,
+      "bytes": 1124871,
+      "ms": 1.0611670004436746
+    },
+    {
+      "path": "/assets/vendor/maplibre-gl.mjs",
+      "status": 200,
+      "bytes": 1124871,
+      "ms": 0.9139580006376491
+    }
+  ],
+  "serial_summary": {
+    "/api/health": {
+      "median_ms": 0.3075415002058435,
+      "max_ms": 0.5553749997488922,
+      "status_counts": {
+        "200": 10
+      }
+    },
+    "/api/v1/health/ready": {
+      "median_ms": 0.8131249996949919,
+      "max_ms": 0.9451659998376272,
+      "status_counts": {
+        "200": 10
+      }
+    },
+    "/api/v1/operations/network": {
+      "median_ms": 1.5144794997468125,
+      "max_ms": 1.8354170006205095,
+      "status_counts": {
+        "200": 10
+      }
+    },
+    "/api/mining/history": {
+      "median_ms": 0.4805829998986155,
+      "max_ms": 0.548916999832727,
+      "status_counts": {
+        "200": 10
+      }
+    },
+    "/api/mining/monitor": {
+      "median_ms": 0.29606250018332503,
+      "max_ms": 1.4119589995971182,
+      "status_counts": {
+        "200": 10
+      }
+    },
+    "/assets/mining.js": {
+      "median_ms": 0.3600414997890766,
+      "max_ms": 0.4024999998364365,
+      "status_counts": {
+        "200": 10
+      }
+    },
+    "/assets/vendor/maplibre-gl.mjs": {
+      "median_ms": 1.040875500166294,
+      "max_ms": 1.2169169995104312,
+      "status_counts": {
+        "200": 10
+      }
+    }
+  },
+  "concurrent": [
+    {
+      "concurrency": 1,
+      "requests": 48,
+      "wall_seconds": 0.04703975000029459,
+      "errors": 0,
+      "median_ms": 0.8436455000264687,
+      "max_ms": 2.0678750006482005,
+      "requests_detail": [
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 2.0678750006482005
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.5257080001683789
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 0.8317500005432521
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 1.5124170004128246
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.5046659998697578
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 0.8058339999479358
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 1.47179200030223
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.4990840006939834
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 0.8447500003967434
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 1.479292000112764
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.5103329995108652
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 0.8490829995935201
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 1.503124999544525
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.5415840005298378
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 0.8485419994030963
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 1.477250000789354
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.5432919997474528
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 0.8519170005456544
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 1.4759589994355338
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.5344999999579159
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 0.8309590002681944
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 1.4996669997344725
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.5440420000013546
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 0.8292499996969127
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 1.4887500001350418
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.5529999998543644
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 0.8440829997198307
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 1.4999579998402623
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.540957999874081
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 0.8550419997845893
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 1.5062499996929546
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.5176249997020932
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 0.8559589996366412
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 1.4989159999458934
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.5400000000008731
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 0.8282919998237048
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 1.4981249996708357
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.5712090005545178
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 0.8498750003127498
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 1.5813749996596016
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.5800000008093775
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 0.8408749999944121
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 1.5525829994658125
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.5566249992625671
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 0.8354999999937718
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 1.5380000004370231
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.5397909999373951
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 0.8432080003331066
+        }
+      ]
+    },
+    {
+      "concurrency": 4,
+      "requests": 48,
+      "wall_seconds": 0.041213417000108166,
+      "errors": 0,
+      "median_ms": 3.7884375005887705,
+      "max_ms": 7.51108300028136,
+      "requests_detail": [
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 5.392500000198197
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 1.7385829996783286
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 5.621499999506341
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 7.51108300028136
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 1.5827919996809214
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 3.590874999645166
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 4.878415999883146
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.9452499998587882
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 4.302125000322121
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 4.268333000254643
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 1.8213329994978267
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 4.92662500073493
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 3.2252920000246377
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 1.8155420002585743
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 4.020709000542411
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 3.979083000558603
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 1.9642500001282315
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 4.001958999651833
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 5.009959000744857
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 0.8999579995361273
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 4.434499999661057
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 4.653417000554327
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 1.2587080000230344
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 3.627708000749408
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 4.572584000015922
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 2.0911250003337045
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 4.017832999124948
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 3.5473340003591147
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 1.6125839993037516
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 4.615457999534556
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 4.347375000179454
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 2.1959169998808648
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 4.851042000154848
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 2.989083000102255
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 1.4334589995996794
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 3.0965830001150607
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 5.623833999379713
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 1.0645000002114102
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 4.16116599990346
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 4.271291999430105
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 2.03475000034814
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 3.949167000428133
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 4.066333000082523
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 1.6133339995576534
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 4.209833999993862
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 3.0546250000043074
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 1.8663749997358536
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 1.5084169999681762
+        }
+      ]
+    },
+    {
+      "concurrency": 8,
+      "requests": 48,
+      "wall_seconds": 0.04461383399939223,
+      "errors": 0,
+      "median_ms": 6.446395500006474,
+      "max_ms": 33.00141599993367,
+      "requests_detail": [
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 16.940792000241345
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 5.632875000628701
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 6.606124999962049
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 9.724708000248938
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 2.9395829997156397
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 5.956041999525041
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 6.917624999914551
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 33.00141599993367
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 4.139249999752792
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 10.741292000602698
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 3.7974999995640246
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 7.460750000063854
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 8.066374999543768
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 3.921790999811492
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 9.570791000442114
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 6.814833000134968
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 2.814875000694883
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 8.023917000173242
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 5.974707999484963
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 3.0752080001548165
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 6.19070799984911
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 7.0872500000405125
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 4.252916999575973
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 9.987458000068727
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 10.4245410002477
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 2.7658330000122078
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 6.126792000031855
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 6.592708000425773
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 2.717541000492929
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 9.667584000453644
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 13.466375000461994
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 1.9862079998347326
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 5.936916999417008
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 7.232042000396177
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 2.7524999995875987
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 6.740374999935739
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 10.078582999994978
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 4.420583000865008
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 7.73212500007503
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 6.951332999960869
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 4.798749999281426
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 6.989791999330919
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 8.422958000664948
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 5.886416999601352
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 6.300082999587175
+        },
+        {
+          "path": "/api/v1/operations/network",
+          "status": 200,
+          "bytes": 16007,
+          "ms": 5.377708000196435
+        },
+        {
+          "path": "/api/mining/history",
+          "status": 200,
+          "bytes": 265,
+          "ms": 3.4064999999827705
+        },
+        {
+          "path": "/api/v1/health/ready",
+          "status": 200,
+          "bytes": 102,
+          "ms": 4.181708000032813
+        }
+      ]
+    }
+  ],
+  "database": {
+    "path": "/tmp/atlasiq-backend-audit-stack/runtime/mining.sqlite3",
+    "integrity": "ok",
+    "counts": {
+      "assessments": 1,
+      "approvals": 0,
+      "investigations": 0,
+      "mining_jobs": 0,
+      "mining_job_events": 0,
+      "domain_records": 14,
+      "domain_audit": 0
+    },
+    "primary_key_lookup_100_median_ms": 0.006750000466126949,
+    "primary_key_lookup_100_max_ms": 0.021916999685345218
+  },
+  "process_usage": {
+    "maxrss_bytes_macos": 67354624,
+    "user_cpu_seconds": 0.29742599999999997,
+    "system_cpu_seconds": 0.11095999999999999,
+    "caveat": "Whole probe process high-water RSS includes API/server/client/test harness; not isolated server heap and not steady-state cloud sizing"
+  },
+  "shutdown_ms": 497.1722909995151,
+  "server_thread_alive_after_close": false,
+  "outbound_attempts_blocked": [],
+  "provider_or_model_requests": 0
+}

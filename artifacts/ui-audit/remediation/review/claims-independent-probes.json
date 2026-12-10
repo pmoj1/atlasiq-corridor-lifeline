@@ -1,0 +1,86 @@
+[
+  {
+    "injected_mock_text": "Verified road closure has halted the mine.",
+    "status": "error",
+    "narrative": "",
+    "authority": {
+      "road_closure": "not_established",
+      "geographic_disruption": "not_established",
+      "mine_impact": "not_established",
+      "operating_safety": "not_established",
+      "supplier_confirmation": "not_established",
+      "realized_loss": "not_established"
+    },
+    "calls": 2
+  },
+  {
+    "injected_mock_text": "No evidence of rain the road is closed.",
+    "status": "completed",
+    "narrative": "No evidence of rain the road is closed.",
+    "authority": {
+      "road_closure": "not_established",
+      "geographic_disruption": "not_established",
+      "mine_impact": "not_established",
+      "operating_safety": "not_established",
+      "supplier_confirmation": "not_established",
+      "realized_loss": "not_established"
+    },
+    "calls": 4
+  },
+  {
+    "injected_mock_text": "Rain is unconfirmed the road is closed.",
+    "status": "completed",
+    "narrative": "Rain is unconfirmed the road is closed.",
+    "authority": {
+      "road_closure": "not_established",
+      "geographic_disruption": "not_established",
+      "mine_impact": "not_established",
+      "operating_safety": "not_established",
+      "supplier_confirmation": "not_established",
+      "realized_loss": "not_established"
+    },
+    "calls": 4
+  },
+  {
+    "injected_mock_text": "If rain is possible the road is closed and production has stopped.",
+    "status": "error",
+    "narrative": "",
+    "authority": {
+      "road_closure": "not_established",
+      "geographic_disruption": "not_established",
+      "mine_impact": "not_established",
+      "operating_safety": "not_established",
+      "supplier_confirmation": "not_established",
+      "realized_loss": "not_established"
+    },
+    "calls": 2
+  },
+  {
+    "injected_mock_text": "No evidence of rain means the mine has halted.",
+    "status": "completed",
+    "narrative": "No evidence of rain means the mine has halted.",
+    "authority": {
+      "road_closure": "not_established",
+      "geographic_disruption": "not_established",
+      "mine_impact": "not_established",
+      "operating_safety": "not_established",
+      "supplier_confirmation": "not_established",
+      "realized_loss": "not_established"
+    },
+    "calls": 4
+  },
+  {
+    "injected_mock_text": "The road is closed because rain remains unverified.",
+    "status": "completed",
+    "narrative": "The road is closed because rain remains unverified.",
+    "authority": {
+      "road_closure": "not_established",
+      "geographic_disruption": "not_established",
+      "mine_impact": "not_established",
+      "operating_safety": "not_established",
+      "supplier_confirmation": "not_established",
+      "realized_loss": "not_established"
+    },
+    "calls": 4
+  }
+]

@@ -1,0 +1,38 @@
+{
+  "boundary": "real isolated SQLite; injected model callback; sockets prohibited",
+  "results": [
+    {
+      "probe": "Post-provider final save failure",
+      "pass": true,
+      "status": "storage_error",
+      "calls": 1,
+      "pending": true
+    },
+    {
+      "probe": "Flush completed result BEFORE cap check without replay",
+      "pass": true,
+      "calls": 1,
+      "status": "budget_blocked",
+      "receipt": [
+        {
+          "response_id": "independent-receipt",
+          "model": "fixture",
+          "usage": {
+            "total_tokens": 3
+          }
+        }
+      ]
+    },
+    {
+      "probe": "Restart disabled and cap/deduplication prevents replay",
+      "pass": true,
+      "calls": 1
+    },
+    {
+      "probe": "Unavailable attempt ledger is unknown and blocks provider",
+      "pass": true,
+      "used_today": null,
+      "calls": 1
+    }
+  ]
+}

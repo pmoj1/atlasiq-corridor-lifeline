@@ -1,0 +1,82 @@
+[
+  {
+    "id": "mining-continuity-review",
+    "name": "Mining continuity and human review",
+    "description": "Saved scenario \u2192 deterministic continuity \u2192 alternatives \u2192 human review \u2192 JSON artifact. No AI or live collection.",
+    "definition": {
+      "name": "Mining continuity and human review",
+      "description": "Deterministic saved assessment review",
+      "organisation_id": "demo",
+      "trigger": {
+        "type": "manual",
+        "inputs": {}
+      },
+      "active": false,
+      "nodes": [
+        {
+          "id": "assessment",
+          "type": "data.assessment_lookup",
+          "config": {},
+          "position": {
+            "x": 0,
+            "y": 80
+          }
+        },
+        {
+          "id": "continuity",
+          "type": "analytics.resource_continuity",
+          "config": {},
+          "position": {
+            "x": 240,
+            "y": 80
+          }
+        },
+        {
+          "id": "comparison",
+          "type": "analytics.scenario_comparison",
+          "config": {},
+          "position": {
+            "x": 480,
+            "y": 80
+          }
+        },
+        {
+          "id": "review",
+          "type": "control.human_approval",
+          "config": {},
+          "position": {
+            "x": 720,
+            "y": 80
+          }
+        },
+        {
+          "id": "report",
+          "type": "output.json_artifact",
+          "config": {},
+          "position": {
+            "x": 960,
+            "y": 80
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "assessment",
+          "target": "continuity"
+        },
+        {
+          "source": "continuity",
+          "target": "comparison"
+        },
+        {
+          "source": "comparison",
+          "target": "review"
+        },
+        {
+          "source": "review",
+          "target": "report"
+        }
+      ]
+    }
+  }
+]

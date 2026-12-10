@@ -1,0 +1,53 @@
+{
+  "checked_at": "2026-12-09T23:01:38.279320+00:00",
+  "initial_seal_files_unchanged": 142,
+  "specifications_unchanged": 3,
+  "tested_source_hashes_match": 27,
+  "audit_json_files_parsed": 60,
+  "weighted_score": 43.75,
+  "readiness": {
+    "status": "ok",
+    "workspace": "single-demonstration",
+    "database": "sqlite",
+    "tenant_isolation": false
+  },
+  "automatic_ai": {
+    "enabled": false,
+    "status": "disabled",
+    "used_today": 1,
+    "max_runs_per_day": 1
+  },
+  "connection": {
+    "configured": true,
+    "verified": false,
+    "model": "gpt-6.2-sol"
+  },
+  "weather_monitor": {
+    "enabled": true,
+    "status": "stale",
+    "interval_seconds": 900,
+    "last_check_at": "2026-12-09T22:59:06.462820+00:00",
+    "next_check_at": "2026-12-09T23:14:07.517286+00:00",
+    "error": null,
+    "source_fetched_at": "2026-12-09T22:59:06.462893+00:00",
+    "first_forecast_valid_hours": [
+      "2026-12-09T22:00:00+00:00",
+      "2026-12-09T22:00:00+00:00",
+      "2026-12-09T22:00:00+00:00",
+      "2026-12-09T22:00:00+00:00"
+    ],
+    "freshness_policy_note": "Current conservative policy compares first forecast hour with now; ongoing forecast validity can coexist with stale status. Never an all-clear."
+  },
+  "legacy": {
+    "status": "unavailable",
+    "url": null,
+    "shared_shell": false,
+    "notice": "Separate original Australia desk is not running. See the local launcher instructions; it is not integrated into this shell."
+  },
+  "main_database_integrity": "ok",
+  "qa_ports_closed": [
+    8781,
+    8772
+  ],
+  "problems": []
+}

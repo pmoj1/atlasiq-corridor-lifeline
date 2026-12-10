@@ -1,0 +1,3794 @@
+{
+  "belowNormalContrast": [
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(99, 116, 136)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 3.89,
+      "tag": "SPAN",
+      "text": "/",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(99, 116, 136)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 3.89,
+      "tag": "SPAN",
+      "text": "/",
+      "weight": "400"
+    }
+  ],
+  "scope": "Rendered Continuity/sensitivity, including offscreen elements; no full WCAG certification",
+  "smallTargets": [
+    {
+      "height": 16.5,
+      "id": "",
+      "name": "Local Australia desk",
+      "tag": "A",
+      "width": 151
+    },
+    {
+      "height": 32,
+      "id": "",
+      "name": "Inspector width",
+      "tag": "INPUT",
+      "width": 18
+    },
+    {
+      "height": 15,
+      "id": "",
+      "name": "Local Australia desk ↗",
+      "tag": "A",
+      "width": 107.15625
+    },
+    {
+      "height": 14,
+      "id": "planning-enabled",
+      "name": "Use a scheduled delivery & consumption plan",
+      "tag": "INPUT",
+      "width": 14
+    },
+    {
+      "height": 12,
+      "id": "preserve-reserve",
+      "name": "Stop production at minimum reserve (explicit scenario policy)",
+      "tag": "INPUT",
+      "width": 12
+    },
+    {
+      "height": 12,
+      "id": "",
+      "name": "Replace arrivals with one assumed confirmed delivery",
+      "tag": "INPUT",
+      "width": 12
+    },
+    {
+      "height": 12,
+      "id": "",
+      "name": "Replace consumption schedule with a constant rate",
+      "tag": "INPUT",
+      "width": 12
+    },
+    {
+      "height": 12,
+      "id": "",
+      "name": "Replace arrivals with one assumed confirmed delivery",
+      "tag": "INPUT",
+      "width": 12
+    },
+    {
+      "height": 12,
+      "id": "",
+      "name": "Replace consumption schedule with a constant rate",
+      "tag": "INPUT",
+      "width": 12
+    }
+  ],
+  "smallText": 154,
+  "text": [
+    {
+      "background": [
+        29,
+        52,
+        61
+      ],
+      "cls": "skip",
+      "color": "rgb(54, 181, 217)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 5.44,
+      "tag": "A",
+      "text": "Skip to workspace",
+      "weight": "400"
+    },
+    {
+      "background": [
+        23.34,
+        26.097,
+        30.208999999999996
+      ],
+      "cls": "workspace-icon",
+      "color": "rgb(233, 170, 75)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 8.56,
+      "tag": "SPAN",
+      "text": "M",
+      "weight": "600"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 15.76,
+      "tag": "DIV",
+      "text": "Mining intelligenceControlled workspace",
+      "weight": "600"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "SMALL",
+      "text": "Controlled workspace",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "nav-group-label",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "SPAN",
+      "text": "Command",
+      "weight": "500"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "nav-item",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "BUTTON",
+      "text": "Command centre",
+      "weight": "500"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "nav-item",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "BUTTON",
+      "text": "Intelligence",
+      "weight": "500"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "nav-group-label",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "SPAN",
+      "text": "Operations & predict",
+      "weight": "500"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "nav-item",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "BUTTON",
+      "text": "Operations",
+      "weight": "500"
+    },
+    {
+      "background": [
+        22,
+        39,
+        73
+      ],
+      "cls": "nav-item active",
+      "color": "rgb(197, 214, 255)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 10.16,
+      "tag": "BUTTON",
+      "text": "Continuity",
+      "weight": "500"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "nav-group-label",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "SPAN",
+      "text": "AI & automation",
+      "weight": "500"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "nav-item",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "BUTTON",
+      "text": "Investigations",
+      "weight": "500"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "nav-item",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "BUTTON",
+      "text": "Agent activity",
+      "weight": "500"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "nav-group-label",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "SPAN",
+      "text": "Response",
+      "weight": "500"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "nav-item",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "BUTTON",
+      "text": "Resolve",
+      "weight": "500"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "nav-item",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "BUTTON",
+      "text": "Executive",
+      "weight": "500"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "A",
+      "text": "Local Australia desk",
+      "weight": "400"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(228, 182, 93)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 8.92,
+      "tag": "SPAN",
+      "text": "JH",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.76,
+      "tag": "DIV",
+      "text": "Founder workspaceLocal demonstration",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "SMALL",
+      "text": "Local demonstration",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "breadcrumbs",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "DIV",
+      "text": "AtlasIQ / Global intelligence / Continuity engine",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(99, 116, 136)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 3.89,
+      "tag": "SPAN",
+      "text": "/",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(99, 116, 136)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 3.89,
+      "tag": "SPAN",
+      "text": "/",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "breadcrumb",
+      "ratio": 15.76,
+      "tag": "STRONG",
+      "text": "Continuity engine",
+      "weight": "500"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "sr-only",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "LABEL",
+      "text": "Search assets, evidence and jobs",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "shell-clock",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "shell-clock",
+      "ratio": 7.31,
+      "tag": "TIME",
+      "text": "06:16 AWST / 22:16 UTC",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "mode-badge",
+      "color": "rgb(228, 182, 93)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 9.89,
+      "tag": "SPAN",
+      "text": "Synthetic operations",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "quiet",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "reset-demo",
+      "ratio": 15.76,
+      "tag": "BUTTON",
+      "text": "Reset demo",
+      "weight": "500"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "LABEL",
+      "text": "Workspace scopeGlobal operationsFictional West African mine",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "LABEL",
+      "text": "Layout",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "quiet compact",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "layout-reset",
+      "ratio": 15.76,
+      "tag": "BUTTON",
+      "text": "Reset layout",
+      "weight": "500"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "SUMMARY",
+      "text": "Panel widths",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "LABEL",
+      "text": "Feed",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "LABEL",
+      "text": "Inspector",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "scope-description",
+      "ratio": 7.31,
+      "tag": "SPAN",
+      "text": "Fictional West African mine · Synthetic operating inputs",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "legacy-link",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "A",
+      "text": "Local Australia desk ↗",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "eyebrow",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.69,
+      "tag": "P",
+      "text": "Operational intelligence workspace",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 20,
+      "id": "page-title",
+      "ratio": 16.58,
+      "tag": "H1",
+      "text": "Continuity engine",
+      "weight": "500"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "page-subtitle",
+      "ratio": 7.69,
+      "tag": "P",
+      "text": "Inventory runway and financial exposure under explicit assumptions.",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "connection",
+      "color": "rgb(228, 182, 93)",
+      "fontSize": 11,
+      "id": "ai-connection",
+      "ratio": 10.4,
+      "tag": "SPAN",
+      "text": "AI not configured",
+      "weight": "400"
+    },
+    {
+      "background": [
+        233,
+        170,
+        75
+      ],
+      "cls": "primary",
+      "color": "rgb(21, 19, 14)",
+      "fontSize": 12,
+      "id": "launch-main",
+      "ratio": 9.12,
+      "tag": "BUTTON",
+      "text": "Launch investigation",
+      "weight": "600"
+    },
+    {
+      "background": [
+        28,
+        28,
+        24
+      ],
+      "cls": "",
+      "color": "rgb(228, 182, 93)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 9.07,
+      "tag": "STRONG",
+      "text": "Synthetic mining demonstration",
+      "weight": "500"
+    },
+    {
+      "background": [
+        28,
+        28,
+        24
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 6.71,
+      "tag": "SPAN",
+      "text": "Mine, inventory, suppliers and disruption are synthetic. External reports keep their original proven",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "status",
+      "ratio": 7.69,
+      "tag": "P",
+      "text": "Assessment recalculated. Evidence and approvals must be reviewed against the new assumptions.",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "assessment-stamp",
+      "ratio": 7.69,
+      "tag": "SPAN",
+      "text": "10 Dec, 06:15 AWST",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SPAN",
+      "text": "Fuel runway",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 19,
+      "id": "metric-runway",
+      "ratio": 15.11,
+      "tag": "STRONG",
+      "text": "0 h",
+      "weight": "500"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SMALL",
+      "text": "Until minimum reserve",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SPAN",
+      "text": "Expected delivery",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 19,
+      "id": "metric-delivery",
+      "ratio": 15.11,
+      "tag": "STRONG",
+      "text": "1 h",
+      "weight": "500"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SMALL",
+      "text": "Scenario arrival time",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SPAN",
+      "text": "Production interruption",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(228, 182, 93)",
+      "fontSize": 19,
+      "id": "metric-interruption",
+      "ratio": 9.48,
+      "tag": "STRONG",
+      "text": "1 h",
+      "weight": "500"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SMALL",
+      "text": "Deterministic scenario",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SPAN",
+      "text": "Downtime exposure",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(228, 182, 93)",
+      "fontSize": 19,
+      "id": "metric-exposure",
+      "ratio": 9.48,
+      "tag": "STRONG",
+      "text": "$0",
+      "weight": "500"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SMALL",
+      "text": "AUD · illustrative",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SPAN",
+      "text": "Modelled net cost avoidance",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 19,
+      "id": "metric-benefit",
+      "ratio": 15.11,
+      "tag": "STRONG",
+      "text": "-$35,000",
+      "weight": "500"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SMALL",
+      "text": "Complete stated cost basis / feasibility unverified",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 18,
+      "id": "",
+      "ratio": 16.58,
+      "tag": "H2",
+      "text": "Fuel continuity model",
+      "weight": "500"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.69,
+      "tag": "P",
+      "text": "Editable planning assumptions. Fixed-horizon comparisons keep each option on the same basis.",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "tag",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.69,
+      "tag": "SPAN",
+      "text": "Deterministic / AUD",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 14,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "H2",
+      "text": "Operating assumptions",
+      "weight": "600"
+    },
+    {
+      "background": [
+        21,
+        35,
+        52
+      ],
+      "cls": "state",
+      "color": "rgb(173, 190, 209)",
+      "fontSize": 10,
+      "id": "input-state",
+      "ratio": 8.37,
+      "tag": "SPAN",
+      "text": "Calculated",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Diesel inventory / L",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Consumption / L per hour",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Minimum reserve / L",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Delivery ETA / hours",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Delivery quantity / L",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Downtime loss / AUD per hour",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Comparison horizon / hours",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Tank capacity / L optional",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "optional-label",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SPAN",
+      "text": "optional",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "planning-note",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "planning-horizon-note",
+      "ratio": 7.01,
+      "tag": "P",
+      "text": "Hours from the assessment snapshot. All comparisons use this same horizon.",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "planning-note",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "planning-capacity-note",
+      "ratio": 7.01,
+      "tag": "P",
+      "text": "A blank capacity leaves the model uncapped; it does not establish a tank’s physical capacity.",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 15.76,
+      "tag": "LABEL",
+      "text": "Use a scheduled delivery & consumption plan",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "planning-note",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "planning-mode-note",
+      "ratio": 7.31,
+      "tag": "P",
+      "text": "Optional scenario plan. Explicit arrivals replace the basic delivery timing and quantity above. Time",
+      "weight": "400"
+    },
+    {
+      "background": [
+        17.52,
+        30.28,
+        41.32
+      ],
+      "cls": "planning-status",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "planning-status",
+      "ratio": 6.62,
+      "tag": "P",
+      "text": "Basic delivery timing and quantity apply with the constant initial rate. The optional capacity const",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "reserve-policy",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Stop production at minimum reserve (explicit scenario policy)",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SUMMARY",
+      "text": "Edit contingency assumptions",
+      "weight": "400"
+    },
+    {
+      "background": [
+        38,
+        35,
+        28
+      ],
+      "cls": "planning-option-disclosure",
+      "color": "rgb(216, 197, 160)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 9.27,
+      "tag": "P",
+      "text": "Contingency overrides use simplified interventions: a delivery override replaces all planned arrival",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "H3",
+      "text": "Alternative supplier (synthetic)",
+      "weight": "550"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "reserve-policy",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Replace arrivals with one assumed confirmed delivery",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "reserve-policy",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Replace consumption schedule with a constant rate",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Option cost / AUD",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Option delivery / elapsed hours",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Option delivery quantity / L",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Option constant consumption / L per hour",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "H3",
+      "text": "Reduce consumption (production impact excluded)",
+      "weight": "550"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "reserve-policy",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Replace arrivals with one assumed confirmed delivery",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "reserve-policy",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Replace consumption schedule with a constant rate",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Option cost / AUD",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Option delivery / elapsed hours",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Option delivery quantity / L",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LABEL",
+      "text": "Option constant consumption / L per hour",
+      "weight": "400"
+    },
+    {
+      "background": [
+        233,
+        170,
+        75
+      ],
+      "cls": "primary full",
+      "color": "rgb(21, 19, 14)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 9.12,
+      "tag": "BUTTON",
+      "text": "Save & recalculate",
+      "weight": "600"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 14,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "H2",
+      "text": "Fuel depletion & supply arrival",
+      "weight": "600"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "tag",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SPAN",
+      "text": "Scenario analysis",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SPAN",
+      "text": "Physical depletion",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(228, 182, 93)",
+      "fontSize": 20,
+      "id": "",
+      "ratio": 9.48,
+      "tag": "STRONG",
+      "text": "0 h",
+      "weight": "500"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SPAN",
+      "text": "Reserve threshold",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(228, 182, 93)",
+      "fontSize": 20,
+      "id": "",
+      "ratio": 9.48,
+      "tag": "STRONG",
+      "text": "0 h",
+      "weight": "500"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SPAN",
+      "text": "Modelled interruption",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(228, 182, 93)",
+      "fontSize": 20,
+      "id": "",
+      "ratio": 9.48,
+      "tag": "STRONG",
+      "text": "1 h",
+      "weight": "500"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 9,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "text",
+      "text": "0h",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 9,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "text",
+      "text": "0.25h",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 9,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "text",
+      "text": "0.5h",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 9,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "text",
+      "text": "0.75h",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 9,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "text",
+      "text": "1h",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 9,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "text",
+      "text": "Reserve 0 L",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 9,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "text",
+      "text": "Fuel inventory / L",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 9,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "text",
+      "text": "Elapsed scenario time / hours",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "FIGCAPTION",
+      "text": "Inventory follows the saved arrival and consumption plan. Fuel burn stops during modelled interrupti",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "DT",
+      "text": "Usable inventory",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "DD",
+      "text": "0 L",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "DT",
+      "text": "Minimum reserve",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "DD",
+      "text": "0 L",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "DT",
+      "text": "Supply arrival",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "DD",
+      "text": "1 h",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "DT",
+      "text": "Assessment horizon",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "DD",
+      "text": "1 h",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "DT",
+      "text": "Capacity limit",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "DD",
+      "text": "Not specified",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "DT",
+      "text": "Inventory at horizon",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "DD",
+      "text": "0 L",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "DT",
+      "text": "Capacity overflow excluded",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "DD",
+      "text": "0 L",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "DT",
+      "text": "Unconfirmed arrivals ignored",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "DD",
+      "text": "0",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "DT",
+      "text": "Downtime loss assumption",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "DD",
+      "text": "$0 / hour",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "DT",
+      "text": "Illustrative exposure",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "DD",
+      "text": "$0",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SUMMARY",
+      "text": "Calculation assumptions",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LI",
+      "text": "Consumption follows supplied schedule while production runs; no fuel burn during interruption.",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LI",
+      "text": "Reserve is advisory; production stops at physical depletion unless preserve_reserve is explicitly en",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LI",
+      "text": "Only confirmed deliveries replenish stock; arrival times and quantities remain planning assumptions.",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LI",
+      "text": "Threshold times are null when not reached within the planning horizon.",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LI",
+      "text": "Legacy hours_to_empty_without_delivery assumes initial consumption remains constant.",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LI",
+      "text": "Capacity overflow is excluded from usable inventory.",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LI",
+      "text": "Fuel exhaustion is assumed to halt the dependent production; delivery restores fuel availability.",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "LI",
+      "text": "Financial exposure is interruption hours × stated hourly loss; not a probability.",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SUMMARY",
+      "text": "Inventory event ledger",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "TH",
+      "text": "Elapsed / h",
+      "weight": "500"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "TH",
+      "text": "Inventory / L",
+      "weight": "500"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "TH",
+      "text": "Consumption / L/h",
+      "weight": "500"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "TH",
+      "text": "Received / L",
+      "weight": "500"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "TH",
+      "text": "Overflow / L",
+      "weight": "500"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "TH",
+      "text": "Event",
+      "weight": "500"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "0",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "0",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "1",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "0",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "0",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "Boundary / arrival",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "1",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "0",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "1",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "—",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "—",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "Interval end / 1 h interruption",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "1",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "0",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "1",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "0",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "0",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "TD",
+      "text": "Boundary / arrival",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 14,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "H2",
+      "text": "Calculation record",
+      "weight": "600"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "quiet",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "download-assessment",
+      "ratio": 15.11,
+      "tag": "BUTTON",
+      "text": "Download JSON",
+      "weight": "500"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SUMMARY",
+      "text": "Saved inputs and calculation output",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(161, 185, 209)",
+      "fontSize": 11,
+      "id": "calculation-record",
+      "ratio": 9.68,
+      "tag": "PRE",
+      "text": "{\n  \"assessment_id\": \"c8cf0ee3a3cfe8c0536666a055fa770512fcc4ebdf155db3f1c8a5af8692188b\",\n  \"as_of\": ",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 14,
+      "id": "",
+      "ratio": 15.11,
+      "tag": "H2",
+      "text": "Arrival & consumption sensitivity",
+      "weight": "600"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "panel-meta",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "SPAN",
+      "text": "Deterministic variations / saved assessment / same horizon",
+      "weight": "400"
+    },
+    {
+      "background": [
+        24,
+        37,
+        52
+      ],
+      "cls": "secondary",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 12,
+      "id": "sensitivity-run",
+      "ratio": 13.13,
+      "tag": "BUTTON",
+      "text": "Run scenario variations",
+      "weight": "500"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "planning-note",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.01,
+      "tag": "P",
+      "text": "Compare arrival shifts of −12, −6, 0, +6 and +12 hours with consumption at 80%, 100% and 120% of the",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "sensitivity-assessment",
+      "ratio": 7.01,
+      "tag": "SPAN",
+      "text": "Assessment c8cf0ee3a3cf",
+      "weight": "400"
+    },
+    {
+      "background": [
+        16,
+        24,
+        34
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "sensitivity-status",
+      "ratio": 7.01,
+      "tag": "P",
+      "text": "15 variations calculated from saved assessment c8cf0ee3a3cf. Select a cell to inspect. No probabilit",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.69,
+      "tag": "CAPTION",
+      "text": "Illustrative exposure / AUD. Arrival offsets shift all planned arrivals; consumption multipliers sca",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.69,
+      "tag": "TH",
+      "text": "Arrival shift / consumption",
+      "weight": "500"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.69,
+      "tag": "TH",
+      "text": "×0.8",
+      "weight": "500"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.69,
+      "tag": "TH",
+      "text": "×1",
+      "weight": "500"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.69,
+      "tag": "TH",
+      "text": "×1.2",
+      "weight": "500"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.69,
+      "tag": "TH",
+      "text": "-12 h",
+      "weight": "500"
+    },
+    {
+      "background": [
+        51,
+        30,
+        39
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 13,
+      "id": "",
+      "ratio": 13.1,
+      "tag": "STRONG",
+      "text": "Invalid variation",
+      "weight": "500"
+    },
+    {
+      "background": [
+        51,
+        30,
+        39
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 6.08,
+      "tag": "SMALL",
+      "text": "Inspect reason",
+      "weight": "400"
+    },
+    {
+      "background": [
+        51,
+        30,
+        39
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 13,
+      "id": "",
+      "ratio": 13.1,
+      "tag": "STRONG",
+      "text": "Invalid variation",
+      "weight": "500"
+    },
+    {
+      "background": [
+        51,
+        30,
+        39
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 6.08,
+      "tag": "SMALL",
+      "text": "Inspect reason",
+      "weight": "400"
+    },
+    {
+      "background": [
+        51,
+        30,
+        39
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 13,
+      "id": "",
+      "ratio": 13.1,
+      "tag": "STRONG",
+      "text": "Invalid variation",
+      "weight": "500"
+    },
+    {
+      "background": [
+        51,
+        30,
+        39
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 6.08,
+      "tag": "SMALL",
+      "text": "Inspect reason",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.69,
+      "tag": "TH",
+      "text": "-6 h",
+      "weight": "500"
+    },
+    {
+      "background": [
+        51,
+        30,
+        39
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 13,
+      "id": "",
+      "ratio": 13.1,
+      "tag": "STRONG",
+      "text": "Invalid variation",
+      "weight": "500"
+    },
+    {
+      "background": [
+        51,
+        30,
+        39
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 6.08,
+      "tag": "SMALL",
+      "text": "Inspect reason",
+      "weight": "400"
+    },
+    {
+      "background": [
+        51,
+        30,
+        39
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 13,
+      "id": "",
+      "ratio": 13.1,
+      "tag": "STRONG",
+      "text": "Invalid variation",
+      "weight": "500"
+    },
+    {
+      "background": [
+        51,
+        30,
+        39
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 6.08,
+      "tag": "SMALL",
+      "text": "Inspect reason",
+      "weight": "400"
+    },
+    {
+      "background": [
+        51,
+        30,
+        39
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 13,
+      "id": "",
+      "ratio": 13.1,
+      "tag": "STRONG",
+      "text": "Invalid variation",
+      "weight": "500"
+    },
+    {
+      "background": [
+        51,
+        30,
+        39
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 6.08,
+      "tag": "SMALL",
+      "text": "Inspect reason",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.69,
+      "tag": "TH",
+      "text": "+0 h",
+      "weight": "500"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 13,
+      "id": "",
+      "ratio": 14.22,
+      "tag": "STRONG",
+      "text": "$0.49",
+      "weight": "500"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 6.6,
+      "tag": "SMALL",
+      "text": "1 h interruption",
+      "weight": "400"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 13,
+      "id": "",
+      "ratio": 14.22,
+      "tag": "STRONG",
+      "text": "$0.49",
+      "weight": "500"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 6.6,
+      "tag": "SMALL",
+      "text": "1 h interruption / baseline",
+      "weight": "400"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 13,
+      "id": "",
+      "ratio": 14.22,
+      "tag": "STRONG",
+      "text": "$0.49",
+      "weight": "500"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 6.6,
+      "tag": "SMALL",
+      "text": "1 h interruption",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.69,
+      "tag": "TH",
+      "text": "+6 h",
+      "weight": "500"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 13,
+      "id": "",
+      "ratio": 14.22,
+      "tag": "STRONG",
+      "text": "$0.49",
+      "weight": "500"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 6.6,
+      "tag": "SMALL",
+      "text": "1 h interruption",
+      "weight": "400"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 13,
+      "id": "",
+      "ratio": 14.22,
+      "tag": "STRONG",
+      "text": "$0.49",
+      "weight": "500"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 6.6,
+      "tag": "SMALL",
+      "text": "1 h interruption",
+      "weight": "400"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 13,
+      "id": "",
+      "ratio": 14.22,
+      "tag": "STRONG",
+      "text": "$0.49",
+      "weight": "500"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 6.6,
+      "tag": "SMALL",
+      "text": "1 h interruption",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.69,
+      "tag": "TH",
+      "text": "+12 h",
+      "weight": "500"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 13,
+      "id": "",
+      "ratio": 14.22,
+      "tag": "STRONG",
+      "text": "$0.49",
+      "weight": "500"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 6.6,
+      "tag": "SMALL",
+      "text": "1 h interruption",
+      "weight": "400"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 13,
+      "id": "",
+      "ratio": 14.22,
+      "tag": "STRONG",
+      "text": "$0.49",
+      "weight": "500"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 6.6,
+      "tag": "SMALL",
+      "text": "1 h interruption",
+      "weight": "400"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 13,
+      "id": "",
+      "ratio": 14.22,
+      "tag": "STRONG",
+      "text": "$0.49",
+      "weight": "500"
+    },
+    {
+      "background": [
+        21,
+        30,
+        41
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 6.6,
+      "tag": "SMALL",
+      "text": "1 h interruption",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.69,
+      "tag": "SUMMARY",
+      "text": "Calculation basis and limitations",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(161, 185, 209)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 9.68,
+      "tag": "PRE",
+      "text": "{\n  \"basis\": {\n    \"arrival_shift\": \"Shift every arrival by the stated hours; preserve quantities an",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 13,
+      "id": "",
+      "ratio": 15.76,
+      "tag": "H3",
+      "text": "Arrival +0 h / consumption ×1",
+      "weight": "550"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "DT",
+      "text": "Exposure",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.76,
+      "tag": "DD",
+      "text": "$0.49",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "DT",
+      "text": "Interruption",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.76,
+      "tag": "DD",
+      "text": "1 h",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "DT",
+      "text": "Reserve threshold",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.76,
+      "tag": "DD",
+      "text": "0 h",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "DT",
+      "text": "Physical depletion",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.76,
+      "tag": "DD",
+      "text": "0 h",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "DT",
+      "text": "Inventory at horizon",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.76,
+      "tag": "DD",
+      "text": "0 L",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "DT",
+      "text": "Capacity overflow",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.76,
+      "tag": "DD",
+      "text": "0 L",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "DT",
+      "text": "Horizon",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.76,
+      "tag": "DD",
+      "text": "1 h",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "DT",
+      "text": "Calculation version",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.76,
+      "tag": "DD",
+      "text": "1.2",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "DT",
+      "text": "Source assessment",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(229, 237, 245)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 15.76,
+      "tag": "DD",
+      "text": "c8cf0ee3a3cfe8c0536666a055fa770512fcc4ebdf155db3f1c8a5af8692188b",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 12,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "SUMMARY",
+      "text": "Exact scenario inputs",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(161, 185, 209)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 9.68,
+      "tag": "PRE",
+      "text": "{\n  \"fuel_l\": 0,\n  \"consumption_lph\": 1,\n  \"reserve_l\": 0,\n  \"delivery_hours\": 1,\n  \"delivery_l\": 0,",
+      "weight": "400"
+    },
+    {
+      "background": [
+        13,
+        19,
+        28
+      ],
+      "cls": "subtle",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 11,
+      "id": "",
+      "ratio": 7.31,
+      "tag": "P",
+      "text": "This variation does not change the saved assessment, its contingency options or the human decision.",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "shell-health",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "shell-health",
+      "ratio": 7.69,
+      "tag": "SPAN",
+      "text": "Forecast ok · AI unavailable · Demo workspace",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.69,
+      "tag": "SPAN",
+      "text": "Controlled prototype",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "footer-source",
+      "ratio": 7.69,
+      "tag": "SPAN",
+      "text": "Operational data: synthetic · Incident: unverified",
+      "weight": "400"
+    },
+    {
+      "background": [
+        8,
+        12,
+        18
+      ],
+      "cls": "",
+      "color": "rgb(147, 164, 184)",
+      "fontSize": 10,
+      "id": "",
+      "ratio": 7.69,
+      "tag": "SPAN",
+      "text": "Human decision retained",
+      "weight": "400"
+    }
+  ],
+  "unlabelledControls": []
+}

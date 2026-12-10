@@ -1,0 +1,35 @@
+{
+  "checks": [
+    {
+      "name": "HTML unique IDs",
+      "result": "PASS",
+      "count": 175
+    },
+    {
+      "name": "Skip target focusable by script/native focus",
+      "result": "PASS",
+      "tabindex": "-1"
+    },
+    {
+      "name": "Interactive fallback SVG group semantics",
+      "result": "PASS"
+    },
+    {
+      "name": "Dependency SVG group semantics retained",
+      "result": "PASS"
+    },
+    {
+      "name": "Workspace detail fields use dl wrappers",
+      "result": "PASS"
+    },
+    {
+      "name": "Formatters script precedes mining script",
+      "result": "PASS"
+    },
+    {
+      "name": "CSS braces balanced",
+      "result": "PASS"
+    }
+  ],
+  "scope": "Static DOM/source assertions only; not browser layout, keyboard journey or formal accessibility conformance."
+}

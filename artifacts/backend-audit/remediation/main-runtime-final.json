@@ -1,0 +1,54 @@
+{
+  "at": "2026-12-09T23:39:14.398072+00:00",
+  "readiness": {
+    "status": "ok",
+    "workspace": "single-demonstration",
+    "database": "sqlite",
+    "tenant_isolation": false,
+    "ledger_schema": {
+      "ready": true,
+      "status": "compatible",
+      "checked_tables": [
+        "assessments",
+        "approvals",
+        "investigations",
+        "domain_records",
+        "domain_audit",
+        "mining_jobs",
+        "mining_job_events"
+      ],
+      "issues": [],
+      "notice": "Required current SQLite table contracts checked read-only. No migration, provider, write-health or full record-integrity verification performed."
+    }
+  },
+  "automatic_ai": {
+    "enabled": false,
+    "status": "disabled",
+    "max_runs_per_day": 1,
+    "used_today": 1,
+    "worker_alive": true,
+    "persistence_pending": false
+  },
+  "connection": {
+    "configured": true,
+    "verified": false,
+    "verification_status": "unverified_current_process",
+    "model": "gpt-6.2-sol"
+  },
+  "historical_run_id": "9454292ae0c869f0170013d10ac3ffda",
+  "live_agent_run_count": 1,
+  "weather": {
+    "enabled": true,
+    "status": "ok",
+    "last_check_at": "2026-12-09T23:35:11.575880+00:00",
+    "next_check_at": "2026-12-09T23:50:12.660259+00:00",
+    "freshness_basis": "Retrieval age and current hourly forecast coverage; not observation freshness or verified model initialization."
+  },
+  "forecast_retrieved_at": "2026-12-09T23:35:11.575885+00:00",
+  "forecast_points": 4,
+  "database_integrity": "ok",
+  "source_context_status": "not_fetched",
+  "no_paid_calls": "No new run record; one historical completed run retained, dailycap1used1; automaticdisabled",
+  "scope": "Read-only final runtime checks following backed-up local restart; current process proof correctly reset.",
+  "verified_main_listener_pid": 21130
+}

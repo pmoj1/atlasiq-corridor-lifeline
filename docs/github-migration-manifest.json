@@ -1,0 +1,328 @@
+{
+  "at": "2026-12-09T17:22:09.103596+00:00",
+  "base_commit": "aae224dacc5b5cfa67cbebef45852729c6905bf2",
+  "purpose": "One-time reconciliation of authorized unpublished changes onto a GitHub-based branch. Future source reads use this checkout.",
+  "excluded": "Separate closure_review application and tests, outputs, credentials, caches and unrelated media",
+  "files": [
+    {
+      "path": "corridor_lifeline/pilot.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "00960fb09f306106c73445416d19806bc7fdb5f1a6acc12ae0da29ed7d195c65"
+    },
+    {
+      "path": "corridor_lifeline/mining_jobs.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "932eee6279170764fea8e51f677e22ca0e5dba9d3c37aad1ee9fe6e7e8b46a78"
+    },
+    {
+      "path": "corridor_lifeline/mining.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "0a2973a6cbebe8148724e1175baa622c40232309a0cf4955933e8b06bb937f18"
+    },
+    {
+      "path": "corridor_lifeline/monitoring.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "98a53c3e5c6b529f9fe9c02499005102294aae3a534823de8b57018c520b72fa"
+    },
+    {
+      "path": "corridor_lifeline/mining_domain.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "d83d986a73b871530f6dbe33d41ff117defe6b1f77fcab6d0fadb188a6f055d8"
+    },
+    {
+      "path": "corridor_lifeline/weather.py",
+      "remote_baseline_sha256": "e8ab656f546cde5660dc9270333a88582b6a01b03e025e083700d58eea6d3599",
+      "preserved_unpublished_sha256": "27e76ff71497ff052374e901d43369387e64db7fef1055d4a41e629e8bdf386b"
+    },
+    {
+      "path": "corridor_lifeline/mining_server.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "e29a57952b484720ca0762c2e0f6dd6d7d74ace7891521ab790e82ed304816b3"
+    },
+    {
+      "path": "corridor_lifeline/mining_admin.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "8aa0b11add4c170f4af504450869700be8bf13fe7ddebb3612cdb36545385ba4"
+    },
+    {
+      "path": "corridor_lifeline/dashboard.py",
+      "remote_baseline_sha256": "9d7d4ded9639c446585392e46292778d9db6f307f9e3f8f7b83e30b26db9edac",
+      "preserved_unpublished_sha256": "bc979003e6399865792e4d8fab29006bddd39c557e0816c0ae68262fef214a39"
+    },
+    {
+      "path": "corridor_lifeline/mining_ai.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "023322270dd18cdba240527669ce9c5eba27db8e9fd152dff246da7f0ad78e43"
+    },
+    {
+      "path": "corridor_lifeline/mining_live_agents.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "139f9d99150e08f7f1aea8367ff7d7ce989328169015582b33048a5df222e9cb"
+    },
+    {
+      "path": "corridor_lifeline/mining_credentials.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "b98f97b37c4aef81c40756c7e530717545dea679df8fa9c8a49b34d545fb317e"
+    },
+    {
+      "path": "corridor_lifeline/mining_monitor.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "6ae388630b2dedfdd3a445964580d969b02948f5eb3f1bc8b9329ad5ae07c7f1"
+    },
+    {
+      "path": "corridor_lifeline/api_v1.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "9284dfd4759d02f6e976620c48233a3fdd902de9cacab2b2cf94c289d692598d"
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/operations.html",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "336623011e6bd5cdaef98c0a9da82f2d4f1594c91846422384b48a293dbfaae3"
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/live-agents.js",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "76f520803802a0ec2e9a73c1efcad3750959d1a421d0a85a52e9d0c1a78dbc08"
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/weather.js",
+      "remote_baseline_sha256": "cc5d42ba3c45406ee7e3e9f48604e715abdea93c9895bfe8cdaa8d414dcb1625",
+      "preserved_unpublished_sha256": "faa16fc21d95b3b624851bae03ae3800e54106851ce82b226f0b0df6d1ae8b47"
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/studio.css",
+      "remote_baseline_sha256": "6371de45058aea7dbd6a913c3cd15bf092491cf045b3b4cf3fe4dbe794e5c1a9",
+      "preserved_unpublished_sha256": "803424c2f1829da1cbe6f8c43219a9c0072daa7e927c992c2b84deb984c3b715"
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/weather.css",
+      "remote_baseline_sha256": "d8d23b3251958696fd5342be3e6286a5cc6965b412334e905a41c3917a3eb89a",
+      "preserved_unpublished_sha256": "f8b6fea6c6abfa9a5773746b70d32c10193ca8f15acf721fdaf591d3bf7e66e2"
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/mining-world.geojson",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "4e5afbb36c9c513396265db9b046593e03fbae076d5d925dfe79683a9de4b9af"
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/weather.html",
+      "remote_baseline_sha256": "bbd6a33980c53a377bbe96c2ed4660417dac17d37275d66d5af3e7efe1fb1f6d",
+      "preserved_unpublished_sha256": "ffad8c543207f764e0eabd5d1c4593e76fddcc5daca561ab95b8199675739711"
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/mining.js",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "6d28778253e85bf020c6952e34c33c1cb592e044588a95c63e88797cde22d459"
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/mining-font-LICENSE.txt",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72"
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/mining.css",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "0d13603213c0bc2ba29294b8bca0fdec39a424a96453ba0e044e03ea1b646d55"
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/mining-brand.svg",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "c1db5d3f4518e9e5e5f3f204f5cb7f598f497657443a21011f85899c8e38962a"
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/mining-font.ttf",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72"
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/mining.html",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "bbbc9c01d6a1d878ff1ad8052820e9f3d708af1b4848bd5736b1621169f66aef"
+    },
+    {
+      "path": "tests/test_mining_monitor.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "f731ff9c489afaee2ffb3773d9f13add4a97d40c83b1c5c19cd1ae799514c202"
+    },
+    {
+      "path": "tests/test_mining_credentials.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "5d613805b2cafea476db86f81af1b1860d167e9a3bd78c11e0137d18c223de63"
+    },
+    {
+      "path": "tests/test_mining_service.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "266eaaf88e4b0352a22dad80adba45a0817216d0c8ecc576680024349579c527"
+    },
+    {
+      "path": "tests/test_dashboard.py",
+      "remote_baseline_sha256": "ff6a9757cf17900243a4eaa2be09c457943dbe78efe7b879b813b86c090e8d32",
+      "preserved_unpublished_sha256": "2a5c54a9c6383cd17f5bd8f2cd3448f1eee0258ab474ba6398df1aed042fb62e"
+    },
+    {
+      "path": "tests/test_weather.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "ee0f51d7f8902ad3ed5803196ea876882385620e49c5ca0bb935ff3511044563"
+    },
+    {
+      "path": "tests/test_mining_jobs.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "75202ae0fcba85ac6786f8d77536eb978f53bbf42258f5a6e474ebd442edfc68"
+    },
+    {
+      "path": "tests/test_mining_live_agents.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "a572674a5d98114f7a1c6c8d46b11c99db375bbb960e704ae44678d3b3236ef7"
+    },
+    {
+      "path": "tests/test_mining_domain.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "bd4dec5825d8e0455e659245131aa6dcff0225ffb41d34ad2a21c6fb75f0dca1"
+    },
+    {
+      "path": "tests/test_api_v1.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "6f749ea9b98d25b018cec63a9aff13e5360d0f2acd6f2ec58d0ac4b0d6ee42ad"
+    },
+    {
+      "path": "tests/test_mining.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "9bf941c5cc2bddcfea9ca17b09f0440111904e78e1a39a1e0cb27c228de2ad84"
+    },
+    {
+      "path": "tests/test_live_ai.py",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "a37fdd8f8580af2757e6c6fb1b7d692f2f3b7279db181b5b4a1d426b9a10e216"
+    },
+    {
+      "path": "agents/STATUS.md",
+      "remote_baseline_sha256": "fddebd335a9752d44c62c1151e859e084f75de97fe831656b9a1ca1c0df0ab42",
+      "preserved_unpublished_sha256": "6c59fb56d17aa86eaee2d3c29f35b375d7ce7fc634ad4937e91d8b64ce0e3457"
+    },
+    {
+      "path": "agents/BACKLOG.md",
+      "remote_baseline_sha256": "262ff256ccdb2783c972561398e5b04b7ccb57e70bda8d69b89d8851602202df",
+      "preserved_unpublished_sha256": "42401ce90adadbe4d94e9e4face295ca476e0e3d44416b8ca40b59c6920d8356"
+    },
+    {
+      "path": "agents/DECISIONS.md",
+      "remote_baseline_sha256": "70cf293115f7448c1c3772caaa5c22a99b89b2fc1a051fac7689ed8901229754",
+      "preserved_unpublished_sha256": "900d0cfdd5c5214b5eccde8af38c627c35457db8dd972c842e666d601f900126"
+    },
+    {
+      "path": "deploy/mining-demo/Dockerfile.dockerignore",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "bde83d5bcc2fdd965e82d487694d25f88fc0e8e05db4b42c844db1539beb06d4"
+    },
+    {
+      "path": "deploy/mining-demo/Dockerfile",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "497facd008322f0c56bf9d7f9712f04af98db2144ee7d75f60ffde60a616904d"
+    },
+    {
+      "path": "deploy/mining-demo/README.md",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "5bedc20aa46edd1b76b6b7af4d65ff180805ecd7be33d08cdd64d9564417db86"
+    },
+    {
+      "path": "deploy/mining-demo/.dockerignore",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "bde83d5bcc2fdd965e82d487694d25f88fc0e8e05db4b42c844db1539beb06d4"
+    },
+    {
+      "path": "deploy/mining-demo/compose.yaml",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "cf3f27fdd14300d151c2cf7aaafb760ff444aeef48a093d8de34342ed218376a"
+    },
+    {
+      "path": "deploy/mining-demo/.env.example",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "b6fa566994bcda3f3ec8d9b5c69831dae00c911e17aed62c8dbd4b9b1c5162da"
+    },
+    {
+      "path": "docs/mining-audit.md",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "4c7443d3983462f870b8aa0f8f1303640547b7944f23b432c610df177d8bbd96"
+    },
+    {
+      "path": "docs/mining-demo-verification.md",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "3372b3b1e9ccfed7f99e64077bc0b618ca8364984dbb05e4d20705d740fdf57c"
+    },
+    {
+      "path": "docs/AtlasIQ_Master_Build_Prompt.md",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "bfcbd4ee3e9a0cd8af00adcc3b719670c94b2c5589122f2c7751cd0676316ef0"
+    },
+    {
+      "path": "docs/platform-contracts.md",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "ede71d238e067dd46910b03a6db679fa4e6d0f69391153c57f7099681a179c6e"
+    },
+    {
+      "path": "docs/AtlasIQ_Master_Technology_Stack.md",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "a1624d3b36961253053d6d821942da5787f4f19756147003176f9c4397749dc3"
+    },
+    {
+      "path": "docs/master-feature-status.md",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "38d28fcb4eae367566526c5bcb7deda4679f3298b2b2db3b817e36570634e4e3"
+    },
+    {
+      "path": "docs/ui-direction.md",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "f5fa9d61c6a768ff5a77e9213c2040dcda71e0e3077e1a12f3233de85091285f"
+    },
+    {
+      "path": "docs/adr/0001-incremental-platform-migration.md",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "8ea268cf41c229d45971e9780b78826a0693411f88a4c7a513df0038e0a14048"
+    },
+    {
+      "path": "README.md",
+      "remote_baseline_sha256": "feaa2c02aa811d0ef6ca83544cc0bfdda39e94d097dfa987101b85edcdd42510",
+      "preserved_unpublished_sha256": "a78630f8507aba167e9a4c4e6c95bc9bbcc474ef93ea919dec571ac7aa78c174"
+    },
+    {
+      "path": ".gitignore",
+      "remote_baseline_sha256": "637e1a45a1e389c2e2d71ac58e704da5a62a1e16bea7c5bed09af71133746e00",
+      "preserved_unpublished_sha256": "f7abd89fd301f89e80f32d1d61700c3687078cc3c9e7cc70ac31f7a309068c89"
+    },
+    {
+      "path": "Makefile",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "cb628bd5a89ccec266df259a7138c6264b8d5a6884fd4dec07d3774d841f0a7d"
+    },
+    {
+      "path": "requirements-platform.lock",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "bb10dd4ffe84e8e811b1ea4eb4b93795634ea2440f5b7b60b094f45162677756"
+    },
+    {
+      "path": "Start Mining Demo.command",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "93daf7a7d099d6a56bdb6b1dc2382521a619db5b6731a08e55871eb06f04023d"
+    },
+    {
+      "path": "Start Corridor.command",
+      "remote_baseline_sha256": "dd1975c0348788b2c865070ee413c982fcb0260b413014d61c3e597b08c12c93",
+      "preserved_unpublished_sha256": "d80136d0efc2320287f0d5fd92b9889423dfefef5e83f76078a6755462d4848e"
+    },
+    {
+      "path": "macos/AtlasIQ.swift",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "a1028a2530517546f92b95efea10f34235abd4e15b57921771b43e132a731cf0"
+    },
+    {
+      "path": "macos/build.sh",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "5e37ec62a0aeb2e4138bd055ae4a672c02afebb53ab131af6da0ed32f5cf4bed"
+    },
+    {
+      "path": "macos/README.md",
+      "remote_baseline_sha256": null,
+      "preserved_unpublished_sha256": "e8121e7ee20fe91056a1a3a36c30b2a185801d4577ddcb098e9dc49449b3ad22"
+    }
+  ]
+}

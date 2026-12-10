@@ -1,0 +1,15 @@
+{
+  "local_markdown_links_checked": 49,
+  "missing_links": [],
+  "existing_tracked_sparse_targets": [
+    [
+      "README.md",
+      "website/README.md"
+    ]
+  ],
+  "acceptance_rows": 56,
+  "acceptance_statuses_and_evidence_unchanged": true,
+  "source_register_byte_identical_to_initial": true,
+  "source_register_sha256": "ee02bf5c1e4708d1b28e79664defcb5ad666a81a2c6db6e1e35f0efb0aaa4496",
+  "source_rows": 2755
+}

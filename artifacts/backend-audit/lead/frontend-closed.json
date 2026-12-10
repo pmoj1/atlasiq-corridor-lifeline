@@ -1,0 +1,5 @@
+{
+  "at": "2026-12-09T23:10:50.795Z",
+  "url": "http://127.0.0.1:8780/#command?scope=global",
+  "purpose": "Close AtlasIQ frontend during audit; verify main weather worker records a scheduled retrieval without browser polling."
+}

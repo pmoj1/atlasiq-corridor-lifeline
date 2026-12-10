@@ -1,0 +1,13 @@
+{
+  "finding": "AUD-08",
+  "change": "Evaluate already-reached thresholds after simultaneous arrivals, capacity and effective burn, before final-boundary exit.",
+  "focused_command": ".venv/bin/python -m unittest discover -s tests -p test_mining_boundary.py -v",
+  "focused_tests": 8,
+  "focused_result": "PASS",
+  "full_command": ".venv/bin/python -m unittest discover -s tests -v",
+  "full_tests": 170,
+  "full_result": "PASS",
+  "full_duration_seconds": 3.704,
+  "scope": "No monetary helper or engineering precision changes. Zero effective burn retains null thresholds. Initial empty positive-burn stock reports zero; time-zero confirmed refill evaluated first.",
+  "development_note": "Initial focused run caught misplaced helper insertion (UnboundLocalError); corrected before successful focused/full runs. Final diff affects calculate_continuity only."
+}

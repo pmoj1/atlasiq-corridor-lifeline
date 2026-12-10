@@ -1,0 +1,15 @@
+**/.git
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*
+**/*secret*
+**/*credentials*
+# This is application source, not a saved credential file.
+!corridor_lifeline/mining_credentials.py
+output
+research
+creative
+macos
+brag-output
+website

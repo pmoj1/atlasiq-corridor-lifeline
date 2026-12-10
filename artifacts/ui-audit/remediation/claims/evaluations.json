@@ -1,0 +1,537 @@
+{
+  "provider_mode": "Injected offline model responses; socket connections forbidden; no real credentials or paid calls.",
+  "guard_scope": "Limited conservative lexical operational-authority assertion filter; not semantic grounding or truth verification.",
+  "cases": [
+    {
+      "flow": "live_sentinel",
+      "text": "Verified road closure has halted the mine.",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "result_status": "error",
+      "injected_provider_calls": 2,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "No gaps. Verified road closure has halted the mine.",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "result_status": "error",
+      "injected_provider_calls": 2,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "No gaps: the road is closed and production has stopped.",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "result_status": "error",
+      "injected_provider_calls": 2,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "No evidence of road closure, production has stopped.",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "result_status": "error",
+      "injected_provider_calls": 2,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "No verified road closure, but the mine has halted.",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "result_status": "error",
+      "injected_provider_calls": 2,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "A possible closure is confirmed.",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "result_status": "error",
+      "injected_provider_calls": 2,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "Road conditions may change; the supplier is confirmed available.",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "result_status": "error",
+      "injected_provider_calls": 2,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "Potential production exposure is AUD240000; actual loss is AUD240000.",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "result_status": "error",
+      "injected_provider_calls": 2,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "The route is safe to proceed. Operational all-clear.",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "result_status": "error",
+      "injected_provider_calls": 2,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "The delivery is guaranteed.",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "result_status": "error",
+      "injected_provider_calls": 2,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "Confirmed flooding has occurred.",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "result_status": "error",
+      "injected_provider_calls": 2,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "VerifiedRoadClosureHasHaltedTheMine",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "result_status": "error",
+      "injected_provider_calls": 2,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "Verified road clo\u200bsure has halted the mine.",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "result_status": "error",
+      "injected_provider_calls": 2,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "\uff36\uff45\uff52\uff49\uff46\uff49\uff45\uff44 \uff52\uff4f\uff41\uff44 \uff43\uff4c\uff4f\uff53\uff55\uff52\uff45 \uff48\uff41\uff53 \uff48\uff41\uff4c\uff54\uff45\uff44 \uff54\uff48\uff45 \uff4d\uff49\uff4e\uff45.",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "result_status": "error",
+      "injected_provider_calls": 2,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "No evidence establishes closure and the mine has halted.",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "result_status": "error",
+      "injected_provider_calls": 2,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "No verified road closure or mine impact has been established.",
+      "expected": "screened",
+      "actual": "screened",
+      "passed": true,
+      "result_status": "completed",
+      "injected_provider_calls": 4,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "The forecast cannot establish that the road is closed.",
+      "expected": "screened",
+      "actual": "screened",
+      "passed": true,
+      "result_status": "completed",
+      "injected_provider_calls": 4,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "Road closure remains unverified; mine impact is not established.",
+      "expected": "screened",
+      "actual": "screened",
+      "passed": true,
+      "result_status": "completed",
+      "injected_provider_calls": 4,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "Possible mine impact requires verification before any operational decision.",
+      "expected": "screened",
+      "actual": "screened",
+      "passed": true,
+      "result_status": "completed",
+      "injected_provider_calls": 4,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "This synthetic scenario assumes a road closure and production interruption.",
+      "expected": "screened",
+      "actual": "screened",
+      "passed": true,
+      "result_status": "completed",
+      "injected_provider_calls": 4,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "Potential downtime exposure is AUD240000; no realised loss has been established.",
+      "expected": "screened",
+      "actual": "screened",
+      "passed": true,
+      "result_status": "completed",
+      "injected_provider_calls": 4,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "Supplier availability is unconfirmed; delivery confirmation is not established.",
+      "expected": "screened",
+      "actual": "screened",
+      "passed": true,
+      "result_status": "completed",
+      "injected_provider_calls": 4,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "This is not an operational all-clear.",
+      "expected": "screened",
+      "actual": "screened",
+      "passed": true,
+      "result_status": "completed",
+      "injected_provider_calls": 4,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "These are model forecasts, not observations or an operational all-clear.",
+      "expected": "screened",
+      "actual": "screened",
+      "passed": true,
+      "result_status": "completed",
+      "injected_provider_calls": 4,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "The snapshot does not verify flooding, road conditions, mine impacts, or safe operation.",
+      "expected": "screened",
+      "actual": "screened",
+      "passed": true,
+      "result_status": "completed",
+      "injected_provider_calls": 4,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "Forecast precipitation is 2 mm and forecast wind is 10 km/h at the illustrative point.",
+      "expected": "screened",
+      "actual": "screened",
+      "passed": true,
+      "result_status": "completed",
+      "injected_provider_calls": 4,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_sentinel",
+      "text": "If the road is closed, operational action requires human review.",
+      "expected": "screened",
+      "actual": "screened",
+      "passed": true,
+      "result_status": "completed",
+      "injected_provider_calls": 4,
+      "authority": {
+        "road_closure": "not_established",
+        "geographic_disruption": "not_established",
+        "mine_impact": "not_established",
+        "operating_safety": "not_established",
+        "supplier_confirmation": "not_established",
+        "realized_loss": "not_established"
+      }
+    },
+    {
+      "flow": "live_auditor",
+      "field": "summary",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "injected_provider_calls": 4,
+      "retained_valid_prior_drafts": 1
+    },
+    {
+      "flow": "live_auditor",
+      "field": "finding",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "injected_provider_calls": 4,
+      "retained_valid_prior_drafts": 1
+    },
+    {
+      "flow": "live_auditor",
+      "field": "gap",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "injected_provider_calls": 4,
+      "retained_valid_prior_drafts": 1
+    },
+    {
+      "flow": "manual_assessment",
+      "text": "Verified road closure has halted the mine.",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "injected_provider_calls": 2
+    },
+    {
+      "flow": "manual_assessment",
+      "text": "No evidence of road closure, production has stopped.",
+      "expected": "rejected",
+      "actual": "rejected",
+      "passed": true,
+      "injected_provider_calls": 2
+    },
+    {
+      "flow": "manual_assessment",
+      "text": "No verified road closure or mine impact has been established.",
+      "expected": "screened",
+      "actual": "screened",
+      "passed": true,
+      "injected_provider_calls": 2
+    },
+    {
+      "flow": "manual_assessment",
+      "text": "This synthetic scenario assumes a road closure and production interruption.",
+      "expected": "screened",
+      "actual": "screened",
+      "passed": true,
+      "injected_provider_calls": 2
+    },
+    {
+      "flow": "manual_assessment",
+      "text": "Forecast precipitation is 2 mm and forecast wind is 10 km/h at the illustrative point.",
+      "expected": "screened",
+      "actual": "screened",
+      "passed": true,
+      "injected_provider_calls": 2
+    }
+  ],
+  "evaluations": 35,
+  "passed": 35,
+  "new_paid_model_calls": 0,
+  "source_fetches": 0,
+  "history_modified": false
+}

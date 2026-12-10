@@ -1,0 +1,445 @@
+"""Opt-in, bounded model analysis of changed cached real feed content.
+
+This worker never collects data, evaluates fictional operating inputs, purchases,
+communicates or dispatches. Monitoring and model access are configured separately.
+"""
+import copy
+from contextlib import nullcontext
+from datetime import datetime, timezone, timedelta
+import hashlib
+import hmac
+import os
+import json
+import math
+import secrets
+import sqlite3
+import threading
+from .mining_ai import configuration
+
+
+def utcnow():
+    return datetime.now(timezone.utc)
+
+
+def _analysis(snapshot, on_event=None):
+    from .mining_ai import analyze_live_feed
+    return analyze_live_feed(snapshot, on_event=on_event)
+
+
+def content_fingerprint(snapshot):
+    """Changed observations/forecast content, not transport/check timestamps."""
+    ignored = {'fetched_at', 'retrieved_at', 'last_check_at', 'next_check_at', 'checked_at',
+               'age_hours', 'fetched_at_basis'}
+    def clean(value):
+        if isinstance(value, dict):
+            return {key: clean(item) for key, item in sorted(value.items()) if key not in ignored}
+        if isinstance(value, list):
+            return [clean(item) for item in value]
+        return value
+    weather = snapshot['weather_context']['weather']
+    content = {'weather': {key: weather.get(key) for key in
+                          ('model', 'model_run_at', 'source_url', 'request_url', 'sites')},
+               'source_evidence': snapshot.get('source_context', {}).get('evidence', [])}
+    return hashlib.sha256(json.dumps(clean(content), sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
+class LiveAgents:
+    def __init__(self, service, interval_seconds=30, ai_fn=None, configuration_fn=None):
+        if isinstance(interval_seconds, bool) or not isinstance(interval_seconds, (int, float)) or not math.isfinite(interval_seconds) or interval_seconds <= 0:
+            raise ValueError('Live agent interval must be finite and positive')
+        self.service = service
+        self.store = service.store
+        self.interval_seconds = interval_seconds
+        self.ai_fn = ai_fn or _analysis
+        self.configuration_fn = configuration_fn or configuration
+        self.condition = threading.Condition(threading.RLock())
+        self.thread = None
+        self.closed = False
+        self._verification_salt = secrets.token_bytes(32)
+        self._verification = None
+        self.enabled = False
+        self.checking = False
+        self.state = 'disabled'
+        self.error = None
+        self._pending_run = None
+        self.next_check_at = None
+        self.max_runs_per_day = 4
+        with self.store.connect() as db:
+            db.executescript('CREATE TABLE IF NOT EXISTS live_agent_settings (id TEXT PRIMARY KEY,payload TEXT NOT NULL);'
+                             'CREATE TABLE IF NOT EXISTS live_agent_runs (id TEXT PRIMARY KEY,fingerprint TEXT NOT NULL,status TEXT NOT NULL,started_at TEXT NOT NULL,payload TEXT NOT NULL);'
+                             'CREATE TABLE IF NOT EXISTS live_agent_events (id INTEGER PRIMARY KEY AUTOINCREMENT,run_id TEXT,payload TEXT NOT NULL);')
+            row = db.execute('SELECT payload FROM live_agent_settings WHERE id=?', ('default',)).fetchone()
+            if row:
+                limit = json.loads(row[0]).get('max_runs_per_day')
+                if type(limit) is int and 1 <= limit <= 24:
+                    self.max_runs_per_day = limit
+            unfinished = []
+            for key, raw in db.execute('SELECT id,payload FROM live_agent_runs WHERE status=?', ('running',)):
+                run = json.loads(raw)
+                status = 'indeterminate' if run.get('provider_attempted') else 'interrupted'
+                run.update(status=status, finished_at=utcnow().isoformat(),
+                           error='Service restarted before analysis completed. No successful model result confirmed.')
+                unfinished.append((status, json.dumps(run), key))
+            db.executemany('UPDATE live_agent_runs SET status=?,payload=? WHERE id=?', unfinished)
+        self._save_settings()
+        for status, _, key in unfinished:
+            self._event(key, stage=status, status=status, actor='orchestrator',
+                        tool='live_analysis', message='Service restarted. Previous run interrupted; live agents remain disabled.')
+
+    def _credential_identity(self):
+        # Private, randomly keyed per process. Never persisted or returned publicly.
+        key, model = os.environ.get('OPENAI_API_KEY', ''), os.environ.get('OPENAI_MODEL', '').strip()
+        if not key.strip() or not model:
+            return None
+        return hmac.digest(self._verification_salt, (key + '\0' + model).encode(), 'sha256')
+
+    def invalidate_connection(self):
+        with self.condition:
+            self._verification = None
+
+    def connection_status(self):
+        with self.condition:
+            config = configuration()
+            identity = self._credential_identity()
+            proof = self._verification
+            matches = bool(identity and proof and hmac.compare_digest(identity, proof['identity']))
+            state = ('unconfigured' if not config['configured'] else
+                     proof['status'] if matches else
+                     'credentials_changed' if proof else 'unverified_current_process')
+            return {**config, 'verified': bool(matches and proof['status'] == 'verified_current_process'),
+                    'verification_status': state,
+                    'verified_at': proof.get('at') if matches and proof['status'] == 'verified_current_process' else None,
+                    'verification_run_id': proof.get('run_id') if matches else None,
+                    'verification_scope': 'Current process and exact configured credential/model only; no request is made by this status read.'}
+
+    def _record_verification(self, identity, run, result, successful):
+        if identity is None:
+            return
+        receipts = result.get('model_calls', []) if isinstance(result, dict) else []
+        valid = (successful and isinstance(receipts, list) and bool(receipts) and all(
+            isinstance(receipt, dict) and isinstance(receipt.get('response_id'), str) and bool(receipt['response_id'].strip()) and
+            isinstance(receipt.get('model'), str) and bool(receipt['model'].strip()) for receipt in receipts))
+        with self.condition:
+            self._verification = {'identity': identity, 'run_id': run['id'], 'at': utcnow().isoformat(),
+                                  'status': 'verified_current_process' if valid else
+                                  'completed_without_verifiable_receipt' if successful else 'latest_attempt_failed'}
+
+    def get_run(self, run_id):
+        with self.store.connect() as db:
+            row = db.execute('SELECT payload FROM live_agent_runs WHERE id=?', (run_id,)).fetchone()
+            if not row:
+                raise ValueError('Live analysis run not found')
+            run = json.loads(row[0])
+            events = []
+            for key, raw in db.execute('SELECT id,payload FROM live_agent_events WHERE run_id=? ORDER BY id', (run_id,)):
+                event = json.loads(raw)
+                event['id'] = key
+                events.append(event)
+            run['events'] = events
+            return run
+
+    def _save_settings(self):
+        with self.store.connect() as db:
+            db.execute('INSERT OR REPLACE INTO live_agent_settings VALUES (?,?)', ('default', json.dumps(
+                {'enabled': self.enabled, 'max_runs_per_day': self.max_runs_per_day,
+                 'updated_at': utcnow().isoformat(), 'restart_policy': 'disabled_after_restart'})))
+
+    def _event(self, run_id=None, **event):
+        payload = {key: event[key] for key in ('stage', 'status', 'actor', 'tool', 'message') if key in event}
+        payload.setdefault('actor', 'orchestrator')
+        payload.update(at=utcnow().isoformat(), run_id=run_id)
+        with self.store.connect() as db:
+            cursor = db.execute('INSERT INTO live_agent_events(run_id,payload) VALUES (?,?)', (run_id, json.dumps(payload)))
+            payload['id'] = cursor.lastrowid
+        return payload
+
+    def _block(self, message, state='blocked'):
+        with self.condition:
+            if self.state != state or self.error != message:
+                self._event(stage='blocked', status=state, tool='live_analysis', message=message)
+            self.state, self.error = state, message
+
+    def _runs(self, limit=24):
+        with self.store.connect() as db:
+            return [json.loads(row[0]) for row in db.execute(
+                'SELECT payload FROM live_agent_runs ORDER BY started_at DESC,id DESC LIMIT ?', (limit,))]
+
+    def _used_today(self):
+        day = utcnow().date().isoformat()
+        with self.store.connect() as db:
+            return db.execute('SELECT count(*) FROM live_agent_runs WHERE substr(started_at,1,10)=?', (day,)).fetchone()[0]
+
+    def start(self):
+        with self.condition:
+            if self.closed:
+                raise ValueError('Live agents are stopped')
+            if self.thread is None or not self.thread.is_alive():
+                self.thread = threading.Thread(target=self._run, name='AtlasIQ-live-feed-agents', daemon=True)
+                self.thread.start()
+        return self.status()
+
+    def configure(self, enabled, max_runs_per_day=None):
+        if type(enabled) is not bool:
+            raise ValueError('enabled must be boolean')
+        limit = self.max_runs_per_day if max_runs_per_day is None else max_runs_per_day
+        if type(limit) is not int or not 1 <= limit <= 24:
+            raise ValueError('Daily model run cap must be an integer from 1 to 24')
+        with self.condition:
+            if self.closed:
+                raise ValueError('Live agents are stopped')
+            self.enabled, self.max_runs_per_day = enabled, limit
+            if not self.checking:
+                self.state = 'waiting' if enabled else 'disabled'
+                self.error = None
+            try:
+                self._save_settings()
+                self._event(stage='configured', status='enabled' if enabled else 'disabled', tool='live_analysis',
+                            message=f'Live feed analysis {"enabled" if enabled else "disabled"}; daily cap {limit} attempts (UTC day).')
+            except sqlite3.Error:
+                self.enabled = False
+                self.state, self.error = 'storage_error', 'Live analysis settings could not be saved; analysis remains disabled.'
+                self.condition.notify_all()
+                raise ValueError(self.error) from None
+            self.condition.notify_all()
+        self.start()
+        return self.status()
+
+    def status(self, include_snapshots=True):
+        with self.condition:
+            try:
+                runs = self._runs()
+                if not include_snapshots:
+                    runs = [{key: value for key, value in run.items() if key != 'snapshot'} for run in runs]
+                with self.store.connect() as db:
+                    events = []
+                    for key, raw in db.execute('SELECT id,payload FROM live_agent_events ORDER BY id DESC LIMIT 100'):
+                        event = json.loads(raw)
+                        event['id'] = key
+                        events.append(event)
+                used_today = self._used_today()
+            except sqlite3.Error:
+                runs, events, used_today = [], [], None
+                self.state, self.error = 'storage_error', 'Live analysis storage unavailable; stored history and attempt count are unknown.'
+            alive = bool(self.thread and self.thread.is_alive())
+            if self.enabled and self.thread is not None and not alive:
+                self.state, self.error = 'worker_error', 'Live analysis scheduler is not running; explicitly re-enable after checking service health.'
+            return {'enabled': self.enabled, 'status': self.state, 'last_run': runs[0] if runs else None,
+                    'runs': runs, 'events': list(reversed(events)), 'used_today': used_today, 'worker_alive': alive,
+                    'persistence_pending': self._pending_run is not None,
+                    'max_runs_per_day': self.max_runs_per_day, 'error': self.error,
+                    'next_check_at': self.next_check_at, 'interval_seconds': self.interval_seconds,
+                    'budget_basis': 'Attempts per UTC day, including failed and interrupted calls; not a monetary spending limit.',
+                    'restart_policy': 'Disabled after service restart. Explicitly enable to allow model calls.',
+                    'notice': 'Read-only model analysis of changed cached real feeds; no verified mine impact or autonomous operational action.'}
+
+    def _snapshot(self):
+        weather = copy.deepcopy(self.service.monitor.status())
+        with getattr(self.service, 'lock', nullcontext()):
+            sources = copy.deepcopy(getattr(self.service, 'source_state', {'status': 'not_fetched', 'evidence': []}))
+        now = utcnow()
+        gaps = list(sources.get('gaps', [])) if isinstance(sources.get('gaps'), list) else []
+        evidence = sources.get('evidence', [])
+        if not isinstance(evidence, list):
+            evidence = []
+            gaps.append('Stored external evidence list is malformed; no current evidence confirmed.')
+        aged = []
+        for entry in evidence:
+            item = copy.deepcopy(entry) if isinstance(entry, dict) else {'summary': 'Malformed stored source record'}
+            # Never carry a previous transport-time health label into a later analysis.
+            item.pop('age_hours', None)
+            item.pop('freshness_error', None)
+            label = str(item.get('id') or item.get('title') or item.get('url') or 'unidentified source')
+            try:
+                observed = datetime.fromisoformat(item['observed_at'].replace('Z', '+00:00'))
+                if observed.tzinfo is None:
+                    raise ValueError('Observation timestamp requires timezone')
+                max_age = item.get('max_age_hours')
+                if isinstance(max_age, bool) or not isinstance(max_age, (int, float)) or not math.isfinite(max_age) or max_age <= 0:
+                    raise ValueError('Source maximum age is missing or invalid')
+                age = (now - observed).total_seconds() / 3600
+                if age < -5 / 60:
+                    raise ValueError('Observation timestamp is in the future')
+                item['age_hours'] = age
+                item['health'] = 'stale' if age > max_age else 'current'
+                if item['health'] == 'stale':
+                    gaps.append(f'Stale external source: {label}; original observation time retained.')
+            except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
+                item['health'] = 'invalid'
+                item['freshness_error'] = 'Observation time or maximum permitted age is missing, malformed or future-dated.'
+                gaps.append(f'Invalid source freshness: {label}; not established as current evidence.')
+            aged.append(item)
+        sources['evidence'] = aged
+        sources['gaps'] = gaps
+        sources['freshness_as_of'] = now.isoformat()
+        bad = sum(item['health'] != 'current' for item in aged)
+        if bad:
+            sources['status'] = 'stale' if bad == len(aged) else 'partial'
+        elif sources.get('error') and aged:
+            sources['status'] = 'partial'
+        if not aged:
+            sources['gaps'].append('No external event evidence is available; absence of records is not an all-clear.')
+        return {'mode': 'live_feed_analysis', 'as_of': now.isoformat(), 'weather_context': weather, 'source_context': sources,
+                'scope': 'Real point forecasts at illustrative coordinates and available external event evidence; no fictional mine inventory, losses or incident assumptions.',
+                'limitations': ['Forecast validity times are not observed conditions.',
+                               'Missing model initialization time cannot be replaced by fetch time.',
+                               'No verified mine impact, road closure, supplier commitment or production outcome established.']}
+
+    def snapshot(self):
+        """Return a provenance-preserving, read-time-aged snapshot; never fetch."""
+        return self._snapshot()
+
+    def _save_run(self, run):
+        with self.store.connect() as db:
+            db.execute('INSERT OR REPLACE INTO live_agent_runs VALUES (?,?,?,?,?)',
+                       (run['id'], run['fingerprint'], run['status'], run['started_at'], json.dumps(run, allow_nan=False)))
+
+    def _check(self):
+        """One bounded poll, exposed for deterministic tests; does not collect feeds."""
+        with self.condition:
+            if self.closed or not self.enabled or self.checking:
+                return
+            self.checking = True
+        run = None
+        provider_started = False
+        credential_identity = None
+        try:
+            # Recover persistence first. Never repeat a model operation merely
+            # because saving its result failed or its outcome is indeterminate.
+            if self._pending_run is not None:
+                self._save_run(self._pending_run)
+                self._pending_run = None
+            if not self.configuration_fn().get('configured'):
+                self._block('OpenAI is not configured. No live model calls made.')
+                return
+            if self._used_today() >= self.max_runs_per_day:
+                self._block('Daily model attempt cap reached; no further calls until the next UTC day.', 'budget_blocked')
+                return
+            snapshot = self._snapshot()
+            context = snapshot['weather_context']
+            weather = context.get('weather')
+            if context.get('status') not in ('ok', 'partial') or not isinstance(weather, dict) or weather.get('status') not in ('ok', 'partial') or not weather.get('sites'):
+                self._block('Current usable weather is unavailable or stale. No live model analysis or all-clear produced.')
+                return
+            fingerprint = content_fingerprint(snapshot)
+            with self.store.connect() as db:
+                seen = db.execute("SELECT id,status FROM live_agent_runs WHERE fingerprint=? AND status IN ('completed','indeterminate') LIMIT 1", (fingerprint,)).fetchone()
+                failed = db.execute("SELECT payload FROM live_agent_runs WHERE status IN ('error','interrupted') ORDER BY started_at DESC LIMIT 1").fetchone()
+            if seen:
+                with self.condition:
+                    self.state = 'indeterminate' if seen[1] == 'indeterminate' else 'waiting_for_change'
+                    self.error = ('A previous provider attempt has an indeterminate outcome; this content will not be automatically replayed.'
+                                  if seen[1] == 'indeterminate' else None)
+                return
+            if failed:
+                failed_run = json.loads(failed[0])
+                last_failure = datetime.fromisoformat(failed_run.get('finished_at') or failed_run['started_at'])
+                if (utcnow() - last_failure).total_seconds() < 60:
+                    self._block('Previous analysis failed; retry backoff is at least 60 seconds.', 'backoff')
+                    return
+            with self.condition:
+                if self.closed or not self.enabled:
+                    return
+                self.state, self.error = 'running', None
+                run = {'id': secrets.token_hex(16), 'fingerprint': fingerprint, 'status': 'running',
+                       'started_at': utcnow().isoformat(), 'finished_at': None, 'snapshot': snapshot, 'result': None,
+                       'analysis_type': 'real_model_live_feed_analysis', 'execution_status': 'not_executed',
+                       'provider_attempted': False}
+                self._save_run(run)  # Count before any possibly paid callback.
+            self._event(run['id'], stage='started', status='running', tool='live_analysis',
+                        message='Starting real model analysis of changed cached feed content.')
+            def on_event(event):
+                with self.condition:
+                    if self.closed or not self.enabled:
+                        raise ValueError('Live analysis cancelled before the next operation')
+                if isinstance(event, dict):
+                    self._event(run['id'], **event)
+            credential_identity = self._credential_identity()
+            # Durable marker before crossing the provider boundary. A crash
+            # after this write is conservatively indeterminate on restart.
+            run['provider_attempted'] = True
+            self._save_run(run)
+            provider_started = True
+            result = self.ai_fn(copy.deepcopy(snapshot), on_event=on_event)
+            if isinstance(result, dict):
+                run['result'] = result  # Retain partial receipts and validated provider errors on failure.
+            if not isinstance(result, dict) or result.get('status') != 'completed':
+                raise ValueError('Live model analysis did not complete')
+            run.update(status='completed', finished_at=utcnow().isoformat(), result=result)
+            self._save_run(run)
+            self._record_verification(credential_identity, run, result, True)
+            self._event(run['id'], stage='completed', status='completed', tool='live_analysis',
+                        message='Live feed analyst artifact saved; no operational action executed.')
+            with self.condition:
+                self.state, self.error = ('waiting_for_change' if self.enabled else 'disabled'), None
+        except sqlite3.Error:
+            self._storage_failure(run, provider_started)
+        except Exception:
+            if run is not None:
+                self._record_verification(credential_identity, run, run.get('result'), False)
+                run.update(status='error', finished_at=utcnow().isoformat(), error='Live model analysis unavailable or failed validation; no successful artifact confirmed.')
+                try:
+                    self._save_run(run)
+                    self._event(run['id'], stage='error', status='error', tool='live_analysis',
+                                message='Live model analysis failed. No successful analyst artifact confirmed.')
+                except sqlite3.Error:
+                    self._storage_failure(run, provider_started)
+                    return
+            try:
+                self._block('Live feed analysis could not complete. Source snapshot and any attempted run remain available.', 'error')
+            except sqlite3.Error:
+                self._storage_failure(run, provider_started)
+        finally:
+            with self.condition:
+                self.checking = False
+                self.condition.notify_all()
+
+    def _storage_failure(self, run, provider_started):
+        """Retain an unsaved result and halt paid work until it can be saved."""
+        with self.condition:
+            if run is not None:
+                pending = copy.deepcopy(run)
+                if pending.get('status') != 'completed':
+                    pending.update(status='indeterminate' if provider_started else 'error',
+                                   provider_attempted=provider_started, finished_at=utcnow().isoformat(),
+                                   error='Persistence failed; provider outcome is indeterminate.' if provider_started
+                                         else 'Persistence failed before any provider operation.')
+                self._pending_run = pending
+            self.state = 'storage_error'
+            self.error = 'Live analysis storage unavailable. No further provider operations until pending state is saved.'
+
+    def _run(self):
+        while True:
+            with self.condition:
+                while not self.closed and not self.enabled:
+                    self.condition.wait()
+                if self.closed:
+                    return
+            try:
+                self._check()
+            except Exception:
+                # Final containment: unexpected errors must never silently kill
+                # an enabled scheduler or expose private storage/provider text.
+                with self.condition:
+                    self.enabled = False
+                    self.state, self.error = 'worker_error', 'Live analysis worker stopped after an unexpected failure; explicitly re-enable after checking service health.'
+            with self.condition:
+                if self.closed:
+                    return
+                self.next_check_at = (utcnow() + timedelta(seconds=self.interval_seconds)).isoformat() if self.enabled else None
+                self.condition.wait(self.interval_seconds)
+
+    def stop(self):
+        with self.condition:
+            self.enabled = False
+            self.closed = True
+            self.next_check_at = None
+            if not self.checking:
+                self.state = 'disabled'
+            try:
+                self._save_settings()
+            except sqlite3.Error:
+                self.state, self.error = 'storage_error', 'Live analysis stopped; disabled settings could not be saved.'
+            self.condition.notify_all()
+            thread = self.thread
+        if thread and thread is not threading.current_thread():
+            thread.join(timeout=1)

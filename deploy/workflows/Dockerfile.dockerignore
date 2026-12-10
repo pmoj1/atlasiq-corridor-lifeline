@@ -1,0 +1,6 @@
+*
+!requirements-platform.lock
+!corridor_lifeline/
+!corridor_lifeline/**
+**/__pycache__/
+**/*.pyc

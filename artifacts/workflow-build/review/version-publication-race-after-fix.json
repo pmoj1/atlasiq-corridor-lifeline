@@ -1,0 +1,14 @@
+[
+  {
+    "trigger_type": "event",
+    "fired": [],
+    "execution_versions": [],
+    "expected": "No retired version execution after v2 inactive publication"
+  },
+  {
+    "trigger_type": "interval",
+    "fired": [],
+    "execution_versions": [],
+    "expected": "No retired version execution after v2 inactive publication"
+  }
+]

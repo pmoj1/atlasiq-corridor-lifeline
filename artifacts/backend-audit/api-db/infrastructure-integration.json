@@ -1,0 +1,49 @@
+{
+  "python_module_available": {
+    "sqlite3": true,
+    "sqlalchemy": false,
+    "alembic": false,
+    "psycopg": false,
+    "redis": false,
+    "pgvector": false,
+    "geoalchemy2": false
+  },
+  "loopback_probes": {
+    "postgres_local_5432": "No TCP listener reachable at this standard loopback port",
+    "redis_local_6379": "No TCP listener reachable at this standard loopback port"
+  },
+  "active_application_database": "sqlite3 Store.connect at mining_server.py:36-37",
+  "database_integration_verdict": {
+    "PostgreSQL": "MISSING application integration; operational records were actually read/written/restored in SQLite",
+    "PostGIS": "MISSING: no geometry/geography columns, spatial indexes or ST_* SQL in this application",
+    "pgvector": "MISSING: no embedding/vector columns/indexes/retrieval contracts",
+    "Redis": "MISSING: no Redis application client or broker; in-process executor/threads used"
+  },
+  "scope": "Module presence and ports alone never prove architectural operation; no credentials or external servers queried.",
+  "main_readonly_query_plans": {
+    "approval_by_assessment": [
+      [
+        2,
+        0,
+        216,
+        "SCAN approvals"
+      ]
+    ],
+    "live_fingerprint": [
+      [
+        2,
+        0,
+        216,
+        "SCAN live_agent_runs"
+      ]
+    ],
+    "events_by_run": [
+      [
+        3,
+        0,
+        216,
+        "SCAN live_agent_events"
+      ]
+    ]
+  }
+}

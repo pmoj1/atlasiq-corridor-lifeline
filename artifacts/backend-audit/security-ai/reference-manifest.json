@@ -1,0 +1,22 @@
+[
+  {
+    "path": "/Users/a111/.codex/attachments/497a42f3-2b91-4b4a-9c1a-c9d1a86c478c/Pasted text.txt",
+    "bytes": 51417,
+    "sha256": "e1e534f79d97bc5fad126d88869468ba8661bb9708fec0c665ca451b1dddc6e4"
+  },
+  {
+    "path": "docs/AtlasIQ_Master_Build_Prompt.md",
+    "bytes": 148023,
+    "sha256": "bfcbd4ee3e9a0cd8af00adcc3b719670c94b2c5589122f2c7751cd0676316ef0"
+  },
+  {
+    "path": "docs/AtlasIQ_Master_UI_Redesign.md",
+    "bytes": 17172,
+    "sha256": "30e1a1f04b52e91c274be3a4a970a96686624909733cc2659c0df996aa467eae"
+  },
+  {
+    "path": "docs/AtlasIQ_Master_Technology_Stack.md",
+    "bytes": 33279,
+    "sha256": "a1624d3b36961253053d6d821942da5787f4f19756147003176f9c4397749dc3"
+  }
+]

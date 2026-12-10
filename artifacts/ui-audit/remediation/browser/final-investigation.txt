@@ -1,0 +1,250 @@
+- link "Skip to workspace":
+  - /url: "#main"
+- complementary:
+  - link "AtlasIQ command centre":
+    - /url: /mining
+    - img "AtlasIQ"
+  - generic: M
+  - text: Mining intelligence
+  - generic: Controlled workspace
+  - navigation "Platform views":
+    - generic: Command
+    - button "Command centre":
+      - text: Command centre
+    - button "Intelligence":
+      - text: Intelligence
+    - generic: Operations & predict
+    - button "Operations":
+      - text: Operations
+    - button "Continuity":
+      - text: Continuity
+    - generic: AI & automation
+    - button "Investigations" [active]:
+      - text: Investigations
+    - button "Agent activity":
+      - text: Agent activity
+    - generic: Response
+    - button "Resolve":
+      - text: Resolve
+    - button "Executive":
+      - text: Executive
+  - link "Legacy Australia desk unavailable" [disabled]:
+    - generic: Legacy Australia desk unavailable
+  - generic: JH
+  - text: Founder workspace
+  - generic: Local demonstration
+- banner:
+  - text: AtlasIQ / Global intelligence /
+  - strong: Investigations
+  - generic: Search assets, evidence and jobs
+  - searchbox "Search assets, evidence and jobs"
+  - time: 06:36 AWST / 22:36 UTC
+  - generic: Synthetic operations
+  - button "Reset demo"
+- text: Workspace scope
+- combobox "Workspace scope":
+  - option "Global operations"
+  - option "Fictional West African mine" [selected]
+- generic: Layout
+- combobox "Layout":
+  - option "Global intelligence" [selected]
+  - option "Mining operations"
+  - option "Weather analyst"
+  - option "Executive"
+- button "Reset layout"
+- generic "Panel widths"
+- generic: Fictional West African mine · Synthetic operating inputs
+- link "Legacy Australia desk unavailable" [disabled]
+- main:
+  - paragraph: Operational intelligence workspace
+  - heading "Investigations" [level=1]
+  - paragraph: Real source checks and analytical tools, with optional AI reasoning.
+  - button "Configure OpenAI live agents": AI not configured
+  - button "Launch investigation":
+    - text: Launch investigation
+  - strong: Synthetic mining demonstration
+  - generic: Mine, inventory, suppliers and disruption are synthetic. External reports keep their original provenance.
+  - status: Investigation completed. Review evidence, contingency assumptions and human decisions.
+  - generic: 10 Dec, 06:36 AWST
+  - region "Selected assessment":
+    - generic: Fuel runway
+    - strong: 38.4 h
+    - generic: Until minimum reserve
+    - generic: Expected delivery
+    - strong: 48 h
+    - generic: Scenario arrival time
+    - generic: Production interruption
+    - strong: 9.6 h
+    - generic: Deterministic scenario
+    - generic: Downtime exposure
+    - strong: $240,000.00
+    - generic: AUD · illustrative
+    - generic: Modelled net cost avoidance
+    - strong: $205,000.00
+    - generic: Complete stated cost basis / feasibility unverified
+  - heading "Incident investigation" [level=2]
+  - paragraph: Source checks and analytical tools run on the selected assessment. The model connection is optional.
+  - button "Launch investigation":
+    - text: Launch investigation
+  - heading "Investigation findings" [level=2]
+  - generic: Complete
+  - heading "Assessment findings" [level=3]
+  - paragraph: Human verification required. The tools calculated exposure for the supplied assumptions; they do not establish a real supply interruption.
+  - heading "Deterministic continuity tools" [level=3]
+  - paragraph: Modelled interruption 9.6 h and downtime exposure $240,000.00. 2 contingency options compared.
+  - heading "AI reasoning" [level=3]
+  - paragraph: Not requested
+  - heading "Evidence gaps" [level=3]
+  - paragraph: No external incident evidence supplied; disruption is synthetic and unverified.
+  - paragraph: No verified mine impact, road closure, weather disruption or supplier commitment supplied. Global context alone cannot establish these facts.
+  - paragraph: Model initialization time unavailable; forecast validity is separate from observations. Fetch time does not establish model freshness.
+  - button "Review continuity"
+  - button "Compare contingencies"
+  - button "Executive briefing"
+  - heading "Execution timeline" [level=2]
+  - button "All jobs ↗"
+  - article:
+    - heading "job" [level=3]
+    - generic: Workflow coordinator
+    - generic: Queued
+    - paragraph: Investigation accepted by the background worker.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "job" [level=3]
+    - generic: Workflow coordinator
+    - generic: Running
+    - paragraph: Background investigation started.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "load assessment" [level=3]
+    - generic: Analytical tool
+    - generic: Running
+    - paragraph: Started load_assessment.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "load assessment" [level=3]
+    - generic: Analytical tool
+    - generic: Complete
+    - paragraph: Completed load_assessment.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "source refresh" [level=3]
+    - generic: Source connector
+    - generic: skipped
+    - paragraph: External source refresh was not requested. No network source check performed.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "read source snapshot" [level=3]
+    - generic: Analytical tool
+    - generic: Running
+    - paragraph: Started read_source_snapshot.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "read source snapshot" [level=3]
+    - generic: Analytical tool
+    - generic: Complete
+    - paragraph: Completed read_source_snapshot.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "read weather monitor" [level=3]
+    - generic: Source connector
+    - generic: Running
+    - paragraph: Started read_weather_monitor.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "read weather monitor" [level=3]
+    - generic: Source connector
+    - generic: Complete
+    - paragraph: Completed read_weather_monitor.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "calculate continuity" [level=3]
+    - generic: Analytical tool
+    - generic: Running
+    - paragraph: Started calculate_continuity.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "calculate continuity" [level=3]
+    - generic: Analytical tool
+    - generic: Complete
+    - paragraph: Completed calculate_continuity.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "compare contingencies" [level=3]
+    - generic: Analytical tool
+    - generic: Running
+    - paragraph: Started compare_contingencies.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "compare contingencies" [level=3]
+    - generic: Analytical tool
+    - generic: Complete
+    - paragraph: Completed compare_contingencies.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "check source freshness" [level=3]
+    - generic: Analytical tool
+    - generic: Running
+    - paragraph: Started check_source_freshness.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "check source freshness" [level=3]
+    - generic: Analytical tool
+    - generic: Complete
+    - paragraph: Completed check_source_freshness.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "ai investigation" [level=3]
+    - generic: AI model
+    - generic: skipped
+    - paragraph: AI interpretation was not requested. No model call made.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "write brief" [level=3]
+    - generic: Workflow coordinator
+    - generic: Running
+    - paragraph: Started write_brief.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "write brief" [level=3]
+    - generic: Workflow coordinator
+    - generic: Complete
+    - paragraph: Completed write_brief.
+    - text: 10 Dec, 06:36 AWST
+  - article:
+    - heading "job" [level=3]
+    - generic: Workflow coordinator
+    - generic: Complete
+    - paragraph: Investigation brief saved. No approval or operational action executed.
+    - text: 10 Dec, 06:36 AWST
+  - heading "Incident lifecycle & audit" [level=2]
+  - generic: Stored state / version-checked transitions
+  - heading "Synthetic weather-related delivery delay" [level=3]
+  - term: State
+  - definition: acknowledged
+  - term: Version
+  - definition: "2"
+  - term: Verification
+  - definition: synthetic unverified
+  - term: Record ID
+  - definition: a681aeeb-f62d-5a07-9db0-f4a1ea8cda20
+  - paragraph: Lifecycle status records internal demonstration review. It does not verify a real weather event or execute an action.
+  - text: Next state
+  - combobox "Next state":
+    - option "investigating" [selected]
+    - option "open"
+  - text: Reviewer / actor
+  - textbox "Reviewer / actor"
+  - text: Reason for transition
+  - textbox "Reason for transition"
+  - button "Record state transition"
+  - paragraph: Records an incident state only. No external instruction is issued.
+  - heading "Immutable incident chronology" [level=3]
+  - article:
+    - strong: open → acknowledged
+    - paragraph: Isolated UI audit / Synthetic QA acknowledgement; verify persisted chronology only. No operational instruction.
+    - time: 10 Dec 2026, 6:13 am AWST
+  - status: Forecast ok · AI unavailable · Demo workspace
+  - generic: Controlled prototype
+  - generic: "Operational data: synthetic · Incident: unverified"
+  - generic: Human decision retained

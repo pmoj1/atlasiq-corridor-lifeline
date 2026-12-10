@@ -1,0 +1,523 @@
+{
+  "product_baseline": "f77946e",
+  "initial_audit_checkpoint": "fd20f59",
+  "branch": "codex/backend-remediation-20261210",
+  "scope": "Changed/new final local remediation files; excludes manifest itself. Initial backend and UI evidence separately sealed. No push or deployment.",
+  "files": [
+    {
+      "path": ".github/workflows/atlas-demo.yml",
+      "bytes": 1528,
+      "sha256": "9451b6bbbee78b9e7e669f95a888d7b4a3bfd4e84bf7e7a7302ef8ad35b476f3"
+    },
+    {
+      "path": "ATLASIQ_AI_VERIFICATION.md",
+      "bytes": 10025,
+      "sha256": "dea80cf63b2977c580885af8c08cf562914368446db4c37267b479c2a75651bd"
+    },
+    {
+      "path": "ATLASIQ_API_VERIFICATION.md",
+      "bytes": 7662,
+      "sha256": "a9645b1b16193ecc6ce5a7cc86183fb2e8c466b9b66074f9a05e8d4b9f99dd3e"
+    },
+    {
+      "path": "ATLASIQ_BACKEND_ARCHITECTURE.md",
+      "bytes": 10599,
+      "sha256": "b221796ee34ca3cd9f627a900869afc364f859be9efc6736ad84e97a4394eaa2"
+    },
+    {
+      "path": "ATLASIQ_BACKEND_COMPLIANCE_REPORT.md",
+      "bytes": 25330,
+      "sha256": "c9f63d6fc86c510d9cc6cfa82ab6e9a8b4632ac0e39b36ea9478c4d5f3057ef5"
+    },
+    {
+      "path": "ATLASIQ_BACKEND_REMEDIATION_PLAN.md",
+      "bytes": 7931,
+      "sha256": "786e9dd389a9b3779a33e870d24bb6dd6f2be3d7dc411ce7ed2d58170ed09104"
+    },
+    {
+      "path": "ATLASIQ_BACKEND_REQUIREMENTS_TRACEABILITY.md",
+      "bytes": 2648770,
+      "sha256": "810dec1e2c419ed0e945d396648c879c7036b3c6366517c011cb956c032e2ea0"
+    },
+    {
+      "path": "ATLASIQ_DATABASE_VERIFICATION.md",
+      "bytes": 7002,
+      "sha256": "e4a9158fe712d2307db7b0798106ff938a6db9b6b8c554644e4e88ec44b7b362"
+    },
+    {
+      "path": "ATLASIQ_SECURITY_AUDIT.md",
+      "bytes": 9467,
+      "sha256": "ec853ca85ddf34e0d0c2e1c14af036de73ad399a0e69eeb1c1c7d80769757d67"
+    },
+    {
+      "path": "ATLASIQ_SOFTWARE_INVENTORY.md",
+      "bytes": 30860,
+      "sha256": "119601d56d07aa7c4fed4fda11acd16a3d466c445b5b9e49098a7f4aeaea3a4a"
+    },
+    {
+      "path": "Makefile",
+      "bytes": 1677,
+      "sha256": "67660f76a59f1ab0eb325fb17065dde0d5146f2ef41ace181fa8a1a23b892869"
+    },
+    {
+      "path": "README.md",
+      "bytes": 37833,
+      "sha256": "0fa2c08abde3a5add04d8b9eaff154074264bf0ddfbc0c395cb7ecf3778936cd"
+    },
+    {
+      "path": "agents/BACKLOG.md",
+      "bytes": 8331,
+      "sha256": "23eea14ac004df09867e8f5a7209df762a0aa91573f00d9cd573cb3358444c3c"
+    },
+    {
+      "path": "agents/DECISIONS.md",
+      "bytes": 19398,
+      "sha256": "f244223672c33e53daf44db09f87e80e183e0b70b6d5a7bf758ef7beaf2c116c"
+    },
+    {
+      "path": "agents/STATUS.md",
+      "bytes": 80362,
+      "sha256": "429f20c0725cf660b0f64f3a142b03273a41800768174f9b2c45414c6f5cc3a8"
+    },
+    {
+      "path": "artifacts/backend-audit/final-score.json",
+      "bytes": 18069,
+      "sha256": "626a445bbba529ce68fc419c053b14fa9db594fbf2c349657ece332097472028"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/acceptance-crosswalk.json",
+      "bytes": 30917,
+      "sha256": "7d00b3b1f0f093c287cef765a12d3c5eff8a1a0b9dc5e2382785ad558e6f6688"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/api-db/readiness-tests-final.log",
+      "bytes": 976,
+      "sha256": "1c88e1a1b01557a9dc2db819c8b93e080473fff8e94ff324144dcc2867b1e6e0"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/api-db/readiness-tests.log",
+      "bytes": 976,
+      "sha256": "bada7275172b23623237bc04ea568ece25f3f2010be49d2b8c9c078a2b65b650"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/api-db/results.json",
+      "bytes": 628,
+      "sha256": "eddd4233690d3aac9df2b89a1e71750601b350120855cabac9af77106b658065"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/api-db/validation-tests.log",
+      "bytes": 814,
+      "sha256": "959bdbcca2b1dc0d9b380f73bde6caaace220456c09db0b93f518d3d197e6bf4"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/browser/agent-events-1440x900.jpg",
+      "bytes": 100457,
+      "sha256": "72258eac83b0e53299b385875cc9ae882fb4f485f7513237fb16d75f6811208d"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/browser/brief-after-reload.txt",
+      "bytes": 3342,
+      "sha256": "05880060cf55398b1c8d74e063a8d00069aaec6b210eff6ede421acbc6123221"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/browser/browser-smoke-final.json",
+      "bytes": 1374,
+      "sha256": "26632fd8e0929ed7efa15591a9cfef805517a69ef5873ce77a4bd3dbdb82c31f"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/browser/continuity-1440x900.jpg",
+      "bytes": 129638,
+      "sha256": "252f57c73724acaddcf51b50ee3a26859968af02f8b1d6e1cc1c4f93f768c11a"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/browser/downloaded-executive-brief.txt",
+      "bytes": 3281,
+      "sha256": "9199c3eb3bf703c2b9b8e906eb2d0b9c214c46f69e27232f74587e44acde7d19"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/browser/executive-1440x900.jpg",
+      "bytes": 104141,
+      "sha256": "48729c69fdc9f521204398a7652996044af1dfb5ec9372f56a3f80838f12bb6e"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/browser/executive-browser.txt",
+      "bytes": 3342,
+      "sha256": "05880060cf55398b1c8d74e063a8d00069aaec6b210eff6ede421acbc6123221"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/browser/final-api-replay.json",
+      "bytes": 3177,
+      "sha256": "d8ea954d5784b6e3c9fce44e172e1ab09093ba23f322ba93bc7eec4e953ea5e8"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/browser/final-assessment.json",
+      "bytes": 12916,
+      "sha256": "158a5207b999ba8d3f8807341197ed26c927d2148adc50db2c1ea51d6f2b12ea"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/browser/final-incident-audit.json",
+      "bytes": 1063,
+      "sha256": "d580e5f356fe0d3180f0152b444318051dd1224991cf0ca6caa6272d67d272cb"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/browser/final-job.json",
+      "bytes": 224158,
+      "sha256": "8197583508f336569fdbb7b6a2e64a184ff970e99b21e9cda99af6cd2a04dfc1"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/browser/job-browser.txt",
+      "bytes": 1899,
+      "sha256": "d6e4651e09f4ed3dd32003cb445cc7e0baa30e15bf3ec36248c3cf1daa8dca11"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/browser/main-handover.jpg",
+      "bytes": 59754,
+      "sha256": "21cf8897d0c3002d9d5d2204c3b69e520384b806041971ce9e811e9293fd7e7a"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/browser/main-handover.txt",
+      "bytes": 3727,
+      "sha256": "8b032084d717d739dc748e1335c8a2adb322514521a794290b256ff05afc3e82"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/browser/main-monitor-footer.json",
+      "bytes": 199,
+      "sha256": "dbd910176f53af452adea68dbc549da0cedea043b267c3183636be6a66bd5dbc"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/browser/requests.jsonl",
+      "bytes": 20249,
+      "sha256": "678643d20b2a07af4ac20d4e86664f59c745b1308e0f9d7f26b8a1376bc3fbcc"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/browser/service.json",
+      "bytes": 647,
+      "sha256": "4d5ec3d91745160021aa221c5c969537871f15108faec9d284f6d51edfdae8d8"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/credential-pattern-final.json",
+      "bytes": 266,
+      "sha256": "0d7b15a8560b7dc02ca3e51e3139cc44173badc1182ee6e66481356e6821350a"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/e2e-final.json",
+      "bytes": 8276,
+      "sha256": "74fbc2612149ac43ad43e23ec3b797b8088c82e6863cd3a4b1bbf2435ab21d47"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/handover-validation.json",
+      "bytes": 674,
+      "sha256": "7b84c6f31d2f9127bbd30223bac2fb68db6799252425498498daf0fca24034a0"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/lead/build_reports.py",
+      "bytes": 32884,
+      "sha256": "7e892f9fc0357459ba18287b154a5763e93f5c306e9bad8d7e45a6ed410a25b2"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/lead/build_traceability.py",
+      "bytes": 29916,
+      "sha256": "bb4f08b288cc3b226bf268362cb90777efcb7e378427c86d7771acb2b2293e7c"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/lead/freshness-tests.log",
+      "bytes": 1502,
+      "sha256": "2ff3df68766c5f9c1a78e05db7588476545113963551503f9a17579bc0d7d333"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/lead/frontend-tests.log",
+      "bytes": 1029,
+      "sha256": "0425f320481e170d59e425abbc8d16599cd4d197048a0903045d989ca6f67484"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/lead/monitor-frontend-tests.log",
+      "bytes": 560,
+      "sha256": "7cdbcfc99d502be28a7e6783f2c3b3acd6ada5cc0f98161521d857af7de7aabe"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/lead/replay_final_api.py",
+      "bytes": 4243,
+      "sha256": "5daba0cc985a01ff8dee739d67e238fe476471bc9a8948bf7e48bf42ae69a367"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/lead/serve_final_qa.py",
+      "bytes": 2745,
+      "sha256": "d652e6347775c5ab2d141973be58905948ccf79179a885d218dd4bbdb119ee80"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/main-runtime-final.json",
+      "bytes": 1821,
+      "sha256": "c829f7b79940687ba94e70089f2cfb8d2dae451473b4d04dfcb239af1f5c589c"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/review/api-focused-tests.log",
+      "bytes": 1692,
+      "sha256": "ce60241ff612e0be81ed364ed6d3fce855e5ec00c550c287d41d8e5642be180a"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/review/api-independent-probes.py",
+      "bytes": 3556,
+      "sha256": "5d9a58514d3db78cb19da7d979b1eb00c17deb1a4a80bde7774a01e79dbfa6a5"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/review/api-independent-results.json",
+      "bytes": 1204,
+      "sha256": "1c523e25aa66dae603877441fd432ba7702a68f5bf0a5f8456d7c0538732e590"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/review/api-review.md",
+      "bytes": 2418,
+      "sha256": "735c5eede41e81b8d5fa0b3f2a21eefb9634ab6b583fcfe2837858550bce10cb"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/review/lead-monitor-review.md",
+      "bytes": 1647,
+      "sha256": "364c4517478d809eb96f5a6751b2c22fdc0aa29e9ab75709b396135048358efc"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/review/worker-findings.md",
+      "bytes": 2382,
+      "sha256": "ab9aa8df5db17ec6c50080cfbc854abb309722ab8bb3a3ed15a49bc32be56651"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/review/worker-independent.json",
+      "bytes": 883,
+      "sha256": "5b31499fa8d6d0f824a472267a9a60b5ee03c937bfdac9908e4c6ca488947ffa"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/review/worker-independent.py",
+      "bytes": 2714,
+      "sha256": "19628e1ffb4a33fe4a505c36af073a3665b5acf705ded62f7e03430e184edd6a"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/review/worker-receipt-tests.log",
+      "bytes": 1116,
+      "sha256": "65e9da69d6be4bb9306aed60b3b51bc5468ff2dffd49231f3a66e242af165fac"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/review/worker-recovery-tests.log",
+      "bytes": 1234,
+      "sha256": "7a0272506cc53a87d85f1a5376b177dec0f606aa1c1b944fb318d792ec084726"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/security-ai/affected-test-results.json",
+      "bytes": 561,
+      "sha256": "528aec3dfad639d1baa80d1e5ff9c61b4c29119bc90c012a87f53358ddf1deb9"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/security-ai/affected-tests.log",
+      "bytes": 8195,
+      "sha256": "0ceb56d6fdc5378302474384fde608ce7eb5c12b0d19b8ae2d2c54560bfc3558"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/security-ai/initial-repro-after-repair.json",
+      "bytes": 1320,
+      "sha256": "991c1b6f8dfdfef81f80819f859eff453ed58b9def13b87360296ee5ae852634"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/security-ai/repair-notes.md",
+      "bytes": 2470,
+      "sha256": "b9f43626535d41dbcb34c8c74c9579f26407525feb346e97bb2f539770232bf3"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/security-ai/reproduce_initial_after_repair.py",
+      "bytes": 3563,
+      "sha256": "bb73d4d848e8d9d7693d9687a891bb270faee4dcdb1dc8c65dcf7197a6de8b9b"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/stack-infra/README.md",
+      "bytes": 1867,
+      "sha256": "14ff857b53ddfb3376520bf0922b8454bb78d18a19ecf68d5a7831e76ab220b3"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/stack-infra/context-remediation-proof-v2.json",
+      "bytes": 1747,
+      "sha256": "ac09a9079f3c94c22ea54ef5f0bb252cfebc5c2a5f31d846df4292f7cb0ec156"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/stack-infra/context-remediation-proof.json",
+      "bytes": 1989,
+      "sha256": "0a772a7511f7fbddb0136ff2b2a80bdd279185cacda7628845e4d953308b9f3c"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/stack-infra/focused-context-tests-final.log",
+      "bytes": 2555,
+      "sha256": "997408b3c7d9d3c3a50a235deacec2d4c57cb85bbe6743ff5f82b13b4bcdca7c"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/stack-infra/focused-context-tests-v2-final.log",
+      "bytes": 699,
+      "sha256": "a238c324107adeb634c654114e2563d34bcb52add044a4bad3f2929dfaaed7e9"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/stack-infra/focused-context-tests-v3-final.log",
+      "bytes": 699,
+      "sha256": "ca2bfd730eab782c16d26148b3f553e7c455fb53d83ff54897b1188498333cb7"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/stack-infra/focused-context-tests.log",
+      "bytes": 3133,
+      "sha256": "2c34e72df851ca773d2f9416e09c7f8b7a19c79694dbc6c6d3e87d58753ea02d"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/stack-infra/frontend-ci-command.log",
+      "bytes": 821,
+      "sha256": "c35ecdd92f5c4518bb9fd7bead88333d60a6f066f996e7bc542f4678ff488949"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/tests/corridor-final.log",
+      "bytes": 264,
+      "sha256": "fe695aefa94e3ac5844d626fa84663f382950fe132bfa1f58715f32687e2de9c"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/tests/frontend-final.log",
+      "bytes": 1031,
+      "sha256": "e82239c7f951ece661f204415abaa18730f31960ce51afe60bc8c2ba00c0eca1"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/tests/full-unittest.log",
+      "bytes": 30541,
+      "sha256": "25b70cd326b8cafce45a537631203ab84ee3e7dc16d52c31bc9a5622b889c665"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/tests/http-latency-final.json",
+      "bytes": 872,
+      "sha256": "6ae8bdfcacdf90b9b734685f2a946e7b49cc404c99bcc3ff33a955892031237f"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/tests/openapi-final.log",
+      "bytes": 46,
+      "sha256": "e57c73e15fa3693e70952bb41b8cbf1c587c5ed5f3ed3710437b57fa942fdd69"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/tests/restore-final.json",
+      "bytes": 1089,
+      "sha256": "4b46a2c8e9e48c8d8e21add69f4d04979548e2ff3e4c1d43b095f88fd1854b11"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/tests/run_final_tests.py",
+      "bytes": 2816,
+      "sha256": "bf115d62591a3dd29067b88beb61f1d1c2dee542a35408bc294f1dcab9df750e"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/tests/runner-stdout.log",
+      "bytes": 9630,
+      "sha256": "8e6e2fe7d0f48a29624e6349cd44a80c8bfa96bfb78d9055e90270075922db0a"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/tests/syntax-final.log",
+      "bytes": 887,
+      "sha256": "df876050b96f969078a7a8f3fd6aa653c829e2fa78cfece0412a2f1b9ae62f4d"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/tests/test-results.json",
+      "bytes": 8512,
+      "sha256": "c3901278d0bff2c46cbd57f84d0eac354bd706de6e46c7b30324dd6cf1beb93c"
+    },
+    {
+      "path": "artifacts/backend-audit/remediation/traceability-source-register.json",
+      "bytes": 327380,
+      "sha256": "1dce8d0f2cc4f12c7e073acf5fd36275ead4db8cc8465f66ec5c0b1ffdd1235f"
+    },
+    {
+      "path": "corridor_lifeline/api_v1.py",
+      "bytes": 12067,
+      "sha256": "e1a360795717d991029559cdac9a45eba1f6464862c81f332b3f440878083f6c"
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/live-agents.js",
+      "bytes": 7709,
+      "sha256": "0ec57b21f0a95088276ba3950ef68f3537a4bf175da92220d0b72c3688ce8af3"
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/mining.html",
+      "bytes": 32575,
+      "sha256": "1c19d5d22f45d2b21799a54ad956bcd12ca2b2eb18d3a0620ecc1e8a47715603"
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/mining.js",
+      "bytes": 64266,
+      "sha256": "74e82569c77e229b966407fef866a89983e3b70d3116fcf81df9d9fb030db642"
+    },
+    {
+      "path": "corridor_lifeline/mining.py",
+      "bytes": 23625,
+      "sha256": "70014924439bba1b2591831b6c251c7b98c95188ea141c3adf0471d01e1a86ab"
+    },
+    {
+      "path": "corridor_lifeline/mining_ai.py",
+      "bytes": 15332,
+      "sha256": "884a0228a120d40352112ae511bed07fa30fa76fa70581ef18e3d15d6de1da8e"
+    },
+    {
+      "path": "corridor_lifeline/mining_live_agents.py",
+      "bytes": 25514,
+      "sha256": "fe19441d06575fb0499a57d017fad17724d20cdf1da69d81ac6247375c15925b"
+    },
+    {
+      "path": "corridor_lifeline/mining_monitor.py",
+      "bytes": 11978,
+      "sha256": "798f7c1590535e0c36f3f30cf289a3103ee76f6584e89262a47f8173c8bc4ebf"
+    },
+    {
+      "path": "corridor_lifeline/mining_schema.py",
+      "bytes": 3388,
+      "sha256": "6cc1c5a6b80f88c09833c7498f494e784a26a98acb83688e404af1d6b88e319b"
+    },
+    {
+      "path": "deploy/mining-demo/Dockerfile.dockerignore",
+      "bytes": 230,
+      "sha256": "581d58a9498c73488931d4ac659f251d75ddf428994e0e534e5a98ee38c44423"
+    },
+    {
+      "path": "docs/api/openapi.json",
+      "bytes": 28854,
+      "sha256": "13e4b13468fd30349353d507dd024a95190118ccabf8f3f7052d21ebda82a564"
+    },
+    {
+      "path": "tests/frontend-live-agent-status.test.cjs",
+      "bytes": 900,
+      "sha256": "0f7fe0293dd66600d93975435d3187d2dec398241c91cd96ed90f64d9e48cc8d"
+    },
+    {
+      "path": "tests/frontend-monitor-status.test.cjs",
+      "bytes": 2986,
+      "sha256": "ed0df8b4c2b9fbce1d4231ae460d9df0cad335813dfcd309a83a619ed548715a"
+    },
+    {
+      "path": "tests/test_mining_ai_receipts.py",
+      "bytes": 6392,
+      "sha256": "c8225ba9684bf0b0fa3cea2772257d5a3b5d757accb770fb2fc324cdb8da3563"
+    },
+    {
+      "path": "tests/test_mining_build_context.py",
+      "bytes": 9243,
+      "sha256": "125c1a531844a0a25bc76b02134599b612400bc34f6b52901a6e095bf11757aa"
+    },
+    {
+      "path": "tests/test_mining_freshness.py",
+      "bytes": 3832,
+      "sha256": "e2d7af94082a5241fbec09e205d4e2b51f66dafcf274773bd68def43d28df94f"
+    },
+    {
+      "path": "tests/test_mining_live_agents.py",
+      "bytes": 11248,
+      "sha256": "b3bfeb3cbaa81ad533cbd7605abd014e621508e166433e38068c85160e505d6d"
+    },
+    {
+      "path": "tests/test_mining_readiness.py",
+      "bytes": 5141,
+      "sha256": "fb7b976735b684c8e9fe120c6f8f97fe620d6bffcdce99046adf744ce9c1d799"
+    },
+    {
+      "path": "tests/test_mining_validation_parity.py",
+      "bytes": 5071,
+      "sha256": "17f80fd004738aeafe091511698e25c23f647b3668f3f4374bc709b924d0cf00"
+    },
+    {
+      "path": "tests/test_mining_worker_recovery.py",
+      "bytes": 6505,
+      "sha256": "318379f55dd58d2bf540db9ff3025b6bf22a39c246e56cc08c1df6d5142fc821"
+    }
+  ]
+}

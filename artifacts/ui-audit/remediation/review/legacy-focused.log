@@ -1,0 +1,8 @@
+test_matching_ready_service_is_the_only_enabled_destination (test_mining_legacy.LegacyAvailabilityTests.test_matching_ready_service_is_the_only_enabled_destination) ... ok
+test_public_workspace_does_not_probe_or_offer_a_localhost_destination (test_mining_legacy.LegacyAvailabilityTests.test_public_workspace_does_not_probe_or_offer_a_localhost_destination) ... ok
+test_unavailable_malformed_oversized_or_other_listener_stays_disabled (test_mining_legacy.LegacyAvailabilityTests.test_unavailable_malformed_oversized_or_other_listener_stays_disabled) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK

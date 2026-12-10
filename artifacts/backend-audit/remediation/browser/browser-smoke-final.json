@@ -1,0 +1,70 @@
+{
+  "scope": "Eight navigation views at1440x900; not complete control/viewport/WCAG coverage",
+  "views": [
+    {
+      "view": "Command centre",
+      "heading": "Command centre",
+      "dimensions": {
+        "scroll": 1440,
+        "width": 1440
+      }
+    },
+    {
+      "view": "Intelligence",
+      "heading": "Global intelligence",
+      "dimensions": {
+        "scroll": 1440,
+        "width": 1440
+      }
+    },
+    {
+      "view": "Operations",
+      "heading": "Operations",
+      "dimensions": {
+        "scroll": 1440,
+        "width": 1440
+      }
+    },
+    {
+      "view": "Continuity",
+      "heading": "Continuity engine",
+      "dimensions": {
+        "scroll": 1440,
+        "width": 1440
+      }
+    },
+    {
+      "view": "Investigations",
+      "heading": "Investigations",
+      "dimensions": {
+        "scroll": 1440,
+        "width": 1440
+      }
+    },
+    {
+      "view": "Agent activity",
+      "heading": "Agent activity",
+      "dimensions": {
+        "scroll": 1440,
+        "width": 1440
+      }
+    },
+    {
+      "view": "Resolve",
+      "heading": "Resolve",
+      "dimensions": {
+        "scroll": 1440,
+        "width": 1440
+      }
+    },
+    {
+      "view": "Executive",
+      "heading": "Executive briefing",
+      "dimensions": {
+        "scroll": 1440,
+        "width": 1440
+      }
+    }
+  ],
+  "exactAssessmentRetained": true
+}

@@ -1,0 +1,10 @@
+test_exact_legacy_integer_pk_repro_is_not_ready_and_unchanged (test_mining_readiness.ReadinessTests.test_exact_legacy_integer_pk_repro_is_not_ready_and_unchanged) ... ok
+test_fresh_and_existing_ledger_without_optional_providers_or_ai_tables (test_mining_readiness.ReadinessTests.test_fresh_and_existing_ledger_without_optional_providers_or_ai_tables) ... ok
+test_missing_file_is_not_created_and_invalid_database_is_unavailable (test_mining_readiness.ReadinessTests.test_missing_file_is_not_created_and_invalid_database_is_unavailable) ... ok
+test_missing_mandatory_table_and_extra_positional_column_fail (test_mining_readiness.ReadinessTests.test_missing_mandatory_table_and_extra_positional_column_fail) ... ok
+test_readiness_no_data_or_schema_mutation_or_provider_fetch (test_mining_readiness.ReadinessTests.test_readiness_no_data_or_schema_mutation_or_provider_fetch) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.103s
+
+OK

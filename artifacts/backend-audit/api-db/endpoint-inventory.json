@@ -1,0 +1,2300 @@
+{
+  "typed_and_compatibility": [
+    {
+      "method": "GET",
+      "path": "/api/v1/openapi.json",
+      "name": "openapi",
+      "request_schema": false,
+      "response_schema": false,
+      "source": "corridor_lifeline/api_v1.py",
+      "resolved_path": "/api/v1/openapi.json",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "openapi",
+        "info",
+        "paths",
+        "components"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "surface": "typed",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_api_v1.py"
+      ],
+      "storage": "Read-only status/history/projection; consult response capture."
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health/ready",
+      "name": "ready",
+      "request_schema": false,
+      "response_schema": false,
+      "source": "corridor_lifeline/api_v1.py",
+      "resolved_path": "/api/v1/health/ready",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "status",
+        "workspace",
+        "database",
+        "tenant_isolation"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "surface": "typed",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_api_v1.py"
+      ],
+      "storage": "Read-only status/history/projection; consult response capture."
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sources/health",
+      "name": "sources",
+      "request_schema": false,
+      "response_schema": false,
+      "source": "corridor_lifeline/api_v1.py",
+      "resolved_path": "/api/v1/sources/health",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "weather",
+        "context"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "surface": "typed",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_api_v1.py"
+      ],
+      "storage": "Context in-memory; weather JSONcache; mocked source only during audit."
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sites",
+      "name": "sites",
+      "request_schema": false,
+      "response_schema": false,
+      "source": "corridor_lifeline/api_v1.py",
+      "resolved_path": "/api/v1/sites",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "items",
+        "scope"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "surface": "typed",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_api_v1.py"
+      ],
+      "storage": "Persistent fictional domain records; network and relationships seeded on startup."
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/legacy/status",
+      "name": "legacy",
+      "request_schema": false,
+      "response_schema": false,
+      "source": "corridor_lifeline/api_v1.py",
+      "resolved_path": "/api/v1/legacy/status",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "status",
+        "url",
+        "shared_shell",
+        "notice"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "surface": "typed",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/workspace.js",
+          "line": 172
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_api_v1.py"
+      ],
+      "storage": "Read-only status/history/projection; consult response capture."
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/operations/network",
+      "name": "network",
+      "request_schema": false,
+      "response_schema": false,
+      "source": "corridor_lifeline/api_v1.py",
+      "resolved_path": "/api/v1/operations/network",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "sites",
+        "assets",
+        "suppliers",
+        "routes",
+        "resources",
+        "shipments",
+        "incidents",
+        "dependencies",
+        "tenant",
+        "graph"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "surface": "typed",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/mining.js",
+          "line": 130
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_api_v1.py"
+      ],
+      "storage": "Persistent fictional domain records; network and relationships seeded on startup."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/continuity/scenarios",
+      "name": "scenario",
+      "request_schema": true,
+      "response_schema": false,
+      "source": "corridor_lifeline/api_v1.py",
+      "resolved_path": "/api/v1/continuity/scenarios",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": 403,
+      "authenticated_status": 201,
+      "response_keys": [
+        "id",
+        "title",
+        "as_of",
+        "mode",
+        "analysis_type",
+        "mining_context",
+        "incident",
+        "comparison",
+        "evidence",
+        "gaps",
+        "incident_verification",
+        "tool_trace",
+        "ai_status",
+        "approval_status",
+        "execution_status",
+        "scenario",
+        "assessment_id",
+        "ai"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "surface": "typed",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/mining.js",
+          "line": 113
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_api_v1.py"
+      ],
+      "storage": "Scenario inputs/results persisted in SQLite assessments; outputs are explicit synthetic planning assumptions."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/continuity/sensitivity",
+      "name": "scenario_sensitivity",
+      "request_schema": true,
+      "response_schema": true,
+      "source": "corridor_lifeline/api_v1.py",
+      "resolved_path": "/api/v1/continuity/sensitivity",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": 403,
+      "authenticated_status": 200,
+      "response_keys": [
+        "assessment_id",
+        "scenario_id",
+        "mode",
+        "as_of",
+        "rule_version",
+        "currency",
+        "monetary_rounding",
+        "horizon_hours",
+        "base_inputs",
+        "arrival_offsets_hours",
+        "consumption_multipliers",
+        "baseline",
+        "matrix",
+        "valid_cells",
+        "invalid_cells",
+        "provenance",
+        "basis",
+        "limitations"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "surface": "typed",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/planning.js",
+          "line": 127
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_api_v1.py"
+      ],
+      "storage": "Read-only calculation over saved assessment, no persistence."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/investigations",
+      "name": "investigate",
+      "request_schema": true,
+      "response_schema": false,
+      "source": "corridor_lifeline/api_v1.py",
+      "resolved_path": "/api/v1/investigations",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": 403,
+      "authenticated_status": 202,
+      "response_keys": [
+        "id",
+        "job_id",
+        "assessment_id",
+        "status",
+        "created_at",
+        "updated_at",
+        "use_ai",
+        "refresh_sources",
+        "result",
+        "events"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "surface": "typed",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/mining.js",
+          "line": 80
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_api_v1.py"
+      ],
+      "storage": "SQLite jobs/events/investigations; actual in-process executor for queued path, synchronous legacy path."
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/jobs/{job_id}",
+      "name": "job",
+      "request_schema": false,
+      "response_schema": false,
+      "source": "corridor_lifeline/api_v1.py",
+      "resolved_path": "/api/v1/jobs/cd26d7fbc7931cdb0d4f43d315b9602a",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "id",
+        "job_id",
+        "assessment_id",
+        "status",
+        "created_at",
+        "updated_at",
+        "use_ai",
+        "refresh_sources",
+        "result",
+        "events"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "surface": "typed",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_api_v1.py"
+      ],
+      "storage": "Read-only status/history/projection; consult response capture."
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-agents",
+      "name": "live_agents",
+      "request_schema": false,
+      "response_schema": false,
+      "source": "corridor_lifeline/api_v1.py",
+      "resolved_path": "/api/v1/live-agents",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "enabled",
+        "status",
+        "last_run",
+        "runs",
+        "events",
+        "used_today",
+        "max_runs_per_day",
+        "error",
+        "next_check_at",
+        "interval_seconds",
+        "budget_basis",
+        "restart_policy",
+        "notice"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "surface": "typed",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_api_v1.py"
+      ],
+      "storage": "SQLite run/event/settings metadata; response history fixture here, not new paid execution."
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ai/connection",
+      "name": "connection",
+      "request_schema": false,
+      "response_schema": false,
+      "source": "corridor_lifeline/api_v1.py",
+      "resolved_path": "/api/v1/ai/connection",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "configured",
+        "model",
+        "verified",
+        "verification_status",
+        "verified_at",
+        "verification_run_id",
+        "verification_scope",
+        "local_setup_allowed"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "surface": "typed",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_api_v1.py"
+      ],
+      "storage": "Current process environment/proof; POSTlocal setup file intentionally not accessed in audit."
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/intelligence/briefing",
+      "name": "briefing",
+      "request_schema": false,
+      "response_schema": false,
+      "source": "corridor_lifeline/api_v1.py",
+      "resolved_path": "/api/v1/intelligence/briefing",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "as_of",
+        "scope",
+        "latest_successful_run",
+        "latest_attempt",
+        "sources",
+        "recorded_gaps",
+        "current_freshness",
+        "connection",
+        "notice"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "surface": "typed",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/workspace.js",
+          "line": 89
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_api_v1.py"
+      ],
+      "storage": "Read-only status/history/projection; consult response capture."
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-agents/runs/{run_id}/provenance",
+      "name": "provenance",
+      "request_schema": false,
+      "response_schema": false,
+      "source": "corridor_lifeline/api_v1.py",
+      "resolved_path": "/api/v1/live-agents/runs/audit-fixture-run-no-model-called/provenance",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "run",
+        "recorded_snapshot",
+        "sources",
+        "events",
+        "recorded_gaps",
+        "current_freshness",
+        "notice"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "surface": "typed",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_api_v1.py"
+      ],
+      "storage": "SQLite run/event/settings metadata; response history fixture here, not new paid execution."
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/incidents/{incident_id}",
+      "name": "incident",
+      "request_schema": false,
+      "response_schema": true,
+      "source": "corridor_lifeline/api_v1.py",
+      "resolved_path": "/api/v1/incidents/a681aeeb-f62d-5a07-9db0-f4a1ea8cda20",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "incident",
+        "related",
+        "allowed_transitions",
+        "scope",
+        "execution_status"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "surface": "typed",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/workspace.js",
+          "line": 141
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_api_v1.py"
+      ],
+      "storage": "Persistent fictional domain records; network and relationships seeded on startup."
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/incidents/{incident_id}/audit",
+      "name": "audit",
+      "request_schema": false,
+      "response_schema": true,
+      "source": "corridor_lifeline/api_v1.py",
+      "resolved_path": "/api/v1/incidents/a681aeeb-f62d-5a07-9db0-f4a1ea8cda20/audit",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "incident_id",
+        "items",
+        "scope"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "surface": "typed",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/workspace.js",
+          "line": 141
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_api_v1.py"
+      ],
+      "storage": "Persistent fictional domain records; network and relationships seeded on startup."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/incidents/{incident_id}/transitions",
+      "name": "transition",
+      "request_schema": true,
+      "response_schema": true,
+      "source": "corridor_lifeline/api_v1.py",
+      "resolved_path": "/api/v1/incidents/a681aeeb-f62d-5a07-9db0-f4a1ea8cda20/transitions",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": 403,
+      "authenticated_status": 200,
+      "response_keys": [
+        "incident",
+        "audit"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "surface": "typed",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/workspace.js",
+          "line": 145
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_api_v1.py"
+      ],
+      "storage": "SQLite domain_records + domain_audit transaction, optimistic incident version."
+    },
+    {
+      "method": "GET",
+      "path": "/api/mining/demo",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/demo",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "id",
+        "title",
+        "as_of",
+        "mode",
+        "analysis_type",
+        "mining_context",
+        "incident",
+        "comparison",
+        "evidence",
+        "gaps",
+        "incident_verification",
+        "tool_trace",
+        "ai_status",
+        "approval_status",
+        "execution_status",
+        "scenario",
+        "assessment_id",
+        "ai"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/mining.js",
+          "line": 97
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "Scenario inputs/results persisted in SQLite assessments; outputs are explicit synthetic planning assumptions."
+    },
+    {
+      "method": "GET",
+      "path": "/api/mining/jobs",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/jobs",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "jobs"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/mining.js",
+          "line": 82
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "SQLite jobs/events/investigations; actual in-process executor for queued path, synchronous legacy path."
+    },
+    {
+      "method": "GET",
+      "path": "/api/mining/jobs/{job_id}",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/jobs/cd26d7fbc7931cdb0d4f43d315b9602a",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "id",
+        "job_id",
+        "assessment_id",
+        "status",
+        "created_at",
+        "updated_at",
+        "use_ai",
+        "refresh_sources",
+        "result",
+        "events"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/mining.js",
+          "line": 70
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "Read-only status/history/projection; consult response capture."
+    },
+    {
+      "method": "GET",
+      "path": "/api/mining/monitor",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/monitor",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "enabled",
+        "interval_seconds",
+        "last_check_at",
+        "next_check_at",
+        "status",
+        "weather",
+        "history",
+        "error",
+        "restart_policy",
+        "notice"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/mining.js",
+          "line": 94
+        },
+        {
+          "file": "corridor_lifeline/dashboard_assets/mining.js",
+          "line": 118
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "Read-only status/history/projection; consult response capture."
+    },
+    {
+      "method": "GET",
+      "path": "/api/mining/history",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/history",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "assessments",
+        "approvals",
+        "investigations"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/mining.js",
+          "line": 83
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "Read-only status/history/projection; consult response capture."
+    },
+    {
+      "method": "GET",
+      "path": "/api/mining/ai/connection",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/ai/connection",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "configured",
+        "model",
+        "verified",
+        "verification_status",
+        "verified_at",
+        "verification_run_id",
+        "verification_scope",
+        "local_setup_allowed"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/live-agents.js",
+          "line": 26
+        },
+        {
+          "file": "corridor_lifeline/dashboard_assets/live-agents.js",
+          "line": 27
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "Current process environment/proof; POSTlocal setup file intentionally not accessed in audit."
+    },
+    {
+      "method": "GET",
+      "path": "/api/mining/live-agents",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/live-agents",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "enabled",
+        "status",
+        "last_run",
+        "runs",
+        "events",
+        "used_today",
+        "max_runs_per_day",
+        "error",
+        "next_check_at",
+        "interval_seconds",
+        "budget_basis",
+        "restart_policy",
+        "notice"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/live-agents.js",
+          "line": 26
+        },
+        {
+          "file": "corridor_lifeline/dashboard_assets/live-agents.js",
+          "line": 28
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "SQLite run/event/settings metadata; response history fixture here, not new paid execution."
+    },
+    {
+      "method": "GET",
+      "path": "/api/mining/network",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/network",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "sites",
+        "assets",
+        "suppliers",
+        "routes",
+        "resources",
+        "shipments",
+        "incidents",
+        "dependencies",
+        "tenant",
+        "graph"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "Persistent fictional domain records; network and relationships seeded on startup."
+    },
+    {
+      "method": "GET",
+      "path": "/api/mining/assessments/{assessment_id}",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/assessments/c3ce0debdd76b410c4e4a4102d03531ff47d08584bd683e1f3838ccfdede1811",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": null,
+      "authenticated_status": 200,
+      "response_keys": [
+        "id",
+        "title",
+        "as_of",
+        "mode",
+        "analysis_type",
+        "mining_context",
+        "incident",
+        "comparison",
+        "evidence",
+        "gaps",
+        "incident_verification",
+        "tool_trace",
+        "ai_status",
+        "approval_status",
+        "execution_status",
+        "scenario",
+        "assessment_id",
+        "ai"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/mining.js",
+          "line": 83
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "Read-only status/history/projection; consult response capture."
+    },
+    {
+      "method": "POST",
+      "path": "/api/mining/ai/connection",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/ai/connection",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": 403,
+      "authenticated_status": 400,
+      "response_keys": [
+        "error"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": "Credential-writing path tested only with invalid values; no private file accessed.",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/live-agents.js",
+          "line": 26
+        },
+        {
+          "file": "corridor_lifeline/dashboard_assets/live-agents.js",
+          "line": 27
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "Current process environment/proof; POSTlocal setup file intentionally not accessed in audit."
+    },
+    {
+      "method": "POST",
+      "path": "/api/mining/live-agents",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/live-agents",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": 403,
+      "authenticated_status": 200,
+      "response_keys": [
+        "enabled",
+        "status",
+        "last_run",
+        "runs",
+        "events",
+        "used_today",
+        "max_runs_per_day",
+        "error",
+        "next_check_at",
+        "interval_seconds",
+        "budget_basis",
+        "restart_policy",
+        "notice"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/live-agents.js",
+          "line": 26
+        },
+        {
+          "file": "corridor_lifeline/dashboard_assets/live-agents.js",
+          "line": 28
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "SQLite run/event/settings metadata; response history fixture here, not new paid execution."
+    },
+    {
+      "method": "POST",
+      "path": "/api/mining/jobs",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/jobs",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": 403,
+      "authenticated_status": 202,
+      "response_keys": [
+        "id",
+        "job_id",
+        "assessment_id",
+        "status",
+        "created_at",
+        "updated_at",
+        "use_ai",
+        "refresh_sources",
+        "result",
+        "events"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/mining.js",
+          "line": 82
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "SQLite jobs/events/investigations; actual in-process executor for queued path, synchronous legacy path."
+    },
+    {
+      "method": "POST",
+      "path": "/api/mining/monitor",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/monitor",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": 403,
+      "authenticated_status": 200,
+      "response_keys": [
+        "enabled",
+        "interval_seconds",
+        "last_check_at",
+        "next_check_at",
+        "status",
+        "weather",
+        "history",
+        "error",
+        "restart_policy",
+        "notice"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/mining.js",
+          "line": 94
+        },
+        {
+          "file": "corridor_lifeline/dashboard_assets/mining.js",
+          "line": 118
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "Read-only status/history/projection; consult response capture."
+    },
+    {
+      "method": "POST",
+      "path": "/api/mining/calculate",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/calculate",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": 403,
+      "authenticated_status": 200,
+      "response_keys": [
+        "id",
+        "title",
+        "as_of",
+        "mode",
+        "analysis_type",
+        "mining_context",
+        "incident",
+        "comparison",
+        "evidence",
+        "gaps",
+        "incident_verification",
+        "tool_trace",
+        "ai_status",
+        "approval_status",
+        "execution_status",
+        "scenario",
+        "assessment_id",
+        "ai"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "Scenario inputs/results persisted in SQLite assessments; outputs are explicit synthetic planning assumptions."
+    },
+    {
+      "method": "POST",
+      "path": "/api/mining/incidents/{incident_id}/transition",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/incidents/a681aeeb-f62d-5a07-9db0-f4a1ea8cda20/transition",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": 403,
+      "authenticated_status": 200,
+      "response_keys": [
+        "incident",
+        "audit"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "SQLite domain_records + domain_audit transaction, optimistic incident version."
+    },
+    {
+      "method": "POST",
+      "path": "/api/mining/approval",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/approval",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": 403,
+      "authenticated_status": 201,
+      "response_keys": [
+        "assessment_id",
+        "option_id",
+        "decision",
+        "reviewer",
+        "reason",
+        "id",
+        "recorded_at",
+        "execution_status",
+        "notice"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/mining.js",
+          "line": 114
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "SQLite approvals, validated by assessment+option ID; self-reported reviewer, no external execution."
+    },
+    {
+      "method": "POST",
+      "path": "/api/mining/sources",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/sources",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": 403,
+      "authenticated_status": 200,
+      "response_keys": [
+        "status",
+        "fetched_at",
+        "error",
+        "evidence",
+        "selection",
+        "limitations"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/mining.js",
+          "line": 84
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "Context in-memory; weather JSONcache; mocked source only during audit."
+    },
+    {
+      "method": "POST",
+      "path": "/api/mining/investigate",
+      "source": "corridor_lifeline/mining_server.py",
+      "surface": "compatibility",
+      "resolved_path": "/api/mining/investigate",
+      "unauthenticated_status": 401,
+      "csrf_rejected_status": 403,
+      "authenticated_status": 200,
+      "response_keys": [
+        "assessment_id",
+        "investigation",
+        "evidence",
+        "ai",
+        "recorded_at",
+        "investigation_id"
+      ],
+      "fixture_scope": "Real HTTP + real isolated SQLite; no external providers/models. Source refresh alone uses an injected source fixture.",
+      "note": null,
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "SQLite jobs/events/investigations; actual in-process executor for queued path, synchronous legacy path."
+    },
+    {
+      "method": "POST",
+      "path": "/api/login",
+      "surface": "compatibility",
+      "organisation_isolation": "MISSING: fixed demonstration workspace/shared token; no user/organisation membership check",
+      "permissions": "shared workspace session only; no role-level authorization",
+      "frontend_callers": [
+        {
+          "file": "corridor_lifeline/dashboard_assets/mining.js",
+          "line": 115
+        }
+      ],
+      "test_evidence": [
+        "http-verification.json",
+        "tests/test_mining_service.py"
+      ],
+      "storage": "Read-only status/history/projection; consult response capture."
+    }
+  ],
+  "login": {
+    "method": "POST",
+    "path": "/api/login",
+    "verified": true,
+    "session_scope": "single shared-token demonstration workspace, not user/organisation RBAC"
+  },
+  "public": [
+    "GET /api/health",
+    "GET /",
+    "GET /mining",
+    "GET fixed asset allowlist"
+  ],
+  "openapi_observed": "openapi-observed.json",
+  "legacy": {
+    "source": "corridor_lifeline/dashboard.py:178-276",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/health",
+        "status": 200,
+        "response": {
+          "service": "AtlasIQ",
+          "version": "desktop-4",
+          "ui_ready": true
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/api/road-watch",
+        "status": 200,
+        "response": {
+          "config": {
+            "road": "Wilson Street, Port Hedland",
+            "permit": "Contingency road access enquiry",
+            "points": [
+              {
+                "name": "Mapped start",
+                "lat": -20.312010291613703,
+                "lon": 118.60621870898636
+              },
+              {
+                "name": "Mapped midpoint",
+                "lat": -20.312313294441804,
+                "lon": 118.59020047904934
+              },
+              {
+                "name": "Mapped end",
+                "lat": -20.314220804292766,
+                "lon": 118.57810758237503
+              }
+            ]
+          },
+          "current": {
+            "status": "pending",
+            "checked_at": null,
+            "sites": [],
+            "windows": [],
+            "draft": null,
+            "satellite_at": null,
+            "detail": "Awaiting first check."
+          },
+          "history": [],
+          "interval_minutes": 15,
+          "route": {
+            "type": "Feature",
+            "id": 287,
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  118.60621870898636,
+                  -20.312010291613703
+                ],
+                [
+                  118.60347729777592,
+                  -20.311622108258433
+                ],
+                [
+                  118.60238189840668,
+                  -20.31146249379679
+                ],
+                [
+                  118.60198257839829,
+                  -20.311410684330728
+                ],
+                [
+                  118.60174570882754,
+                  -20.311386520109473
+                ],
+                [
+                  118.6014725185732,
+                  -20.31136878636731
+                ],
+                [
+                  118.6012532065747,
+                  -20.31136171561625
+                ],
+                [
+                  118.60096090735767,
+                  -20.311362087140278
+                ],
+                [
+                  118.60068120521585,
+                  -20.31137228004106
+                ],
+                [
+                  118.60025701534879,
+                  -20.31140231451147
+                ],
+                [
+                  118.59623451222011,
+                  -20.311774805150254
+                ],
+                [
+                  118.5947028927455,
+                  -20.31191041437436
+                ],
+                [
+                  118.59303511472501,
+                  -20.312052083254244
+                ],
+                [
+                  118.59199712129568,
+                  -20.312144779325386
+                ],
+                [
+                  118.59020047904934,
+                  -20.312313294441804
+                ],
+                [
+                  118.58960489871093,
+                  -20.312359992445217
+                ],
+                [
+                  118.58838771833184,
+                  -20.31245117950008
+                ],
+                [
+                  118.58784700619267,
+                  -20.31249768875265
+                ],
+                [
+                  118.587507604712,
+                  -20.312532477802613
+                ],
+                [
+                  118.58712701367897,
+                  -20.312580106648827
+                ],
+                [
+                  118.58678388688485,
+                  -20.31262987867637
+                ],
+                [
+                  118.58590907691847,
+                  -20.31277611971886
+                ],
+                [
+                  118.58527382338382,
+                  -20.312886081367044
+                ],
+                [
+                  118.58354340583854,
+                  -20.31320790951202
+                ],
+                [
+                  118.58262131304714,
+                  -20.31337588177747
+                ],
+                [
+                  118.58159061214131,
+                  -20.31357089301373
+                ],
+                [
+                  118.57853091165605,
+                  -20.314113909243538
+                ],
+                [
+                  118.57838767977556,
+                  -20.314144877451255
+                ],
+                [
+                  118.57810758237503,
+                  -20.314220804292766
+                ]
+              ]
+            },
+            "properties": {
+              "OBJECTID": 287,
+              "name": "Wilson Street, Port Hedland",
+              "state": "WA",
+              "RouteNumbe": "N/A",
+              "Manager": "Main Roads Western Australia",
+              "site": "Port Hedland",
+              "sample_lat": -20.31,
+              "sample_lon": 118.6,
+              "source_url": "https://spatial.infrastructure.gov.au/server/rest/services/KeyFreightRoutes/Key_Freight_Routes/MapServer/5/287",
+              "extract": "One contiguous 29-vertex section of Wilson Street. Both endpoints are near the Port Hedland forecast sample.",
+              "source_date": "2026-11-09"
+            }
+          }
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/api/weather",
+        "status": 200,
+        "response": {
+          "status": "unavailable",
+          "sites": [],
+          "fixture": true
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/api/satellite",
+        "status": 200,
+        "response": {
+          "status": "unavailable",
+          "frames": [],
+          "fixture": true
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/api/mapped-route",
+        "status": 200,
+        "response": {
+          "bytes": 165684,
+          "mime": "application/geo+json"
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/api/context",
+        "status": 200,
+        "response": {
+          "running": false,
+          "error": null,
+          "data": null
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/api/locations",
+        "status": 200,
+        "response": {
+          "corridor_id": "east-west",
+          "name": "Perth to Port Augusta \u2014 schematic east\u2013west corridor",
+          "geometry_kind": "schematic",
+          "screening_buffer_km": 50,
+          "coordinate_basis": "Manually rounded approximate locality centres for a demonstration. Not surveyed track, terminal or station coordinates. Route references establish locality sequence, not coordinate accuracy.",
+          "limitations": [
+            "Approximate place coordinates joined by schematic segments; not surveyed rail alignment.",
+            "Distance is a geographic screening estimate, not track distance, road access or freight routing.",
+            "Inside the buffer does not establish monitoring coverage, a mine connection or rail operating status.",
+            "The 50 km buffer is an illustrative screening choice, not an operational safety boundary."
+          ],
+          "provenance": [
+            {
+              "title": "ARTC east\u2013west corridor map",
+              "url": "https://www.artc.com.au/uploads/East-West-Corridor-Map-3.pdf",
+              "checked_on": "2026-10-25",
+              "supports": "Route locality sequence for Kalgoorlie, Rawlinna, Forrest, Cook and Tarcoola. Does not substantiate the approximate coordinates or current rail status."
+            },
+            {
+              "title": "ARTC corridor network information",
+              "url": "https://www.artc.com.au/customers/operations/nib/kalgoorlie-serviceton-and-parkes-corridor/",
+              "checked_on": "2026-10-25",
+              "supports": "Named sections from West Kalgoorlie to Cook, Tarcoola and Spencer Junction. Not live operational status."
+            },
+            {
+              "title": "Arc Infrastructure rail freight network map",
+              "url": "https://www.arcinfra.com/ARCInfrastructure/media/documents/Network%20Specifications/ARC_Map_Network.pdf",
+              "checked_on": "2026-10-25",
+              "supports": "Perth\u2013Kalgoorlie network context only; the simplified straight segment does not reproduce its actual alignment."
+            }
+          ],
+          "points": [
+            {
+              "id": "perth",
+              "name": "Perth",
+              "lat": -31.95,
+              "lon": 115.86
+            },
+            {
+              "id": "kalgoorlie",
+              "name": "Kalgoorlie",
+              "lat": -30.75,
+              "lon": 121.47
+            },
+            {
+              "id": "rawlinna",
+              "name": "Rawlinna",
+              "lat": -31.01,
+              "lon": 125.33
+            },
+            {
+              "id": "forrest",
+              "name": "Forrest",
+              "lat": -30.85,
+              "lon": 128.1
+            },
+            {
+              "id": "cook",
+              "name": "Cook",
+              "lat": -30.62,
+              "lon": 130.41
+            },
+            {
+              "id": "tarcoola",
+              "name": "Tarcoola",
+              "lat": -30.71,
+              "lon": 134.56
+            },
+            {
+              "id": "port-augusta",
+              "name": "Port Augusta",
+              "lat": -32.49,
+              "lon": 137.76
+            }
+          ],
+          "segments": [
+            {
+              "id": "perth-kalgoorlie",
+              "from": "perth",
+              "to": "kalgoorlie",
+              "name": "Perth \u2013 Kalgoorlie"
+            },
+            {
+              "id": "kalgoorlie-rawlinna",
+              "from": "kalgoorlie",
+              "to": "rawlinna",
+              "name": "Kalgoorlie \u2013 Rawlinna"
+            },
+            {
+              "id": "rawlinna-forrest",
+              "from": "rawlinna",
+              "to": "forrest",
+              "name": "Rawlinna \u2013 Forrest"
+            },
+            {
+              "id": "forrest-cook",
+              "from": "forrest",
+              "to": "cook",
+              "name": "Forrest \u2013 Cook"
+            },
+            {
+              "id": "cook-tarcoola",
+              "from": "cook",
+              "to": "tarcoola",
+              "name": "Cook \u2013 Tarcoola"
+            },
+            {
+              "id": "tarcoola-port-augusta",
+              "from": "tarcoola",
+              "to": "port-augusta",
+              "name": "Tarcoola \u2013 Port Augusta"
+            }
+          ]
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/api/location-check?lat=-30.75&lon=121.47",
+        "status": 200,
+        "response": {
+          "location": {
+            "lat": -30.75,
+            "lon": 121.47
+          },
+          "nearest_waypoint": {
+            "id": "kalgoorlie",
+            "name": "Kalgoorlie",
+            "lat": -30.75,
+            "lon": 121.47,
+            "distance_km": 0.0
+          },
+          "nearest_segment": {
+            "id": "perth-kalgoorlie",
+            "from": "perth",
+            "to": "kalgoorlie",
+            "name": "Perth \u2013 Kalgoorlie",
+            "distance_km": 0.0
+          },
+          "within_screening_buffer": true,
+          "screening_buffer_km": 50,
+          "geometry_kind": "schematic",
+          "limitations": [
+            "Approximate place coordinates joined by straight schematic segments; not surveyed rail alignment.",
+            "Distance is a geographic screening estimate, not track distance, road access or freight routing.",
+            "Inside the buffer does not establish monitoring coverage, a mine connection or rail operating status.",
+            "The 50 km default buffer is an illustrative screening choice, not an operational safety boundary."
+          ],
+          "monitoring_coverage": "not_assessed",
+          "rail_status": "not_assessed",
+          "mine_connection": "not_assessed",
+          "mapped": {
+            "section": "Midland district via Avon and Merredin to Kalgoorlie",
+            "object_id": 192,
+            "distance_km": 0.535,
+            "within_screening_buffer": true
+          }
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/api/status",
+        "status": 200,
+        "response": {
+          "running": false,
+          "completed_at": null,
+          "error": null
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/api/history",
+        "status": 200,
+        "response": [
+          {
+            "as_of": "2024-03-27T08:00:00+00:00",
+            "components": {
+              "rail": 100,
+              "rainfall": 25,
+              "warnings": 30
+            },
+            "corridor": "East-west rail: Port Augusta - Tarcoola - Rawlinna - Kalgoorlie",
+            "coverage": "complete for configured inputs",
+            "event_facts": [
+              {
+                "fact": "On 27 March ARTC announced reopening between Kalgoorlie and Rawlinna for 12 noon WA time on Saturday 30 March.",
+                "source": "https://www.artc.com.au/2024/03/27/latest-news-2/"
+              },
+              {
+                "fact": "An announced future reopening is not a confirmed current reopening.",
+                "source": "https://www.artc.com.au/2024/03/27/latest-news-2/"
+              }
+            ],
+            "feeds": [
+              {
+                "data": {
+                  "observed_at": "2024-03-27T08:00:00+00:00",
+                  "rain_since_9am_mm": 50.0,
+                  "station": "Rawlinna (ILLUSTRATIVE)"
+                },
+                "fetched_at": "2024-03-27T08:00:00+00:00",
+                "health": "ok",
+                "kind": "weather",
+                "name": "Illustrative BOM weather",
+                "source": "weather.json"
+              },
+              {
+                "data": {
+                  "items": [
+                    {
+                      "description": "Synthetic warning used to exercise corridor matching, not an archived BOM warning.",
+                      "title": "Illustrative Flood Warning for Rawlinna",
+                      "url": "https://www.bom.gov.au/wa/warnings/"
+                    }
+                  ],
+                  "observed_at": "2024-03-27T08:00:00+00:00"
+                },
+                "fetched_at": "2024-03-27T08:00:00+00:00",
+                "health": "ok",
+                "kind": "warnings",
+                "name": "Illustrative BOM warnings",
+                "source": "warnings.xml"
+              },
+              {
+                "data": {
+                  "observed_at": "2024-03-27T08:00:00+00:00",
+                  "source_url": "https://www.artc.com.au/2024/03/27/latest-news-2/",
+                  "status": "closed",
+                  "summary": "Flood closure between Kalgoorlie and Rawlinna; ARTC announces planned reopening on 30 March at noon WA time."
+                },
+                "fetched_at": "2024-03-27T08:00:00+00:00",
+                "health": "ok",
+                "kind": "rail",
+                "name": "Historical rail snapshot",
+                "source": "rail.json"
+              }
+            ],
+            "fixture_note": "Sourced historical rail event snapshot, with illustrative BOM-format weather/warnings. Exact intraday timestamps are scenario assumptions, not recovered publication times. Not a predictive backtest.",
+            "issues": [],
+            "level": "CRITICAL",
+            "rail_status": "closed",
+            "reasons": [
+              "Rawlinna (ILLUSTRATIVE): 50 mm since local 9 am (+25 rainfall points; station maximum used).",
+              "Bureau of Meteorology: Illustrative Flood Warning for Rawlinna (+30 warning points; corridor place-name match).",
+              "Rail input reports closed: Flood closure between Kalgoorlie and Rawlinna; ARTC announces planned reopening on 30 March at noon WA time. (+100 rail points)."
+            ],
+            "rule_version": "1.0",
+            "score": 100,
+            "sources": [
+              "https://www.artc.com.au/2024/03/27/latest-news-2/",
+              "https://www.bom.gov.au/wa/warnings/",
+              "rail.json",
+              "warnings.xml",
+              "weather.json"
+            ]
+          }
+        ],
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/api/draft",
+        "status": 200,
+        "response": {
+          "bytes": 1453,
+          "mime": "text/plain; charset=utf-8"
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/road-simulation",
+        "status": 400,
+        "response": {
+          "error": "[Errno 2] No such file or directory: '/Users/a111/.codex/worktrees/atlasiq-github/atlasiq-corridor-lifeline/output/road-simulation/index.html'"
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/rail-replay",
+        "status": 200,
+        "response": {
+          "bytes": 88398,
+          "mime": "text/html; charset=utf-8"
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/rail-replay.csv",
+        "status": 200,
+        "response": {
+          "bytes": 240011,
+          "mime": "text/csv; charset=utf-8"
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/api/location-check?lat=NaN&lon=121",
+        "status": 400,
+        "response": {
+          "error": "latitude must be between -90 and 90"
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "POST",
+        "path": "/api/collect",
+        "status": 403,
+        "response": {
+          "error": "Local workspace authorization required"
+        },
+        "authorized_action_header": false,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "POST",
+        "path": "/api/collect",
+        "status": 202,
+        "response": {
+          "started": true,
+          "running": true,
+          "completed_at": null,
+          "error": null
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "POST",
+        "path": "/api/context-refresh",
+        "status": 403,
+        "response": {
+          "error": "Local workspace authorization required"
+        },
+        "authorized_action_header": false,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "POST",
+        "path": "/api/context-refresh",
+        "status": 202,
+        "response": {
+          "started": true,
+          "running": false,
+          "error": null,
+          "data": {
+            "sources": [],
+            "events": [],
+            "fixture": true
+          }
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "POST",
+        "path": "/api/road-watch",
+        "status": 403,
+        "response": {
+          "error": "Local workspace authorization required"
+        },
+        "authorized_action_header": false,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "POST",
+        "path": "/api/road-watch",
+        "status": 200,
+        "response": {
+          "config": {
+            "road": "Wilson Street, Port Hedland",
+            "permit": "Contingency road access enquiry",
+            "points": [
+              {
+                "name": "Mapped start",
+                "lat": -20.312010291613703,
+                "lon": 118.60621870898636
+              },
+              {
+                "name": "Mapped midpoint",
+                "lat": -20.312313294441804,
+                "lon": 118.59020047904934
+              },
+              {
+                "name": "Mapped end",
+                "lat": -20.314220804292766,
+                "lon": 118.57810758237503
+              }
+            ]
+          },
+          "current": {
+            "status": "pending",
+            "checked_at": null,
+            "sites": [],
+            "windows": [],
+            "draft": null,
+            "satellite_at": null,
+            "detail": "Awaiting first check."
+          },
+          "history": [],
+          "interval_minutes": 15,
+          "route": {
+            "type": "Feature",
+            "id": 287,
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  118.60621870898636,
+                  -20.312010291613703
+                ],
+                [
+                  118.60347729777592,
+                  -20.311622108258433
+                ],
+                [
+                  118.60238189840668,
+                  -20.31146249379679
+                ],
+                [
+                  118.60198257839829,
+                  -20.311410684330728
+                ],
+                [
+                  118.60174570882754,
+                  -20.311386520109473
+                ],
+                [
+                  118.6014725185732,
+                  -20.31136878636731
+                ],
+                [
+                  118.6012532065747,
+                  -20.31136171561625
+                ],
+                [
+                  118.60096090735767,
+                  -20.311362087140278
+                ],
+                [
+                  118.60068120521585,
+                  -20.31137228004106
+                ],
+                [
+                  118.60025701534879,
+                  -20.31140231451147
+                ],
+                [
+                  118.59623451222011,
+                  -20.311774805150254
+                ],
+                [
+                  118.5947028927455,
+                  -20.31191041437436
+                ],
+                [
+                  118.59303511472501,
+                  -20.312052083254244
+                ],
+                [
+                  118.59199712129568,
+                  -20.312144779325386
+                ],
+                [
+                  118.59020047904934,
+                  -20.312313294441804
+                ],
+                [
+                  118.58960489871093,
+                  -20.312359992445217
+                ],
+                [
+                  118.58838771833184,
+                  -20.31245117950008
+                ],
+                [
+                  118.58784700619267,
+                  -20.31249768875265
+                ],
+                [
+                  118.587507604712,
+                  -20.312532477802613
+                ],
+                [
+                  118.58712701367897,
+                  -20.312580106648827
+                ],
+                [
+                  118.58678388688485,
+                  -20.31262987867637
+                ],
+                [
+                  118.58590907691847,
+                  -20.31277611971886
+                ],
+                [
+                  118.58527382338382,
+                  -20.312886081367044
+                ],
+                [
+                  118.58354340583854,
+                  -20.31320790951202
+                ],
+                [
+                  118.58262131304714,
+                  -20.31337588177747
+                ],
+                [
+                  118.58159061214131,
+                  -20.31357089301373
+                ],
+                [
+                  118.57853091165605,
+                  -20.314113909243538
+                ],
+                [
+                  118.57838767977556,
+                  -20.314144877451255
+                ],
+                [
+                  118.57810758237503,
+                  -20.314220804292766
+                ]
+              ]
+            },
+            "properties": {
+              "OBJECTID": 287,
+              "name": "Wilson Street, Port Hedland",
+              "state": "WA",
+              "RouteNumbe": "N/A",
+              "Manager": "Main Roads Western Australia",
+              "site": "Port Hedland",
+              "sample_lat": -20.31,
+              "sample_lon": 118.6,
+              "source_url": "https://spatial.infrastructure.gov.au/server/rest/services/KeyFreightRoutes/Key_Freight_Routes/MapServer/5/287",
+              "extract": "One contiguous 29-vertex section of Wilson Street. Both endpoints are near the Port Hedland forecast sample.",
+              "source_date": "2026-11-09"
+            }
+          }
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/api/status",
+        "status": 200,
+        "response": {
+          "running": false,
+          "completed_at": "2026-12-09T23:16:44.804761+00:00",
+          "error": null
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/api/history",
+        "status": 200,
+        "response": [
+          {
+            "as_of": "2026-12-09T23:16:44.802857+00:00",
+            "components": {
+              "rail": 0,
+              "rainfall": 0,
+              "warnings": 0
+            },
+            "corridor": "East-west rail: Port Augusta - Tarcoola - Rawlinna - Kalgoorlie",
+            "coverage": "incomplete",
+            "feeds": [
+              {
+                "data": {
+                  "observed_at": "2024-03-27T08:00:00+00:00",
+                  "rain_since_9am_mm": 50.0,
+                  "station": "Rawlinna (ILLUSTRATIVE)"
+                },
+                "error": "source is 23703.3 hours old",
+                "fetched_at": "2026-12-09T23:16:44.802857+00:00",
+                "health": "stale",
+                "kind": "weather",
+                "name": "Illustrative BOM weather",
+                "source": "weather.json"
+              },
+              {
+                "data": {
+                  "items": [
+                    {
+                      "description": "Synthetic warning used to exercise corridor matching, not an archived BOM warning.",
+                      "title": "Illustrative Flood Warning for Rawlinna",
+                      "url": "https://www.bom.gov.au/wa/warnings/"
+                    }
+                  ],
+                  "observed_at": "2024-03-27T08:00:00+00:00"
+                },
+                "error": "source is 23703.3 hours old",
+                "fetched_at": "2026-12-09T23:16:44.802857+00:00",
+                "health": "stale",
+                "kind": "warnings",
+                "name": "Illustrative BOM warnings",
+                "source": "warnings.xml"
+              },
+              {
+                "data": {
+                  "observed_at": "2024-03-27T08:00:00+00:00",
+                  "source_url": "https://www.artc.com.au/2024/03/27/latest-news-2/",
+                  "status": "closed",
+                  "summary": "Flood closure between Kalgoorlie and Rawlinna; ARTC announces planned reopening on 30 March at noon WA time."
+                },
+                "error": "source is 23703.3 hours old",
+                "fetched_at": "2026-12-09T23:16:44.802857+00:00",
+                "health": "stale",
+                "kind": "rail",
+                "name": "Historical rail snapshot",
+                "source": "rail.json"
+              }
+            ],
+            "issues": [
+              "Illustrative BOM weather: source is 23703.3 hours old",
+              "Illustrative BOM warnings: source is 23703.3 hours old",
+              "Historical rail snapshot: source is 23703.3 hours old"
+            ],
+            "level": "UNKNOWN",
+            "rail_status": "unknown",
+            "reasons": [],
+            "rule_version": "1.0",
+            "score": 0,
+            "sources": [
+              "rail.json",
+              "warnings.xml",
+              "weather.json"
+            ]
+          },
+          {
+            "as_of": "2024-03-27T08:00:00+00:00",
+            "components": {
+              "rail": 100,
+              "rainfall": 25,
+              "warnings": 30
+            },
+            "corridor": "East-west rail: Port Augusta - Tarcoola - Rawlinna - Kalgoorlie",
+            "coverage": "complete for configured inputs",
+            "event_facts": [
+              {
+                "fact": "On 27 March ARTC announced reopening between Kalgoorlie and Rawlinna for 12 noon WA time on Saturday 30 March.",
+                "source": "https://www.artc.com.au/2024/03/27/latest-news-2/"
+              },
+              {
+                "fact": "An announced future reopening is not a confirmed current reopening.",
+                "source": "https://www.artc.com.au/2024/03/27/latest-news-2/"
+              }
+            ],
+            "feeds": [
+              {
+                "data": {
+                  "observed_at": "2024-03-27T08:00:00+00:00",
+                  "rain_since_9am_mm": 50.0,
+                  "station": "Rawlinna (ILLUSTRATIVE)"
+                },
+                "fetched_at": "2024-03-27T08:00:00+00:00",
+                "health": "ok",
+                "kind": "weather",
+                "name": "Illustrative BOM weather",
+                "source": "weather.json"
+              },
+              {
+                "data": {
+                  "items": [
+                    {
+                      "description": "Synthetic warning used to exercise corridor matching, not an archived BOM warning.",
+                      "title": "Illustrative Flood Warning for Rawlinna",
+                      "url": "https://www.bom.gov.au/wa/warnings/"
+                    }
+                  ],
+                  "observed_at": "2024-03-27T08:00:00+00:00"
+                },
+                "fetched_at": "2024-03-27T08:00:00+00:00",
+                "health": "ok",
+                "kind": "warnings",
+                "name": "Illustrative BOM warnings",
+                "source": "warnings.xml"
+              },
+              {
+                "data": {
+                  "observed_at": "2024-03-27T08:00:00+00:00",
+                  "source_url": "https://www.artc.com.au/2024/03/27/latest-news-2/",
+                  "status": "closed",
+                  "summary": "Flood closure between Kalgoorlie and Rawlinna; ARTC announces planned reopening on 30 March at noon WA time."
+                },
+                "fetched_at": "2024-03-27T08:00:00+00:00",
+                "health": "ok",
+                "kind": "rail",
+                "name": "Historical rail snapshot",
+                "source": "rail.json"
+              }
+            ],
+            "fixture_note": "Sourced historical rail event snapshot, with illustrative BOM-format weather/warnings. Exact intraday timestamps are scenario assumptions, not recovered publication times. Not a predictive backtest.",
+            "issues": [],
+            "level": "CRITICAL",
+            "rail_status": "closed",
+            "reasons": [
+              "Rawlinna (ILLUSTRATIVE): 50 mm since local 9 am (+25 rainfall points; station maximum used).",
+              "Bureau of Meteorology: Illustrative Flood Warning for Rawlinna (+30 warning points; corridor place-name match).",
+              "Rail input reports closed: Flood closure between Kalgoorlie and Rawlinna; ARTC announces planned reopening on 30 March at noon WA time. (+100 rail points)."
+            ],
+            "rule_version": "1.0",
+            "score": 100,
+            "sources": [
+              "https://www.artc.com.au/2024/03/27/latest-news-2/",
+              "https://www.bom.gov.au/wa/warnings/",
+              "rail.json",
+              "warnings.xml",
+              "weather.json"
+            ]
+          }
+        ],
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/api/context",
+        "status": 200,
+        "response": {
+          "running": false,
+          "error": null,
+          "data": {
+            "sources": [],
+            "events": [],
+            "fixture": true
+          }
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      },
+      {
+        "method": "GET",
+        "path": "/api/weather",
+        "status": 200,
+        "response": {
+          "status": "unavailable",
+          "sites": [],
+          "fixture": true
+        },
+        "authorized_action_header": true,
+        "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+      }
+    ],
+    "provider_status": "All weather/satellite/context provider results explicitly mocked; local corridor fixture engine/SQLite/geometry real.",
+    "boundary": "Separate loopback app, not shared-shell migration."
+  }
+}

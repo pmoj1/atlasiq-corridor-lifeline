@@ -1,0 +1,274 @@
+- link "Skip to workspace":
+  - /url: "#main"
+- complementary:
+  - link "AtlasIQ command centre":
+    - /url: /mining
+    - img "AtlasIQ"
+  - generic: M
+  - text: Mining intelligence
+  - generic: Controlled workspace
+  - navigation "Platform views":
+    - generic: Command
+    - button "Command centre":
+      - text: Command centre
+    - button "Intelligence":
+      - text: Intelligence
+    - generic: Operations & predict
+    - button "Operations":
+      - text: Operations
+    - button "Continuity":
+      - text: Continuity
+    - generic: AI & automation
+    - button "Investigations":
+      - text: Investigations
+    - button "Agent activity":
+      - text: Agent activity
+    - generic: Response
+    - button "Resolve":
+      - text: Resolve
+    - button "Executive":
+      - text: Executive
+  - link "Local Australia desk":
+    - /url: http://127.0.0.1:8770
+    - text: Local Australia desk
+  - generic: JH
+  - text: Founder workspace
+  - generic: Local demonstration
+- banner:
+  - text: AtlasIQ / Global intelligence /
+  - strong: Continuity engine
+  - generic: Search assets, evidence and jobs
+  - searchbox "Search assets, evidence and jobs"
+  - time: 06:15 AWST / 22:15 UTC
+  - generic: Synthetic operations
+  - button "Reset demo"
+- text: Workspace scope
+- combobox "Workspace scope":
+  - option "Global operations"
+  - option "Fictional West African mine" [selected]
+- generic: Layout
+- combobox "Layout":
+  - option "Global intelligence"
+  - option "Mining operations" [selected]
+  - option "Weather analyst"
+  - option "Executive"
+- button "Reset layout"
+- generic "Panel widths"
+- generic: Fictional West African mine · Synthetic operating inputs
+- link "Local Australia desk ↗":
+  - /url: http://127.0.0.1:8770
+- main:
+  - paragraph: Operational intelligence workspace
+  - heading "Continuity engine" [level=1]
+  - paragraph: Inventory runway and financial exposure under explicit assumptions.
+  - button "Configure OpenAI live agents": AI not configured
+  - button "Launch investigation":
+    - text: Launch investigation
+  - strong: Synthetic mining demonstration
+  - generic: Mine, inventory, suppliers and disruption are synthetic. External reports keep their original provenance.
+  - status: Assessment recalculated. Evidence and approvals must be reviewed against the new assumptions.
+  - generic: 10 Dec, 06:15 AWST
+  - region "Selected assessment":
+    - generic: Fuel runway
+    - strong: 0 h
+    - generic: Until minimum reserve
+    - generic: Expected delivery
+    - strong: 1 h
+    - generic: Scenario arrival time
+    - generic: Production interruption
+    - strong: 1 h
+    - generic: Deterministic scenario
+    - generic: Downtime exposure
+    - strong: $0
+    - generic: AUD · illustrative
+    - generic: Modelled net cost avoidance
+    - strong: "-$35,000"
+    - generic: Complete stated cost basis / feasibility unverified
+  - heading "Fuel continuity model" [level=2]
+  - paragraph: Editable planning assumptions. Fixed-horizon comparisons keep each option on the same basis.
+  - generic: Deterministic / AUD
+  - heading "Operating assumptions" [level=2]
+  - generic: Calculated
+  - text: Diesel inventory / L
+  - spinbutton "Diesel inventory / L": "0"
+  - text: Consumption / L per hour
+  - spinbutton "Consumption / L per hour": "1"
+  - text: Minimum reserve / L
+  - spinbutton "Minimum reserve / L": "0"
+  - text: Delivery ETA / hours
+  - spinbutton "Delivery ETA / hours": "1"
+  - text: Delivery quantity / L
+  - spinbutton "Delivery quantity / L": "0"
+  - text: Downtime loss / AUD per hour
+  - spinbutton "Downtime loss / AUD per hour": "0.49"
+  - text: Comparison horizon / hours
+  - spinbutton "Comparison horizon / hours": "1"
+  - text: Tank capacity / L optional
+  - spinbutton "Tank capacity / L optional"
+  - paragraph: Hours from the assessment snapshot. All comparisons use this same horizon.
+  - paragraph: A blank capacity leaves the model uncapped; it does not establish a tank’s physical capacity.
+  - checkbox "Use a scheduled delivery & consumption plan"
+  - text: Use a scheduled delivery & consumption plan
+  - paragraph: Optional scenario plan. Explicit arrivals replace the basic delivery timing and quantity above. Times are hours from the snapshot, not observed telemetry.
+  - status: Basic delivery timing and quantity apply with the constant initial rate. The optional capacity constraint applies in either mode.
+  - checkbox "Stop production at minimum reserve (explicit scenario policy)"
+  - text: Stop production at minimum reserve (explicit scenario policy)
+  - generic "Edit contingency assumptions"
+  - button "Save & recalculate"
+  - heading "Fuel depletion & supply arrival" [level=2]
+  - generic: Scenario analysis
+  - text: Physical depletion
+  - strong: 0 h
+  - text: Reserve threshold
+  - strong: 0 h
+  - text: Modelled interruption
+  - strong: 1 h
+  - figure "Inventory follows the saved arrival and consumption plan. Fuel burn stops during modelled interruption. Arrivals, rates and confirmation are scenario assumptions.":
+    - img "Fuel inventory and minimum reserve over the assessment horizon":
+      - generic: 0h
+      - generic: 0.25h
+      - generic: 0.5h
+      - generic: 0.75h
+      - generic: 1h
+      - generic: Reserve 0 L
+      - generic: Fuel inventory / L
+      - generic: Elapsed scenario time / hours
+    - generic: Inventory follows the saved arrival and consumption plan. Fuel burn stops during modelled interruption. Arrivals, rates and confirmation are scenario assumptions.
+  - term: Usable inventory
+  - definition: 0 L
+  - term: Minimum reserve
+  - definition: 0 L
+  - term: Supply arrival
+  - definition: 1 h
+  - term: Assessment horizon
+  - definition: 1 h
+  - term: Capacity limit
+  - definition: Not specified
+  - term: Inventory at horizon
+  - definition: 0 L
+  - term: Capacity overflow excluded
+  - definition: 0 L
+  - term: Unconfirmed arrivals ignored
+  - definition: "0"
+  - term: Downtime loss assumption
+  - definition: $0 / hour
+  - term: Illustrative exposure
+  - definition: $0
+  - generic "Calculation assumptions"
+  - generic "Inventory event ledger"
+  - heading "Calculation record" [level=2]
+  - button "Download JSON"
+  - generic "Saved inputs and calculation output"
+  - heading "Arrival & consumption sensitivity" [level=2]
+  - generic: Deterministic variations / saved assessment / same horizon
+  - button "Run scenario variations"
+  - paragraph: Compare arrival shifts of −12, −6, 0, +6 and +12 hours with consumption at 80%, 100% and 120% of the saved plan. These are scenario variations, not probabilities or predictions. No source fetch or AI request is made.
+  - generic: Assessment c8cf0ee3a3cf
+  - status: 15 variations calculated from saved assessment c8cf0ee3a3cf. Select a cell to inspect. No probability or AI inference.
+  - region "Scenario sensitivity matrix":
+    - table "Illustrative exposure / AUD. Arrival offsets shift all planned arrivals; consumption multipliers scale every scheduled rate. Fixed horizon 1 h.":
+      - caption: Illustrative exposure / AUD. Arrival offsets shift all planned arrivals; consumption multipliers scale every scheduled rate. Fixed horizon 1 h.
+      - rowgroup:
+        - row "Arrival shift / consumption ×0.8 ×1 ×1.2":
+          - columnheader "Arrival shift / consumption"
+          - columnheader "×0.8"
+          - columnheader "×1"
+          - columnheader "×1.2"
+      - rowgroup:
+        - 'row "-12 h Arrival shift -12 hours, consumption multiplier 0.8: Invalid variation. Inspect assumptions Arrival shift -12 hours, consumption multiplier 1: Invalid variation. Inspect assumptions Arrival shift -12 hours, consumption multiplier 1.2: Invalid variation. Inspect assumptions"':
+          - rowheader "-12 h"
+          - 'cell "Arrival shift -12 hours, consumption multiplier 0.8: Invalid variation. Inspect assumptions"':
+            - 'button "Arrival shift -12 hours, consumption multiplier 0.8: Invalid variation. Inspect assumptions"':
+              - strong: Invalid variation
+              - generic: Inspect reason
+          - 'cell "Arrival shift -12 hours, consumption multiplier 1: Invalid variation. Inspect assumptions"':
+            - 'button "Arrival shift -12 hours, consumption multiplier 1: Invalid variation. Inspect assumptions"':
+              - strong: Invalid variation
+              - generic: Inspect reason
+          - 'cell "Arrival shift -12 hours, consumption multiplier 1.2: Invalid variation. Inspect assumptions"':
+            - 'button "Arrival shift -12 hours, consumption multiplier 1.2: Invalid variation. Inspect assumptions"':
+              - strong: Invalid variation
+              - generic: Inspect reason
+        - 'row "-6 h Arrival shift -6 hours, consumption multiplier 0.8: Invalid variation. Inspect assumptions Arrival shift -6 hours, consumption multiplier 1: Invalid variation. Inspect assumptions Arrival shift -6 hours, consumption multiplier 1.2: Invalid variation. Inspect assumptions"':
+          - rowheader "-6 h"
+          - 'cell "Arrival shift -6 hours, consumption multiplier 0.8: Invalid variation. Inspect assumptions"':
+            - 'button "Arrival shift -6 hours, consumption multiplier 0.8: Invalid variation. Inspect assumptions"':
+              - strong: Invalid variation
+              - generic: Inspect reason
+          - 'cell "Arrival shift -6 hours, consumption multiplier 1: Invalid variation. Inspect assumptions"':
+            - 'button "Arrival shift -6 hours, consumption multiplier 1: Invalid variation. Inspect assumptions"':
+              - strong: Invalid variation
+              - generic: Inspect reason
+          - 'cell "Arrival shift -6 hours, consumption multiplier 1.2: Invalid variation. Inspect assumptions"':
+            - 'button "Arrival shift -6 hours, consumption multiplier 1.2: Invalid variation. Inspect assumptions"':
+              - strong: Invalid variation
+              - generic: Inspect reason
+        - 'row "+0 h Arrival shift 0 hours, consumption multiplier 0.8: $0.49. Inspect assumptions Arrival shift 0 hours, consumption multiplier 1: $0.49. Inspect assumptions Arrival shift 0 hours, consumption multiplier 1.2: $0.49. Inspect assumptions"':
+          - rowheader "+0 h"
+          - 'cell "Arrival shift 0 hours, consumption multiplier 0.8: $0.49. Inspect assumptions"':
+            - 'button "Arrival shift 0 hours, consumption multiplier 0.8: $0.49. Inspect assumptions"':
+              - strong: $0.49
+              - generic: 1 h interruption
+          - 'cell "Arrival shift 0 hours, consumption multiplier 1: $0.49. Inspect assumptions"':
+            - 'button "Arrival shift 0 hours, consumption multiplier 1: $0.49. Inspect assumptions"':
+              - strong: $0.49
+              - generic: 1 h interruption / baseline
+          - 'cell "Arrival shift 0 hours, consumption multiplier 1.2: $0.49. Inspect assumptions"':
+            - 'button "Arrival shift 0 hours, consumption multiplier 1.2: $0.49. Inspect assumptions"':
+              - strong: $0.49
+              - generic: 1 h interruption
+        - 'row "+6 h Arrival shift 6 hours, consumption multiplier 0.8: $0.49. Inspect assumptions Arrival shift 6 hours, consumption multiplier 1: $0.49. Inspect assumptions Arrival shift 6 hours, consumption multiplier 1.2: $0.49. Inspect assumptions"':
+          - rowheader "+6 h"
+          - 'cell "Arrival shift 6 hours, consumption multiplier 0.8: $0.49. Inspect assumptions"':
+            - 'button "Arrival shift 6 hours, consumption multiplier 0.8: $0.49. Inspect assumptions"':
+              - strong: $0.49
+              - generic: 1 h interruption
+          - 'cell "Arrival shift 6 hours, consumption multiplier 1: $0.49. Inspect assumptions"':
+            - 'button "Arrival shift 6 hours, consumption multiplier 1: $0.49. Inspect assumptions"':
+              - strong: $0.49
+              - generic: 1 h interruption
+          - 'cell "Arrival shift 6 hours, consumption multiplier 1.2: $0.49. Inspect assumptions"':
+            - 'button "Arrival shift 6 hours, consumption multiplier 1.2: $0.49. Inspect assumptions"':
+              - strong: $0.49
+              - generic: 1 h interruption
+        - 'row "+12 h Arrival shift 12 hours, consumption multiplier 0.8: $0.49. Inspect assumptions Arrival shift 12 hours, consumption multiplier 1: $0.49. Inspect assumptions Arrival shift 12 hours, consumption multiplier 1.2: $0.49. Inspect assumptions"':
+          - rowheader "+12 h"
+          - 'cell "Arrival shift 12 hours, consumption multiplier 0.8: $0.49. Inspect assumptions"':
+            - 'button "Arrival shift 12 hours, consumption multiplier 0.8: $0.49. Inspect assumptions"':
+              - strong: $0.49
+              - generic: 1 h interruption
+          - 'cell "Arrival shift 12 hours, consumption multiplier 1: $0.49. Inspect assumptions"':
+            - 'button "Arrival shift 12 hours, consumption multiplier 1: $0.49. Inspect assumptions"':
+              - strong: $0.49
+              - generic: 1 h interruption
+          - 'cell "Arrival shift 12 hours, consumption multiplier 1.2: $0.49. Inspect assumptions"':
+            - 'button "Arrival shift 12 hours, consumption multiplier 1.2: $0.49. Inspect assumptions"':
+              - strong: $0.49
+              - generic: 1 h interruption
+    - generic "Calculation basis and limitations"
+  - complementary "Selected scenario variation":
+    - heading "Arrival +0 h / consumption ×1" [level=3]
+    - term: Exposure
+    - definition: $0.49
+    - term: Interruption
+    - definition: 1 h
+    - term: Reserve threshold
+    - definition: 0 h
+    - term: Physical depletion
+    - definition: 0 h
+    - term: Inventory at horizon
+    - definition: 0 L
+    - term: Capacity overflow
+    - definition: 0 L
+    - term: Horizon
+    - definition: 1 h
+    - term: Calculation version
+    - definition: "1.2"
+    - term: Source assessment
+    - definition: c8cf0ee3a3cfe8c0536666a055fa770512fcc4ebdf155db3f1c8a5af8692188b
+    - generic "Exact scenario inputs"
+    - paragraph: This variation does not change the saved assessment, its contingency options or the human decision.
+  - status: Forecast ok · AI unavailable · Demo workspace
+  - generic: Controlled prototype
+  - generic: "Operational data: synthetic · Incident: unverified"
+  - generic: Human decision retained

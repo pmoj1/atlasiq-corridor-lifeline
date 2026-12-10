@@ -1,0 +1,9 @@
+# Container-context remediation evidence
+
+The sealed initial audit remains unchanged. The Docker-specific ignore file now explicitly retains required credential-loader application source while keeping broad saved-secret exclusions. The new standard-library regression materializes the current COPY/exclusion context, verifies fake secret fixtures remain excluded, imports the deployed entrypoint's actual relative-import closure and starts the actual CLI with non-secret dummy model environment values and unchanged HOME on an ephemeral loopback port. It checks health and clean shutdown without private credential access or model/provider requests.
+
+`focused-context-tests-v3-final.log` is the final successful run: three tests passed. The v2 successful run is preserved as prior harness evidence. Earlier logs are preserved as failed test-harness iterations: the first attempted to import an unrelated Australia-only module whose configuration is outside this deployment; the second had a harness marker-argument defect. The final test uses the deployed entrypoint closure and corrected marker. Neither earlier failure is claimed as a product regression.
+
+`context-remediation-proof.json` records 37 retained core sources, 21 entrypoint imports and excluded fake fixtures. Docker semantics are approximated only for the current rules; Docker itself is unavailable, so no real build/runtime success is claimed. The CI frontend glob includes all frontend regression files; the fresh final independent review ran 11 frontend checks successfully. No remote CI was triggered.
+
+The v2 proof and logs preserve the earlier harness that isolated HOME. The final harness keeps HOME unchanged, supplies explicit non-secret offline dummy model environment values, and makes credential-path access fail immediately. No model workflow is enabled; only local health is requested.

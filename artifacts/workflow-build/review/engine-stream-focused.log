@@ -1,0 +1,16 @@
+test_cancellation_and_rejection_no_artifact (test_workflow_engine.WorkflowTests.test_cancellation_and_rejection_no_artifact) ... ok
+test_condition_skip_and_join (test_workflow_engine.WorkflowTests.test_condition_skip_and_join) ... ok
+test_definition_strict_invalid_cycle_contract_and_org (test_workflow_engine.WorkflowTests.test_definition_strict_invalid_cycle_contract_and_org) ... ok
+test_event_interval_dedupe_and_inactive_default (test_workflow_engine.WorkflowTests.test_event_interval_dedupe_and_inactive_default) ... ok
+test_failure_sanitized_and_transaction_event_consistency (test_workflow_engine.WorkflowTests.test_failure_sanitized_and_transaction_event_consistency) ... ok
+test_real_calculations_pause_approval_and_artifact_restart (test_workflow_engine.WorkflowTests.test_real_calculations_pause_approval_and_artifact_restart) ... ok
+test_restart_claim_recovery_and_live_claim_not_stolen (test_workflow_engine.WorkflowTests.test_restart_claim_recovery_and_live_claim_not_stolen) ... ok
+test_two_engines_claim_single_actual_handler (test_workflow_engine.WorkflowTests.test_two_engines_claim_single_actual_handler) ... ok
+test_versions_immutable_and_input_idempotency (test_workflow_engine.WorkflowTests.test_versions_immutable_and_input_idempotency) ... ok
+test_stream_replays_durable_event_ids_and_rejects_bad_cursors (test_workflow_stream_gateway.WorkflowStreamTests.test_stream_replays_durable_event_ids_and_rejects_bad_cursors) ... ok
+test_stream_requires_gateway_login (test_workflow_stream_gateway.WorkflowStreamTests.test_stream_requires_gateway_login) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.356s
+
+OK

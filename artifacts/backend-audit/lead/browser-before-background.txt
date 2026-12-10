@@ -1,0 +1,135 @@
+Operational intelligence workspace
+
+Command centre
+
+External disruption. Operational consequence. Human decision.
+
+AI configured / on request
+Launch investigation
+Global intelligence / mining demo available
+External reports are source context. Select the fictional mine to inspect supply continuity.
+
+Assessment loaded. Global intelligence is available; select the fictional mine to inspect continuity.
+
+10 Dec, 06:58 AWST
+Configured assets
+4
+Synthetic / no telemetry
+Incoming shipments
+1
+Synthetic / commitments unverified
+Resource models
+1
+Scenario assumptions
+Forecast points
+4
+Cached forecast / stale
+Loaded event reports
+0
+External context / impact unverified
+Recorded live analysis
+Completed
+10 Dec 2026, 1:37 am AWST
+Intelligence queue
+1
+All records
+Source context
+No global source check loaded
+
+Refresh source context to retrieve direct USGS reports. A missing feed is not an all-clear.
+
+Fuel continuity
+Synthetic
+Diesel supply delay
+
+Synthetic severe weather delays a diesel delivery to 48 hours.
+
+Open mining demonstration
+Synthetic example
+
+No continuous live monitoring is configured in this workspace.
+
+Refresh source context
+Operational exposure map
+Global external-source context
+Fit assets
+Assets
+Supply corridor
+Source context
+3000 km
+⌖
+Global operations
+External context / synthetic assets marked
+Globe
+SVG
++
+−
+◎
+Mine
+Supplier
+Scenario route
+MapLibre / Natural Earth reference
+Illustrative locations & schematic route. No verified road closure.
+Global external context / no customer operation selected
+Operational asset locations are explicitly fictional. Select a map asset to open the mining demonstration.
+Investigation workspace
+Idle
+Trace the disruption
+
+Launch an investigation to connect source evidence, continuity and contingency options.
+
+Request AI reasoning
+Refresh external context
+
+gpt-6.2-sol configured. Manual AI investigations incur API charges separately from the automatic live-feed cap. Tools remain deterministic.
+
+No investigation job selected. Launch a job or inspect a previous run.
+
+Open investigation
+Latest intelligence analysis
+Recorded model findings / source freshness
+Current forecast: stale
+Feed retrieved 10 Dec 2026, 6:59 am AWST
+
+Recorded analysis 10 Dec 2026, 1:37 am AWST · 4 provider responses
+
+As of December 9, 2026, 17:37 UTC, the ECMWF AIFS feed was partial: 186 of 192 hourly site records were labeled 'below threshold', six were 'unknown', and none were labeled above threshold. These are model forecasts at illustrative locations, not observations or an operational all-clear.
+
+Inspect recorded sources
+
+AI interpretation of real forecasts at illustrative coordinates. Mine impacts and the separate fuel scenario remain unverified.
+
+Recorded live-agent execution
+orchestrator
+live analysis / running
+10 Dec 2026, 1:37 am AWST
+Sentinel weather analyst
+model request / running
+10 Dec 2026, 1:37 am AWST
+Sentinel weather analyst
+read live feed / running
+10 Dec 2026, 1:37 am AWST
+Sentinel weather analyst
+read live feed / completed
+10 Dec 2026, 1:37 am AWST
+Sentinel weather analyst
+model request / completed
+10 Dec 2026, 1:37 am AWST
+Auditor evidence reviewer
+model request / running
+10 Dec 2026, 1:37 am AWST
+Auditor evidence reviewer
+read feed and analyst findings / running
+10 Dec 2026, 1:37 am AWST
+Auditor evidence reviewer
+read feed and analyst findings / completed
+10 Dec 2026, 1:37 am AWST
+Auditor evidence reviewer
+model request / completed
+10 Dec 2026, 1:37 am AWST
+orchestrator
+live analysis / completed
+10 Dec 2026, 1:37 am AWST
+Forecast stale · AI configured; recorded run available · Demo workspace
+Controlled prototype
+Operational data: synthetic · Incident: unverified

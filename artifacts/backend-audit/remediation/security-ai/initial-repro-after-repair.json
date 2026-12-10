@@ -1,0 +1,53 @@
+{
+  "safety": "Temporary SQLite only; fake model callback; socket connections forbidden; no frontend.",
+  "headless_success": {
+    "callback_ran": true,
+    "model_callback_count": 1,
+    "thread_alive_after_stop": false,
+    "saved_runs": 1,
+    "used_today": 1
+  },
+  "run_write_outage_recovery": {
+    "unhandled_worker_exception": false,
+    "exception_types": [],
+    "thread_alive_after_storage_restored_and_reenable": true,
+    "reported_enabled": true,
+    "reported_status": "waiting",
+    "model_callback_count_for_this_worker": 0,
+    "recovered": true
+  },
+  "manual_receipt_preservation": {
+    "status": "completed",
+    "provider_response_count": 2,
+    "returned_model_calls": [
+      {
+        "response_id": "mock-response-1",
+        "model": "injected-offline",
+        "usage": {
+          "total_tokens": 123
+        }
+      },
+      {
+        "response_id": "mock-response-2",
+        "model": "injected-offline",
+        "usage": {
+          "total_tokens": 123
+        }
+      }
+    ],
+    "returned_keys": [
+      "claim_guard",
+      "configured",
+      "model",
+      "model_calls",
+      "narrative",
+      "notice",
+      "operational_authority",
+      "requires_human_review",
+      "status",
+      "tool_trace"
+    ],
+    "response_id_preserved": true,
+    "usage_preserved": true
+  }
+}

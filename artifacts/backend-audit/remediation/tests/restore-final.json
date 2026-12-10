@@ -1,0 +1,31 @@
+{
+  "backup": {
+    "path": "/Users/a111/.codex/backups/atlasiq/pre-backend-remediation-20261209T233505Z.sqlite3",
+    "sha256": "05208375d5dcf378a8d8563ce4efd9a1162bdd136f23a597fafcd967b029a47c",
+    "integrity": "ok",
+    "encrypted": false
+  },
+  "restore": {
+    "path": "/private/tmp/atlasiq-backend-final-restore-20261209T233505Z.sqlite3",
+    "sha256": "05208375d5dcf378a8d8563ce4efd9a1162bdd136f23a597fafcd967b029a47c",
+    "integrity": "ok",
+    "encrypted": false
+  },
+  "duration_seconds": 0.03975283300042065,
+  "restored_core_schema": {
+    "ready": true,
+    "status": "compatible",
+    "checked_tables": [
+      "assessments",
+      "approvals",
+      "investigations",
+      "domain_records",
+      "domain_audit",
+      "mining_jobs",
+      "mining_job_events"
+    ],
+    "issues": [],
+    "notice": "Required current SQLite table contracts checked read-only. No migration, provider, write-health or full record-integrity verification performed."
+  },
+  "scope": "Actual current local ledger backup and isolated restore; no main overwrite, encryption or off-host claim"
+}

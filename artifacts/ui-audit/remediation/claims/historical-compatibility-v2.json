@@ -1,0 +1,48 @@
+{
+  "scope": "Read-only lexical compatibility screen, not fresh model execution or factual revalidation",
+  "artifacts_modified": false,
+  "results": [
+    {
+      "agent": "Sentinel weather analyst",
+      "screening": {
+        "operational_authority": {
+          "road_closure": "not_established",
+          "geographic_disruption": "not_established",
+          "mine_impact": "not_established",
+          "operating_safety": "not_established",
+          "supplier_confirmation": "not_established",
+          "realized_loss": "not_established"
+        },
+        "requires_human_review": true,
+        "claim_guard": {
+          "version": "operational-authority-2",
+          "status": "screened",
+          "rejected_categories": [],
+          "scope": "Conservative lexical filter for unsupported operational assertions in current read-only tool outputs.",
+          "limitations": "Passing this filter does not prove semantic truth, factual grounding, source authenticity or operational safety."
+        }
+      }
+    },
+    {
+      "agent": "Auditor evidence reviewer",
+      "screening": {
+        "operational_authority": {
+          "road_closure": "not_established",
+          "geographic_disruption": "not_established",
+          "mine_impact": "not_established",
+          "operating_safety": "not_established",
+          "supplier_confirmation": "not_established",
+          "realized_loss": "not_established"
+        },
+        "requires_human_review": true,
+        "claim_guard": {
+          "version": "operational-authority-2",
+          "status": "screened",
+          "rejected_categories": [],
+          "scope": "Conservative lexical filter for unsupported operational assertions in current read-only tool outputs.",
+          "limitations": "Passing this filter does not prove semantic truth, factual grounding, source authenticity or operational safety."
+        }
+      }
+    }
+  ]
+}

@@ -1,5 +1,29 @@
 # AtlasIQ decisions
 
+## 10 December 2026 — Evidence-based backend audit and conservative recovery
+
+Preserve the backend baseline and independent initial findings before repairs (`fd20f59`). Evaluate actual responsibilities rather than dependency installation; retain compatible working components while recording absent target infrastructure. The backend rubric includes all Core/Pilot target responsibilities, with only justified Later/Conditional choices excluded. It is independent of the earlier UI rubric and cannot override a broken correlated scenario or customer security gates.
+
+Before crossing a model-provider boundary, persist an attempted marker. On post-provider storage failure, retain a completed pending result for persistence without repeating the provider call. After a crash with an attempted but unfinished record, report an indeterminate outcome and do not automatically replay that content. This deliberately favors avoiding duplicate paid work; an in-memory result may be lost across a crash, requiring human review. Unknown durable attempt counts must stay Unknown in the UI. Store only actual sanitized provider response IDs/model/usage, never fabricated receipts or costs.
+
+Readiness validates the seven mandatory local table layouts read-only and reports incompatible schemas non-ready without migrating or altering them. It is not proof of migrations, foreign keys, optional AI readiness or successful writes. Canonical inputs remain litres, litres/hour, elapsed hours and AUD; unsupported metadata is rejected instead of silently implying conversion. Forecast retrieval age and current-hour validity are distinct from model initialization and observations. No purchases, deployment or DNS action follows from audit preparation.
+
+## 10 December 2026 — Preserve independent audit and separate readiness gates
+
+Preserve initial product and audit evidence before remediation; keep known failures and subsequent fixes separately reviewable. Broad category scores include missing scope and do not turn local test passes into full-product acceptance. A seeded synthetic planning path does not satisfy automatic weather-to-route/shipment causality. The current readiness is EARLY PROTOTYPE, with the complete master rubric and separate P0 checklist documented in the root compliance report.
+
+Use a server-owned operational authority boundary and mandatory human review around model narratives. The added lexical claim guard rejects known reproductions but cannot prove arbitrary text true. General grounding remains partial. Preserve paid-call limits and historical source/receipt timestamps; no new model call or external action is implied by audit authorization.
+
+Keep the separate original desktop destination visible as unavailable until a matching bounded local health check succeeds. Never probe localhost from a hosted origin or follow proxy/redirect paths. Retain the original features for a future shared-shell migration. UI currency preserves cents; rule 1.3 evaluates zero-time thresholds after simultaneous arrivals and capacity while zero burn keeps no depletion time.
+
+## 10 December 2026 — Mining continuity demonstration
+
+Founder authorized a mining-first build with a stable end-to-end synthetic demo before Tuesday15December. Retain the current Python/static UI foundation and later local native/weather fixes; the located GitHub main snapshot is older and must not overwrite them. Add an isolated mining server instead of exposing the existing unauthenticated desktop collectors to the cloud. No new service subscriptions or deployment is authorized by this implementation session.
+
+Use deterministic fuel/financial calculations with reserve floor, delivery quantity and one fixed comparison horizon. Synthetic inputs, supplier commitments and disruption remain clearly unverified. USGS global earthquake context retains source times and cannot establish the weather incident. AI may inspect only stored assessment/evidence through bounded read-only tools, never change deterministic numbers or execute a contingency. Human approvals are self-reported planning records bound to an immutable assessment.
+
+Founder selected a subdomain of atlasiqco.com; demo.atlasiqco.com is proposed pending exact naming and verified DNS/hosting control. Cloud preparation uses a token-gated demo behind HTTPS with persistent SQLite. Container execution, live model connection, accounts/budgets and commercial source permissions remain release prerequisites. Keep preparation artifacts local and reconcile into a reviewed Git checkout before publishing.
+
 ## D009 — Evidence-led coffee brief
 
 Date: 13 October 2026
@@ -98,3 +122,34 @@ National satellite footprint and state/territory forecast sampling are separate 
 9 November 2026 — First road pilot uses a verified Wilson Street section, an adjacent Port Hedland forecast point, continuous local checks and internal permit preparation. JMA imagery is contextual. Road closure and permit eligibility require independent confirmation.
 
 Use forecast rain/wind thresholds for permit preparation and retain image brightness as separate satellite evidence. Applicant and authority verification remain manual.
+
+## 8 December 2026 — Local macOS wrapper
+Use Cocoa/WKWebView around the existing loopback dashboard for the first macOS build, retaining existing source semantics. Bundle records the local project path and reuses its launcher. This avoids duplicating the dashboard but requires the original project/runtime; standalone packaging and notarization are not implemented. Native launch must be verified before release readiness is claimed.
+
+## 9 December 2026 — Native startup recovery
+Keep the existing local-service contract. Use asynchronous launcher execution with bounded diagnostics, timeout/cancellation and a native retry screen; constrain WebKit to the full window. Verify normal launch through the desktop app launcher: restricted command-runner Cocoa registration aborts before application code and cannot establish user-facing launch failure. Successful local native launch does not imply standalone distribution readiness.
+
+9 December 2026 — Do not gate native dashboard visibility on full page completion. Reveal at commit, preserve committed content on later failures and ignore canceled navigation callbacks. Read immutable UI files before reporting service readiness; keep assessment data dynamically read. Restart only a listener identified as this project's dashboard when upgrading the local service. Record observed cold delays without asserting an unproven filesystem/WebKit cause.
+
+## 9 December 2026 — Analyst workstation presentation
+Founder requested implementation of the generated dense weather workstation direction. Retain direct Himawari observations, the pinned rail reference and ECMWF AIFS point forecasts, with actual linked map/time controls. Expand point sampling to the five existing corridor references absent from the national list (17 localities total), without inventing continuous fields, radar, ensembles, pressure contours or operator verification. Preserve unavailable optional measurements and distinguish hourly interpolation, forecast validity, observation and request timestamps. Commercial API licensing remains unconfigured. Changes stay local; no publication authorized.
+
+
+## 10 December 2026 — GitHub is the source authority
+
+Founder directed: “get files always from github repo”. Use the authenticated repository https://github.com/pmoj1/atlasiq-corridor-lifeline for source acquisition and updates. Work on feature/master-platform-live-agents, based on verified origin/main aae224dacc5b5cfa67cbebef45852729c6905bf2, in an off-iCloud checkout. Preserve the newer unpublished AtlasIQ implementation through one documented reconciliation; do not silently replace it with the older November remote. Separate closure-review application, credentials, outputs and caches are excluded. Keep runtime data and model credentials outside source control. Fetch and inspect remote changes before integrating; never discard founder changes or push/publish without authorization.
+
+
+## 10 December 2026 — Master UI directive integration
+
+The newly supplied UI Redesign now governs alongside Build/Technology. Apply exact Atlas tokens, preserve original capabilities and integrate live/synthetic evidence without replacing the working engine. Retain compatible static frontend for this increment while adding real self-hosted MapLibre, local reference geography, backend-only graph edges, immutable provenance and shared record selection. See ADR0002 for limitations and migration targets. All engine financial results use canonical-input accounting/cents; headline excludes partial cost models, and briefings retain exclusions. Keep the automatic model cap1 and restart-disabled policy. Publication, Docker/TLS/customer isolation and complete enterprise acceptance remain outstanding.
+
+## 10 December 2026 — Scheduled interventions and sensitivity
+
+Keep deterministic sensitivity read-only and bound it to an exact saved assessment/horizon; each cell uses the existing inventory and cent-accounting engine. Invalid adjusted assumptions remain null/error rather than clipping into a valid scenario. No probability or model execution is inferred. Use existing UI/backend rather than adding dependencies while demo stability and storage remain constrained.
+
+Scalar contingency interventions explicitly replace their relevant baseline schedule; explicit option arrays remain authoritative. The UI requires a replacement toggle and the output carries effects. This avoids silently ignored ETA/rate edits or inadvertently discarding inherited schedules. Rule version1.2 identifies this interpretation. Planning confirmation remains an assumption, not verified supply.
+
+## 10 December 2026 — Durable workflow compatibility foundation
+
+The autonomous directive explicitly phases implementation. Retain existing SQLite/Python/static-shell capabilities while adding genuine persisted workflow execution, approvals and event replay. Restrict the first node registry to deterministic safe-to-replay local handlers; do not label them model agents or install unused target-stack services. Separate the worker process from MiningService so scheduler startup cannot interrupt investigation jobs. Fixed-interval activation applies only to the latest published version and is rechecked inside the enqueue transaction. Production identity, PostgreSQL/Celery delivery, LangGraph investigations and Mac-off hosting remain distinct release gates.

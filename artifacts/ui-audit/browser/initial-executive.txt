@@ -1,0 +1,114 @@
+- link "Skip to workspace":
+  - /url: "#main"
+- complementary:
+  - link "AtlasIQ command centre":
+    - /url: /mining
+    - img "AtlasIQ"
+  - generic: M
+  - text: Mining intelligence
+  - generic: Controlled workspace
+  - navigation "Platform views":
+    - generic: Command
+    - button "Command centre":
+      - text: Command centre
+    - button "Intelligence":
+      - text: Intelligence
+    - generic: Operations & predict
+    - button "Operations":
+      - text: Operations
+    - button "Continuity":
+      - text: Continuity
+    - generic: AI & automation
+    - button "Investigations":
+      - text: Investigations
+    - button "Agent activity":
+      - text: Agent activity
+    - generic: Response
+    - button "Resolve":
+      - text: Resolve
+    - button "Executive" [active]:
+      - text: Executive
+  - link "Local Australia desk":
+    - /url: http://127.0.0.1:8770
+    - text: Local Australia desk
+  - generic: JH
+  - text: Founder workspace
+  - generic: Local demonstration
+- banner:
+  - text: AtlasIQ / Global intelligence /
+  - strong: Executive briefing
+  - generic: Search assets, evidence and jobs
+  - searchbox "Search assets, evidence and jobs"
+  - time: 06:10 AWST / 22:10 UTC
+  - generic: Synthetic operations
+  - button "Reset demo"
+- text: Workspace scope
+- combobox "Workspace scope":
+  - option "Global operations"
+  - option "Fictional West African mine" [selected]
+- generic: Layout
+- combobox "Layout":
+  - option "Global intelligence"
+  - option "Mining operations" [selected]
+  - option "Weather analyst"
+  - option "Executive"
+- button "Reset layout"
+- generic "Panel widths"
+- generic: Fictional West African mine · Synthetic operating inputs
+- link "Local Australia desk ↗":
+  - /url: http://127.0.0.1:8770
+- main:
+  - paragraph: Operational intelligence workspace
+  - heading "Executive briefing" [level=1]
+  - paragraph: An assessment, its evidence and the decision behind it.
+  - button "Configure OpenAI live agents": AI not configured
+  - button "Launch investigation":
+    - text: Launch investigation
+  - strong: Synthetic mining demonstration
+  - generic: Mine, inventory, suppliers and disruption are synthetic. External reports keep their original provenance.
+  - status: Assessment loaded. Global intelligence is available; select the fictional mine to inspect continuity.
+  - generic: 10 Dec, 06:09 AWST
+  - region "Selected assessment":
+    - generic: Fuel runway
+    - strong: 38.4 h
+    - generic: Until minimum reserve
+    - generic: Expected delivery
+    - strong: 48 h
+    - generic: Scenario arrival time
+    - generic: Production interruption
+    - strong: 9.6 h
+    - generic: Deterministic scenario
+    - generic: Downtime exposure
+    - strong: $240,000
+    - generic: AUD · illustrative
+    - generic: Modelled net cost avoidance
+    - strong: $205,000
+    - generic: Complete stated cost basis / feasibility unverified
+  - heading "Executive briefing" [level=2]
+  - paragraph: Decision-ready summary of the current assessment, evidence gaps and human review.
+  - button "Download briefing"
+  - article:
+    - generic: AtlasIQ / Mine continuity briefing
+    - strong: Assessment 10 Dec, 06:09 AWST
+    - heading "Operational situation" [level=3]
+    - paragraph: Synthetic West African mine fuel disruption. Synthetic severe weather delays a diesel delivery to 48 hours. Operating data and disruption are synthetic; no current road closure or supplier commitment is verified.
+    - heading "Resource & financial exposure" [level=3]
+    - paragraph: "96,000 L diesel inventory, 2,500 L/hour initial consumption, and 0 L minimum reserve. Reserve threshold: 38.4 h. Expected delivery: 48 h. Modelled interruption: 9.6 h. Inventory at horizon 120,000 L; capacity overflow excluded 0 L; unconfirmed arrivals ignored 0. Illustrative downtime exposure: $240,000, using $25,000 per hour."
+    - heading "Contingency comparison" [level=3]
+    - paragraph: "Alternative supplier (synthetic): Option cost $35,000, residual downtime exposure $0, and potential net cost avoidance $205,000. Availability, transport feasibility and production consequences require verification. Complete only within the stated model; operational feasibility remains unverified."
+    - heading "Evidence & investigation" [level=3]
+    - paragraph: No investigation job linked to this assessment. Run analytical tools and source checks before operational use.
+    - heading "Human decision" [level=3]
+    - paragraph: Pending human review. No external action executed.
+    - heading "Evidence gaps & boundaries" [level=3]
+    - paragraph: No external incident evidence supplied; disruption is synthetic and unverified.
+    - generic: Controlled synthetic demonstration · Illustrative financial exposure · No external action executed
+  - heading "External intelligence context" [level=2]
+  - paragraph: Separate from the synthetic financial assessment. No current mine impact is established.
+  - paragraph: Recorded 10 Dec 2026, 1:37 am AWST / 9454292ae0c869f0170013d10ac3ffda
+  - paragraph: "As of December 9, 2026, 17:37 UTC, the ECMWF AIFS feed was partial: 186 of 192 hourly site records were labeled 'below threshold', six were 'unknown', and none were labeled above threshold. These are model forecasts at illustrative locations, not observations or an operational all-clear."
+  - button "Inspect source evidence"
+  - status: Forecast ok · AI unavailable · Demo workspace
+  - generic: Controlled prototype
+  - generic: "Operational data: synthetic · Incident: unverified"
+  - generic: Human decision retained

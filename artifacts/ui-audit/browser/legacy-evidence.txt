@@ -1,0 +1,98 @@
+- link "Skip to workspace":
+  - /url: "#workspace"
+- complementary:
+  - link "AtlasIQ home":
+    - /url: /
+    - text: Atlas
+    - generic: IQ
+  - paragraph: WORKSPACE
+  - tablist "Workspace":
+    - tab "National outlook":
+      - generic: National outlook
+    - tab "Signals":
+      - generic: Signals
+    - tab "Site imagery":
+      - generic: Site imagery
+  - generic: AU
+  - text: Australia Operations
+  - generic: Local workspace
+- main:
+  - text: Workspace /
+  - strong: Australian operations
+  - button "Reload workspace"
+  - generic "East–west corridor tools"
+  - link "Rail alignment":
+    - /url: "#locations"
+  - link "Assessment":
+    - /url: "#overview"
+  - link "Evidence":
+    - /url: "#evidence"
+  - link "Supply scenario":
+    - /url: "#scenario"
+  - tabpanel:
+    - paragraph: TRACE EVERY SIGNAL
+    - heading "Source evidence" [level=2]
+    - textbox "Search evidence":
+      - /placeholder: Search evidence…
+    - combobox "Filter source health":
+      - option "All health states" [selected]
+      - option "Healthy at assessment"
+      - option "Needs attention"
+    - paragraph: 3 sources shown
+    - article:
+      - heading "Illustrative BOM weather" [level=3]
+      - term:
+        - strong: Source
+      - definition: weather.json
+      - term:
+        - strong: Health at assessment
+      - definition: ok
+      - term:
+        - strong: Observed / verified at
+      - definition: 2024-03-27T08:00:00+00:00
+      - term:
+        - strong: Fetched at
+      - definition: 2024-03-27T08:00:00+00:00
+      - generic "Inspect raw source evidence"
+    - article:
+      - heading "Illustrative BOM warnings" [level=3]
+      - term:
+        - strong: Source
+      - definition: warnings.xml
+      - term:
+        - strong: Health at assessment
+      - definition: ok
+      - term:
+        - strong: Observed / verified at
+      - definition: 2024-03-27T08:00:00+00:00
+      - term:
+        - strong: Fetched at
+      - definition: 2024-03-27T08:00:00+00:00
+      - generic "Inspect raw source evidence"
+    - article:
+      - heading "Historical rail snapshot" [level=3]
+      - term:
+        - strong: Source
+      - definition: rail.json
+      - term:
+        - strong: Health at assessment
+      - definition: ok
+      - term:
+        - strong: Observed / verified at
+      - definition: 2024-03-27T08:00:00+00:00
+      - term:
+        - strong: Fetched at
+      - definition: 2024-03-27T08:00:00+00:00
+      - generic "Inspect raw source evidence"
+    - list:
+      - listitem: https://www.artc.com.au/2024/03/27/latest-news-2/
+      - listitem: https://www.bom.gov.au/wa/warnings/
+      - listitem: rail.json
+      - listitem: warnings.xml
+      - listitem: weather.json
+    - heading "Historical provenance" [level=2]
+    - generic: "[ { \"fact\": \"On 27 March ARTC announced reopening between Kalgoorlie and Rawlinna for 12 noon WA time on Saturday 30 March.\", \"source\": \"https://www.artc.com.au/2024/03/27/latest-news-2/\" }, { \"fact\": \"An announced future reopening is not a confirmed current reopening.\", \"source\": \"https://www.artc.com.au/2024/03/27/latest-news-2/\" } ]"
+  - text: Port Hedland Kalgoorlie Darwin Gove Mount Isa Moranbah Roxby Downs Port Augusta Newcastle Canberra Portland Burnie Perth Rawlinna Forrest Cook Tarcoola
+  - generic: Local workspace · Review evidence before operational decisions · No alert delivery.
+  - button "Export assessment"
+  - button "Print brief"

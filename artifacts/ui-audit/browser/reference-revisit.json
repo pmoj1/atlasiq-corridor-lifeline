@@ -1,0 +1,32 @@
+[
+  {
+    "url": "https://www.palantir.com/platforms/gotham/",
+    "title": "Gotham | Palantir",
+    "result": "Marketing DOM available; body imagery remained invisible in this browser; no authenticated product inspection."
+  },
+  {
+    "url": "https://www.palantir.com/platforms/foundry/",
+    "title": "Palantir Foundry",
+    "result": "Public marketing/repository page revisited. No authenticated product workflow or capability verification."
+  },
+  {
+    "url": "https://www.palantir.com/platforms/aip/",
+    "title": "Palantir Artificial Intelligence Platform",
+    "result": "Public marketing/repository page revisited. No authenticated product workflow or capability verification."
+  },
+  {
+    "url": "https://www.bloomberg.com/professional/products/bloomberg-terminal/",
+    "title": "Bloomberg - Are you a robot?",
+    "result": "BLOCKED by bot challenge; not bypassed."
+  },
+  {
+    "url": "https://github.com/koala73/worldmonitor",
+    "title": "koala73/worldmonitor: Open-source real-time global intelligence dashboard, REST API, and MCP server — live geopolitics, conflicts, shipping chokepoints, markets, and country risk.",
+    "result": "Public marketing/repository page revisited. No authenticated product workflow or capability verification."
+  },
+  {
+    "url": "https://www.anduril.com/lattice/",
+    "title": "Transforming U.S. Defense Capabilities with Advanced Technology | Anduril",
+    "result": "Public marketing/repository page revisited. No authenticated product workflow or capability verification."
+  }
+]

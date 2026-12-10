@@ -1,0 +1,1148 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AtlasIQ operational intelligence API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/health/ready": {
+      "get": {
+        "summary": "Ready",
+        "operationId": "ready_api_v1_health_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sources/health": {
+      "get": {
+        "summary": "Sources",
+        "operationId": "sources_api_v1_sources_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sites": {
+      "get": {
+        "summary": "Sites",
+        "operationId": "sites_api_v1_sites_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/legacy/status": {
+      "get": {
+        "summary": "Legacy",
+        "operationId": "legacy_api_v1_legacy_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operations/network": {
+      "get": {
+        "summary": "Network",
+        "operationId": "network_api_v1_operations_network_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/continuity/scenarios": {
+      "post": {
+        "summary": "Scenario",
+        "operationId": "scenario_api_v1_continuity_scenarios_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Scenario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/continuity/sensitivity": {
+      "post": {
+        "summary": "Scenario Sensitivity",
+        "operationId": "scenario_sensitivity_api_v1_continuity_sensitivity_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SensitivityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SensitivityResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/investigations": {
+      "post": {
+        "summary": "Investigate",
+        "operationId": "investigate_api_v1_investigations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Investigation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}": {
+      "get": {
+        "summary": "Job",
+        "operationId": "job_api_v1_jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/live-agents": {
+      "get": {
+        "summary": "Live Agents",
+        "operationId": "live_agents_api_v1_live_agents_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai/connection": {
+      "get": {
+        "summary": "Connection",
+        "operationId": "connection_api_v1_ai_connection_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/briefing": {
+      "get": {
+        "summary": "Briefing",
+        "operationId": "briefing_api_v1_intelligence_briefing_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/live-agents/runs/{run_id}/provenance": {
+      "get": {
+        "summary": "Provenance",
+        "operationId": "provenance_api_v1_live_agents_runs__run_id__provenance_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/incidents/{incident_id}": {
+      "get": {
+        "summary": "Incident",
+        "operationId": "incident_api_v1_incidents__incident_id__get",
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Incident Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/incidents/{incident_id}/audit": {
+      "get": {
+        "summary": "Audit",
+        "operationId": "audit_api_v1_incidents__incident_id__audit_get",
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Incident Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentAudit"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/incidents/{incident_id}/transitions": {
+      "post": {
+        "summary": "Transition",
+        "operationId": "transition_api_v1_incidents__incident_id__transitions_post",
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Incident Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentTransition"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentTransitionResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BurnRate": {
+        "properties": {
+          "hours": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Hours"
+          },
+          "consumption_lph": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Consumption Lph"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "hours",
+          "consumption_lph"
+        ],
+        "title": "BurnRate"
+      },
+      "Delivery": {
+        "properties": {
+          "hours": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Hours"
+          },
+          "quantity_l": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Quantity L"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "hours",
+          "quantity_l",
+          "confirmed"
+        ],
+        "title": "Delivery"
+      },
+      "FuelInputs": {
+        "properties": {
+          "fuel_l": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Fuel L"
+          },
+          "consumption_lph": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Consumption Lph"
+          },
+          "reserve_l": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Reserve L",
+            "default": 0
+          },
+          "delivery_hours": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Delivery Hours"
+          },
+          "delivery_l": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Delivery L"
+          },
+          "downtime_cost_audph": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Downtime Cost Audph"
+          },
+          "horizon_hours": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horizon Hours"
+          },
+          "preserve_reserve": {
+            "type": "boolean",
+            "title": "Preserve Reserve",
+            "default": false
+          },
+          "capacity_l": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity L"
+          },
+          "deliveries": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Delivery"
+                },
+                "type": "array",
+                "maxItems": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deliveries"
+          },
+          "burn_schedule": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BurnRate"
+                },
+                "type": "array",
+                "maxItems": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Burn Schedule"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fuel_l",
+          "consumption_lph",
+          "delivery_hours",
+          "delivery_l",
+          "downtime_cost_audph"
+        ],
+        "title": "FuelInputs"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IncidentAudit": {
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "title": "Incident Id"
+          },
+          "items": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope"
+          }
+        },
+        "type": "object",
+        "required": [
+          "incident_id",
+          "items",
+          "scope"
+        ],
+        "title": "IncidentAudit"
+      },
+      "IncidentDetail": {
+        "properties": {
+          "incident": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Incident"
+          },
+          "related": {
+            "additionalProperties": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Related"
+          },
+          "allowed_transitions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allowed Transitions"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope"
+          },
+          "execution_status": {
+            "type": "string",
+            "title": "Execution Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "incident",
+          "related",
+          "allowed_transitions",
+          "scope",
+          "execution_status"
+        ],
+        "title": "IncidentDetail"
+      },
+      "IncidentTransition": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "acknowledged",
+              "investigating",
+              "review",
+              "resolved"
+            ],
+            "title": "State"
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Actor"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "state",
+          "expected_version",
+          "actor",
+          "reason"
+        ],
+        "title": "IncidentTransition"
+      },
+      "IncidentTransitionResult": {
+        "properties": {
+          "incident": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Incident"
+          },
+          "audit": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Audit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "incident",
+          "audit"
+        ],
+        "title": "IncidentTransitionResult"
+      },
+      "Investigation": {
+        "properties": {
+          "assessment_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Assessment Id"
+          },
+          "use_ai": {
+            "type": "boolean",
+            "title": "Use Ai",
+            "default": false
+          },
+          "refresh_sources": {
+            "type": "boolean",
+            "title": "Refresh Sources",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "assessment_id"
+        ],
+        "title": "Investigation"
+      },
+      "Scenario": {
+        "properties": {
+          "inputs": {
+            "$ref": "#/components/schemas/FuelInputs"
+          },
+          "options": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Options"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "inputs"
+        ],
+        "title": "Scenario"
+      },
+      "SensitivityCell": {
+        "properties": {
+          "arrival_offset_hours": {
+            "type": "number",
+            "title": "Arrival Offset Hours"
+          },
+          "consumption_multiplier": {
+            "type": "number",
+            "title": "Consumption Multiplier"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "invalid"
+            ],
+            "title": "Status"
+          },
+          "inputs": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inputs"
+          },
+          "metrics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SensitivityMetrics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arrival_offset_hours",
+          "consumption_multiplier",
+          "status",
+          "inputs",
+          "metrics",
+          "error"
+        ],
+        "title": "SensitivityCell"
+      },
+      "SensitivityMetrics": {
+        "properties": {
+          "exposure_aud": {
+            "type": "number",
+            "title": "Exposure Aud"
+          },
+          "interruption_hours": {
+            "type": "number",
+            "title": "Interruption Hours"
+          },
+          "hours_to_reserve": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours To Reserve"
+          },
+          "reserve_breach_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reserve Breach Hours"
+          },
+          "hours_to_physical_depletion": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours To Physical Depletion"
+          },
+          "fuel_at_horizon_l": {
+            "type": "number",
+            "title": "Fuel At Horizon L"
+          },
+          "capacity_overflow_l": {
+            "type": "number",
+            "title": "Capacity Overflow L"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exposure_aud",
+          "interruption_hours",
+          "hours_to_reserve",
+          "reserve_breach_hours",
+          "hours_to_physical_depletion",
+          "fuel_at_horizon_l",
+          "capacity_overflow_l"
+        ],
+        "title": "SensitivityMetrics"
+      },
+      "SensitivityRequest": {
+        "properties": {
+          "assessment_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Assessment Id"
+          },
+          "arrival_offsets_hours": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 9,
+            "minItems": 1,
+            "title": "Arrival Offsets Hours"
+          },
+          "consumption_multipliers": {
+            "items": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "type": "array",
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Consumption Multipliers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "assessment_id"
+        ],
+        "title": "SensitivityRequest"
+      },
+      "SensitivityResponse": {
+        "properties": {
+          "assessment_id": {
+            "type": "string",
+            "title": "Assessment Id"
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "as_of": {
+            "type": "string",
+            "title": "As Of"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "monetary_rounding": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monetary Rounding"
+          },
+          "horizon_hours": {
+            "type": "number",
+            "title": "Horizon Hours"
+          },
+          "base_inputs": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Base Inputs"
+          },
+          "arrival_offsets_hours": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Arrival Offsets Hours"
+          },
+          "consumption_multipliers": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Consumption Multipliers"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/SensitivityCell"
+          },
+          "matrix": {
+            "items": {
+              "$ref": "#/components/schemas/SensitivityRow"
+            },
+            "type": "array",
+            "title": "Matrix"
+          },
+          "valid_cells": {
+            "type": "integer",
+            "title": "Valid Cells"
+          },
+          "invalid_cells": {
+            "type": "integer",
+            "title": "Invalid Cells"
+          },
+          "provenance": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Provenance"
+          },
+          "basis": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Basis"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assessment_id",
+          "scenario_id",
+          "mode",
+          "as_of",
+          "rule_version",
+          "currency",
+          "monetary_rounding",
+          "horizon_hours",
+          "base_inputs",
+          "arrival_offsets_hours",
+          "consumption_multipliers",
+          "baseline",
+          "matrix",
+          "valid_cells",
+          "invalid_cells",
+          "provenance",
+          "basis",
+          "limitations"
+        ],
+        "title": "SensitivityResponse"
+      },
+      "SensitivityRow": {
+        "properties": {
+          "arrival_offset_hours": {
+            "type": "number",
+            "title": "Arrival Offset Hours"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/SensitivityCell"
+            },
+            "type": "array",
+            "title": "Cells"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arrival_offset_hours",
+          "cells"
+        ],
+        "title": "SensitivityRow"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "fixture": "Synthetic forecast timestamps, no source/model call",
+  "check_at": "2026-12-10T00:01:00+00:00",
+  "fetch_age_seconds": 60,
+  "forecast_window_contains_now": true,
+  "actual_status": "stale",
+  "original_snapshot_unchanged": true,
+  "finding": "Fresh retrieval and continuing48-hourvalidwindow are marked stale because policy agesfirstforecastframe. Model initialization unknown must remain distinct."
+}

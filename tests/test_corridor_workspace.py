@@ -10,6 +10,8 @@ from http.server import ThreadingHTTPServer
 from corridor_lifeline.history import record, recent
 from corridor_lifeline.workspace import Workspace
 from corridor_lifeline.dashboard import make_handler, render
+from corridor_lifeline.__main__ import load_config, run_once
+from corridor_lifeline.adapters import timestamp
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -41,9 +43,11 @@ class WorkspaceTests(unittest.TestCase):
             self.assertEqual(workspace.status()['error'], 'bad config')
 
     def test_json_roundtrip_and_empty_workspace(self):
-        data = json.loads((ROOT / 'output/demo/2024/latest.json').read_text())
-        data['reasons'] = ['<script>literal</script>']
+        base = ROOT / 'fixtures/2024'
+        config = load_config(base / 'config.json')
         with tempfile.TemporaryDirectory() as folder:
+            data = run_once(config, base, Path(folder), timestamp(config['as_of']), demo=True)
+            data['reasons'] = ['<script>literal</script>']
             path = Path(folder) / 'latest.json'; path.write_text(json.dumps(data))
             html = render(path)
             payload = html.split('id="saved-result">')[1].split('</script>')[0]

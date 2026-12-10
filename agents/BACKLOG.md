@@ -1,5 +1,9 @@
 # Proposed AtlasIQ task board
 
+## M01 — Mining-first continuity demo (activated 10 December 2026)
+
+Status: **LEVEL 1 — BASIC PROTOTYPE** after the independent backend audit; the earlier UI verdict remains EARLY PROTOTYPE under its separate rubric. Bounded local repairs and the actual synthetic calculation → investigation → planning decision → export subset are verified. The full 24-step backend chain first fails at unified event normalization (step 3), then target PostgreSQL/PostGIS persistence/exposure. Initial backend audit `fd20f59`; current repairs remain local on `codex/backend-remediation-20261210`. See [backend report](../ATLASIQ_BACKEND_COMPLIANCE_REPORT.md), [full traceability](../ATLASIQ_BACKEND_REQUIREMENTS_TRACEABILITY.md) and [priorities](../ATLASIQ_BACKEND_REMEDIATION_PLAN.md). Target identity/tenancy, real exposure/agent workflows, migrations/durable workers, original shared shell, licensed/customer feeds and container/TLS/cloud acceptance remain open. Founder selected an atlasiqco.com subdomain; exact hostname/control and hosting account/budget remain unresolved. No push or deployment. This explicit build/audit assignment does not activate unrelated historical tasks.
+
 Only work on the task the founder activates. The launch prompt prepares the agents and activates no product task. All other tasks remain proposed until selected.
 
 ## W01 — Corridor Lifeline website narrative and project organisation
@@ -61,3 +65,14 @@ Founder explicitly requested the corridor system and location checks. A01 expand
 Implemented direct USGS event layer with source evidence and location screening. Hosted World Monitor integration remains pending access and adapter implementation; do not call upstream reuse a WM integration.55tests and independent review passed.
 
 7 November: local notice-desk interface and public WA roads, WA/SA warnings and ARTC news adapters integrated. DFES warning-layer verification and authoritative rail operations feed remain open.
+
+
+## U01 — Connected workspace under all three master directives
+
+Status: bounded local integration implemented and verified10December2026. Exact Atlas shell, realMapLibre2D/globe, backend network graph/selection, recorded AI provenance/briefings, incident lifecycle UI, conditional financial comparison/export, layouts and147backend tests. Full master scope remains partial; see docs/ui-specification-status.md and docs/master-feature-status.md.
+
+Remaining from founder specifications: complete legacy-shell migration; React/TS and typed client; tenant identity/isolation; Postgres/PostGIS/external durable workers; licensed broader intelligence/tracking; general workflows/admin; uncertainty and operational validation; full automated-browser/accessibility/performance/security gates; encrypted recovery, screen recording and authorized staged cloud deployment. These are specified gaps, not a separately founder-approved roadmap.
+
+## U02 — Scheduled continuity and sensitivity
+
+Implemented and locally verified10December2026 under the founder's continuing build authorization: multi-arrival/rate editor, optional capacity/fixed horizon, explicit option replacement, event ledger, bounded read-only sensitivity API/matrix/inspector, immutable snapshot recovery and matching exports.162backendtests pass plus independent/browser checks. No new paid calls/deployment. Storage recovery and the remaining master gaps inU01 still apply; see docs/planning-verification.md.

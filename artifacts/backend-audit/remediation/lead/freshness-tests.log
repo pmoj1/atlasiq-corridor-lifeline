@@ -1,0 +1,14 @@
+test_each_point_requires_current_coverage (test_mining_freshness.ForecastFreshnessTests.test_each_point_requires_current_coverage) ... ok
+test_expired_or_future_only_window_stays_stale (test_mining_freshness.ForecastFreshnessTests.test_expired_or_future_only_window_stays_stale) ... ok
+test_failed_latest_check_retains_original_source_times (test_mining_freshness.ForecastFreshnessTests.test_failed_latest_check_retains_original_source_times) ... ok
+test_future_retrieval_is_not_current (test_mining_freshness.ForecastFreshnessTests.test_future_retrieval_is_not_current) ... ok
+test_malformed_time_does_not_become_current (test_mining_freshness.ForecastFreshnessTests.test_malformed_time_does_not_become_current) ... ok
+test_no_current_frames_is_a_gap_even_if_endpoints_span_now (test_mining_freshness.ForecastFreshnessTests.test_no_current_frames_is_a_gap_even_if_endpoints_span_now) ... ok
+test_old_first_hour_does_not_expire_current_forecast (test_mining_freshness.ForecastFreshnessTests.test_old_first_hour_does_not_expire_current_forecast) ... ok
+test_old_retrieval_stays_stale_despite_future_coverage (test_mining_freshness.ForecastFreshnessTests.test_old_retrieval_stays_stale_despite_future_coverage) ... ok
+test_partial_measurements_remain_partial_and_snapshot_is_immutable (test_mining_freshness.ForecastFreshnessTests.test_partial_measurements_remain_partial_and_snapshot_is_immutable) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.004s
+
+OK

@@ -1,0 +1,96 @@
+- link "Skip to workspace":
+  - /url: "#workspace"
+- complementary:
+  - link "AtlasIQ home":
+    - /url: /
+    - text: Atlas
+    - generic: IQ
+  - paragraph: WORKSPACE
+  - tablist "Workspace":
+    - tab "National outlook":
+      - generic: National outlook
+    - tab "Signals":
+      - generic: Signals
+    - tab "Site imagery":
+      - generic: Site imagery
+  - generic: AU
+  - text: Australia Operations
+  - generic: Local workspace
+- main:
+  - text: Workspace /
+  - strong: Australian operations
+  - button "Reload workspace"
+  - generic "East–west corridor tools"
+  - link "Rail alignment":
+    - /url: "#locations"
+  - link "Assessment":
+    - /url: "#overview"
+  - link "Evidence":
+    - /url: "#evidence"
+  - link "Supply scenario":
+    - /url: "#scenario"
+  - text: Port Hedland Kalgoorlie Darwin Gove Mount Isa Moranbah Roxby Downs Port Augusta Newcastle Canberra Portland Burnie Perth Rawlinna Forrest Cook Tarcoola
+  - tabpanel:
+    - region "How much time does your stock buy?":
+      - heading "How much time does your stock buy?" [level=2]
+      - paragraph: Explore stock cover against a delayed inbound delivery. These editable examples are your planning assumptions, not verified company data or forecasts. Constant daily consumption is assumed; incoming delivery quantity is excluded.
+      - text: Available stock · tonnes
+      - spinbutton "Available stock · tonnes": "12000"
+      - text: Daily consumption · tonnes
+      - spinbutton "Daily consumption · tonnes": "1500"
+      - text: Baseline arrival · days
+      - spinbutton "Baseline arrival · days": "4"
+      - text: Disruption delay · days
+      - spinbutton "Disruption delay · days": "3"
+      - text: Safety buffer · days
+      - spinbutton "Safety buffer · days": "2"
+      - generic: Stock cover
+      - strong: 8 days
+      - generic: Buffer after arrival & safety
+      - strong: "-1 days"
+      - generic: Shortfall before arrival
+      - strong: 0 t
+      - heading "Stock remaining before replenishment" [level=3]
+      - img "Stock remaining against elapsed days Initial stock 12,000 tonnes. Stock cover 8 days. Arrival after 7 days. Shortfall 0 tonnes.":
+        - generic: Tonnes · 12,000 at day 0
+        - generic: Arrival · 7d
+        - generic: "0"
+        - generic: "0"
+        - generic: "2.4"
+        - generic: "4.8"
+        - generic: "7.2"
+        - generic: "9.6"
+        - generic: Elapsed days
+      - paragraph: Stock is capped at zero in this chart. The arrival marker shows baseline arrival plus selected delay. Shortfall counts unmet consumption before arrival; safety stock is excluded from that figure.
+      - table "Delay sensitivity · same stock and use":
+        - caption: Delay sensitivity · same stock and use
+        - rowgroup:
+          - row "Delay Buffer¹ Shortfall":
+            - columnheader "Delay"
+            - columnheader "Buffer¹"
+            - columnheader "Shortfall"
+        - rowgroup:
+          - row "0 days 2 d 0 t":
+            - rowheader "0 days"
+            - cell "2 d"
+            - cell "0 t"
+          - row "1 days 1 d 0 t":
+            - rowheader "1 days"
+            - cell "1 d"
+            - cell "0 t"
+          - row "3 days · selected -1 d 0 t":
+            - rowheader "3 days · selected"
+            - cell "-1 d"
+            - cell "0 t"
+          - row "7 days -5 d 4,500 t":
+            - rowheader "7 days"
+            - cell "-5 d"
+            - cell "4,500 t"
+          - row "14 days -12 d 15,000 t":
+            - rowheader "14 days"
+            - cell "-12 d"
+            - cell "15,000 t"
+      - paragraph: ¹ Buffer = stock cover − baseline arrival − delay − safety buffer. Negative means the safety buffer is breached. Delivery quantities and operational recovery are not modelled.
+  - generic: Local workspace · Review evidence before operational decisions · No alert delivery.
+  - button "Export assessment"
+  - button "Print brief"

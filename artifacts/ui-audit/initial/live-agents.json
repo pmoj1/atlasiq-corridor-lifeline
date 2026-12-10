@@ -1,0 +1,664 @@
+{
+  "enabled": false,
+  "status": "disabled",
+  "last_run": {
+    "id": "9454292ae0c869f0170013d10ac3ffda",
+    "fingerprint": "c96ec7ebe043b1d689462e90f514da37d99acc7afb85a8659978d3be3a4c7be1",
+    "status": "completed",
+    "started_at": "2026-12-09T17:37:20.393949+00:00",
+    "finished_at": "2026-12-09T17:37:44.158398+00:00",
+    "result": {
+      "configured": true,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "agents": [
+        {
+          "agent": "Sentinel weather analyst",
+          "summary": "As of 2026-12-09 17:37 UTC, the ECMWF AIFS point forecast feed was partial. No available hourly record was flagged above the feed\u2019s exposure threshold, but exposure was unknown for six hours at Coastal supplier because precipitation data were missing. These are model forecasts at illustrative coordinates, not observations or an operational all-clear.",
+          "findings": [
+            {
+              "source_id": "weather:Coastal supplier",
+              "finding": "On Dec 10, all six hourly entries from 01:00 through 06:00 UTC lack precipitation values and are marked 'unknown' for exposure. On Dec 11, the six entries from 07:00 through 12:00 UTC each show 0.07 mm of precipitation in the preceding hour and are marked 'below threshold'."
+            },
+            {
+              "source_id": "weather:Demo mine",
+              "finding": "All 48 hourly entries show 0.0 mm precipitation and are marked 'below threshold'. Forecast wind peaks at 6.6 km/h at 10:00 UTC on Dec 10."
+            },
+            {
+              "source_id": "weather:Regional depot",
+              "finding": "All 48 hourly entries show 0.0 mm precipitation and are marked 'below threshold'. Relative humidity reaches 100% at 03:00 and 04:00 UTC on Dec 11; this does not establish rain or wet surfaces."
+            },
+            {
+              "source_id": "weather:Alternative depot",
+              "finding": "All 48 hourly entries show 0.0 mm precipitation and are marked 'below threshold'. Relative humidity reaches 99% at 04:00 and 05:00 UTC on Dec 11."
+            }
+          ],
+          "gaps": [
+            "Verify the six missing Coastal supplier precipitation entries against a subsequent forecast or independent source. Missing values are not zero.",
+            "The model initialization time is unavailable. The 17:26 UTC fetch timestamp marks request start, not model initialization or observation time. Hourly entries are interpolated from native six-hour model output.",
+            "No external event sources were checked. The snapshot does not verify flooding, road conditions, mine impacts, or safe operation.",
+            "Only one weather check is recorded, so changes between forecast updates cannot be assessed. The snapshot does not specify the exposure threshold, so its labels are not an independent safety assessment."
+          ],
+          "requires_human_review": true
+        },
+        {
+          "agent": "Auditor evidence reviewer",
+          "summary": "As of December 9, 2026, 17:37 UTC, the ECMWF AIFS feed was partial: 186 of 192 hourly site records were labeled 'below threshold', six were 'unknown', and none were labeled above threshold. These are model forecasts at illustrative locations, not observations or an operational all-clear.",
+          "findings": [
+            {
+              "source_id": "weather:Coastal supplier",
+              "finding": "Precipitation is missing and exposure is 'unknown' for all six hourly entries from 01:00 through 06:00 UTC on December 10. On December 11, each entry from 07:00 through 12:00 UTC shows 0.07 mm for the preceding hour and is labeled 'below threshold'."
+            },
+            {
+              "source_id": "weather:Demo mine",
+              "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast wind peaks at 6.6 km/h at 10:00 UTC on December 10."
+            },
+            {
+              "source_id": "weather:Regional depot",
+              "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast relative humidity reaches 100% at 03:00 and 04:00 UTC on December 11; this does not establish wet surfaces."
+            },
+            {
+              "source_id": "weather:Alternative depot",
+              "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast relative humidity reaches 99% at 04:00 and 05:00 UTC on December 11."
+            }
+          ],
+          "gaps": [
+            "Check the six missing Coastal supplier precipitation entries against a later forecast or an independent source. Missing values are not zero.",
+            "The model initialization time is unknown. The 17:26 UTC timestamp marks the request start, not the model run or an observation. Hourly values are interpolated from native six-hour model output.",
+            "Only one weather check is recorded, so changes between forecast updates cannot be assessed. The feed does not define its exposure threshold, so the labels cannot support an independent safety assessment.",
+            "No external event sources were checked. The snapshot does not verify flooding, road conditions, mine impacts, or safe operation."
+          ],
+          "requires_human_review": true
+        }
+      ],
+      "artifact": {
+        "agent": "Auditor evidence reviewer",
+        "summary": "As of December 9, 2026, 17:37 UTC, the ECMWF AIFS feed was partial: 186 of 192 hourly site records were labeled 'below threshold', six were 'unknown', and none were labeled above threshold. These are model forecasts at illustrative locations, not observations or an operational all-clear.",
+        "findings": [
+          {
+            "source_id": "weather:Coastal supplier",
+            "finding": "Precipitation is missing and exposure is 'unknown' for all six hourly entries from 01:00 through 06:00 UTC on December 10. On December 11, each entry from 07:00 through 12:00 UTC shows 0.07 mm for the preceding hour and is labeled 'below threshold'."
+          },
+          {
+            "source_id": "weather:Demo mine",
+            "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast wind peaks at 6.6 km/h at 10:00 UTC on December 10."
+          },
+          {
+            "source_id": "weather:Regional depot",
+            "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast relative humidity reaches 100% at 03:00 and 04:00 UTC on December 11; this does not establish wet surfaces."
+          },
+          {
+            "source_id": "weather:Alternative depot",
+            "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast relative humidity reaches 99% at 04:00 and 05:00 UTC on December 11."
+          }
+        ],
+        "gaps": [
+          "Check the six missing Coastal supplier precipitation entries against a later forecast or an independent source. Missing values are not zero.",
+          "The model initialization time is unknown. The 17:26 UTC timestamp marks the request start, not the model run or an observation. Hourly values are interpolated from native six-hour model output.",
+          "Only one weather check is recorded, so changes between forecast updates cannot be assessed. The feed does not define its exposure threshold, so the labels cannot support an independent safety assessment.",
+          "No external event sources were checked. The snapshot does not verify flooding, road conditions, mine impacts, or safe operation."
+        ],
+        "requires_human_review": true
+      },
+      "narrative": "As of December 9, 2026, 17:37 UTC, the ECMWF AIFS feed was partial: 186 of 192 hourly site records were labeled 'below threshold', six were 'unknown', and none were labeled above threshold. These are model forecasts at illustrative locations, not observations or an operational all-clear.",
+      "tool_trace": [
+        {
+          "stage": "tool_started",
+          "actor": "Sentinel weather analyst",
+          "tool": "model_request",
+          "status": "running",
+          "message": "Requesting an actual OpenAI tool decision."
+        },
+        {
+          "stage": "tool_started",
+          "actor": "Sentinel weather analyst",
+          "tool": "read_live_feed",
+          "status": "running",
+          "message": "Model requested the actual platform feed snapshot."
+        },
+        {
+          "stage": "tool_completed",
+          "actor": "Sentinel weather analyst",
+          "tool": "read_live_feed",
+          "status": "completed",
+          "message": "Returned source records and their original timestamps."
+        },
+        {
+          "stage": "tool_completed",
+          "actor": "Sentinel weather analyst",
+          "tool": "model_request",
+          "status": "completed",
+          "message": "Received and validated evidence-linked model findings."
+        },
+        {
+          "stage": "tool_started",
+          "actor": "Auditor evidence reviewer",
+          "tool": "model_request",
+          "status": "running",
+          "message": "Requesting an actual OpenAI tool decision."
+        },
+        {
+          "stage": "tool_started",
+          "actor": "Auditor evidence reviewer",
+          "tool": "read_feed_and_analyst_findings",
+          "status": "running",
+          "message": "Model requested the actual platform feed snapshot."
+        },
+        {
+          "stage": "tool_completed",
+          "actor": "Auditor evidence reviewer",
+          "tool": "read_feed_and_analyst_findings",
+          "status": "completed",
+          "message": "Returned source records and their original timestamps."
+        },
+        {
+          "stage": "tool_completed",
+          "actor": "Auditor evidence reviewer",
+          "tool": "model_request",
+          "status": "completed",
+          "message": "Received and validated evidence-linked model findings."
+        }
+      ],
+      "model_calls": [
+        {
+          "agent": "Sentinel weather analyst",
+          "response_id": "resp_09d5819718763f64016b1991d30da087d0857002bdd2cff191",
+          "model": "gpt-6.2-sol",
+          "usage": {
+            "input_tokens": 195,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 15,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 210
+          }
+        },
+        {
+          "agent": "Sentinel weather analyst",
+          "response_id": "resp_09d5819718763f64016b1991d4b9c487d08ac4aa93b3a728b3",
+          "model": "gpt-6.2-sol",
+          "usage": {
+            "input_tokens": 20354,
+            "input_tokens_details": {
+              "cache_write_tokens": 20157,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 20157
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 524,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 20878
+          }
+        },
+        {
+          "agent": "Auditor evidence reviewer",
+          "response_id": "resp_02190da48d32fe0d016b1991de2af887d0a3e84a1ceb42dcc5",
+          "model": "gpt-6.2-sol",
+          "usage": {
+            "input_tokens": 200,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 20,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 220
+          }
+        },
+        {
+          "agent": "Auditor evidence reviewer",
+          "response_id": "resp_02190da48d32fe0d016b1991dfd46887d0b6c23f3530cf0d8a",
+          "model": "gpt-6.2-sol",
+          "usage": {
+            "input_tokens": 20860,
+            "input_tokens_details": {
+              "cache_write_tokens": 20663,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 20663
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 524,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 21384
+          }
+        }
+      ],
+      "notice": "AI interpretation of real feed snapshots; no verified mine impact or external action."
+    },
+    "analysis_type": "real_model_live_feed_analysis",
+    "execution_status": "not_executed"
+  },
+  "runs": [
+    {
+      "id": "9454292ae0c869f0170013d10ac3ffda",
+      "fingerprint": "c96ec7ebe043b1d689462e90f514da37d99acc7afb85a8659978d3be3a4c7be1",
+      "status": "completed",
+      "started_at": "2026-12-09T17:37:20.393949+00:00",
+      "finished_at": "2026-12-09T17:37:44.158398+00:00",
+      "result": {
+        "configured": true,
+        "model": "gpt-6.2-sol",
+        "status": "completed",
+        "agents": [
+          {
+            "agent": "Sentinel weather analyst",
+            "summary": "As of 2026-12-09 17:37 UTC, the ECMWF AIFS point forecast feed was partial. No available hourly record was flagged above the feed\u2019s exposure threshold, but exposure was unknown for six hours at Coastal supplier because precipitation data were missing. These are model forecasts at illustrative coordinates, not observations or an operational all-clear.",
+            "findings": [
+              {
+                "source_id": "weather:Coastal supplier",
+                "finding": "On Dec 10, all six hourly entries from 01:00 through 06:00 UTC lack precipitation values and are marked 'unknown' for exposure. On Dec 11, the six entries from 07:00 through 12:00 UTC each show 0.07 mm of precipitation in the preceding hour and are marked 'below threshold'."
+              },
+              {
+                "source_id": "weather:Demo mine",
+                "finding": "All 48 hourly entries show 0.0 mm precipitation and are marked 'below threshold'. Forecast wind peaks at 6.6 km/h at 10:00 UTC on Dec 10."
+              },
+              {
+                "source_id": "weather:Regional depot",
+                "finding": "All 48 hourly entries show 0.0 mm precipitation and are marked 'below threshold'. Relative humidity reaches 100% at 03:00 and 04:00 UTC on Dec 11; this does not establish rain or wet surfaces."
+              },
+              {
+                "source_id": "weather:Alternative depot",
+                "finding": "All 48 hourly entries show 0.0 mm precipitation and are marked 'below threshold'. Relative humidity reaches 99% at 04:00 and 05:00 UTC on Dec 11."
+              }
+            ],
+            "gaps": [
+              "Verify the six missing Coastal supplier precipitation entries against a subsequent forecast or independent source. Missing values are not zero.",
+              "The model initialization time is unavailable. The 17:26 UTC fetch timestamp marks request start, not model initialization or observation time. Hourly entries are interpolated from native six-hour model output.",
+              "No external event sources were checked. The snapshot does not verify flooding, road conditions, mine impacts, or safe operation.",
+              "Only one weather check is recorded, so changes between forecast updates cannot be assessed. The snapshot does not specify the exposure threshold, so its labels are not an independent safety assessment."
+            ],
+            "requires_human_review": true
+          },
+          {
+            "agent": "Auditor evidence reviewer",
+            "summary": "As of December 9, 2026, 17:37 UTC, the ECMWF AIFS feed was partial: 186 of 192 hourly site records were labeled 'below threshold', six were 'unknown', and none were labeled above threshold. These are model forecasts at illustrative locations, not observations or an operational all-clear.",
+            "findings": [
+              {
+                "source_id": "weather:Coastal supplier",
+                "finding": "Precipitation is missing and exposure is 'unknown' for all six hourly entries from 01:00 through 06:00 UTC on December 10. On December 11, each entry from 07:00 through 12:00 UTC shows 0.07 mm for the preceding hour and is labeled 'below threshold'."
+              },
+              {
+                "source_id": "weather:Demo mine",
+                "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast wind peaks at 6.6 km/h at 10:00 UTC on December 10."
+              },
+              {
+                "source_id": "weather:Regional depot",
+                "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast relative humidity reaches 100% at 03:00 and 04:00 UTC on December 11; this does not establish wet surfaces."
+              },
+              {
+                "source_id": "weather:Alternative depot",
+                "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast relative humidity reaches 99% at 04:00 and 05:00 UTC on December 11."
+              }
+            ],
+            "gaps": [
+              "Check the six missing Coastal supplier precipitation entries against a later forecast or an independent source. Missing values are not zero.",
+              "The model initialization time is unknown. The 17:26 UTC timestamp marks the request start, not the model run or an observation. Hourly values are interpolated from native six-hour model output.",
+              "Only one weather check is recorded, so changes between forecast updates cannot be assessed. The feed does not define its exposure threshold, so the labels cannot support an independent safety assessment.",
+              "No external event sources were checked. The snapshot does not verify flooding, road conditions, mine impacts, or safe operation."
+            ],
+            "requires_human_review": true
+          }
+        ],
+        "artifact": {
+          "agent": "Auditor evidence reviewer",
+          "summary": "As of December 9, 2026, 17:37 UTC, the ECMWF AIFS feed was partial: 186 of 192 hourly site records were labeled 'below threshold', six were 'unknown', and none were labeled above threshold. These are model forecasts at illustrative locations, not observations or an operational all-clear.",
+          "findings": [
+            {
+              "source_id": "weather:Coastal supplier",
+              "finding": "Precipitation is missing and exposure is 'unknown' for all six hourly entries from 01:00 through 06:00 UTC on December 10. On December 11, each entry from 07:00 through 12:00 UTC shows 0.07 mm for the preceding hour and is labeled 'below threshold'."
+            },
+            {
+              "source_id": "weather:Demo mine",
+              "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast wind peaks at 6.6 km/h at 10:00 UTC on December 10."
+            },
+            {
+              "source_id": "weather:Regional depot",
+              "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast relative humidity reaches 100% at 03:00 and 04:00 UTC on December 11; this does not establish wet surfaces."
+            },
+            {
+              "source_id": "weather:Alternative depot",
+              "finding": "All 48 hourly entries show 0.0 mm of forecast precipitation and are labeled 'below threshold'. Forecast relative humidity reaches 99% at 04:00 and 05:00 UTC on December 11."
+            }
+          ],
+          "gaps": [
+            "Check the six missing Coastal supplier precipitation entries against a later forecast or an independent source. Missing values are not zero.",
+            "The model initialization time is unknown. The 17:26 UTC timestamp marks the request start, not the model run or an observation. Hourly values are interpolated from native six-hour model output.",
+            "Only one weather check is recorded, so changes between forecast updates cannot be assessed. The feed does not define its exposure threshold, so the labels cannot support an independent safety assessment.",
+            "No external event sources were checked. The snapshot does not verify flooding, road conditions, mine impacts, or safe operation."
+          ],
+          "requires_human_review": true
+        },
+        "narrative": "As of December 9, 2026, 17:37 UTC, the ECMWF AIFS feed was partial: 186 of 192 hourly site records were labeled 'below threshold', six were 'unknown', and none were labeled above threshold. These are model forecasts at illustrative locations, not observations or an operational all-clear.",
+        "tool_trace": [
+          {
+            "stage": "tool_started",
+            "actor": "Sentinel weather analyst",
+            "tool": "model_request",
+            "status": "running",
+            "message": "Requesting an actual OpenAI tool decision."
+          },
+          {
+            "stage": "tool_started",
+            "actor": "Sentinel weather analyst",
+            "tool": "read_live_feed",
+            "status": "running",
+            "message": "Model requested the actual platform feed snapshot."
+          },
+          {
+            "stage": "tool_completed",
+            "actor": "Sentinel weather analyst",
+            "tool": "read_live_feed",
+            "status": "completed",
+            "message": "Returned source records and their original timestamps."
+          },
+          {
+            "stage": "tool_completed",
+            "actor": "Sentinel weather analyst",
+            "tool": "model_request",
+            "status": "completed",
+            "message": "Received and validated evidence-linked model findings."
+          },
+          {
+            "stage": "tool_started",
+            "actor": "Auditor evidence reviewer",
+            "tool": "model_request",
+            "status": "running",
+            "message": "Requesting an actual OpenAI tool decision."
+          },
+          {
+            "stage": "tool_started",
+            "actor": "Auditor evidence reviewer",
+            "tool": "read_feed_and_analyst_findings",
+            "status": "running",
+            "message": "Model requested the actual platform feed snapshot."
+          },
+          {
+            "stage": "tool_completed",
+            "actor": "Auditor evidence reviewer",
+            "tool": "read_feed_and_analyst_findings",
+            "status": "completed",
+            "message": "Returned source records and their original timestamps."
+          },
+          {
+            "stage": "tool_completed",
+            "actor": "Auditor evidence reviewer",
+            "tool": "model_request",
+            "status": "completed",
+            "message": "Received and validated evidence-linked model findings."
+          }
+        ],
+        "model_calls": [
+          {
+            "agent": "Sentinel weather analyst",
+            "response_id": "resp_09d5819718763f64016b1991d30da087d0857002bdd2cff191",
+            "model": "gpt-6.2-sol",
+            "usage": {
+              "input_tokens": 195,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 15,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 210
+            }
+          },
+          {
+            "agent": "Sentinel weather analyst",
+            "response_id": "resp_09d5819718763f64016b1991d4b9c487d08ac4aa93b3a728b3",
+            "model": "gpt-6.2-sol",
+            "usage": {
+              "input_tokens": 20354,
+              "input_tokens_details": {
+                "cache_write_tokens": 20157,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 20157
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 524,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 20878
+            }
+          },
+          {
+            "agent": "Auditor evidence reviewer",
+            "response_id": "resp_02190da48d32fe0d016b1991de2af887d0a3e84a1ceb42dcc5",
+            "model": "gpt-6.2-sol",
+            "usage": {
+              "input_tokens": 200,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 20,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 220
+            }
+          },
+          {
+            "agent": "Auditor evidence reviewer",
+            "response_id": "resp_02190da48d32fe0d016b1991dfd46887d0b6c23f3530cf0d8a",
+            "model": "gpt-6.2-sol",
+            "usage": {
+              "input_tokens": 20860,
+              "input_tokens_details": {
+                "cache_write_tokens": 20663,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 20663
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 524,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 21384
+            }
+          }
+        ],
+        "notice": "AI interpretation of real feed snapshots; no verified mine impact or external action."
+      },
+      "analysis_type": "real_model_live_feed_analysis",
+      "execution_status": "not_executed"
+    }
+  ],
+  "events": [
+    {
+      "stage": "configured",
+      "status": "disabled",
+      "tool": "live_analysis",
+      "message": "Live feed analysis disabled; daily cap 4 attempts (UTC day).",
+      "actor": "orchestrator",
+      "at": "2026-12-09T17:34:26.461986+00:00",
+      "run_id": null,
+      "id": 1
+    },
+    {
+      "stage": "configured",
+      "status": "disabled",
+      "tool": "live_analysis",
+      "message": "Live feed analysis disabled; daily cap 4 attempts (UTC day).",
+      "actor": "orchestrator",
+      "at": "2026-12-09T17:36:08.921433+00:00",
+      "run_id": null,
+      "id": 2
+    },
+    {
+      "stage": "configured",
+      "status": "disabled",
+      "tool": "live_analysis",
+      "message": "Live feed analysis disabled; daily cap 4 attempts (UTC day).",
+      "actor": "orchestrator",
+      "at": "2026-12-09T17:37:15.767913+00:00",
+      "run_id": null,
+      "id": 3
+    },
+    {
+      "stage": "configured",
+      "status": "enabled",
+      "tool": "live_analysis",
+      "message": "Live feed analysis enabled; daily cap 1 attempts (UTC day).",
+      "actor": "orchestrator",
+      "at": "2026-12-09T17:37:20.378113+00:00",
+      "run_id": null,
+      "id": 4
+    },
+    {
+      "stage": "started",
+      "status": "running",
+      "tool": "live_analysis",
+      "message": "Starting real model analysis of changed cached feed content.",
+      "actor": "orchestrator",
+      "at": "2026-12-09T17:37:20.397276+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 5
+    },
+    {
+      "stage": "tool_started",
+      "status": "running",
+      "actor": "Sentinel weather analyst",
+      "tool": "model_request",
+      "message": "Requesting an actual OpenAI tool decision.",
+      "at": "2026-12-09T17:37:20.404062+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 6
+    },
+    {
+      "stage": "tool_started",
+      "status": "running",
+      "actor": "Sentinel weather analyst",
+      "tool": "read_live_feed",
+      "message": "Model requested the actual platform feed snapshot.",
+      "at": "2026-12-09T17:37:24.418452+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 7
+    },
+    {
+      "stage": "tool_completed",
+      "status": "completed",
+      "actor": "Sentinel weather analyst",
+      "tool": "read_live_feed",
+      "message": "Returned source records and their original timestamps.",
+      "at": "2026-12-09T17:37:24.422062+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 8
+    },
+    {
+      "stage": "tool_completed",
+      "status": "completed",
+      "actor": "Sentinel weather analyst",
+      "tool": "model_request",
+      "message": "Received and validated evidence-linked model findings.",
+      "at": "2026-12-09T17:37:31.413726+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 9
+    },
+    {
+      "stage": "tool_started",
+      "status": "running",
+      "actor": "Auditor evidence reviewer",
+      "tool": "model_request",
+      "message": "Requesting an actual OpenAI tool decision.",
+      "at": "2026-12-09T17:37:31.415703+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 10
+    },
+    {
+      "stage": "tool_started",
+      "status": "running",
+      "actor": "Auditor evidence reviewer",
+      "tool": "read_feed_and_analyst_findings",
+      "message": "Model requested the actual platform feed snapshot.",
+      "at": "2026-12-09T17:37:35.453914+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 11
+    },
+    {
+      "stage": "tool_completed",
+      "status": "completed",
+      "actor": "Auditor evidence reviewer",
+      "tool": "read_feed_and_analyst_findings",
+      "message": "Returned source records and their original timestamps.",
+      "at": "2026-12-09T17:37:35.457033+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 12
+    },
+    {
+      "stage": "tool_completed",
+      "status": "completed",
+      "actor": "Auditor evidence reviewer",
+      "tool": "model_request",
+      "message": "Received and validated evidence-linked model findings.",
+      "at": "2026-12-09T17:37:44.156117+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 13
+    },
+    {
+      "stage": "completed",
+      "status": "completed",
+      "tool": "live_analysis",
+      "message": "Live feed analyst artifact saved; no operational action executed.",
+      "actor": "orchestrator",
+      "at": "2026-12-09T17:37:44.163540+00:00",
+      "run_id": "9454292ae0c869f0170013d10ac3ffda",
+      "id": 14
+    },
+    {
+      "stage": "blocked",
+      "status": "budget_blocked",
+      "tool": "live_analysis",
+      "message": "Daily model attempt cap reached; no further calls until the next UTC day.",
+      "actor": "orchestrator",
+      "at": "2026-12-09T17:38:14.186272+00:00",
+      "run_id": null,
+      "id": 15
+    }
+  ],
+  "used_today": 1,
+  "max_runs_per_day": 1,
+  "error": null,
+  "next_check_at": null,
+  "interval_seconds": 30,
+  "budget_basis": "Attempts per UTC day, including failed and interrupted calls; not a monetary spending limit.",
+  "restart_policy": "Disabled after service restart. Explicitly enable to allow model calls.",
+  "notice": "Read-only model analysis of changed cached real feeds; no verified mine impact or autonomous operational action."
+}

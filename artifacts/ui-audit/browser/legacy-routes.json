@@ -1,0 +1,34 @@
+[
+  {
+    "documentWidth": 1440,
+    "hash": "#locations",
+    "visible": [
+      "locations"
+    ],
+    "width": 1440
+  },
+  {
+    "documentWidth": 1440,
+    "hash": "#overview",
+    "visible": [
+      "overview"
+    ],
+    "width": 1440
+  },
+  {
+    "documentWidth": 1440,
+    "hash": "#evidence",
+    "visible": [
+      "evidence"
+    ],
+    "width": 1440
+  },
+  {
+    "documentWidth": 1440,
+    "hash": "#scenario",
+    "visible": [
+      "scenario"
+    ],
+    "width": 1440
+  }
+]

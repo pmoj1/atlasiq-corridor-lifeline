@@ -1,0 +1,8 @@
+test_all_runtime_python_sources_survive_current_copy_and_exclusions (test_mining_build_context.MiningBuildContextTests.test_all_runtime_python_sources_survive_current_copy_and_exclusions) ... ok
+test_filtered_sources_import_and_cli_starts_without_private_keys_or_network (test_mining_build_context.MiningBuildContextTests.test_filtered_sources_import_and_cli_starts_without_private_keys_or_network) ... ok
+test_saved_credentials_environment_and_generated_data_stay_excluded (test_mining_build_context.MiningBuildContextTests.test_saved_credentials_environment_and_generated_data_stay_excluded) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.457s
+
+OK

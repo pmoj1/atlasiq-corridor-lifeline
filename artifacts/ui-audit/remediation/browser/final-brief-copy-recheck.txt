@@ -1,0 +1,76 @@
+Operational intelligence workspace
+
+Executive briefing
+
+An assessment, its evidence and the decision behind it.
+
+AI not configured
+Launch investigation
+Synthetic mining demonstration
+Mine, inventory, suppliers and disruption are synthetic. External reports keep their original provenance.
+
+Saved assessment loaded with its matching decision history.
+
+10 Dec, 06:36 AWST
+Fuel runway
+38.4 h
+Until minimum reserve
+Expected delivery
+48 h
+Scenario arrival time
+Production interruption
+9.6 h
+Deterministic scenario
+Downtime exposure
+$240,000.00
+AUD · illustrative
+Modelled net cost avoidance
+$205,000.00
+Complete stated cost basis / feasibility unverified
+Executive briefing
+
+Decision-ready summary of the current assessment, evidence gaps and human review.
+
+Download briefing
+AtlasIQ / Mine continuity briefing
+Assessment 10 Dec, 06:36 AWST
+Operational situation
+
+Synthetic West African mine fuel disruption. Synthetic severe weather delays a diesel delivery to 48 hours. Operating data and disruption are synthetic; no current road closure or supplier commitment is verified.
+
+Resource & financial exposure
+
+96,000 L diesel inventory, 2,500 L/hour initial consumption, and 0 L minimum reserve. Reserve threshold: 38.4 h. Expected delivery: 48 h. Modelled interruption: 9.6 h. Inventory at horizon 120,000 L; capacity overflow excluded 0 L; unconfirmed arrivals ignored 0. Illustrative downtime exposure: $240,000.00, using $25,000.00 per hour.
+
+Contingency comparison
+
+Alternative supplier (synthetic): Option cost $35,000.00, residual downtime exposure $0.00, and potential net cost avoidance $205,000.00. Availability, transport feasibility and production consequences require verification. Complete only within the stated model; operational feasibility remains unverified.
+
+Evidence & investigation
+
+Job a026f8ff8ed52c220464dc60c631f750: Complete. 0 external-event records; 4 cached forecast points inspected. No fresh source check is implied. AI reasoning: Not requested. Source context does not establish mine impact.
+
+Human decision
+
+Approved for planning by Final isolated compliance QA. Option: alternative. Reason: Synthetic comparison reviewed; feasibility remains unverified. No order or external instruction.. No external action executed.
+
+Evidence gaps & boundaries
+
+No external incident evidence supplied; disruption is synthetic and unverified.
+No verified mine impact, road closure, weather disruption or supplier commitment supplied. Global context alone cannot establish these facts.
+Model initialization time unavailable; forecast validity is separate from observations. Fetch time does not establish model freshness.
+
+Controlled synthetic demonstration · Illustrative financial exposure · No external action executed
+External intelligence context
+
+Separate from the synthetic financial assessment. No current mine impact is established.
+
+Recorded 10 Dec 2026, 1:37 am AWST / 9454292ae0c869f0170013d10ac3ffda
+
+As of December 9, 2026, 17:37 UTC, the ECMWF AIFS feed was partial: 186 of 192 hourly site records were labeled 'below threshold', six were 'unknown', and none were labeled above threshold. These are model forecasts at illustrative locations, not observations or an operational all-clear.
+
+Inspect source evidence
+Forecast ok · AI unavailable · Demo workspace
+Controlled prototype
+Operational data: synthetic · Incident: unverified
+Human decision retained

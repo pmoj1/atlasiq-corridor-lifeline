@@ -1,0 +1,35 @@
+{
+  "captured_at": "2026-12-09T22:08:44.020283+00:00",
+  "git_head": "284e17c398920d30785ba555752cef8c27da5b2d",
+  "specifications": [
+    {
+      "path": "/Users/a111/.codex/attachments/6bc231ba-9d12-46d3-9bfd-f2a46ae5f363/Pasted text.txt",
+      "sha256": "3e6045ac07d9758f1231632f43b2fcf929930fa82314840afdc50ec76bfe6864",
+      "lines": 879,
+      "unique_nonempty_lines": 616
+    },
+    {
+      "path": "docs/AtlasIQ_Master_Build_Prompt.md",
+      "sha256": "bfcbd4ee3e9a0cd8af00adcc3b719670c94b2c5589122f2c7751cd0676316ef0",
+      "lines": 1336,
+      "unique_nonempty_lines": 228
+    },
+    {
+      "path": "docs/AtlasIQ_Master_Technology_Stack.md",
+      "sha256": "a1624d3b36961253053d6d821942da5787f4f19756147003176f9c4397749dc3",
+      "lines": 293,
+      "unique_nonempty_lines": 228
+    },
+    {
+      "path": "docs/AtlasIQ_Master_UI_Redesign.md",
+      "sha256": "30e1a1f04b52e91c274be3a4a970a96686624909733cc2659c0df996aa467eae",
+      "lines": 69,
+      "unique_nonempty_lines": 50
+    }
+  ],
+  "restrictions": [
+    "read-only product/test inspection",
+    "No private credential file access",
+    "No paid model calls, source refresh, agent enable, cap change, domain transition or decision write"
+  ]
+}

@@ -1,0 +1,10 @@
+test_default_probe_disables_proxy_environment (test_mining_legacy.LegacyAvailabilityTests.test_default_probe_disables_proxy_environment) ... ok
+test_matching_ready_service_is_the_only_enabled_destination (test_mining_legacy.LegacyAvailabilityTests.test_matching_ready_service_is_the_only_enabled_destination) ... ok
+test_public_workspace_does_not_probe_or_offer_a_localhost_destination (test_mining_legacy.LegacyAvailabilityTests.test_public_workspace_does_not_probe_or_offer_a_localhost_destination) ... ok
+test_redirect_target_is_rejected_without_network_access (test_mining_legacy.LegacyAvailabilityTests.test_redirect_target_is_rejected_without_network_access) ... ok
+test_unavailable_malformed_oversized_or_other_listener_stays_disabled (test_mining_legacy.LegacyAvailabilityTests.test_unavailable_malformed_oversized_or_other_listener_stays_disabled) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK

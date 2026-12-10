@@ -1,0 +1,130 @@
+- link "Skip to workspace":
+  - /url: "#main"
+- complementary:
+  - link "AtlasIQ command centre":
+    - /url: /mining
+    - img "AtlasIQ"
+  - generic: M
+  - text: Mining intelligence
+  - generic: Controlled workspace
+  - navigation "Platform views":
+    - generic: Command
+    - button "Command centre":
+      - text: Command centre
+    - button "Intelligence":
+      - text: Intelligence
+    - generic: Operations & predict
+    - button "Operations":
+      - text: Operations
+    - button "Continuity":
+      - text: Continuity
+    - generic: AI & automation
+    - button "Investigations":
+      - text: Investigations
+    - button "Agent activity":
+      - text: Agent activity
+    - generic: Response
+    - button "Resolve" [active]:
+      - text: Resolve
+    - button "Executive":
+      - text: Executive
+  - link "Local Australia desk":
+    - /url: http://127.0.0.1:8770
+    - text: Local Australia desk
+  - generic: JH
+  - text: Founder workspace
+  - generic: Local demonstration
+- banner:
+  - text: AtlasIQ / Global intelligence /
+  - strong: Resolve
+  - generic: Search assets, evidence and jobs
+  - searchbox "Search assets, evidence and jobs"
+  - time: 06:10 AWST / 22:10 UTC
+  - generic: Synthetic operations
+  - button "Reset demo"
+- text: Workspace scope
+- combobox "Workspace scope":
+  - option "Global operations"
+  - option "Fictional West African mine" [selected]
+- generic: Layout
+- combobox "Layout":
+  - option "Global intelligence"
+  - option "Mining operations" [selected]
+  - option "Weather analyst"
+  - option "Executive"
+- button "Reset layout"
+- generic "Panel widths"
+- generic: Fictional West African mine · Synthetic operating inputs
+- link "Local Australia desk ↗":
+  - /url: http://127.0.0.1:8770
+- main:
+  - paragraph: Operational intelligence workspace
+  - heading "Resolve" [level=1]
+  - paragraph: Compare contingencies and retain the human decision.
+  - button "Configure OpenAI live agents": AI not configured
+  - button "Launch investigation":
+    - text: Launch investigation
+  - strong: Synthetic mining demonstration
+  - generic: Mine, inventory, suppliers and disruption are synthetic. External reports keep their original provenance.
+  - status: Assessment loaded. Global intelligence is available; select the fictional mine to inspect continuity.
+  - generic: 10 Dec, 06:09 AWST
+  - region "Selected assessment":
+    - generic: Fuel runway
+    - strong: 38.4 h
+    - generic: Until minimum reserve
+    - generic: Expected delivery
+    - strong: 48 h
+    - generic: Scenario arrival time
+    - generic: Production interruption
+    - strong: 9.6 h
+    - generic: Deterministic scenario
+    - generic: Downtime exposure
+    - strong: $240,000
+    - generic: AUD · illustrative
+    - generic: Modelled net cost avoidance
+    - strong: $205,000
+    - generic: Complete stated cost basis / feasibility unverified
+  - heading "Contingency decisions" [level=2]
+  - paragraph: Compare modelled outcomes, record a human decision, and retain the assumptions behind it.
+  - generic: Human approval required
+  - generic: Supplier availability, safe routing and operational feasibility require confirmation. An approval here records planning intent and executes no external action.
+  - heading "Contingency comparison" [level=2]
+  - generic: Shared horizon 48 h
+  - table:
+    - rowgroup:
+      - row "Option Interruption Downtime exposure Option cost Net cost avoidance Review":
+        - columnheader "Option"
+        - columnheader "Interruption"
+        - columnheader "Downtime exposure"
+        - columnheader "Option cost"
+        - columnheader "Net cost avoidance"
+        - columnheader "Review"
+    - rowgroup:
+      - 'row "Reduce consumption (production impact excluded) Partial cost model: Production loss or reduced throughput caused by lower fuel consumption. 0 h $0 $15,000 $225,000 Review"':
+        - 'cell "Reduce consumption (production impact excluded) Partial cost model: Production loss or reduced throughput caused by lower fuel consumption."':
+          - strong: Reduce consumption (production impact excluded)
+          - generic: "Partial cost model: Production loss or reduced throughput caused by lower fuel consumption."
+        - cell "0 h"
+        - cell "$0"
+        - cell "$15,000"
+        - cell "$225,000"
+        - cell "Review":
+          - button "Review"
+      - row "Alternative supplier (synthetic) Feasibility unverified / no action executed 0 h $0 $35,000 $205,000 Review":
+        - cell "Alternative supplier (synthetic) Feasibility unverified / no action executed":
+          - strong: Alternative supplier (synthetic)
+          - generic: Feasibility unverified / no action executed
+        - cell "0 h"
+        - cell "$0"
+        - cell "$35,000"
+        - cell "$205,000"
+        - cell "Review":
+          - button "Review"
+  - paragraph: Select Review on a contingency to record your decision.
+  - status
+  - heading "Decision record" [level=2]
+  - paragraph: No human decision recorded for this assessment.
+  - status: Forecast ok · AI unavailable · Demo workspace
+  - generic: Controlled prototype
+  - generic: "Operational data: synthetic · Incident: unverified"
+  - generic: Human decision retained

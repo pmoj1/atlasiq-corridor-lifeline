@@ -1,0 +1,246 @@
+[
+  {
+    "type": "data.assessment_lookup",
+    "name": "Saved assessment",
+    "description": "Read the saved assessment snapshot by assessment_id.",
+    "category": "data",
+    "enabled": true,
+    "version": 1,
+    "config_schema": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "EmptyConfig",
+      "type": "object"
+    },
+    "input_schema": {
+      "type": "object"
+    },
+    "output_schema": {
+      "type": "object"
+    },
+    "side_effects": "read_only",
+    "cost": "no_model_calls",
+    "permissions": [
+      "demo_workflow"
+    ],
+    "idempotent": true,
+    "timeout_seconds": 60,
+    "retry_policy": "Expired deterministic node claim may be replayed."
+  },
+  {
+    "type": "analytics.resource_continuity",
+    "name": "Resource continuity",
+    "description": "Invoke the authoritative deterministic continuity calculator.",
+    "category": "analytics",
+    "enabled": true,
+    "version": 1,
+    "config_schema": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "EmptyConfig",
+      "type": "object"
+    },
+    "input_schema": {
+      "type": "object"
+    },
+    "output_schema": {
+      "type": "object"
+    },
+    "side_effects": "read_only",
+    "cost": "no_model_calls",
+    "permissions": [
+      "demo_workflow"
+    ],
+    "idempotent": true,
+    "timeout_seconds": 60,
+    "retry_policy": "Expired deterministic node claim may be replayed."
+  },
+  {
+    "type": "analytics.scenario_comparison",
+    "name": "Contingency comparison",
+    "description": "Invoke the authoritative contingency comparison.",
+    "category": "analytics",
+    "enabled": true,
+    "version": 1,
+    "config_schema": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "EmptyConfig",
+      "type": "object"
+    },
+    "input_schema": {
+      "type": "object"
+    },
+    "output_schema": {
+      "type": "object"
+    },
+    "side_effects": "read_only",
+    "cost": "no_model_calls",
+    "permissions": [
+      "demo_workflow"
+    ],
+    "idempotent": true,
+    "timeout_seconds": 60,
+    "retry_policy": "Expired deterministic node claim may be replayed."
+  },
+  {
+    "type": "control.condition",
+    "name": "Condition",
+    "description": "Evaluate a bounded field comparison without code execution.",
+    "category": "control",
+    "enabled": true,
+    "version": 1,
+    "config_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "maxLength": 160,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "title": "Path",
+          "type": "string"
+        },
+        "operator": {
+          "default": "eq",
+          "enum": [
+            "eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ],
+          "title": "Operator",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "ConditionConfig",
+      "type": "object"
+    },
+    "input_schema": {
+      "type": "object"
+    },
+    "output_schema": {
+      "type": "object"
+    },
+    "side_effects": "read_only",
+    "cost": "no_model_calls",
+    "permissions": [
+      "demo_workflow"
+    ],
+    "idempotent": true,
+    "timeout_seconds": 60,
+    "retry_policy": "Expired deterministic node claim may be replayed."
+  },
+  {
+    "type": "control.join",
+    "name": "Join all branches",
+    "description": "Wait for all upstream branches; branches execute sequentially.",
+    "category": "control",
+    "enabled": true,
+    "version": 1,
+    "config_schema": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "EmptyConfig",
+      "type": "object"
+    },
+    "input_schema": {
+      "type": "object"
+    },
+    "output_schema": {
+      "type": "object"
+    },
+    "side_effects": "read_only",
+    "cost": "no_model_calls",
+    "permissions": [
+      "demo_workflow"
+    ],
+    "idempotent": true,
+    "timeout_seconds": 60,
+    "retry_policy": "Expired deterministic node claim may be replayed."
+  },
+  {
+    "type": "control.human_approval",
+    "name": "Human approval",
+    "description": "Pause for an explicit locally recorded human decision.",
+    "category": "control",
+    "enabled": true,
+    "version": 1,
+    "config_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "requested_action": {
+          "default": "Review the deterministic scenario; no external action will be executed.",
+          "maxLength": 500,
+          "title": "Requested Action",
+          "type": "string"
+        }
+      },
+      "title": "ApprovalConfig",
+      "type": "object"
+    },
+    "input_schema": {
+      "type": "object"
+    },
+    "output_schema": {
+      "type": "object"
+    },
+    "side_effects": "local_approval",
+    "cost": "no_model_calls",
+    "permissions": [
+      "demo_workflow"
+    ],
+    "idempotent": true,
+    "timeout_seconds": 60,
+    "retry_policy": "Expired deterministic node claim may be replayed."
+  },
+  {
+    "type": "output.json_artifact",
+    "name": "JSON artifact",
+    "description": "Persist a JSON result with scenario provenance.",
+    "category": "output",
+    "enabled": true,
+    "version": 1,
+    "config_schema": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "EmptyConfig",
+      "type": "object"
+    },
+    "input_schema": {
+      "type": "object"
+    },
+    "output_schema": {
+      "type": "object"
+    },
+    "side_effects": "local_artifact",
+    "cost": "no_model_calls",
+    "permissions": [
+      "demo_workflow"
+    ],
+    "idempotent": true,
+    "timeout_seconds": 60,
+    "retry_policy": "Expired deterministic node claim may be replayed."
+  }
+]

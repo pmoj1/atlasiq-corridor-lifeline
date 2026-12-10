@@ -1,0 +1,1382 @@
+{
+  "baseline": "284e17c",
+  "authority": "User compliance directive section 9",
+  "requested_page_count": 41,
+  "implemented_top_level_view_count": 8,
+  "mapped_view_or_partial_subpanel_count": 28,
+  "missing_page_count": 13,
+  "runtime_pass_count": 0,
+  "note": "The user list contains 41 requested pages, not 45. A subpanel is explicitly not a complete dedicated page. Separate original Australia desk is preserved at port8770 with legacy design; it is not counted as a new shared-shell page. Intentional deferral does not remove an item from full master compliance.",
+  "pages": [
+    {
+      "id": "PAGE-01",
+      "category": "Command",
+      "page": "Global Command Centre",
+      "exists": true,
+      "exists_as": "implemented_shared_view",
+      "route": "/#command",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-command",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "real public forecast/context and historical AI; internal operations explicitly synthetic",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Global/site scope, geographic map, incident/context queue, recorded AI brief and execution",
+      "missing_functionality": "Geographic exposure matching, richer filters, affected-shipment metrics, connected notifications",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Geographic exposure matching, richer filters, affected-shipment metrics, connected notifications",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/command-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-02",
+      "category": "Command",
+      "page": "Regional Intelligence",
+      "exists": false,
+      "exists_as": "missing",
+      "route": null,
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "not_applicable",
+      "visually_complete": "MISSING",
+      "controls_work": "MISSING",
+      "backend_communication": "MISSING",
+      "data_mode": "not_applicable / no implemented page",
+      "meets_original_specification": "MISSING",
+      "observed_source_capabilities": "No matching implemented view found in the eight-view source inventory.",
+      "missing_functionality": "No dedicated regional route or region-filtered feed.",
+      "identified_defects": [],
+      "required_corrective_actions": "No dedicated regional route or region-filtered feed. Implement only after scope/priority and required data/provider rights are established.",
+      "status": "MISSING",
+      "verification_scope": "read-only source inventory, not runtime PASS",
+      "intentionally_deferred": null,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "deferral_status": "Broad migration/P1/P2 deferral documented; individual page deferral approval not independently established.",
+      "evidence": [
+        "artifacts/ui-audit/frontend/page-inventory.json"
+      ]
+    },
+    {
+      "id": "PAGE-03",
+      "category": "Command",
+      "page": "Executive Overview",
+      "exists": true,
+      "exists_as": "implemented_shared_view",
+      "route": "/#executive",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-executive",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "real public forecast/context and historical AI; internal operations explicitly synthetic",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Assessment briefing, decision summary, actual historical live-analysis context and text export",
+      "missing_functionality": "Portfolio posture, multi-site rollup, changes, permission-scoped reports",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Portfolio posture, multi-site rollup, changes, permission-scoped reports",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/executive-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-04",
+      "category": "Intelligence",
+      "page": "Global Intelligence",
+      "exists": true,
+      "exists_as": "implemented_shared_view",
+      "route": "/#intelligence",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-intelligence",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "real public forecast/context and historical AI; internal operations explicitly synthetic",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "USGS source register, point forecast model, source provenance, recorded model analysis",
+      "missing_functionality": "News/geopolitics/infrastructure/fire integrations, category/region/time filters and deduplication UX",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "News/geopolitics/infrastructure/fire integrations, category/region/time filters and deduplication UX",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/intelligence-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-05",
+      "category": "Intelligence",
+      "page": "Weather Intelligence",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#intelligence",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-intelligence",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "real public forecast/context and historical AI; internal operations explicitly synthetic",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Four illustrative real AIFS forecast points, hourly chart/matrix, time slider and weather monitor",
+      "missing_functionality": "Observed weather, radar, hazard polygons, ensembles, spatial corridor overlays and model uncertainty",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Observed weather, radar, hazard polygons, ensembles, spatial corridor overlays and model uncertainty",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/intelligence-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-06",
+      "category": "Intelligence",
+      "page": "Geopolitical Intelligence",
+      "exists": false,
+      "exists_as": "missing",
+      "route": null,
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "not_applicable",
+      "visually_complete": "MISSING",
+      "controls_work": "MISSING",
+      "backend_communication": "MISSING",
+      "data_mode": "not_applicable / no implemented page",
+      "meets_original_specification": "MISSING",
+      "observed_source_capabilities": "No matching implemented view found in the eight-view source inventory.",
+      "missing_functionality": "No geopolitical adapter, event table, map relevance or dedicated route.",
+      "identified_defects": [],
+      "required_corrective_actions": "No geopolitical adapter, event table, map relevance or dedicated route. Implement only after scope/priority and required data/provider rights are established.",
+      "status": "MISSING",
+      "verification_scope": "read-only source inventory, not runtime PASS",
+      "intentionally_deferred": null,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "deferral_status": "Broad migration/P1/P2 deferral documented; individual page deferral approval not independently established.",
+      "evidence": [
+        "artifacts/ui-audit/frontend/page-inventory.json"
+      ]
+    },
+    {
+      "id": "PAGE-07",
+      "category": "Intelligence",
+      "page": "Infrastructure Intelligence",
+      "exists": false,
+      "exists_as": "missing",
+      "route": null,
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "not_applicable",
+      "visually_complete": "MISSING",
+      "controls_work": "MISSING",
+      "backend_communication": "MISSING",
+      "data_mode": "not_applicable / no implemented page",
+      "meets_original_specification": "MISSING",
+      "observed_source_capabilities": "No matching implemented view found in the eight-view source inventory.",
+      "missing_functionality": "Legacy rail/road desk exists separately; no unified infrastructure page or authorized closure feed.",
+      "identified_defects": [],
+      "required_corrective_actions": "Legacy rail/road desk exists separately; no unified infrastructure page or authorized closure feed. Implement only after scope/priority and required data/provider rights are established.",
+      "status": "MISSING",
+      "verification_scope": "read-only source inventory, not runtime PASS",
+      "intentionally_deferred": null,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "deferral_status": "Broad migration/P1/P2 deferral documented; individual page deferral approval not independently established.",
+      "evidence": [
+        "artifacts/ui-audit/frontend/page-inventory.json"
+      ]
+    },
+    {
+      "id": "PAGE-08",
+      "category": "Intelligence",
+      "page": "Maritime Intelligence",
+      "exists": false,
+      "exists_as": "missing",
+      "route": null,
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "not_applicable",
+      "visually_complete": "MISSING",
+      "controls_work": "MISSING",
+      "backend_communication": "MISSING",
+      "data_mode": "not_applicable / no implemented page",
+      "meets_original_specification": "MISSING",
+      "observed_source_capabilities": "No matching implemented view found in the eight-view source inventory.",
+      "missing_functionality": "No authorized AIS feed, observed vessel positions, trails, identifiers or page.",
+      "identified_defects": [],
+      "required_corrective_actions": "No authorized AIS feed, observed vessel positions, trails, identifiers or page. Implement only after scope/priority and required data/provider rights are established.",
+      "status": "MISSING",
+      "verification_scope": "read-only source inventory, not runtime PASS",
+      "intentionally_deferred": null,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "deferral_status": "Broad migration/P1/P2 deferral documented; individual page deferral approval not independently established.",
+      "evidence": [
+        "artifacts/ui-audit/frontend/page-inventory.json"
+      ]
+    },
+    {
+      "id": "PAGE-09",
+      "category": "Intelligence",
+      "page": "Aviation Intelligence",
+      "exists": false,
+      "exists_as": "missing",
+      "route": null,
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "not_applicable",
+      "visually_complete": "MISSING",
+      "controls_work": "MISSING",
+      "backend_communication": "MISSING",
+      "data_mode": "not_applicable / no implemented page",
+      "meets_original_specification": "MISSING",
+      "observed_source_capabilities": "No matching implemented view found in the eight-view source inventory.",
+      "missing_functionality": "No authorized ADS-B feed, observed flight positions, trails, identifiers or page.",
+      "identified_defects": [],
+      "required_corrective_actions": "No authorized ADS-B feed, observed flight positions, trails, identifiers or page. Implement only after scope/priority and required data/provider rights are established.",
+      "status": "MISSING",
+      "verification_scope": "read-only source inventory, not runtime PASS",
+      "intentionally_deferred": null,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "deferral_status": "Broad migration/P1/P2 deferral documented; individual page deferral approval not independently established.",
+      "evidence": [
+        "artifacts/ui-audit/frontend/page-inventory.json"
+      ]
+    },
+    {
+      "id": "PAGE-10",
+      "category": "Intelligence",
+      "page": "News Intelligence",
+      "exists": false,
+      "exists_as": "missing",
+      "route": null,
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "not_applicable",
+      "visually_complete": "MISSING",
+      "controls_work": "MISSING",
+      "backend_communication": "MISSING",
+      "data_mode": "not_applicable / no implemented page",
+      "meets_original_specification": "MISSING",
+      "observed_source_capabilities": "No matching implemented view found in the eight-view source inventory.",
+      "missing_functionality": "No licensed news/GDELT adapter, deduplication feed or page.",
+      "identified_defects": [],
+      "required_corrective_actions": "No licensed news/GDELT adapter, deduplication feed or page. Implement only after scope/priority and required data/provider rights are established.",
+      "status": "MISSING",
+      "verification_scope": "read-only source inventory, not runtime PASS",
+      "intentionally_deferred": null,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "deferral_status": "Broad migration/P1/P2 deferral documented; individual page deferral approval not independently established.",
+      "evidence": [
+        "artifacts/ui-audit/frontend/page-inventory.json"
+      ]
+    },
+    {
+      "id": "PAGE-11",
+      "category": "Operations",
+      "page": "Mining Operations",
+      "exists": true,
+      "exists_as": "implemented_shared_view",
+      "route": "/#operations",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-operations",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "persisted fictional operational data / deterministic scenario",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Backend-seeded fictional assets, resource/site relations, asset inspector and dependency graph",
+      "missing_functionality": "Customer operations, commodity/operating-status controls, validated telemetry and onboarding",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Customer operations, commodity/operating-status controls, validated telemetry and onboarding",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/operations-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-12",
+      "category": "Operations",
+      "page": "Logistics Operations",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#operations",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-operations",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "persisted fictional operational data / deterministic scenario",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Incoming synthetic shipment register and stored dependencies",
+      "missing_functionality": "Dedicated logistics view, shipment editing, carrier/events/status exceptions and observed movements",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Dedicated logistics view, shipment editing, carrier/events/status exceptions and observed movements",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/operations-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-13",
+      "category": "Operations",
+      "page": "Operational Digital Twin",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#operations",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-operations",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "persisted fictional operational data / deterministic scenario",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Graph assembled from persisted foreign keys with upstream/downstream traversal",
+      "missing_functionality": "Operational observations/history and complete plant/process/tank models; editable ontology",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Operational observations/history and complete plant/process/tank models; editable ontology",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/operations-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-14",
+      "category": "Operations",
+      "page": "Assets",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#operations",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-operations",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "persisted fictional operational data / deterministic scenario",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Backend asset table, map/list/graph selection and inspector",
+      "missing_functionality": "Asset CRUD, history, live status, tenant/role policy and pagination",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Asset CRUD, history, live status, tenant/role policy and pagination",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/operations-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-15",
+      "category": "Operations",
+      "page": "Suppliers",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#operations",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-operations",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "persisted fictional operational data / deterministic scenario",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Stored supplier nodes and synthetic shipment dependency",
+      "missing_functionality": "Dedicated supplier profile/table, lead-time record, capacity and verified relationships",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Dedicated supplier profile/table, lead-time record, capacity and verified relationships",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/operations-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-16",
+      "category": "Operations",
+      "page": "Shipments",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#operations",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-operations",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "persisted fictional operational data / deterministic scenario",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Stored incoming shipment quantity/ETA/confirmation and trace button",
+      "missing_functionality": "Shipment detail route, lifecycle/carrier/observations and exception management",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Shipment detail route, lifecycle/carrier/observations and exception management",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/operations-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-17",
+      "category": "Operations",
+      "page": "Transport Corridors",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#command",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-command",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "real public forecast/context and historical AI; internal operations explicitly synthetic",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Stored schematic supply route polylines and graph relationships",
+      "missing_functionality": "Route details/selection on map, authoritative geometry, spatial/temporal hazard intersection and clearance",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Route details/selection on map, authoritative geometry, spatial/temporal hazard intersection and clearance",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/command-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-18",
+      "category": "Operations",
+      "page": "Critical Resources",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#continuity",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-continuity",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "persisted fictional operational data / deterministic scenario",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "One synthetic diesel resource and editable inventory/consumption scenario",
+      "missing_functionality": "Multi-resource/tank measurements, authorized records, uncertainty and live inventory",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Multi-resource/tank measurements, authorized records, uncertainty and live inventory",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/continuity-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-19",
+      "category": "Predictive Intelligence",
+      "page": "Mine Continuity Engine",
+      "exists": true,
+      "exists_as": "implemented_shared_view",
+      "route": "/#continuity",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-continuity",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "persisted fictional operational data / deterministic scenario",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Saved deterministic inventory plan, reserve/depletion distinction, arrivals/rates/capacity, API sensitivity",
+      "missing_functionality": "Historical observations, production uncertainty and customer-linked automatic forecasts",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Historical observations, production uncertainty and customer-linked automatic forecasts",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/continuity-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-20",
+      "category": "Predictive Intelligence",
+      "page": "Financial Exposure",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#resolve",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-resolve",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "persisted fictional operational data / deterministic scenario",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Deterministic downtime exposure, option costs, net avoidance, currency and partial-cost disclosures",
+      "missing_functionality": "Dedicated financial terminal, sortable concentration/waterfall tables and full margin/revenue/cost categories",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Dedicated financial terminal, sortable concentration/waterfall tables and full margin/revenue/cost categories",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/resolve-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-21",
+      "category": "Predictive Intelligence",
+      "page": "Risk Forecasting",
+      "exists": false,
+      "exists_as": "missing",
+      "route": null,
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "not_applicable",
+      "visually_complete": "MISSING",
+      "controls_work": "MISSING",
+      "backend_communication": "MISSING",
+      "data_mode": "not_applicable / no implemented page",
+      "meets_original_specification": "MISSING",
+      "observed_source_capabilities": "No matching implemented view found in the eight-view source inventory.",
+      "missing_functionality": "Weather point forecasts and synthetic deterministic planning are not a calibrated operational risk-forecasting page.",
+      "identified_defects": [],
+      "required_corrective_actions": "Weather point forecasts and synthetic deterministic planning are not a calibrated operational risk-forecasting page. Implement only after scope/priority and required data/provider rights are established.",
+      "status": "MISSING",
+      "verification_scope": "read-only source inventory, not runtime PASS",
+      "intentionally_deferred": null,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "deferral_status": "Broad migration/P1/P2 deferral documented; individual page deferral approval not independently established.",
+      "evidence": [
+        "artifacts/ui-audit/frontend/page-inventory.json"
+      ]
+    },
+    {
+      "id": "PAGE-22",
+      "category": "Predictive Intelligence",
+      "page": "Scenario Modelling",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#continuity",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-continuity",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "persisted fictional operational data / deterministic scenario",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Explicit recalculation, saved assessments, planning schedules and 15-cell sensitivity",
+      "missing_functionality": "Scenario naming/version comparison and supported uncertainty/optimistic/pessimistic assumptions",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Scenario naming/version comparison and supported uncertainty/optimistic/pessimistic assumptions",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/continuity-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-23",
+      "category": "Predictive Intelligence",
+      "page": "Dependency Intelligence",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#operations",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-operations",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "persisted fictional operational data / deterministic scenario",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Stored graph relationships, upstream/downstream traversal and source inspector",
+      "missing_functionality": "Validated external-event spatial causation, temporal exposure and production consequence graph",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Validated external-event spatial causation, temporal exposure and production consequence graph",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/operations-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-24",
+      "category": "Artificial Intelligence",
+      "page": "AI Command Centre",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#agents",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-agents",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "real public forecast/context and historical AI; internal operations explicitly synthetic",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Provider configuration, bounded live-feed roles, real runs/tool receipts, manual investigation jobs",
+      "missing_functionality": "Unified nine-role roster, role permissions, assignments and full orchestration graph",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Unified nine-role roster, role permissions, assignments and full orchestration graph",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/agents-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-25",
+      "category": "Artificial Intelligence",
+      "page": "Agent Workforce",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#agents",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-agents",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "real public forecast/context and historical AI; internal operations explicitly synthetic",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Actual Sentinel/Auditor live results and deterministic job actor events",
+      "missing_functionality": "Atlas Prime/Vanguard/Navigator/Supply/Quant/Oracle/Resolve full role implementations and roster",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Atlas Prime/Vanguard/Navigator/Supply/Quant/Oracle/Resolve full role implementations and roster",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/agents-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-26",
+      "category": "Artificial Intelligence",
+      "page": "Investigation Workspace",
+      "exists": true,
+      "exists_as": "implemented_shared_view",
+      "route": "/#investigations",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-investigations",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "real public forecast/context and historical AI; internal operations explicitly synthetic",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Stored calculation/source investigation, tool timeline, optional AI and explicit unavailable states",
+      "missing_functionality": "Conversation/history/entity three-column workspace, cancellation, replay/SSE and scoped retrieval",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Conversation/history/entity three-column workspace, cancellation, replay/SSE and scoped retrieval",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/investigations-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-27",
+      "category": "Artificial Intelligence",
+      "page": "Knowledge Base",
+      "exists": false,
+      "exists_as": "missing",
+      "route": null,
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "not_applicable",
+      "visually_complete": "MISSING",
+      "controls_work": "MISSING",
+      "backend_communication": "MISSING",
+      "data_mode": "not_applicable / no implemented page",
+      "meets_original_specification": "MISSING",
+      "observed_source_capabilities": "No matching implemented view found in the eight-view source inventory.",
+      "missing_functionality": "No authorized document ingestion/search/retrieval page or semantic index.",
+      "identified_defects": [],
+      "required_corrective_actions": "No authorized document ingestion/search/retrieval page or semantic index. Implement only after scope/priority and required data/provider rights are established.",
+      "status": "MISSING",
+      "verification_scope": "read-only source inventory, not runtime PASS",
+      "intentionally_deferred": null,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "deferral_status": "Broad migration/P1/P2 deferral documented; individual page deferral approval not independently established.",
+      "evidence": [
+        "artifacts/ui-audit/frontend/page-inventory.json"
+      ]
+    },
+    {
+      "id": "PAGE-28",
+      "category": "Artificial Intelligence",
+      "page": "Workflow Builder",
+      "exists": false,
+      "exists_as": "missing",
+      "route": null,
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "not_applicable",
+      "visually_complete": "MISSING",
+      "controls_work": "MISSING",
+      "backend_communication": "MISSING",
+      "data_mode": "not_applicable / no implemented page",
+      "meets_original_specification": "MISSING",
+      "observed_source_capabilities": "No matching implemented view found in the eight-view source inventory.",
+      "missing_functionality": "No node editor, graph validation, activation, safe test execution or workflow API.",
+      "identified_defects": [],
+      "required_corrective_actions": "No node editor, graph validation, activation, safe test execution or workflow API. Implement only after scope/priority and required data/provider rights are established.",
+      "status": "MISSING",
+      "verification_scope": "read-only source inventory, not runtime PASS",
+      "intentionally_deferred": null,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "deferral_status": "Broad migration/P1/P2 deferral documented; individual page deferral approval not independently established.",
+      "evidence": [
+        "artifacts/ui-audit/frontend/page-inventory.json"
+      ]
+    },
+    {
+      "id": "PAGE-29",
+      "category": "Artificial Intelligence",
+      "page": "Automation Centre",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#agents",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-agents",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "real public forecast/context and historical AI; internal operations explicitly synthetic",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Monitor enable/pause and bounded changed-feed AI enable/pause",
+      "missing_functionality": "Workflow creation/editing/test/permissions and schedule/trigger management",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Workflow creation/editing/test/permissions and schedule/trigger management",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/agents-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-30",
+      "category": "Response",
+      "page": "Incident Centre",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#investigations",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-investigations",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "real public forecast/context and historical AI; internal operations explicitly synthetic",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "First seeded incident detail, allowed versioned transitions and immutable chronology",
+      "missing_functionality": "Incident inbox/list, creation/assignment/owner/severity/filtering and source-triggered detection",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Incident inbox/list, creation/assignment/owner/severity/filtering and source-triggered detection",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/investigations-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-31",
+      "category": "Response",
+      "page": "Contingency Planning",
+      "exists": true,
+      "exists_as": "implemented_shared_view",
+      "route": "/#resolve",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-resolve",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "persisted fictional operational data / deterministic scenario",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Option comparison and explicit model/cost/feasibility limitations",
+      "missing_functionality": "Verified alternatives/reroutes/expediting and full constraint analysis",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Verified alternatives/reroutes/expediting and full constraint analysis",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/resolve-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-32",
+      "category": "Response",
+      "page": "Decision Centre",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#resolve",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-resolve",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "persisted fictional operational data / deterministic scenario",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Planning approve/reject, self-reported reviewer/reason, SQLite audit and history",
+      "missing_functionality": "Identity-backed approver roles, assignment and verified outcomes; no external action performed",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Identity-backed approver roles, assignment and verified outcomes; no external action performed",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/resolve-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-33",
+      "category": "Response",
+      "page": "Alerts",
+      "exists": false,
+      "exists_as": "missing",
+      "route": null,
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "not_applicable",
+      "visually_complete": "MISSING",
+      "controls_work": "MISSING",
+      "backend_communication": "MISSING",
+      "data_mode": "not_applicable / no implemented page",
+      "meets_original_specification": "MISSING",
+      "observed_source_capabilities": "No matching implemented view found in the eight-view source inventory.",
+      "missing_functionality": "Email drafts in legacy prototype are not a connected alerts page, subscriptions or delivered notifications.",
+      "identified_defects": [],
+      "required_corrective_actions": "Email drafts in legacy prototype are not a connected alerts page, subscriptions or delivered notifications. Implement only after scope/priority and required data/provider rights are established.",
+      "status": "MISSING",
+      "verification_scope": "read-only source inventory, not runtime PASS",
+      "intentionally_deferred": null,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "deferral_status": "Broad migration/P1/P2 deferral documented; individual page deferral approval not independently established.",
+      "evidence": [
+        "artifacts/ui-audit/frontend/page-inventory.json"
+      ]
+    },
+    {
+      "id": "PAGE-34",
+      "category": "Response",
+      "page": "Operational Reports",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#executive",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-executive",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "real public forecast/context and historical AI; internal operations explicitly synthetic",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Readable executive report and text/JSON download",
+      "missing_functionality": "Report catalog/versioning/scheduling/permissions and document output formats",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Report catalog/versioning/scheduling/permissions and document output formats",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/executive-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-35",
+      "category": "Administration",
+      "page": "Data Sources",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#intelligence",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-intelligence",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "real public forecast/context and historical AI; internal operations explicitly synthetic",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Evidence register, provenance dialog, model/feed ages and source health",
+      "missing_functionality": "Provider registry/admin page, quotas, ingestion history and permission controls",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Provider registry/admin page, quotas, ingestion history and permission controls",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/intelligence-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-36",
+      "category": "Administration",
+      "page": "Integrations",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#agents",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-agents",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "real public forecast/context and historical AI; internal operations explicitly synthetic",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Local OpenAI key/model setup and current-key verification status",
+      "missing_functionality": "Integration center and licensed/customer connector management; secure cloud secret administration",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Integration center and licensed/customer connector management; secure cloud secret administration",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/agents-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-37",
+      "category": "Administration",
+      "page": "System Health",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#command",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-command",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "real public forecast/context and historical AI; internal operations explicitly synthetic",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Shell connection/freshness status, monitor state and API readiness endpoint",
+      "missing_functionality": "Dedicated service/worker/database/latency/error/backup monitoring dashboard",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Dedicated service/worker/database/latency/error/backup monitoring dashboard",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/command-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    },
+    {
+      "id": "PAGE-38",
+      "category": "Administration",
+      "page": "Organisation Settings",
+      "exists": false,
+      "exists_as": "missing",
+      "route": null,
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "not_applicable",
+      "visually_complete": "MISSING",
+      "controls_work": "MISSING",
+      "backend_communication": "MISSING",
+      "data_mode": "not_applicable / no implemented page",
+      "meets_original_specification": "MISSING",
+      "observed_source_capabilities": "No matching implemented view found in the eight-view source inventory.",
+      "missing_functionality": "No organisation selection/settings/tenant management page.",
+      "identified_defects": [],
+      "required_corrective_actions": "No organisation selection/settings/tenant management page. Implement only after scope/priority and required data/provider rights are established.",
+      "status": "MISSING",
+      "verification_scope": "read-only source inventory, not runtime PASS",
+      "intentionally_deferred": null,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "deferral_status": "Broad migration/P1/P2 deferral documented; individual page deferral approval not independently established.",
+      "evidence": [
+        "artifacts/ui-audit/frontend/page-inventory.json"
+      ]
+    },
+    {
+      "id": "PAGE-39",
+      "category": "Administration",
+      "page": "User Management",
+      "exists": false,
+      "exists_as": "missing",
+      "route": null,
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "not_applicable",
+      "visually_complete": "MISSING",
+      "controls_work": "MISSING",
+      "backend_communication": "MISSING",
+      "data_mode": "not_applicable / no implemented page",
+      "meets_original_specification": "MISSING",
+      "observed_source_capabilities": "No matching implemented view found in the eight-view source inventory.",
+      "missing_functionality": "No identity-backed users, memberships, roles or administration page.",
+      "identified_defects": [],
+      "required_corrective_actions": "No identity-backed users, memberships, roles or administration page. Implement only after scope/priority and required data/provider rights are established.",
+      "status": "MISSING",
+      "verification_scope": "read-only source inventory, not runtime PASS",
+      "intentionally_deferred": null,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "deferral_status": "Broad migration/P1/P2 deferral documented; individual page deferral approval not independently established.",
+      "evidence": [
+        "artifacts/ui-audit/frontend/page-inventory.json"
+      ]
+    },
+    {
+      "id": "PAGE-40",
+      "category": "Administration",
+      "page": "Security",
+      "exists": false,
+      "exists_as": "missing",
+      "route": null,
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "not_applicable",
+      "visually_complete": "MISSING",
+      "controls_work": "MISSING",
+      "backend_communication": "MISSING",
+      "data_mode": "not_applicable / no implemented page",
+      "meets_original_specification": "MISSING",
+      "observed_source_capabilities": "No matching implemented view found in the eight-view source inventory.",
+      "missing_functionality": "No security administration page; shared demo token is not OIDC/RBAC/SSO.",
+      "identified_defects": [],
+      "required_corrective_actions": "No security administration page; shared demo token is not OIDC/RBAC/SSO. Implement only after scope/priority and required data/provider rights are established.",
+      "status": "MISSING",
+      "verification_scope": "read-only source inventory, not runtime PASS",
+      "intentionally_deferred": null,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "deferral_status": "Broad migration/P1/P2 deferral documented; individual page deferral approval not independently established.",
+      "evidence": [
+        "artifacts/ui-audit/frontend/page-inventory.json"
+      ]
+    },
+    {
+      "id": "PAGE-41",
+      "category": "Administration",
+      "page": "Audit Logs",
+      "exists": true,
+      "exists_as": "partial_subpanel_only",
+      "route": "/#agents",
+      "implementation": [
+        "corridor_lifeline/dashboard_assets/mining.html#view-agents",
+        "corridor_lifeline/dashboard_assets/mining.js:12"
+      ],
+      "follows_new_design_system": "Yes for the mapped current shared view; original Australia interface remains separate",
+      "visually_complete": "PARTIAL; mapped view inspected, dedicated module may not exist",
+      "controls_work": "Mapped controls exercised; missing page-specific controls are not granted PASS",
+      "backend_communication": "Verified shared API-backed view; not a complete module API",
+      "data_mode": "real public forecast/context and historical AI; internal operations explicitly synthetic",
+      "meets_original_specification": "PARTIAL_SOURCE_CANDIDATE",
+      "observed_source_capabilities": "Saved assessment/approval history, job events and incident audit subpanel",
+      "missing_functionality": "Central filterable access/configuration/security audit with retention/export and role controls",
+      "identified_defects": [
+        "Runtime/visual verification pending; broader page requirements not fully implemented."
+      ],
+      "required_corrective_actions": "Central filterable access/configuration/security audit with retention/export and role controls",
+      "status": "PARTIAL",
+      "verification_scope": "Current source + all8routes + initial/final screenshots + targeted browser/API tests",
+      "intentionally_deferred": false,
+      "deferral_evidence": "docs/adr/0001-incremental-platform-migration.md; docs/master-feature-status.md (broad P1/P2 deferral, not founder approval of every individual module)",
+      "incorrectly_claimed_complete": "No blanket completion accepted; page presence never inferred from a related subpanel.",
+      "runtime_verified": true,
+      "evidence": [
+        "artifacts/ui-audit/screenshots/final/agents-1440x900.jpg",
+        "artifacts/ui-audit/browser/initial-pages.json",
+        "artifacts/ui-audit/remediation/tests/test-results.json"
+      ]
+    }
+  ]
+}

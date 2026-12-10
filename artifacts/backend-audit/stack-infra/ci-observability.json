@@ -1,0 +1,63 @@
+{
+  "baseline": "f77946e",
+  "ci": {
+    "local_workflow": ".github/workflows/atlas-demo.yml",
+    "remote_runs_api_result": "total_count=0",
+    "remote_main": "aae224dacc5b5cfa67cbebef45852729c6905bf2",
+    "local_head_published": false,
+    "prepared_checks": [
+      "Python unittest",
+      "Python compile",
+      "six JavaScript syntax checks",
+      "Node currency tests",
+      "OpenAPI drift",
+      "offline corridor replay"
+    ],
+    "missing_gates": [
+      "container build/run",
+      "image/dependency/secret scan",
+      "type checks",
+      "frontend framework build",
+      "staging smoke",
+      "deployment approval/rollback execution"
+    ],
+    "workflow_triggered_by_audit": false,
+    "gh_cli": "not available; public read-only GitHub API used instead"
+  },
+  "observability": {
+    "installed_but_unintegrated": [
+      "opentelemetry-api 1.46.1"
+    ],
+    "present": [
+      "health/readiness API",
+      "SQLite job events",
+      "model response/token receipts",
+      "monitor status/history",
+      "source timestamps"
+    ],
+    "missing": [
+      "structured request/error logs",
+      "request correlation metrics",
+      "Prometheus",
+      "Grafana",
+      "Sentry",
+      "Uptime Kuma",
+      "external alerting",
+      "measured cloud capacity/load budgets"
+    ],
+    "logging_note": "Gateway logs are suppressed for privacy; event ledgers alone do not establish full operational diagnosis.",
+    "recommendation": "Add bounded redacted diagnostics first; do not deploy optional heavyweight monitoring solely to satisfy a checklist."
+  },
+  "container": {
+    "build": "BLOCKED: Docker unavailable",
+    "compose_runtime": "BLOCKED",
+    "source_context": "FAIL: required mining_credentials.py excluded; filtered-source startup exits1",
+    "base_image_digest_pinned": false,
+    "no_success_fabricated": true
+  },
+  "security": {
+    "vulnerability_scan": "This stack subtask ran no vulnerability scan. Separate security-ai/dependency-security.json reports OSV checks on20installed packages with0returned entries perlead; no container image/Trivy scan or broad security clearance.",
+    "private_credentials_read": false,
+    "process_arguments_or_environment_dumped": false
+  }
+}

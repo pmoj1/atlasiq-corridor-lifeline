@@ -1,0 +1,72 @@
+[
+  {
+    "id": "BE-01",
+    "priority": "P1",
+    "title": "Container source context excludes a required credentials module",
+    "evidence": "stack-infra/docker-context-proof.json",
+    "fix": "Narrow exclusions/preserve required source, add context import regression. Actual Docker build still required."
+  },
+  {
+    "id": "BE-02",
+    "priority": "P1",
+    "title": "Live-agent scheduler dies after storage outage and reports enabled without running",
+    "evidence": "security-ai/failure-probes.json",
+    "fix": "Contain persistence errors, surface worker liveness, recover without replaying indeterminate paid requests."
+  },
+  {
+    "id": "BE-03",
+    "priority": "P1",
+    "title": "Manual AI path discards provider response IDs and token usage",
+    "evidence": "security-ai/failure-probes.json",
+    "fix": "Preserve actual bounded receipts on success and partial failure; persist through job/export paths; never invent missing usage."
+  },
+  {
+    "id": "BE-04",
+    "priority": "P1",
+    "title": "Incompatible existing SQLite schema is reported ready despite failing writes",
+    "evidence": "api-db/http-verification.json",
+    "fix": "Read-only compatibility validation and non-ready response; preserve the existing ledger. Full versioned migrations remain open."
+  },
+  {
+    "id": "BE-05",
+    "priority": "P2",
+    "title": "Fresh continuing forecast can be marked stale using only its first hour",
+    "evidence": "lead/freshness-initial.json",
+    "fix": "Separate retrieval age, valid coverage, failures and unknown model initialization. Preserve source timestamps."
+  },
+  {
+    "id": "BE-06",
+    "priority": "P2",
+    "title": "Command Centre says monitoring is absent while backend monitoring is enabled",
+    "evidence": "lead/browser-before-background.txt",
+    "fix": "Update lightweight monitoring summary on every monitor status update without rebuilding hidden forecast tables."
+  },
+  {
+    "id": "BE-07",
+    "priority": "P2",
+    "title": "Compatibility calculation silently retains conflicting unit/currency metadata",
+    "evidence": "api-db/http-verification.json",
+    "fix": "Reject unsupported metadata consistently with typed API. Existing field names specify canonical L/hour/AUD; no conversion claim."
+  },
+  {
+    "id": "BE-08",
+    "priority": "P1 release gate",
+    "title": "Unified event persistence, spatial exposure and complete correlated workflow absent",
+    "evidence": "security-ai/findings.md",
+    "fix": "Implement normalized versioned events and geometry/time exposure linked through stored shipments/dependencies and incidents."
+  },
+  {
+    "id": "BE-09",
+    "priority": "P1 pilot gate",
+    "title": "OIDC, authenticated roles and organization isolation absent",
+    "evidence": "security-ai/findings.md",
+    "fix": "Keep synthetic single-workspace scope until identities/memberships/tenant boundaries and real cross-tenant denials are verified."
+  },
+  {
+    "id": "BE-10",
+    "priority": "P1 release gate",
+    "title": "PostgreSQL/PostGIS, durable independent workers and cloud/container/TLS acceptance incomplete",
+    "evidence": "stack-infra/architecture-findings.md",
+    "fix": "Prepare approved staging environment and implement justified infrastructure; do not install packages merely for a checklist."
+  }
+]

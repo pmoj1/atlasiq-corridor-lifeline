@@ -1,0 +1,97 @@
+{
+  "assessments": [
+    {
+      "assessment_id": "d0d1fbe689379a02fb7a8cb4fad4129bee11a382d6a4433feffaa729da553ec1",
+      "title": "Synthetic West African mine fuel disruption",
+      "as_of": "2026-12-09T22:05:58.825497+00:00",
+      "mode": "synthetic"
+    },
+    {
+      "assessment_id": "0c20e498be34f851c753378c2cc6265df3163828e72e6ddaf6c307192db6d610",
+      "title": "Synthetic West African mine fuel disruption",
+      "as_of": "2026-12-09T21:28:37.370221+00:00",
+      "mode": "synthetic"
+    },
+    {
+      "assessment_id": "87107d854957daea02177b90981e25e5359d01637ae9de19ad4781d2a04552fc",
+      "title": "Synthetic West African mine fuel disruption",
+      "as_of": "2026-12-09T20:59:18.186019+00:00",
+      "mode": "synthetic"
+    },
+    {
+      "assessment_id": "7333a0c374cf2fa829eb3ffe82656a56360cca925f827a662b989888849a85d2",
+      "title": "Synthetic West African mine fuel disruption",
+      "as_of": "2026-12-09T18:05:42.147526+00:00",
+      "mode": "synthetic"
+    },
+    {
+      "assessment_id": "3f5a3a4d31e7e584ac52af1372ecaff9e82cd48172b3c7b43bd70326458d0b25",
+      "title": "Synthetic West African mine fuel disruption",
+      "as_of": "2026-12-09T17:28:53.396471+00:00",
+      "mode": "synthetic"
+    },
+    {
+      "assessment_id": "2bb980073eb7d5867f2951b3c4e2941860bba7a5b1b4df5448072a9f4d3b72ad",
+      "title": "Synthetic West African mine fuel disruption",
+      "as_of": "2026-12-09T17:07:16.468353+00:00",
+      "mode": "synthetic"
+    },
+    {
+      "assessment_id": "480f283b532243c7ff9ec25cf8f7d2e1d4f63d670af70a8338e8c4c252b856b8",
+      "title": "Synthetic West African mine fuel disruption",
+      "as_of": "2026-12-09T16:47:44.770514+00:00",
+      "mode": "synthetic"
+    },
+    {
+      "assessment_id": "78ab4dff3264c7e13fb184017a5162c5371fe33555eddccda3c8d5ab4fb473d0",
+      "title": "Synthetic West African mine fuel disruption",
+      "as_of": "2026-12-09T16:47:29.742605+00:00",
+      "mode": "synthetic"
+    },
+    {
+      "assessment_id": "026d22be5ab93c831b823acd36aaf73f743d5716bf9a2d767b2b07cecdc2f062",
+      "title": "Synthetic West African mine fuel disruption",
+      "as_of": "2026-12-09T16:43:21.986128+00:00",
+      "mode": "synthetic"
+    }
+  ],
+  "approvals": [
+    {
+      "assessment_id": "026d22be5ab93c831b823acd36aaf73f743d5716bf9a2d767b2b07cecdc2f062",
+      "option_id": "alternative",
+      "decision": "approved",
+      "reviewer": "QA demonstration",
+      "reason": "Synthetic QA only. Supplier and route verification required.",
+      "id": "f3f3f96a5a175706bcdf0c0191e8e415",
+      "recorded_at": "2026-12-09T16:46:10.188418+00:00",
+      "execution_status": "not_executed",
+      "notice": "Demo review record only. Reviewer name is self-reported; no dispatch, purchase or operational instruction sent."
+    }
+  ],
+  "investigations": [
+    {
+      "investigation_id": "201d91db53dfc26902e0d9443652489ab7f4071460a11433998dfe322032fcda",
+      "assessment_id": "0c20e498be34f851c753378c2cc6265df3163828e72e6ddaf6c307192db6d610",
+      "recorded_at": "2026-12-09T21:29:43.671696+00:00",
+      "ai_status": "not_requested"
+    },
+    {
+      "investigation_id": "030ff5e4abce047e52f653059ede50b5bc353a2c89b71c950ca9798b0e7e9fee",
+      "assessment_id": "0c20e498be34f851c753378c2cc6265df3163828e72e6ddaf6c307192db6d610",
+      "recorded_at": "2026-12-09T21:29:40.830930+00:00",
+      "ai_status": "not_requested"
+    },
+    {
+      "investigation_id": "61c2491845e7e3dc5daba688520b20d88ce835fe006022096b527b0740558462",
+      "assessment_id": "026d22be5ab93c831b823acd36aaf73f743d5716bf9a2d767b2b07cecdc2f062",
+      "recorded_at": "2026-12-09T16:49:20.138363+00:00",
+      "ai_status": "not_requested"
+    },
+    {
+      "investigation_id": "386766063001773154e1876623f9263f1ac36d02dda5724052ea6dcb8047905f",
+      "assessment_id": "026d22be5ab93c831b823acd36aaf73f743d5716bf9a2d767b2b07cecdc2f062",
+      "recorded_at": "2026-12-09T16:43:37.278795+00:00",
+      "ai_status": "not_requested"
+    }
+  ]
+}

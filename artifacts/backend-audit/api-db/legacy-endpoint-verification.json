@@ -1,0 +1,1015 @@
+{
+  "isolation": "/tmp/atlasiq-backend-audit-api-db/legacy-fixture",
+  "results": [
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "status": 200,
+      "response": {
+        "service": "AtlasIQ",
+        "version": "desktop-4",
+        "ui_ready": true
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/api/road-watch",
+      "status": 200,
+      "response": {
+        "config": {
+          "road": "Wilson Street, Port Hedland",
+          "permit": "Contingency road access enquiry",
+          "points": [
+            {
+              "name": "Mapped start",
+              "lat": -20.312010291613703,
+              "lon": 118.60621870898636
+            },
+            {
+              "name": "Mapped midpoint",
+              "lat": -20.312313294441804,
+              "lon": 118.59020047904934
+            },
+            {
+              "name": "Mapped end",
+              "lat": -20.314220804292766,
+              "lon": 118.57810758237503
+            }
+          ]
+        },
+        "current": {
+          "status": "pending",
+          "checked_at": null,
+          "sites": [],
+          "windows": [],
+          "draft": null,
+          "satellite_at": null,
+          "detail": "Awaiting first check."
+        },
+        "history": [],
+        "interval_minutes": 15,
+        "route": {
+          "type": "Feature",
+          "id": 287,
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                118.60621870898636,
+                -20.312010291613703
+              ],
+              [
+                118.60347729777592,
+                -20.311622108258433
+              ],
+              [
+                118.60238189840668,
+                -20.31146249379679
+              ],
+              [
+                118.60198257839829,
+                -20.311410684330728
+              ],
+              [
+                118.60174570882754,
+                -20.311386520109473
+              ],
+              [
+                118.6014725185732,
+                -20.31136878636731
+              ],
+              [
+                118.6012532065747,
+                -20.31136171561625
+              ],
+              [
+                118.60096090735767,
+                -20.311362087140278
+              ],
+              [
+                118.60068120521585,
+                -20.31137228004106
+              ],
+              [
+                118.60025701534879,
+                -20.31140231451147
+              ],
+              [
+                118.59623451222011,
+                -20.311774805150254
+              ],
+              [
+                118.5947028927455,
+                -20.31191041437436
+              ],
+              [
+                118.59303511472501,
+                -20.312052083254244
+              ],
+              [
+                118.59199712129568,
+                -20.312144779325386
+              ],
+              [
+                118.59020047904934,
+                -20.312313294441804
+              ],
+              [
+                118.58960489871093,
+                -20.312359992445217
+              ],
+              [
+                118.58838771833184,
+                -20.31245117950008
+              ],
+              [
+                118.58784700619267,
+                -20.31249768875265
+              ],
+              [
+                118.587507604712,
+                -20.312532477802613
+              ],
+              [
+                118.58712701367897,
+                -20.312580106648827
+              ],
+              [
+                118.58678388688485,
+                -20.31262987867637
+              ],
+              [
+                118.58590907691847,
+                -20.31277611971886
+              ],
+              [
+                118.58527382338382,
+                -20.312886081367044
+              ],
+              [
+                118.58354340583854,
+                -20.31320790951202
+              ],
+              [
+                118.58262131304714,
+                -20.31337588177747
+              ],
+              [
+                118.58159061214131,
+                -20.31357089301373
+              ],
+              [
+                118.57853091165605,
+                -20.314113909243538
+              ],
+              [
+                118.57838767977556,
+                -20.314144877451255
+              ],
+              [
+                118.57810758237503,
+                -20.314220804292766
+              ]
+            ]
+          },
+          "properties": {
+            "OBJECTID": 287,
+            "name": "Wilson Street, Port Hedland",
+            "state": "WA",
+            "RouteNumbe": "N/A",
+            "Manager": "Main Roads Western Australia",
+            "site": "Port Hedland",
+            "sample_lat": -20.31,
+            "sample_lon": 118.6,
+            "source_url": "https://spatial.infrastructure.gov.au/server/rest/services/KeyFreightRoutes/Key_Freight_Routes/MapServer/5/287",
+            "extract": "One contiguous 29-vertex section of Wilson Street. Both endpoints are near the Port Hedland forecast sample.",
+            "source_date": "2026-11-09"
+          }
+        }
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/api/weather",
+      "status": 200,
+      "response": {
+        "status": "unavailable",
+        "sites": [],
+        "fixture": true
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/api/satellite",
+      "status": 200,
+      "response": {
+        "status": "unavailable",
+        "frames": [],
+        "fixture": true
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/api/mapped-route",
+      "status": 200,
+      "response": {
+        "bytes": 165684,
+        "mime": "application/geo+json"
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/api/context",
+      "status": 200,
+      "response": {
+        "running": false,
+        "error": null,
+        "data": null
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/api/locations",
+      "status": 200,
+      "response": {
+        "corridor_id": "east-west",
+        "name": "Perth to Port Augusta \u2014 schematic east\u2013west corridor",
+        "geometry_kind": "schematic",
+        "screening_buffer_km": 50,
+        "coordinate_basis": "Manually rounded approximate locality centres for a demonstration. Not surveyed track, terminal or station coordinates. Route references establish locality sequence, not coordinate accuracy.",
+        "limitations": [
+          "Approximate place coordinates joined by schematic segments; not surveyed rail alignment.",
+          "Distance is a geographic screening estimate, not track distance, road access or freight routing.",
+          "Inside the buffer does not establish monitoring coverage, a mine connection or rail operating status.",
+          "The 50 km buffer is an illustrative screening choice, not an operational safety boundary."
+        ],
+        "provenance": [
+          {
+            "title": "ARTC east\u2013west corridor map",
+            "url": "https://www.artc.com.au/uploads/East-West-Corridor-Map-3.pdf",
+            "checked_on": "2026-10-25",
+            "supports": "Route locality sequence for Kalgoorlie, Rawlinna, Forrest, Cook and Tarcoola. Does not substantiate the approximate coordinates or current rail status."
+          },
+          {
+            "title": "ARTC corridor network information",
+            "url": "https://www.artc.com.au/customers/operations/nib/kalgoorlie-serviceton-and-parkes-corridor/",
+            "checked_on": "2026-10-25",
+            "supports": "Named sections from West Kalgoorlie to Cook, Tarcoola and Spencer Junction. Not live operational status."
+          },
+          {
+            "title": "Arc Infrastructure rail freight network map",
+            "url": "https://www.arcinfra.com/ARCInfrastructure/media/documents/Network%20Specifications/ARC_Map_Network.pdf",
+            "checked_on": "2026-10-25",
+            "supports": "Perth\u2013Kalgoorlie network context only; the simplified straight segment does not reproduce its actual alignment."
+          }
+        ],
+        "points": [
+          {
+            "id": "perth",
+            "name": "Perth",
+            "lat": -31.95,
+            "lon": 115.86
+          },
+          {
+            "id": "kalgoorlie",
+            "name": "Kalgoorlie",
+            "lat": -30.75,
+            "lon": 121.47
+          },
+          {
+            "id": "rawlinna",
+            "name": "Rawlinna",
+            "lat": -31.01,
+            "lon": 125.33
+          },
+          {
+            "id": "forrest",
+            "name": "Forrest",
+            "lat": -30.85,
+            "lon": 128.1
+          },
+          {
+            "id": "cook",
+            "name": "Cook",
+            "lat": -30.62,
+            "lon": 130.41
+          },
+          {
+            "id": "tarcoola",
+            "name": "Tarcoola",
+            "lat": -30.71,
+            "lon": 134.56
+          },
+          {
+            "id": "port-augusta",
+            "name": "Port Augusta",
+            "lat": -32.49,
+            "lon": 137.76
+          }
+        ],
+        "segments": [
+          {
+            "id": "perth-kalgoorlie",
+            "from": "perth",
+            "to": "kalgoorlie",
+            "name": "Perth \u2013 Kalgoorlie"
+          },
+          {
+            "id": "kalgoorlie-rawlinna",
+            "from": "kalgoorlie",
+            "to": "rawlinna",
+            "name": "Kalgoorlie \u2013 Rawlinna"
+          },
+          {
+            "id": "rawlinna-forrest",
+            "from": "rawlinna",
+            "to": "forrest",
+            "name": "Rawlinna \u2013 Forrest"
+          },
+          {
+            "id": "forrest-cook",
+            "from": "forrest",
+            "to": "cook",
+            "name": "Forrest \u2013 Cook"
+          },
+          {
+            "id": "cook-tarcoola",
+            "from": "cook",
+            "to": "tarcoola",
+            "name": "Cook \u2013 Tarcoola"
+          },
+          {
+            "id": "tarcoola-port-augusta",
+            "from": "tarcoola",
+            "to": "port-augusta",
+            "name": "Tarcoola \u2013 Port Augusta"
+          }
+        ]
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/api/location-check?lat=-30.75&lon=121.47",
+      "status": 200,
+      "response": {
+        "location": {
+          "lat": -30.75,
+          "lon": 121.47
+        },
+        "nearest_waypoint": {
+          "id": "kalgoorlie",
+          "name": "Kalgoorlie",
+          "lat": -30.75,
+          "lon": 121.47,
+          "distance_km": 0.0
+        },
+        "nearest_segment": {
+          "id": "perth-kalgoorlie",
+          "from": "perth",
+          "to": "kalgoorlie",
+          "name": "Perth \u2013 Kalgoorlie",
+          "distance_km": 0.0
+        },
+        "within_screening_buffer": true,
+        "screening_buffer_km": 50,
+        "geometry_kind": "schematic",
+        "limitations": [
+          "Approximate place coordinates joined by straight schematic segments; not surveyed rail alignment.",
+          "Distance is a geographic screening estimate, not track distance, road access or freight routing.",
+          "Inside the buffer does not establish monitoring coverage, a mine connection or rail operating status.",
+          "The 50 km default buffer is an illustrative screening choice, not an operational safety boundary."
+        ],
+        "monitoring_coverage": "not_assessed",
+        "rail_status": "not_assessed",
+        "mine_connection": "not_assessed",
+        "mapped": {
+          "section": "Midland district via Avon and Merredin to Kalgoorlie",
+          "object_id": 192,
+          "distance_km": 0.535,
+          "within_screening_buffer": true
+        }
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/api/status",
+      "status": 200,
+      "response": {
+        "running": false,
+        "completed_at": null,
+        "error": null
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/api/history",
+      "status": 200,
+      "response": [
+        {
+          "as_of": "2024-03-27T08:00:00+00:00",
+          "components": {
+            "rail": 100,
+            "rainfall": 25,
+            "warnings": 30
+          },
+          "corridor": "East-west rail: Port Augusta - Tarcoola - Rawlinna - Kalgoorlie",
+          "coverage": "complete for configured inputs",
+          "event_facts": [
+            {
+              "fact": "On 27 March ARTC announced reopening between Kalgoorlie and Rawlinna for 12 noon WA time on Saturday 30 March.",
+              "source": "https://www.artc.com.au/2024/03/27/latest-news-2/"
+            },
+            {
+              "fact": "An announced future reopening is not a confirmed current reopening.",
+              "source": "https://www.artc.com.au/2024/03/27/latest-news-2/"
+            }
+          ],
+          "feeds": [
+            {
+              "data": {
+                "observed_at": "2024-03-27T08:00:00+00:00",
+                "rain_since_9am_mm": 50.0,
+                "station": "Rawlinna (ILLUSTRATIVE)"
+              },
+              "fetched_at": "2024-03-27T08:00:00+00:00",
+              "health": "ok",
+              "kind": "weather",
+              "name": "Illustrative BOM weather",
+              "source": "weather.json"
+            },
+            {
+              "data": {
+                "items": [
+                  {
+                    "description": "Synthetic warning used to exercise corridor matching, not an archived BOM warning.",
+                    "title": "Illustrative Flood Warning for Rawlinna",
+                    "url": "https://www.bom.gov.au/wa/warnings/"
+                  }
+                ],
+                "observed_at": "2024-03-27T08:00:00+00:00"
+              },
+              "fetched_at": "2024-03-27T08:00:00+00:00",
+              "health": "ok",
+              "kind": "warnings",
+              "name": "Illustrative BOM warnings",
+              "source": "warnings.xml"
+            },
+            {
+              "data": {
+                "observed_at": "2024-03-27T08:00:00+00:00",
+                "source_url": "https://www.artc.com.au/2024/03/27/latest-news-2/",
+                "status": "closed",
+                "summary": "Flood closure between Kalgoorlie and Rawlinna; ARTC announces planned reopening on 30 March at noon WA time."
+              },
+              "fetched_at": "2024-03-27T08:00:00+00:00",
+              "health": "ok",
+              "kind": "rail",
+              "name": "Historical rail snapshot",
+              "source": "rail.json"
+            }
+          ],
+          "fixture_note": "Sourced historical rail event snapshot, with illustrative BOM-format weather/warnings. Exact intraday timestamps are scenario assumptions, not recovered publication times. Not a predictive backtest.",
+          "issues": [],
+          "level": "CRITICAL",
+          "rail_status": "closed",
+          "reasons": [
+            "Rawlinna (ILLUSTRATIVE): 50 mm since local 9 am (+25 rainfall points; station maximum used).",
+            "Bureau of Meteorology: Illustrative Flood Warning for Rawlinna (+30 warning points; corridor place-name match).",
+            "Rail input reports closed: Flood closure between Kalgoorlie and Rawlinna; ARTC announces planned reopening on 30 March at noon WA time. (+100 rail points)."
+          ],
+          "rule_version": "1.0",
+          "score": 100,
+          "sources": [
+            "https://www.artc.com.au/2024/03/27/latest-news-2/",
+            "https://www.bom.gov.au/wa/warnings/",
+            "rail.json",
+            "warnings.xml",
+            "weather.json"
+          ]
+        }
+      ],
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/api/draft",
+      "status": 200,
+      "response": {
+        "bytes": 1453,
+        "mime": "text/plain; charset=utf-8"
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/road-simulation",
+      "status": 400,
+      "response": {
+        "error": "[Errno 2] No such file or directory: '/Users/a111/.codex/worktrees/atlasiq-github/atlasiq-corridor-lifeline/output/road-simulation/index.html'"
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/rail-replay",
+      "status": 200,
+      "response": {
+        "bytes": 88398,
+        "mime": "text/html; charset=utf-8"
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/rail-replay.csv",
+      "status": 200,
+      "response": {
+        "bytes": 240011,
+        "mime": "text/csv; charset=utf-8"
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/api/location-check?lat=NaN&lon=121",
+      "status": 400,
+      "response": {
+        "error": "latitude must be between -90 and 90"
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "POST",
+      "path": "/api/collect",
+      "status": 403,
+      "response": {
+        "error": "Local workspace authorization required"
+      },
+      "authorized_action_header": false,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "POST",
+      "path": "/api/collect",
+      "status": 202,
+      "response": {
+        "started": true,
+        "running": true,
+        "completed_at": null,
+        "error": null
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "POST",
+      "path": "/api/context-refresh",
+      "status": 403,
+      "response": {
+        "error": "Local workspace authorization required"
+      },
+      "authorized_action_header": false,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "POST",
+      "path": "/api/context-refresh",
+      "status": 202,
+      "response": {
+        "started": true,
+        "running": false,
+        "error": null,
+        "data": {
+          "sources": [],
+          "events": [],
+          "fixture": true
+        }
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "POST",
+      "path": "/api/road-watch",
+      "status": 403,
+      "response": {
+        "error": "Local workspace authorization required"
+      },
+      "authorized_action_header": false,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "POST",
+      "path": "/api/road-watch",
+      "status": 200,
+      "response": {
+        "config": {
+          "road": "Wilson Street, Port Hedland",
+          "permit": "Contingency road access enquiry",
+          "points": [
+            {
+              "name": "Mapped start",
+              "lat": -20.312010291613703,
+              "lon": 118.60621870898636
+            },
+            {
+              "name": "Mapped midpoint",
+              "lat": -20.312313294441804,
+              "lon": 118.59020047904934
+            },
+            {
+              "name": "Mapped end",
+              "lat": -20.314220804292766,
+              "lon": 118.57810758237503
+            }
+          ]
+        },
+        "current": {
+          "status": "pending",
+          "checked_at": null,
+          "sites": [],
+          "windows": [],
+          "draft": null,
+          "satellite_at": null,
+          "detail": "Awaiting first check."
+        },
+        "history": [],
+        "interval_minutes": 15,
+        "route": {
+          "type": "Feature",
+          "id": 287,
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                118.60621870898636,
+                -20.312010291613703
+              ],
+              [
+                118.60347729777592,
+                -20.311622108258433
+              ],
+              [
+                118.60238189840668,
+                -20.31146249379679
+              ],
+              [
+                118.60198257839829,
+                -20.311410684330728
+              ],
+              [
+                118.60174570882754,
+                -20.311386520109473
+              ],
+              [
+                118.6014725185732,
+                -20.31136878636731
+              ],
+              [
+                118.6012532065747,
+                -20.31136171561625
+              ],
+              [
+                118.60096090735767,
+                -20.311362087140278
+              ],
+              [
+                118.60068120521585,
+                -20.31137228004106
+              ],
+              [
+                118.60025701534879,
+                -20.31140231451147
+              ],
+              [
+                118.59623451222011,
+                -20.311774805150254
+              ],
+              [
+                118.5947028927455,
+                -20.31191041437436
+              ],
+              [
+                118.59303511472501,
+                -20.312052083254244
+              ],
+              [
+                118.59199712129568,
+                -20.312144779325386
+              ],
+              [
+                118.59020047904934,
+                -20.312313294441804
+              ],
+              [
+                118.58960489871093,
+                -20.312359992445217
+              ],
+              [
+                118.58838771833184,
+                -20.31245117950008
+              ],
+              [
+                118.58784700619267,
+                -20.31249768875265
+              ],
+              [
+                118.587507604712,
+                -20.312532477802613
+              ],
+              [
+                118.58712701367897,
+                -20.312580106648827
+              ],
+              [
+                118.58678388688485,
+                -20.31262987867637
+              ],
+              [
+                118.58590907691847,
+                -20.31277611971886
+              ],
+              [
+                118.58527382338382,
+                -20.312886081367044
+              ],
+              [
+                118.58354340583854,
+                -20.31320790951202
+              ],
+              [
+                118.58262131304714,
+                -20.31337588177747
+              ],
+              [
+                118.58159061214131,
+                -20.31357089301373
+              ],
+              [
+                118.57853091165605,
+                -20.314113909243538
+              ],
+              [
+                118.57838767977556,
+                -20.314144877451255
+              ],
+              [
+                118.57810758237503,
+                -20.314220804292766
+              ]
+            ]
+          },
+          "properties": {
+            "OBJECTID": 287,
+            "name": "Wilson Street, Port Hedland",
+            "state": "WA",
+            "RouteNumbe": "N/A",
+            "Manager": "Main Roads Western Australia",
+            "site": "Port Hedland",
+            "sample_lat": -20.31,
+            "sample_lon": 118.6,
+            "source_url": "https://spatial.infrastructure.gov.au/server/rest/services/KeyFreightRoutes/Key_Freight_Routes/MapServer/5/287",
+            "extract": "One contiguous 29-vertex section of Wilson Street. Both endpoints are near the Port Hedland forecast sample.",
+            "source_date": "2026-11-09"
+          }
+        }
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/api/status",
+      "status": 200,
+      "response": {
+        "running": false,
+        "completed_at": "2026-12-09T23:16:44.804761+00:00",
+        "error": null
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/api/history",
+      "status": 200,
+      "response": [
+        {
+          "as_of": "2026-12-09T23:16:44.802857+00:00",
+          "components": {
+            "rail": 0,
+            "rainfall": 0,
+            "warnings": 0
+          },
+          "corridor": "East-west rail: Port Augusta - Tarcoola - Rawlinna - Kalgoorlie",
+          "coverage": "incomplete",
+          "feeds": [
+            {
+              "data": {
+                "observed_at": "2024-03-27T08:00:00+00:00",
+                "rain_since_9am_mm": 50.0,
+                "station": "Rawlinna (ILLUSTRATIVE)"
+              },
+              "error": "source is 23703.3 hours old",
+              "fetched_at": "2026-12-09T23:16:44.802857+00:00",
+              "health": "stale",
+              "kind": "weather",
+              "name": "Illustrative BOM weather",
+              "source": "weather.json"
+            },
+            {
+              "data": {
+                "items": [
+                  {
+                    "description": "Synthetic warning used to exercise corridor matching, not an archived BOM warning.",
+                    "title": "Illustrative Flood Warning for Rawlinna",
+                    "url": "https://www.bom.gov.au/wa/warnings/"
+                  }
+                ],
+                "observed_at": "2024-03-27T08:00:00+00:00"
+              },
+              "error": "source is 23703.3 hours old",
+              "fetched_at": "2026-12-09T23:16:44.802857+00:00",
+              "health": "stale",
+              "kind": "warnings",
+              "name": "Illustrative BOM warnings",
+              "source": "warnings.xml"
+            },
+            {
+              "data": {
+                "observed_at": "2024-03-27T08:00:00+00:00",
+                "source_url": "https://www.artc.com.au/2024/03/27/latest-news-2/",
+                "status": "closed",
+                "summary": "Flood closure between Kalgoorlie and Rawlinna; ARTC announces planned reopening on 30 March at noon WA time."
+              },
+              "error": "source is 23703.3 hours old",
+              "fetched_at": "2026-12-09T23:16:44.802857+00:00",
+              "health": "stale",
+              "kind": "rail",
+              "name": "Historical rail snapshot",
+              "source": "rail.json"
+            }
+          ],
+          "issues": [
+            "Illustrative BOM weather: source is 23703.3 hours old",
+            "Illustrative BOM warnings: source is 23703.3 hours old",
+            "Historical rail snapshot: source is 23703.3 hours old"
+          ],
+          "level": "UNKNOWN",
+          "rail_status": "unknown",
+          "reasons": [],
+          "rule_version": "1.0",
+          "score": 0,
+          "sources": [
+            "rail.json",
+            "warnings.xml",
+            "weather.json"
+          ]
+        },
+        {
+          "as_of": "2024-03-27T08:00:00+00:00",
+          "components": {
+            "rail": 100,
+            "rainfall": 25,
+            "warnings": 30
+          },
+          "corridor": "East-west rail: Port Augusta - Tarcoola - Rawlinna - Kalgoorlie",
+          "coverage": "complete for configured inputs",
+          "event_facts": [
+            {
+              "fact": "On 27 March ARTC announced reopening between Kalgoorlie and Rawlinna for 12 noon WA time on Saturday 30 March.",
+              "source": "https://www.artc.com.au/2024/03/27/latest-news-2/"
+            },
+            {
+              "fact": "An announced future reopening is not a confirmed current reopening.",
+              "source": "https://www.artc.com.au/2024/03/27/latest-news-2/"
+            }
+          ],
+          "feeds": [
+            {
+              "data": {
+                "observed_at": "2024-03-27T08:00:00+00:00",
+                "rain_since_9am_mm": 50.0,
+                "station": "Rawlinna (ILLUSTRATIVE)"
+              },
+              "fetched_at": "2024-03-27T08:00:00+00:00",
+              "health": "ok",
+              "kind": "weather",
+              "name": "Illustrative BOM weather",
+              "source": "weather.json"
+            },
+            {
+              "data": {
+                "items": [
+                  {
+                    "description": "Synthetic warning used to exercise corridor matching, not an archived BOM warning.",
+                    "title": "Illustrative Flood Warning for Rawlinna",
+                    "url": "https://www.bom.gov.au/wa/warnings/"
+                  }
+                ],
+                "observed_at": "2024-03-27T08:00:00+00:00"
+              },
+              "fetched_at": "2024-03-27T08:00:00+00:00",
+              "health": "ok",
+              "kind": "warnings",
+              "name": "Illustrative BOM warnings",
+              "source": "warnings.xml"
+            },
+            {
+              "data": {
+                "observed_at": "2024-03-27T08:00:00+00:00",
+                "source_url": "https://www.artc.com.au/2024/03/27/latest-news-2/",
+                "status": "closed",
+                "summary": "Flood closure between Kalgoorlie and Rawlinna; ARTC announces planned reopening on 30 March at noon WA time."
+              },
+              "fetched_at": "2024-03-27T08:00:00+00:00",
+              "health": "ok",
+              "kind": "rail",
+              "name": "Historical rail snapshot",
+              "source": "rail.json"
+            }
+          ],
+          "fixture_note": "Sourced historical rail event snapshot, with illustrative BOM-format weather/warnings. Exact intraday timestamps are scenario assumptions, not recovered publication times. Not a predictive backtest.",
+          "issues": [],
+          "level": "CRITICAL",
+          "rail_status": "closed",
+          "reasons": [
+            "Rawlinna (ILLUSTRATIVE): 50 mm since local 9 am (+25 rainfall points; station maximum used).",
+            "Bureau of Meteorology: Illustrative Flood Warning for Rawlinna (+30 warning points; corridor place-name match).",
+            "Rail input reports closed: Flood closure between Kalgoorlie and Rawlinna; ARTC announces planned reopening on 30 March at noon WA time. (+100 rail points)."
+          ],
+          "rule_version": "1.0",
+          "score": 100,
+          "sources": [
+            "https://www.artc.com.au/2024/03/27/latest-news-2/",
+            "https://www.bom.gov.au/wa/warnings/",
+            "rail.json",
+            "warnings.xml",
+            "weather.json"
+          ]
+        }
+      ],
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/api/context",
+      "status": 200,
+      "response": {
+        "running": false,
+        "error": null,
+        "data": {
+          "sources": [],
+          "events": [],
+          "fixture": true
+        }
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    },
+    {
+      "method": "GET",
+      "path": "/api/weather",
+      "status": 200,
+      "response": {
+        "status": "unavailable",
+        "sites": [],
+        "fixture": true
+      },
+      "authorized_action_header": true,
+      "provider_mode": "Explicit mock only for weather/satellite/context; real local fixture corridor files/SQLite/Python geometry."
+    }
+  ],
+  "real_legacy_history_rows": 2,
+  "weather_mock_calls": 1,
+  "satellite_mock_calls": 1,
+  "live_provider_calls": 0,
+  "paid_model_calls": 0,
+  "authentication": "GETs Host-only; POSTs local Host/Origin/action token; no per-user sessions or RBAC",
+  "no_main_services_touched": true
+}

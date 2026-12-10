@@ -1,0 +1,33 @@
+{
+  "tools": {
+    "docker": null,
+    "podman": null,
+    "gh": null,
+    "psql": null,
+    "postgres": null,
+    "redis-server": null,
+    "redis-cli": null,
+    "uv": null,
+    "pnpm": "/Users/a111/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/fallback/pnpm",
+    "npm": "/Users/a111/Documents/Codex/2026-11-10/ins/installed/bin/npm",
+    "ruff": null,
+    "mypy": null,
+    "pyright": null,
+    "pytest": null,
+    "gitleaks": null,
+    "trivy": null,
+    "terraform": null,
+    "caddy": null
+  },
+  "node_off_cloud": "v24.22.3 observed directly",
+  "git_version": "git version 2.50.1 (Apple Git-155)",
+  "os_uname": [
+    "Darwin",
+    "MacBookAir.localdomain",
+    "25.5.0",
+    "Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:46 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T8103",
+    "arm64"
+  ],
+  "disk_free_bytes": 4981329920,
+  "limits": "Absent executable on PATH does not alone prove no remote service; full tree/config/runtime listeners checked separately."
+}

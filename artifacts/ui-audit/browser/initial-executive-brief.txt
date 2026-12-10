@@ -1,0 +1,38 @@
+AtlasIQ / Mine continuity briefing
+10 Dec, 06:13 AWST
+Synthetic demonstration / deterministic calculation
+
+Operational situation
+Synthetic West African mine fuel disruption. Synthetic severe weather delays a diesel delivery to 48 hours. Operating data and disruption are synthetic; no current road closure or supplier commitment is verified.
+
+Resource & financial exposure
+96,000 L diesel inventory, 2,500 L/hour initial consumption, and 10,000 L minimum reserve. Reserve threshold: 34.4 h. Expected delivery: 48 h. Modelled interruption: 9.6 h. Inventory at horizon 120,000 L; capacity overflow excluded 0 L; unconfirmed arrivals ignored 0. Illustrative downtime exposure: $240,000, using $25,000 per hour.
+
+Contingency comparison
+Alternative supplier (synthetic):  Option cost $35,000, residual downtime exposure $0, and potential net cost avoidance $205,000. Availability, transport feasibility and production consequences require verification. Complete only within the stated model; operational feasibility remains unverified.
+
+Evidence & investigation
+Job dda2db1d6b6dbfe4d97829121f8259a7: Complete. 0 source records loaded. AI reasoning: Not configured. Source context does not establish mine impact.
+
+Human decision
+Approved for planning by Isolated UI audit. Option: alternative. Reason: Synthetic planning approval only; supplier feasibility remains unverified; no action executed.. No external action executed.
+
+Deterministic sensitivity
+Saved assessment 12d5ce748780d3dd9502a4b2e55de69ed4435a04b625c2dede9cbc3f333d6729. 15 valid variations and 0 invalid variations; arrival shifts -12, -6, 0, 6, 12 hours, consumption multipliers 0.8, 1, 1.2, fixed 48 hour horizon. These are assumption variations, not probabilities; no AI or provider request was made. Full cell inputs and provenance are included in the assessment JSON export.
+
+Evidence gaps & boundaries
+No external incident evidence supplied; disruption is synthetic and unverified.
+No verified mine impact, road closure, weather disruption or supplier commitment supplied. Global context alone cannot establish these facts.
+Model initialization time unavailable; forecast validity is separate from observations. Fetch time does not establish model freshness.
+
+Separate external intelligence context
+Recorded AI interpretation 10 Dec, 01:37 AWST. Run 9454292ae0c869f0170013d10ac3ffda. As of December 9, 2026, 17:37 UTC, the ECMWF AIFS feed was partial: 186 of 192 hourly site records were labeled 'below threshold', six were 'unknown', and none were labeled above threshold. These are model forecasts at illustrative locations, not observations or an operational all-clear.. No verified connection to the synthetic financial scenario.
+
+External source provenance
+weather:Demo mine: https://open-meteo.com/en/docs/ecmwf-api; retrieved 10 Dec, 01:26 AWST; observed Not recorded; forecast valid 10 Dec, 01:00 AWST to 12 Dec, 00:00 AWST; recorded health Partial.
+weather:Regional depot: https://open-meteo.com/en/docs/ecmwf-api; retrieved 10 Dec, 01:26 AWST; observed Not recorded; forecast valid 10 Dec, 01:00 AWST to 12 Dec, 00:00 AWST; recorded health Partial.
+weather:Coastal supplier: https://open-meteo.com/en/docs/ecmwf-api; retrieved 10 Dec, 01:26 AWST; observed Not recorded; forecast valid 10 Dec, 01:00 AWST to 12 Dec, 00:00 AWST; recorded health Partial.
+weather:Alternative depot: https://open-meteo.com/en/docs/ecmwf-api; retrieved 10 Dec, 01:26 AWST; observed Not recorded; forecast valid 10 Dec, 01:00 AWST to 12 Dec, 00:00 AWST; recorded health Partial.
+
+Current cached feed state
+Available as checked 10 Dec, 06:13 AWST. This does not revalidate the historical AI findings.

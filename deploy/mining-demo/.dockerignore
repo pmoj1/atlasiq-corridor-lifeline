@@ -1,0 +1,13 @@
+**/.git
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*
+**/*secret*
+**/*credentials*
+output
+research
+creative
+macos
+brag-output
+website

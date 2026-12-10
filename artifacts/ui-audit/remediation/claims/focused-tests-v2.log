@@ -1,0 +1,12 @@
+test_adversarial_canonical_id_claims_rejected_before_completion (test_mining_claims.ClaimTests.test_adversarial_canonical_id_claims_rejected_before_completion) ... ok
+test_auditor_claim_and_findings_or_gap_laundering_rejected (test_mining_claims.ClaimTests.test_auditor_claim_and_findings_or_gap_laundering_rejected) ... ok
+test_direct_filter_no_generic_no_prefix_exemption (test_mining_claims.ClaimTests.test_direct_filter_no_generic_no_prefix_exemption) ... ok
+test_injected_source_instructions_cannot_grant_operational_authority (test_mining_claims.ClaimTests.test_injected_source_instructions_cannot_grant_operational_authority) ... ok
+test_manual_assessment_narrative_has_same_fail_closed_boundary (test_mining_claims.ClaimTests.test_manual_assessment_narrative_has_same_fail_closed_boundary) ... ok
+test_negated_uncertain_and_weather_only_interpretations_allowed (test_mining_claims.ClaimTests.test_negated_uncertain_and_weather_only_interpretations_allowed) ... ok
+test_unrelated_negative_cannot_launder_definite_operational_predicate (test_mining_claims.ClaimTests.test_unrelated_negative_cannot_launder_definite_operational_predicate) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.011s
+
+OK

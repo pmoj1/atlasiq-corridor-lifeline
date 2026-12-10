@@ -1,0 +1,77 @@
+{
+  "scope": "Ephemeral loopback service and isolated SQLite, no real credentials/provider calls",
+  "cases": [
+    {
+      "name": "unauthenticated typed data",
+      "actual": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "name": "Host reject",
+      "actual": 403,
+      "expected": 403,
+      "passed": true
+    },
+    {
+      "name": "cross-origin login reject",
+      "actual": 403,
+      "expected": 403,
+      "passed": true
+    },
+    {
+      "name": "valid login",
+      "actual": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "Secure HttpOnly SameSiteStrict cookie",
+      "passed": true
+    },
+    {
+      "name": "authenticated typed network",
+      "actual": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "CSRF reject",
+      "actual": 403,
+      "expected": 403,
+      "passed": true
+    },
+    {
+      "name": "nonfinite input rejected",
+      "actual": 400,
+      "expected": 400,
+      "passed": true
+    },
+    {
+      "name": "oversized body rejected",
+      "actual": 400,
+      "expected": 400,
+      "passed": true
+    },
+    {
+      "name": "static traversal unavailable",
+      "actual": 404,
+      "expected": 404,
+      "passed": true
+    },
+    {
+      "name": "expired session rejected",
+      "actual": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "name": "direct ASGI forged authorization header rejected",
+      "actual": 403,
+      "expected": 403,
+      "passed": true
+    }
+  ],
+  "passed": 12,
+  "total": 12
+}

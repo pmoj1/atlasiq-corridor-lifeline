@@ -1,0 +1,632 @@
+[
+  {
+    "id": "BE-V001",
+    "requirement": "Read all three masters and preserve hashes",
+    "expected_software": "Source specifications",
+    "implementation": "GitHub-based source; exact repeated Build clauses retained",
+    "verification": "Full file reads and SHA-256 checks",
+    "status": "VERIFIED",
+    "evidence": "spec-manifest.json",
+    "fix": "None within this narrow source-read check."
+  },
+  {
+    "id": "BE-V002",
+    "requirement": "Inspect complete tracked repository and actual imports",
+    "expected_software": "Git / source inventory",
+    "implementation": "1,227 paths, 90 Python sources including sparse omissions",
+    "verification": "Git tree/content and AST inspection",
+    "status": "VERIFIED",
+    "evidence": "stack-infra/full-tree-source-inventory.json",
+    "fix": "Dynamic imports and runtime responsibility still require individual evidence."
+  },
+  {
+    "id": "BE-V003",
+    "requirement": "Inventory all preferred software and stages",
+    "expected_software": "88 preferred stack components",
+    "implementation": "88 rows plus 20 installed Python distributions",
+    "verification": "Installed metadata, manifests, imports and runtime probes",
+    "status": "VERIFIED",
+    "evidence": "stack-infra/inventory.json",
+    "fix": "This verifies inventory coverage, not operational completion of every technology."
+  },
+  {
+    "id": "BE-V004",
+    "requirement": "Actual application starts and core schema readiness is honest",
+    "expected_software": "Python HTTP gateway / FastAPI / SQLite",
+    "implementation": "Local main ready; incompatible required schema returns 503",
+    "verification": "Real HTTP and read-only schema regression",
+    "status": "VERIFIED",
+    "evidence": "remediation/main-runtime-final.json",
+    "fix": "Readiness checks core metadata; not full write-health, optional AI, migrations or record integrity."
+  },
+  {
+    "id": "BE-V005",
+    "requirement": "Every observed mining route has real auth/CSRF behavior",
+    "expected_software": "Shared demo gateway",
+    "implementation": "17 typed and 18 compatibility routes; login separate",
+    "verification": "125 isolated HTTP requests and direct ASGI denial",
+    "status": "VERIFIED",
+    "evidence": "api-db/http-verification.json",
+    "fix": "Shared workspace gate is not identity-backed permissions."
+  },
+  {
+    "id": "BE-V006",
+    "requirement": "Complete requested API domain coverage",
+    "expected_software": "Typed domain APIs",
+    "implementation": "29-domain availability matrix; many missing",
+    "verification": "Route/source/runtime inspection",
+    "status": "PARTIAL",
+    "evidence": "api-db/domain-availability.json",
+    "fix": "Implement missing users/organisations/workspaces/events/exposure/workflows/reports and supporting ownership policies."
+  },
+  {
+    "id": "BE-V007",
+    "requirement": "Frontend calls correspond to actual routes",
+    "expected_software": "Typed API client",
+    "implementation": "35 literal/template calls mapped",
+    "verification": "Static call/route reconciliation",
+    "status": "VERIFIED",
+    "evidence": "api-db/frontend-route-map.json",
+    "fix": "Dynamic URL paths and full browser/control acceptance remain separate."
+  },
+  {
+    "id": "BE-V008",
+    "requirement": "Actual server-side response schemas on all APIs",
+    "expected_software": "Pydantic response validation",
+    "implementation": "Only four initial typed registrations have explicit response models",
+    "verification": "OpenAPI and code inspection",
+    "status": "PARTIAL",
+    "evidence": "api-db/openapi-observed.json",
+    "fix": "Add shared typed outputs/error objects, pagination/filtering/search and drift checks."
+  },
+  {
+    "id": "BE-V009",
+    "requirement": "Durable local operational records survive restart",
+    "expected_software": "SQLite compatibility ledger",
+    "implementation": "Actual saved assessment/decision/graph/job records",
+    "verification": "Isolated server restart and HTTP readback",
+    "status": "VERIFIED",
+    "evidence": "api-db/isolated-backup-restore.json",
+    "fix": "No container/redeploy/PostgreSQL lifecycle claim."
+  },
+  {
+    "id": "BE-V010",
+    "requirement": "PostgreSQL is operational source of truth",
+    "expected_software": "PostgreSQL / psycopg / SQLAlchemy",
+    "implementation": "Not integrated; SQLite is actual ledger",
+    "verification": "Actual schema, modules, listeners, queries",
+    "status": "MISSING",
+    "evidence": "api-db/infrastructure-integration.json",
+    "fix": "Provide justified target database and migrate a restored copy with tenancy, schema and integration tests."
+  },
+  {
+    "id": "BE-V011",
+    "requirement": "Spatial risk derives from hazard and route/time intersection",
+    "expected_software": "PostGIS / validated geometry",
+    "implementation": "No geographic exposure service",
+    "verification": "Domain/source/API inventory and chain replay",
+    "status": "MISSING",
+    "evidence": "remediation/e2e-final.json",
+    "fix": "Implement geometry/SRID/time overlap and provenance; overlap does not verify closure."
+  },
+  {
+    "id": "BE-V012",
+    "requirement": "Existing approximate geographical distance helpers execute",
+    "expected_software": "Python spherical geographic helpers",
+    "implementation": "Point and mapped Australian corridor calculations",
+    "verification": "Actual function outputs and coordinate rejection",
+    "status": "VERIFIED",
+    "evidence": "lead/mandatory-domain-checks.json",
+    "fix": "Scope is approximate screening, not mining exposure or PostGIS."
+  },
+  {
+    "id": "BE-V013",
+    "requirement": "Vector retrieval respects document ownership/provenance",
+    "expected_software": "pgvector / embeddings / authorized documents",
+    "implementation": "No semantic ingestion/retrieval implemented",
+    "verification": "Modules/schema/API inventory",
+    "status": "MISSING",
+    "evidence": "api-db/infrastructure-integration.json",
+    "fix": "Implement only when document scope and tenant rights exist; test real authorized retrieval."
+  },
+  {
+    "id": "BE-V014",
+    "requirement": "Database constraints and schema evolution enforce integrity",
+    "expected_software": "Foreign keys / CHECK / versioned migrations",
+    "implementation": "Zero declared foreign keys; JSON payloads; user_version = 0",
+    "verification": "PRAGMA/schema and rolled-back corruption probes",
+    "status": "FAIL",
+    "evidence": "api-db/constraint-probes.json",
+    "fix": "Add non-destructive migrations, constraints and validation; orphan/null/malformed rows must be rejected."
+  },
+  {
+    "id": "BE-V015",
+    "requirement": "Readiness rejects incompatible existing schema without repair",
+    "expected_software": "Read-only compatibility validator",
+    "implementation": "Seven mandatory table contracts checked; lazy AI tables excluded",
+    "verification": "Authored five tests plus independent eight-probe matrix",
+    "status": "VERIFIED",
+    "evidence": "remediation/review/api-independent-results.json",
+    "fix": "A separate versioned migration plan is still required."
+  },
+  {
+    "id": "BE-V016",
+    "requirement": "Actual local backup restores intact into isolated destination",
+    "expected_software": "SQLite backup API",
+    "implementation": "Matching table hashes and final compatible restored core schema",
+    "verification": "Actual backup/restore/readback",
+    "status": "VERIFIED",
+    "evidence": "remediation/tests/restore-final.json",
+    "fix": "Copies are local/unencrypted; no disaster-recovery guarantee."
+  },
+  {
+    "id": "BE-V017",
+    "requirement": "Encrypted off-host scheduled disaster recovery",
+    "expected_software": "Approved storage/encryption/runbooks",
+    "implementation": "Not configured or executed",
+    "verification": "Environment/runbook inspection",
+    "status": "BLOCKED",
+    "evidence": "api-db/main-backup-restore.json",
+    "fix": "Need approved off-host target, encryption/retention/access and actual recovery exercise."
+  },
+  {
+    "id": "BE-V018",
+    "requirement": "Scheduled weather ingestion continues without frontend",
+    "expected_software": "Independent-of-browser monitoring",
+    "implementation": "Real process-local thread and atomic JSON",
+    "verification": "Closed actual browser; observed scheduled 07:14 AWST retrieval/persistence",
+    "status": "VERIFIED",
+    "evidence": "lead/background-with-frontend-closed.json",
+    "fix": "Not independently deployed worker; no exposure or model execution inferred."
+  },
+  {
+    "id": "BE-V019",
+    "requirement": "Configured public USGS context is actually collected/validated",
+    "expected_software": "Bounded source adapter",
+    "implementation": "524 actual public reports parsed; original times retained",
+    "verification": "New explicit direct public request",
+    "status": "VERIFIED",
+    "evidence": "lead/live-source-check.json",
+    "fix": "Global earthquakes do not verify weather disruption or mine impact."
+  },
+  {
+    "id": "BE-V020",
+    "requirement": "Unified normalized intelligence event persistence",
+    "expected_software": "Versioned event schema/ledger",
+    "implementation": "Source-specific caches and saved job snapshots only",
+    "verification": "Inspect actual source/schema and follow full chain",
+    "status": "FAIL",
+    "evidence": "remediation/e2e-final.json",
+    "fix": "Implement normalized event IDs, source lineage, dedupe, correlation and durable publication."
+  },
+  {
+    "id": "BE-V021",
+    "requirement": "Provider licensing/auth/coverage allow commercial ingestion",
+    "expected_software": "Provider registry / official rights",
+    "implementation": "Some evaluation/public sources; no general entitlement",
+    "verification": "Official documentation and actual adapter configuration",
+    "status": "PARTIAL",
+    "evidence": "stack-infra/official-sources.json",
+    "fix": "Confirm selected plan/rights/retention/attribution and region before production ingestion; no blanket legal clearance."
+  },
+  {
+    "id": "BE-V022",
+    "requirement": "Independent durable worker/broker/scheduler responsibilities",
+    "expected_software": "Celery / Beat / Redis or proven equivalent",
+    "implementation": "In-process executor and threads; no independently deployed durable queue",
+    "verification": "Source and actual headless execution",
+    "status": "PARTIAL",
+    "evidence": "security-ai/ai-worker-inventory.json",
+    "fix": "Implement durable ownership, deadlines/retry/failure records and separate process acceptance before pilot."
+  },
+  {
+    "id": "BE-V023",
+    "requirement": "Storage failure cannot silently kill an enabled live scheduler",
+    "expected_software": "Bounded AI worker / durable attempt ledger",
+    "implementation": "Contained errors, worker_alive, pending state and unknown attempt counts",
+    "verification": "Real isolated SQLite/provider-failure/recovery probes",
+    "status": "VERIFIED",
+    "evidence": "remediation/review/worker-independent.json",
+    "fix": "Broader OS/process/distributed failures remain outside this narrow regression."
+  },
+  {
+    "id": "BE-V024",
+    "requirement": "Indeterminate paid work is not automatically replayed",
+    "expected_software": "Durable provider-attempt marker",
+    "implementation": "Marker before boundary; pending result flush without callback repeat",
+    "verification": "Pre/post-provider outage, cap and restart probes",
+    "status": "VERIFIED",
+    "evidence": "remediation/review/worker-independent.json",
+    "fix": "Crash before result save can lose in-memory output; indeterminate outcome needs human review."
+  },
+  {
+    "id": "BE-V025",
+    "requirement": "All nine logical agents and full graph are implemented",
+    "expected_software": "LangGraph or complete compatible orchestration",
+    "implementation": "Coordinator and two bounded model roles; others absent as AI roles",
+    "verification": "Actual role/tool/run inventory",
+    "status": "PARTIAL",
+    "evidence": "security-ai/ai-worker-inventory.json",
+    "fix": "Implement permission-scoped specialists and explicit state graph; calculators do not establish named agents."
+  },
+  {
+    "id": "BE-V026",
+    "requirement": "A fresh integrated provider run proves current model access",
+    "expected_software": "Configured OpenAI provider",
+    "implementation": "Configured main; historical run only; current process unverified",
+    "verification": "Read-only status/ledger; daily cap of 1, with 1 attempt used retained",
+    "status": "BLOCKED",
+    "evidence": "remediation/main-runtime-final.json",
+    "fix": "Available authorized budget and completed causal context required; no cap bypass or fabricated response."
+  },
+  {
+    "id": "BE-V027",
+    "requirement": "Historical real model execution has stored receipts",
+    "expected_software": "OpenAI Responses records",
+    "implementation": "One two-role run with four stored IDs/token records",
+    "verification": "Read-only database/API/source inspection",
+    "status": "VERIFIED",
+    "evidence": "security-ai/historical-ai-records.json",
+    "fix": "This proves stored historical records/data flow, not fresh provider reauthentication or billing."
+  },
+  {
+    "id": "BE-V028",
+    "requirement": "Manual model response IDs/usage survive success and partial failure",
+    "expected_software": "Configurable provider receipt handling",
+    "implementation": "Sanitized actual per-request metadata now retained",
+    "verification": "Injected responses, persistence/readback and independent review",
+    "status": "VERIFIED",
+    "evidence": "remediation/security-ai/initial-repro-after-repair.json",
+    "fix": "Never invent missing IDs/tokens; no monetary cost ledger claim."
+  },
+  {
+    "id": "BE-V029",
+    "requirement": "Tools are fixed and read-only without arbitrary SQL/shell/network",
+    "expected_software": "Permission-scoped bounded tools",
+    "implementation": "Stored snapshots and calculators; no dispatch tool",
+    "verification": "Source and actual injected tool executions",
+    "status": "VERIFIED",
+    "evidence": "remediation/security-ai/affected-test-results.json",
+    "fix": "Customer tenant permissions remain absent and must guard future tools."
+  },
+  {
+    "id": "BE-V030",
+    "requirement": "Known unsupported operational claims are rejected",
+    "expected_software": "Server-owned authority and limited lexical guard",
+    "implementation": "Known cases reject; all authority not_established",
+    "verification": "Fresh claims tests in full suite",
+    "status": "VERIFIED",
+    "evidence": "remediation/tests/full-unittest.log",
+    "fix": "Only known-pattern behavior; general semantic grounding remains partial."
+  },
+  {
+    "id": "BE-V031",
+    "requirement": "General semantic support and prompt injection resistance",
+    "expected_software": "Typed evidence authority / broad evaluations",
+    "implementation": "Limited lexical filter and source ID membership",
+    "verification": "Scope/reproduction/source review",
+    "status": "PARTIAL",
+    "evidence": "security-ai/findings.md",
+    "fix": "Expand closed-world typed claims, held-out contradiction/injection fixtures and tenant permissions."
+  },
+  {
+    "id": "BE-V032",
+    "requirement": "Realized spend and strict total model budgets are measured",
+    "expected_software": "Usage ledger / pricing / deadline controls",
+    "implementation": "Attempts/output limits/socket timeout; no reconciled USD ledger",
+    "verification": "Source/receipt/config inspection",
+    "status": "PARTIAL",
+    "evidence": "ATLASIQ_AI_VERIFICATION.md",
+    "fix": "Add measured input limits/total deadlines/pricing reconciliation and enforceable budget policy."
+  },
+  {
+    "id": "BE-V033",
+    "requirement": "Mandatory reserve/depletion/financial arithmetic is correct",
+    "expected_software": "Deterministic Python / exact money accounting",
+    "implementation": "34.4 / 38.4 / 9.6 h; AUD 240,000 / 205,000",
+    "verification": "Actual domain and real HTTP checks",
+    "status": "VERIFIED",
+    "evidence": "lead/mandatory-domain-checks.json",
+    "fix": "Synthetic assumptions only; not measured operations or realized savings."
+  },
+  {
+    "id": "BE-V034",
+    "requirement": "Multiple deliveries/rates/capacity/zero consumption handled",
+    "expected_software": "Piecewise inventory engine",
+    "implementation": "Existing deterministic scheduled model",
+    "verification": "Fresh full behavioral suite",
+    "status": "VERIFIED",
+    "evidence": "remediation/tests/full-unittest.log",
+    "fix": "No calibrated production forecast or customer telemetry implied."
+  },
+  {
+    "id": "BE-V035",
+    "requirement": "Unsupported units/currency cannot silently override canonical fields",
+    "expected_software": "Shared backend validation",
+    "implementation": "Reject metadata on direct/typed/compat/nested paths",
+    "verification": "Parity regressions and independent probes",
+    "status": "VERIFIED",
+    "evidence": "remediation/review/api-independent-results.json",
+    "fix": "Conversion remains unimplemented; API supports canonical L/hour/AUD fields only."
+  },
+  {
+    "id": "BE-V036",
+    "requirement": "Revenue/margin/full costs/calibrated uncertainty are implemented",
+    "expected_software": "Full financial/predictive domain",
+    "implementation": "Fixed-horizon synthetic costs only; incomplete categories explicit",
+    "verification": "Source/model/test inventory",
+    "status": "PARTIAL",
+    "evidence": "ATLASIQ_API_VERIFICATION.md",
+    "fix": "Add authorized measured inputs and separate contribution/revenue/cost models without double counting."
+  },
+  {
+    "id": "BE-V037",
+    "requirement": "Dependency graph originates from stored relationships",
+    "expected_software": "Persisted domain edges",
+    "implementation": "Actual UUID records yield 11 nodes/eight declared edges",
+    "verification": "SQL/API traversal and graph readback",
+    "status": "VERIFIED",
+    "evidence": "api-db/http-verification.json",
+    "fix": "Fictional graph, not external-event causal evidence or complete digital twin CRUD."
+  },
+  {
+    "id": "BE-V038",
+    "requirement": "Incident versioned lifecycle changes are auditable",
+    "expected_software": "Persistent incident/audit service",
+    "implementation": "QA transitions and transaction rollback work",
+    "verification": "Real HTTP/SQLite transition/audit/readback",
+    "status": "VERIFIED",
+    "evidence": "remediation/browser/final-incident-audit.json",
+    "fix": "Automatic exposure-linked creation, ownership and outcomes remain incomplete."
+  },
+  {
+    "id": "BE-V039",
+    "requirement": "Incident creation is triggered by operational exposure",
+    "expected_software": "Event/incident workflow",
+    "implementation": "Seeded manually advanced incident only",
+    "verification": "Actual correlated chain review",
+    "status": "MISSING",
+    "evidence": "remediation/e2e-final.json",
+    "fix": "Implement idempotent hazard/site/resource linkage and meaningful severity evidence."
+  },
+  {
+    "id": "BE-V040",
+    "requirement": "A planning decision persists for the exact assessment",
+    "expected_software": "Decision ledger / review gate",
+    "implementation": "Actual QA decision with not_executed status",
+    "verification": "Real POST/reload/export",
+    "status": "VERIFIED",
+    "evidence": "remediation/browser/final-assessment.json",
+    "fix": "Reviewer remains self-reported; identity-backed approval roles required for customer use."
+  },
+  {
+    "id": "BE-V041",
+    "requirement": "Consequential external actions require authorized human approval",
+    "expected_software": "Restricted tools / action boundary",
+    "implementation": "No supplier/order/dispatch action implemented or executed",
+    "verification": "Actual decision status and tool inventory",
+    "status": "VERIFIED",
+    "evidence": "remediation/browser/final-api-replay.json",
+    "fix": "Any future external-action implementation requires identity, authorization and explicit human action gate."
+  },
+  {
+    "id": "BE-V042",
+    "requirement": "Approval retries are idempotent",
+    "expected_software": "Idempotency keys / durable dedupe",
+    "implementation": "Identical POST creates two different decisions",
+    "verification": "Actual isolated duplicate write",
+    "status": "FAIL",
+    "evidence": "api-db/http-verification.json",
+    "fix": "Define retry/revision semantics and stable keys without overwriting valid historical reviews."
+  },
+  {
+    "id": "BE-V043",
+    "requirement": "GET requests do not append scenario records",
+    "expected_software": "Read-only resource retrieval",
+    "implementation": "GET/demo currently creates another assessment",
+    "verification": "Actual isolated count comparison",
+    "status": "FAIL",
+    "evidence": "api-db/http-verification.json",
+    "fix": "Use stable seed read or explicit versioned write/reset; preserve historical records."
+  },
+  {
+    "id": "BE-V044",
+    "requirement": "Real-time authenticated stream/replay exists",
+    "expected_software": "SSE or WebSocket / outbox",
+    "implementation": "Polling only; no stream transport",
+    "verification": "API/source/runtime inventory",
+    "status": "MISSING",
+    "evidence": "security-ai/failure-matrix.md",
+    "fix": "Implement one authorized transport with event IDs/reconnect/replay and tenant scopes."
+  },
+  {
+    "id": "BE-V045",
+    "requirement": "Eight existing views display backend-linked assessment/decision",
+    "expected_software": "Actual frontend/API integration",
+    "implementation": "Eight current views and exact saved brief/decision observed",
+    "verification": "Fresh 1440 \u00d7 900 browser/reload/download checks",
+    "status": "VERIFIED",
+    "evidence": "remediation/browser/browser-smoke-final.json",
+    "fix": "Smoke scope only, not complete controls, all viewport sizes or WCAG."
+  },
+  {
+    "id": "BE-V046",
+    "requirement": "Command monitor summary agrees with enabled backend",
+    "expected_software": "Lightweight client status controller",
+    "implementation": "Actual main footer shows enabled 15-minute monitoring",
+    "verification": "Node behavior plus final browser observation",
+    "status": "VERIFIED",
+    "evidence": "remediation/browser/main-monitor-footer.json",
+    "fix": "Retain original source times and explicit unverified road status."
+  },
+  {
+    "id": "BE-V047",
+    "requirement": "Unknown attempt count remains unknown during storage outage",
+    "expected_software": "Client presentation / worker state",
+    "implementation": "Null/invalid counts render Unknown; zero remains zero",
+    "verification": "Fresh actual-function Node tests",
+    "status": "VERIFIED",
+    "evidence": "remediation/tests/frontend-final.log",
+    "fix": "Do not infer available spending budget when durable counts cannot be read."
+  },
+  {
+    "id": "BE-V048",
+    "requirement": "Actual executive export matches saved evidence and decision",
+    "expected_software": "Briefing/report generation",
+    "implementation": "Downloaded text retains job, costs, sources and QA actor",
+    "verification": "Actual browser download/readback after reload",
+    "status": "VERIFIED",
+    "evidence": "remediation/browser/downloaded-executive-brief.txt",
+    "fix": "No scheduled report catalog or permission-scoped enterprise export claim."
+  },
+  {
+    "id": "BE-V049",
+    "requirement": "Container build context includes required application source",
+    "expected_software": "Docker context / source inclusion",
+    "implementation": "Required credentials helper re-included; saved secrets excluded",
+    "verification": "Three filtered-context/import/health tests",
+    "status": "VERIFIED",
+    "evidence": "remediation/stack-infra/context-remediation-proof.json",
+    "fix": "Bounded matcher approximation; actual Docker build/run remains blocked."
+  },
+  {
+    "id": "BE-V050",
+    "requirement": "Actual image/Compose/TLS/volumes/recreation run succeeds",
+    "expected_software": "Docker / supported Linux / proxy",
+    "implementation": "No Docker runtime/daemon available",
+    "verification": "Tool/runtime inspection; no fabricated execution",
+    "status": "BLOCKED",
+    "evidence": "stack-infra/tools-runtime.json",
+    "fix": "Need approved supported runtime, real image/Compose/volume/TLS/recovery tests."
+  },
+  {
+    "id": "BE-V051",
+    "requirement": "CI workflows actually execute current checks",
+    "expected_software": "GitHub Actions",
+    "implementation": "Local workflow prepared; public API returned zero runs and remote old main",
+    "verification": "Read-only remote results and local command execution",
+    "status": "UNVERIFIED",
+    "evidence": "stack-infra/github-actions-runs.json",
+    "fix": "Publish only when authorized and observe actual remote gates; YAML existence is not runtime proof."
+  },
+  {
+    "id": "BE-V052",
+    "requirement": "Production hosting/domain ownership is verified",
+    "expected_software": "Approved cloud / controlled DNS / TLS",
+    "implementation": "Local only; proposed subdomains unresolved and HTTPS probe failed",
+    "verification": "Read-only DNS/HEAD checks",
+    "status": "BLOCKED",
+    "evidence": "stack-infra/domains.json",
+    "fix": "Need exact approved hostname, account/control/budget and successful clean staging; no DNS/purchase authorization inferred."
+  },
+  {
+    "id": "BE-V053",
+    "requirement": "Secrets audit covers source/history without revealing values",
+    "expected_software": "Gitleaks or equivalent scanning",
+    "implementation": "Bounded custom scan; 84 history blobs excluded; test fixtures only found",
+    "verification": "465 tracked files / 1,123 blobs; paths-only summaries",
+    "status": "PARTIAL",
+    "evidence": "security-ai/security-scan-results.json",
+    "fix": "Dedicated scanner/full authorized history/bundles/images/logs still required; no comprehensive no-secret claim."
+  },
+  {
+    "id": "BE-V054",
+    "requirement": "Exact installed Python versions checked against advisory source",
+    "expected_software": "Dependency security assessment",
+    "implementation": "20 distributions, zero OSV entries returned",
+    "verification": "Current official OSV batch queries",
+    "status": "VERIFIED",
+    "evidence": "security-ai/dependency-security.json",
+    "fix": "Narrow advisory scope only; OS/vendor JS/image/full exploit assessment not included."
+  },
+  {
+    "id": "BE-V055",
+    "requirement": "Container/OS/vendor security scans executed",
+    "expected_software": "Trivy / vendor/package scanners",
+    "implementation": "Dedicated tools/image unavailable",
+    "verification": "Installed tool inspection",
+    "status": "BLOCKED",
+    "evidence": "security-ai/dependency-security.json",
+    "fix": "Need actual image/runtime and approved comprehensive scanners; do not report absent scans as clean."
+  },
+  {
+    "id": "BE-V056",
+    "requirement": "Enterprise identity/roles/organisation isolation exist",
+    "expected_software": "OIDC / memberships / repository tenant boundary",
+    "implementation": "No users/organisations/APIs; synthetic shared workspace",
+    "verification": "Actual missing API requests and schema/source",
+    "status": "MISSING",
+    "evidence": "api-db/domain-availability.json",
+    "fix": "Provision real A/B identities/organisations and deny cross-tenant reads/writes/jobs/reports/retrieval before customer data."
+  },
+  {
+    "id": "BE-V057",
+    "requirement": "Local authentication/Host/Origin/CSRF/session checks work",
+    "expected_software": "Shared demo gateway",
+    "implementation": "Bounded tested controls, Secure when HTTPS is configured",
+    "verification": "Twelve independent HTTP/direct-ASGI checks",
+    "status": "VERIFIED",
+    "evidence": "security-ai/api-probes.json",
+    "fix": "Not a claim of OIDC, customer authorization, real TLS or penetration-test completeness."
+  },
+  {
+    "id": "BE-V058",
+    "requirement": "Structured access/error/correlation monitoring is operational",
+    "expected_software": "JSON logs / justified monitoring",
+    "implementation": "Request logs suppressed; domain/job ledgers only",
+    "verification": "Source/runtime inventory",
+    "status": "PARTIAL",
+    "evidence": "stack-infra/ci-observability.json",
+    "fix": "Add bounded redacted diagnostics/worker health/ingestion failures before heavyweight monitoring."
+  },
+  {
+    "id": "BE-V059",
+    "requirement": "Measured small local performance baseline exists",
+    "expected_software": "Timing/resource probes",
+    "implementation": "214 loopback requests/concurrency 1 / 4 / 8; no HTTP errors",
+    "verification": "Actual fixture runtime and process measurements",
+    "status": "VERIFIED",
+    "evidence": "stack-infra/runtime-performance.json",
+    "fix": "Subsecond small-data batches are not enterprise/cloud/browser performance acceptance."
+  },
+  {
+    "id": "BE-V060",
+    "requirement": "Enterprise scale/spatial throughput/production budgets verified",
+    "expected_software": "Supported load environment / target services",
+    "implementation": "Not measured on real target infrastructure",
+    "verification": "Environment/scope inspection",
+    "status": "UNVERIFIED",
+    "evidence": "stack-infra/runtime-performance.json",
+    "fix": "Run sustained representative load/query/spatial/queue and recovery tests on approved staging."
+  },
+  {
+    "id": "BE-V061",
+    "requirement": "Original global/Australia functionality is preserved",
+    "expected_software": "Legacy Workspace/providers/geometry",
+    "implementation": "25 actual legacy HTTP checks; providers injected; one generated route unavailable",
+    "verification": "Actual isolated legacy service",
+    "status": "PARTIAL",
+    "evidence": "api-db/INITIAL-CORRECTIONS.md",
+    "fix": "Rebuild missing road-simulation output and integrate original shell; verify licensed live provider failures separately."
+  },
+  {
+    "id": "BE-V062",
+    "requirement": "Full 24-step source-to-decision chain is complete",
+    "expected_software": "All intelligence/geo/operations/AI/response layers",
+    "implementation": "First failed stage 3; later subset functions separately verified",
+    "verification": "New chain trace and isolated replay",
+    "status": "FAIL",
+    "evidence": "remediation/e2e-final.json",
+    "fix": "Implement missing causal persistence/exposure, target infrastructure and fresh bounded AI proof; no aggregate score override."
+  },
+  {
+    "id": "BE-V063",
+    "requirement": "Optional desktop/advanced 3D software is necessary now",
+    "expected_software": "Tauri/Rust/Cesium only if justified",
+    "implementation": "No present hosted-demo requirement",
+    "verification": "Technology Master Later stage and actual needs reviewed",
+    "status": "DEFERRED",
+    "evidence": "stack-infra/inventory.json",
+    "fix": "Justification: optional Later scope; retain working renderer/native code and avoid redundant engines/toolchains."
+  }
+]

@@ -1,0 +1,20 @@
+test_approval_nonblank_and_cancel_during_claim (test_workflow_engine.WorkflowTests.test_approval_nonblank_and_cancel_during_claim) ... ok
+test_cancellation_and_rejection_no_artifact (test_workflow_engine.WorkflowTests.test_cancellation_and_rejection_no_artifact) ... ok
+test_condition_skip_and_join (test_workflow_engine.WorkflowTests.test_condition_skip_and_join) ... ok
+test_definition_strict_invalid_cycle_contract_and_org (test_workflow_engine.WorkflowTests.test_definition_strict_invalid_cycle_contract_and_org) ... ok
+test_event_cursor_bound_and_event_id_full_length (test_workflow_engine.WorkflowTests.test_event_cursor_bound_and_event_id_full_length) ... ok
+test_event_interval_dedupe_and_inactive_default (test_workflow_engine.WorkflowTests.test_event_interval_dedupe_and_inactive_default) ... ok
+test_failure_sanitized_and_transaction_event_consistency (test_workflow_engine.WorkflowTests.test_failure_sanitized_and_transaction_event_consistency) ... ok
+test_node_completion_event_failure_rolls_back_result_for_recovery (test_workflow_engine.WorkflowTests.test_node_completion_event_failure_rolls_back_result_for_recovery) ... ok
+test_publication_retirement_and_explicit_historical_version (test_workflow_engine.WorkflowTests.test_publication_retirement_and_explicit_historical_version) ... ok
+test_queue_bound_and_unknown_execution (test_workflow_engine.WorkflowTests.test_queue_bound_and_unknown_execution) ... ok
+test_real_calculations_pause_approval_and_artifact_restart (test_workflow_engine.WorkflowTests.test_real_calculations_pause_approval_and_artifact_restart) ... ok
+test_restart_claim_recovery_and_live_claim_not_stolen (test_workflow_engine.WorkflowTests.test_restart_claim_recovery_and_live_claim_not_stolen) ... ok
+test_trigger_publication_race_checked_in_enqueue_transaction (test_workflow_engine.WorkflowTests.test_trigger_publication_race_checked_in_enqueue_transaction) ... ok
+test_two_engines_claim_single_actual_handler (test_workflow_engine.WorkflowTests.test_two_engines_claim_single_actual_handler) ... ok
+test_versions_immutable_and_input_idempotency (test_workflow_engine.WorkflowTests.test_versions_immutable_and_input_idempotency) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.296s
+
+OK
