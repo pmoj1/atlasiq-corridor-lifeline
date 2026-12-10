@@ -1,0 +1,37 @@
+{
+  "source": "Lead coordinator reported actual main8780 browser observation to independent reviewer; not a second reviewer-controlled browser run.",
+  "observations": {
+    "deck_rendered_callback": true,
+    "deck_status": "ready",
+    "feature_counts": {
+      "assets": 4,
+      "routes": 2,
+      "weather": 4,
+      "events": 0
+    },
+    "actual_native_pointer_click": {
+      "x": 613,
+      "y": 677,
+      "picked_feature": "forecast-1",
+      "picked_layer": "weather"
+    },
+    "inspector": [
+      "cached source",
+      "original fetch time",
+      "forecast valid_at",
+      "stale state",
+      "model initialization unknown"
+    ],
+    "other_lead_checks": [
+      "globe projection GPU render",
+      "SVG/native fallback",
+      "route search/visible inspector/stored relationships"
+    ],
+    "new_console_errors_reported": false
+  },
+  "limits": [
+    "Source data and operations remain clearly distinguished; no hazard intersection or verified closure established.",
+    "No PostGIS installed/integrated; no customer telemetry/tracking coverage claimed.",
+    "No paid model call, purchase, deployment or DNS change."
+  ]
+}

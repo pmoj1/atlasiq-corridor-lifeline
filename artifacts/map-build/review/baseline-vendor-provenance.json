@@ -1,0 +1,61 @@
+{
+  "library": "maplibre-gl",
+  "version": "6.21.0",
+  "license": "BSD-3-Clause",
+  "manifest_files": [
+    {
+      "path": "corridor_lifeline/dashboard_assets/vendor/maplibre-gl.mjs",
+      "bytes": 1124871,
+      "sha256": "4e2ae64b895d3e7830fafb50b17a3ef4a11ccd648e5ddcc7c35d6263a4e4b8f1",
+      "matches_manifest": true
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/vendor/maplibre-gl-shared.mjs",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches_manifest": true
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/vendor/maplibre-gl-worker.mjs",
+      "bytes": 524310,
+      "sha256": "ca8f8620e73ccfbb761624c9a54773630c7e2cff6ce1d2db52839a801aaddba8",
+      "matches_manifest": true
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/vendor/maplibre-gl.css",
+      "bytes": 71596,
+      "sha256": "a90798a1953017790e590f7e1bd35ff103a8a4263972cb47290b78adf86f8c20",
+      "matches_manifest": true
+    },
+    {
+      "path": "corridor_lifeline/dashboard_assets/vendor/maplibre-LICENSE.txt",
+      "bytes": 5984,
+      "sha256": "ee5fc05a0677eaf69601d2c7db0d9ecd6cc27c3abc1d0733bc9ed34707cf8ef2",
+      "matches_manifest": true
+    }
+  ],
+  "reference_geography": {
+    "path": "corridor_lifeline/dashboard_assets/mining-world.geojson",
+    "sha256": "4e5afbb36c9c513396265db9b046593e03fbae076d5d925dfe79683a9de4b9af",
+    "attribution": "Natural Earth 1:110m public-domain country boundaries; reference geography only.",
+    "feature_count": 177,
+    "geometry_types": [
+      "MultiPolygon",
+      "Polygon"
+    ]
+  },
+  "official_references": [
+    {
+      "url": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "finding": "Natural Earth raster/vector public domain; not a live hazard or tracking source."
+    },
+    {
+      "url": "https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt",
+      "finding": "BSD3 notices must accompany redistribution; local license present."
+    },
+    {
+      "url": "https://deck.gl/docs/developer-guide/base-maps/using-with-maplibre",
+      "finding": "Current docs specify MapLibreOverlay for supported MapLibre releases; validate pinned integration/version."
+    }
+  ]
+}

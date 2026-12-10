@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-10",
+  "scope": "Local map display, not full specification acceptance",
+  "backend_tests": {
+    "passed": 237,
+    "seconds": 8.007
+  },
+  "existing_frontend_tests": 11,
+  "actual_bundle_checks": 14,
+  "browser": {
+    "main_url": "http://127.0.0.1:8780/#command?scope=mine&asset=alternative",
+    "renderer": "MapLibre + deck.gl / OpenFreeMap dark",
+    "after_render": true,
+    "feature_counts": {
+      "assets": 4,
+      "routes": 2,
+      "weather": 4,
+      "events": 0
+    },
+    "actual_pointer_pick": {
+      "client_x": 613,
+      "client_y": 677,
+      "feature": "forecast-1",
+      "layer": "weather",
+      "inspector": "Matching original fetched_at, valid_at, stale status and unknown model initialization"
+    },
+    "globe": "visually verified with overlays aligned",
+    "fallback": "SVG then vector restoration verified",
+    "opacity": "0 then100 verified using range control",
+    "search": "Stored route and provenance/relatedrecords visible",
+    "expanded": "Open/close/Escape and returned focus verified",
+    "bookmarks": "Mining supply view saved via UI",
+    "new_console_errors_on_main": [],
+    "screenshot": "map-expanded.jpg"
+  },
+  "limits": [
+    "PostGIS unavailable; founder confirmed no existing database",
+    "Display viewport culling is not exposure analysis",
+    "No authorised tracking or hazardpolygon providers configured",
+    "Broader React/TypeScript/database/worker/AI stack migration remains incomplete",
+    "Low disk space caused an initial final-check failure; successful rerun logged separately"
+  ],
+  "deployment": "No hosting purchase, cloud deployment, DNS change or GitHub push",
+  "paid_model_calls_in_this_increment": 0
+}

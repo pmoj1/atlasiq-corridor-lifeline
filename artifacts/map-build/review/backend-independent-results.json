@@ -1,0 +1,49 @@
+{
+  "cases": [
+    {
+      "case": "aware offset selects original hourly frame",
+      "passed": true,
+      "requested_at": "2020-01-01T10:30:00+10:00",
+      "actual_valid_at": "2020-01-01T00:00:00Z"
+    },
+    {
+      "case": "missing rain remains null and original fetch retained",
+      "passed": true
+    },
+    {
+      "case": "bbox claim is explicitly nonauthoritative",
+      "passed": true
+    },
+    {
+      "case": "dateline-0",
+      "passed": true
+    },
+    {
+      "case": "dateline-1",
+      "passed": true
+    },
+    {
+      "case": "dateline-2",
+      "passed": true
+    },
+    {
+      "case": "dateline-3",
+      "passed": true
+    },
+    {
+      "case": "future-dated source is unknown not current",
+      "passed": true
+    },
+    {
+      "case": "unconfigured tracking/hazards remain unavailable",
+      "passed": true
+    },
+    {
+      "case": "GET does not initialize or execute live AI",
+      "passed": true
+    }
+  ],
+  "passed": 10,
+  "total": 10,
+  "scope": "Isolated SQLite and cached fixture point; no actual external fetch/model or authoritative spatial analysis"
+}

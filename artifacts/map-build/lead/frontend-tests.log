@@ -1,0 +1,19 @@
+✔ financial displays preserve cent exposure rather than presenting an all-zero loss (10.710125ms)
+✔ unknown inputs cannot masquerade as a zero or valid exposure (0.085583ms)
+✔ zero and negative avoidance have unambiguous financial formatting (0.070625ms)
+✔ a genuine zero attempt count remains zero (0.587625ms)
+✔ a missing or invalid attempt count cannot become a zero budget metric (0.080625ms)
+✔ valid stored attempt counts remain visible (0.065333ms)
+✔ hidden weather view still displays actual enabled monitoring without rebuilding charts (2.684458ms)
+✔ unchanged polls keep lightweight status correct and skip repeated heavy rendering (0.425042ms)
+✔ paused and stale backend state is displayed without an operational all-clear (0.3735ms)
+✔ visible weather refresh still rebuilds its chart (0.353ms)
+✔ status request failure retains the previously displayed source state (0.390917ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120.360208

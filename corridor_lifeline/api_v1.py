@@ -7,7 +7,7 @@ import asyncio
 import json
 from urllib.parse import urlsplit
 from typing import Annotated, Any, Literal
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, StrictBool, StrictInt, field_validator
@@ -190,6 +190,23 @@ def create_app(service):
     @app.get('/api/v1/operations/network')
     async def network():
         return service.domain.network()
+
+    @app.get('/api/v1/geospatial/features')
+    async def geospatial_features(
+        west: float = Query(-180, ge=-180, le=180, allow_inf_nan=False),
+        east: float = Query(180, ge=-180, le=180, allow_inf_nan=False),
+        south: float = Query(-90, ge=-90, le=90, allow_inf_nan=False),
+        north: float = Query(90, ge=-90, le=90, allow_inf_nan=False),
+        at: str | None = Query(None, max_length=64),
+        limit: int = Query(500, ge=1, le=2000),
+    ):
+        if south > north:
+            raise HTTPException(422, 'South must not exceed north')
+        from .geospatial import features
+        try:
+            return features(service, west, east, south, north, at, limit)
+        except ValueError:
+            raise HTTPException(422, 'Forecast time must be a timezone-aware ISO timestamp') from None
 
     @app.post('/api/v1/continuity/scenarios', status_code=201)
     async def scenario(body: Scenario):

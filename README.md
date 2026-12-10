@@ -1,5 +1,11 @@
 # AtlasIQ operational intelligence
 
+## Specified map stack — 10 December 2026
+
+The command-centre map now actually combines self-hosted MapLibre GL JS6.21.0, deck.gl9.4.2 GPU GeoJSON overlays and Turf7.5.1 bounds. The detailed OpenFreeMap dark basemap has source attribution and a local Natural Earth fallback. Same-origin backend viewport queries supply synthetic assets/routes and cached source/forecast points, with per-layer provenance, opacity, time filtering, search, bookmarks and linked stored operational records. No tracking positions or hazard polygons are invented. See [map stack compliance](docs/map-stack-compliance.md), [dependency manifest](docs/map-stack-dependencies.json) and [integration evidence](docs/map-stack-integration.md).
+
+Actual browser verification observed deck rendering and picking receipts, globe alignment, SVG/vector fallback, route search, bookmarks, expansion/Escape and visible related-record inspection. The final backend suite passed237tests; the existing11frontend checks and14real-bundle/helper assertions passed. The first deck build had conflicting Luma versions; final pins are coherent and the corrected bundle was rendered in the browser. The founder confirmed no existing PostgreSQL/PostGIS database. Docker and local PostgreSQL are absent and free disk space was about326MB after temporary-build cleanup. **PostGIS exposure analysis and the wider target-stack migration remain incomplete.** Display bounding boxes are not geographic risk analysis. No hosting, paid subscription, push or DNS change occurred.
+
 ## Persistent workflows — 10 December 2026
 
 Workflow Studio now uses real saved definitions, immutable published versions, execution/node history, durable events with SSE replay, human approval and JSON artifacts. The first executable template connects a saved synthetic mining assessment to the existing continuity and contingency calculators. Seven supported node types are returned by the backend; unsupported AI/provider nodes cannot be executed. The existing eight workspaces and source integrations remain available.

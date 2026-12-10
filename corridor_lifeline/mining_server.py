@@ -207,7 +207,7 @@ class MiningService:
                 for key, val in {'Content-Type': mime, 'Content-Length': str(len(raw)),
                                  'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
                                  'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY',
-                                 'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"}.items():
+                                 'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://tiles.openfreemap.org; worker-src 'self'; img-src 'self' data: https://tiles.openfreemap.org; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"}.items():
                     self.send_header(key, val)
                 if cookie:
                     self.send_header('Set-Cookie', cookie)
@@ -295,10 +295,14 @@ class MiningService:
                          '/assets/vendor/maplibre-gl-shared.mjs': 'text/javascript',
                          '/assets/vendor/maplibre-gl-worker.mjs': 'text/javascript',
                          '/assets/vendor/maplibre-gl.css': 'text/css',
+                         '/assets/vendor/deck-gl9.4.2.mjs': 'text/javascript',
+                         '/assets/vendor/deck-LICENSES.txt': 'text/plain',
                          '/assets/vendor/maplibre-LICENSE.txt': 'text/plain', '/assets/mining.css': 'text/css',
                          '/assets/live-agents.js': 'text/javascript',
                          '/assets/workflows.js': 'text/javascript',
                          '/assets/workflows.css': 'text/css',
+                         '/assets/map-controls.js': 'text/javascript',
+                         '/assets/map-controls.css': 'text/css',
                          '/assets/mining-world.geojson': 'application/geo+json',
                          '/assets/mining-brand.svg': 'image/svg+xml',
                          '/assets/mining-font.ttf': 'font/ttf',

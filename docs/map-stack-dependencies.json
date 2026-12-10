@@ -1,0 +1,299 @@
+{
+  "checked_at": "2026-12-10",
+  "renderer": "MapLibre GL JS 6.21.0 existing self-hosted",
+  "adapter": "@deck.gl/maplibre 9.4.2 MapLibreOverlay interleaved",
+  "peer_compatibility": "maplibre-gl ^4.5.1 || ^5.0.0 || ^6.0.0",
+  "bundle_bytes": 990832,
+  "gzip_bytes": 274368,
+  "sha256": "b9f0a2f8fda0a78df6689ed51ede87067d4136b7535e23de6936ab7aab5cb57a",
+  "build": "esbuild 0.27.4 minify ESM ES2022 tree-shaken; GeoJsonLayer + MapLibreOverlay + Turf bbox; no runtime CDN or React",
+  "packages": [
+    {
+      "name": "@deck.gl/core",
+      "version": "9.4.2",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "@deck.gl/layers",
+      "version": "9.4.2",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "@deck.gl/maplibre",
+      "version": "9.4.2",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "@loaders.gl/core",
+      "version": "4.5.5",
+      "license": "MIT",
+      "license_files": [],
+      "upstream_license_urls": [
+        "https://raw.githubusercontent.com/visgl/loaders.gl/v4.5.5/LICENSE"
+      ]
+    },
+    {
+      "name": "@loaders.gl/images",
+      "version": "4.5.5",
+      "license": "MIT",
+      "license_files": [],
+      "upstream_license_urls": [
+        "https://raw.githubusercontent.com/visgl/loaders.gl/v4.5.5/LICENSE"
+      ]
+    },
+    {
+      "name": "@loaders.gl/loader-utils",
+      "version": "4.5.5",
+      "license": "MIT",
+      "license_files": [],
+      "upstream_license_urls": [
+        "https://raw.githubusercontent.com/visgl/loaders.gl/v4.5.5/LICENSE"
+      ]
+    },
+    {
+      "name": "@loaders.gl/schema-utils",
+      "version": "4.5.5",
+      "license": "MIT",
+      "license_files": [],
+      "upstream_license_urls": [
+        "https://raw.githubusercontent.com/visgl/loaders.gl/v4.5.5/LICENSE"
+      ]
+    },
+    {
+      "name": "@loaders.gl/worker-utils",
+      "version": "4.5.5",
+      "license": "MIT",
+      "license_files": [],
+      "upstream_license_urls": [
+        "https://raw.githubusercontent.com/visgl/loaders.gl/v4.5.5/LICENSE"
+      ]
+    },
+    {
+      "name": "@luma.gl/core",
+      "version": "9.4.3",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "@luma.gl/engine",
+      "version": "9.4.3",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "@luma.gl/gpgpu",
+      "version": "9.4.3",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "@luma.gl/shadertools",
+      "version": "9.4.3",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "@luma.gl/webgl",
+      "version": "9.4.3",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "@mapbox/tiny-sdf",
+      "version": "2.3.0",
+      "license": "BSD-2-Clause",
+      "license_files": [
+        "LICENSE.txt"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "@math.gl/core",
+      "version": "4.1.1",
+      "license": "MIT",
+      "license_files": [],
+      "upstream_license_urls": [
+        "https://raw.githubusercontent.com/visgl/math.gl/v4.1.1/LICENSE"
+      ]
+    },
+    {
+      "name": "@math.gl/polygon",
+      "version": "4.1.1",
+      "license": "MIT",
+      "license_files": [],
+      "upstream_license_urls": [
+        "https://raw.githubusercontent.com/visgl/math.gl/v4.1.1/LICENSE"
+      ]
+    },
+    {
+      "name": "@math.gl/sun",
+      "version": "4.1.1",
+      "license": "MIT",
+      "license_files": [],
+      "upstream_license_urls": [
+        "https://raw.githubusercontent.com/visgl/math.gl/v4.1.1/LICENSE"
+      ]
+    },
+    {
+      "name": "@math.gl/types",
+      "version": "4.1.1",
+      "license": "MIT",
+      "license_files": [],
+      "upstream_license_urls": [
+        "https://raw.githubusercontent.com/visgl/math.gl/v4.1.1/LICENSE"
+      ]
+    },
+    {
+      "name": "@math.gl/web-mercator",
+      "version": "4.1.1",
+      "license": "MIT",
+      "license_files": [],
+      "upstream_license_urls": [
+        "https://raw.githubusercontent.com/visgl/math.gl/v4.1.1/LICENSE"
+      ]
+    },
+    {
+      "name": "@probe.gl/env",
+      "version": "4.1.2",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "@probe.gl/log",
+      "version": "4.1.2",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "@probe.gl/stats",
+      "version": "4.1.2",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "@turf/bbox",
+      "version": "7.5.1",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "@turf/helpers",
+      "version": "7.5.1",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "@turf/meta",
+      "version": "7.5.1",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "apache-arrow",
+      "version": "21.2.0",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE.txt"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "earcut",
+      "version": "2.2.4",
+      "license": "ISC",
+      "license_files": [
+        "LICENSE"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "flatbuffers",
+      "version": "25.9.23",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "mjolnir.js",
+      "version": "3.1.1",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "upstream_license_urls": []
+    },
+    {
+      "name": "tslib",
+      "version": "2.9.1",
+      "license": "0BSD",
+      "license_files": [
+        "LICENSE.txt"
+      ],
+      "upstream_license_urls": []
+    }
+  ],
+  "official_sources": [
+    "https://deck.gl/docs/api-reference/maplibre/overview",
+    "https://registry.npmjs.org/@deck.gl%2Fmaplibre/9.4.2",
+    "https://registry.npmjs.org/@turf%2Fbbox/7.5.1",
+    "https://openfreemap.org/",
+    "https://openfreemap.org/quick_start/"
+  ],
+  "basemap": {
+    "primary": "https://tiles.openfreemap.org/styles/dark",
+    "external_origins": [
+      "https://tiles.openfreemap.org"
+    ],
+    "fallback": "self-hosted Natural Earth reference GeoJSON",
+    "attribution": "OpenFreeMap \u00b7 \u00a9 OpenMapTiles \u00b7 Data from OpenStreetMap",
+    "sla": "None guaranteed by public instance"
+  },
+  "initial_browser_failure_corrected": "First bundle mixed luma9.4.1/9.4.3; replacement pins all five bundled luma packages9.4.3. Actual finalbrowser verification lead-owned."
+}

@@ -1,0 +1,9 @@
+test_antimeridian_and_malformed_coordinates (test_geospatial.GeospatialTests.test_antimeridian_and_malformed_coordinates) ... ok
+test_api_query_validation_and_auth (test_geospatial.GeospatialTests.test_api_query_validation_and_auth) ... ok
+test_forecast_frames_nulls_and_stale_provenance (test_geospatial.GeospatialTests.test_forecast_frames_nulls_and_stale_provenance) ... ok
+test_provenance_bounds_limits_and_missing_layers (test_geospatial.GeospatialTests.test_provenance_bounds_limits_and_missing_layers) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.074s
+
+OK

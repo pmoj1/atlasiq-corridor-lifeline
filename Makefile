@@ -27,6 +27,7 @@ lint:
 	$(NODE) --check corridor_lifeline/dashboard_assets/formatters.js
 	$(NODE) --check corridor_lifeline/dashboard_assets/mining-map.mjs
 	$(NODE) --check corridor_lifeline/dashboard_assets/workflows.js
+	$(NODE) --check corridor_lifeline/dashboard_assets/map-controls.js
 health:
 	curl --fail --silent http://127.0.0.1:8780/api/health
 build:

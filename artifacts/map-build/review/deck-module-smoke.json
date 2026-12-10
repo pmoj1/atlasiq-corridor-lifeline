@@ -1,0 +1,16 @@
+{
+  "version": "9.4.2",
+  "exports": [
+    "GeoJsonLayer",
+    "MapLibreOverlay",
+    "bbox"
+  ],
+  "bbox": [
+    -5.6,
+    5.3,
+    -4,
+    7.2
+  ],
+  "constructed": true,
+  "scope": "Actual vendored ESM and Turf bbox invocation; no WebGL render verification."
+}
