@@ -19,3 +19,13 @@ API publication used snapshot commits parented to existing GitHub main, preservi
 ## Handoff delivery status
 
 The two product checkpoints above were published and main was verified at a9297435706d6899b584169e5dc4f27a1e3f1eed. A later request to publish these coordination documents was blocked by the Composio service security layer (HTTP 403); no docs commit was confirmed. These local coordination edits remain available for the build agent to review and include in its next completed batch. No live cross-chat messaging or automatic background publisher is running.
+
+## 12 December 2026 — Native Office and completed platform increments published
+
+Founder explicitly requested installation of W17ANT/Claude-Office as the command centre, then publication of all completed work with updated screenshots and detailed product text. Published local source checkpoint `aba28c1471e16c23b482f8aa46163f28dbe0ea2f` as GitHub `fc7a76afc7df54a07ed1bf04235f59022839e16c`, parented to existing main `a9297435706d6899b584169e5dc4f27a1e3f1eed`. Both main and `codex/claude-office-command-centre-20261212` received that snapshot without force. Git fetch independently verified exact source tree `ed559df2b7cca8af08dc49112cb5ee9d3b77f94d` and no file differences. The full completed delta contains295paths,259uploaded distinct new blobs,0deletions; duplicated licensed art reuses identical Git objects. Credentials, runtime databases, environments and node_modules were excluded.
+
+Published the native office frontend, prior completed global/Australian map/feed/live-investigation repairs, tests, pinned dependencies, licences, current detailed README and4new browser screenshots. Updated repository About description. Local verification:345backend,26existingfrontend,5nativeadapterchecks; TS/Vite,syntax,OpenAPIdrift,offlinecorridordemo passed. Independent Office state/gateway9tests and12actual-built-fileHTTPchecks passed; refined23requiredassets and notices verified. Current runtime policy remains8attempts/day,8used, enabled with no reset; feed monitors continue separately. No extra paid test, cloud deployment, purchase or DNS edit.
+
+The API publisher preserves GitHub's existing commit lineage while the original local development history remains in the checkout. The snapshot tree is byte-identical to the tested local source; current documentation may advance both branches after this checkpoint to record the verified publication. There is still no automatic background GitHub publisher.
+
+GitHub Actions for snapshot fc7a76af completed successfully on main (run48876838571) and the Office branch (run48876835354). This hosted CI result supplements the local checks; it is not a hosted application deployment.
