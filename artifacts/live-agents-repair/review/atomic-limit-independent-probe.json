@@ -1,0 +1,10 @@
+{
+  "configure_failed": true,
+  "memory_cap": 2,
+  "persisted_cap": 2,
+  "persisted_enabled": false,
+  "manual_status": "storage_error",
+  "model_calls": 0,
+  "successful_recovery_cap": 4,
+  "recovery_guard": false
+}

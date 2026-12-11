@@ -1,0 +1,750 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "bbox": [
+        -79.5542485,
+        -1.4941273,
+        -79.5542485,
+        -1.4941273
+      ],
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -79.5542485,
+          -1.4941273
+        ]
+      },
+      "properties": {
+        "eventtype": "FL",
+        "eventid": 1104167,
+        "episodeid": 18,
+        "eventname": "",
+        "glide": "",
+        "name": "Flood in Ecuador",
+        "description": "Flood in Ecuador",
+        "htmldescription": "Green Flood in Ecuador from: 15 Sep 2026 01 to: 07 Dec 2026 01.",
+        "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconoverall": null,
+        "url": {
+          "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104167&episodeid=18",
+          "report": "https://www.gdacs.org/report.aspx?eventid=1104167&episodeid=18&eventtype=FL",
+          "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=1104167"
+        },
+        "alertlevel": "Green",
+        "alertscore": 1,
+        "episodealertlevel": "Green",
+        "episodealertscore": 0.5,
+        "istemporary": "false",
+        "iscurrent": "true",
+        "country": "Ecuador",
+        "fromdate": "2026-09-15T01:00:00",
+        "todate": "2026-12-07T01:00:00",
+        "datemodified": "2026-12-09T12:13:50",
+        "iso3": "ECU",
+        "source": "GLOFAS",
+        "sourceid": "fdcf45e5-1bf1-4429-9723-8881add9a324",
+        "polygonlabel": "Centroid",
+        "Class": "Point_Centroid",
+        "affectedcountries": [
+          {
+            "iso2": "EC",
+            "iso3": "ECU",
+            "countryname": "Ecuador"
+          }
+        ],
+        "severitydata": {
+          "severity": 0.0,
+          "severitytext": "Magnitude 0 ",
+          "severityunit": ""
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "bbox": [
+        -79.49012256006014,
+        -1.3464036816656784,
+        -79.49012256006014,
+        -1.3464036816656784
+      ],
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -79.49012256006014,
+          -1.3464036816656784
+        ]
+      },
+      "properties": {
+        "eventtype": "FL",
+        "eventid": 1104167,
+        "episodeid": 18,
+        "eventname": "",
+        "glide": "",
+        "name": "Flood in Ecuador",
+        "description": "Flood in Ecuador",
+        "htmldescription": "Green Flood in Ecuador from: 15 Sep 2026 01 to: 07 Dec 2026 01.",
+        "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconoverall": null,
+        "url": {
+          "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104167&episodeid=18",
+          "report": "https://www.gdacs.org/report.aspx?eventid=1104167&episodeid=18&eventtype=FL",
+          "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=1104167"
+        },
+        "alertlevel": "Green",
+        "alertscore": 1,
+        "episodealertlevel": "Green",
+        "episodealertscore": 0.5,
+        "istemporary": "false",
+        "iscurrent": "true",
+        "country": "Ecuador",
+        "fromdate": "2026-09-15T01:00:00",
+        "todate": "2026-12-07T01:00:00",
+        "datemodified": "2026-12-09T12:13:50",
+        "iso3": "ECU",
+        "source": "GLOFAS",
+        "sourceid": "fdcf45e5-1bf1-4429-9723-8881add9a324",
+        "polygondate": "2026-11-14T01:00:00",
+        "polygonlabel": "Affected area",
+        "affectedcountries": [
+          {
+            "iso2": "EC",
+            "iso3": "ECU",
+            "countryname": "Ecuador"
+          }
+        ],
+        "severitydata": {
+          "severity": 0.0,
+          "severitytext": "Magnitude 0 ",
+          "severityunit": ""
+        },
+        "Class": "Point_Affected",
+        "iconeventlink": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconitemlink": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png"
+      }
+    },
+    {
+      "type": "Feature",
+      "bbox": [
+        -88.035417253234,
+        -0.465671672368331,
+        -88.035417253234,
+        -0.465671672368331
+      ],
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -88.035417253234,
+          -0.465671672368331
+        ]
+      },
+      "properties": {
+        "eventtype": "FL",
+        "eventid": 1104167,
+        "episodeid": 18,
+        "eventname": "",
+        "glide": "",
+        "name": "Flood in Ecuador",
+        "description": "Flood in Ecuador",
+        "htmldescription": "Green Flood in Ecuador from: 15 Sep 2026 01 to: 07 Dec 2026 01.",
+        "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconoverall": null,
+        "url": {
+          "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104167&episodeid=18",
+          "report": "https://www.gdacs.org/report.aspx?eventid=1104167&episodeid=18&eventtype=FL",
+          "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=1104167"
+        },
+        "alertlevel": "Green",
+        "alertscore": 1,
+        "episodealertlevel": "Green",
+        "episodealertscore": 0.5,
+        "istemporary": "false",
+        "iscurrent": "true",
+        "country": "Ecuador",
+        "fromdate": "2026-09-15T01:00:00",
+        "todate": "2026-12-07T01:00:00",
+        "datemodified": "2026-12-09T12:13:50",
+        "iso3": "ECU",
+        "source": "GLOFAS",
+        "sourceid": "fdcf45e5-1bf1-4429-9723-8881add9a324",
+        "polygondate": "2026-11-14T01:00:00",
+        "polygonlabel": "Global area",
+        "affectedcountries": [
+          {
+            "iso2": "EC",
+            "iso3": "ECU",
+            "countryname": "Ecuador"
+          }
+        ],
+        "severitydata": {
+          "severity": 0.0,
+          "severitytext": "Magnitude 0 ",
+          "severityunit": ""
+        },
+        "Class": "Point_Global",
+        "iconeventlink": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconitemlink": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png"
+      }
+    },
+    {
+      "type": "Feature",
+      "bbox": [
+        -76.5812127,
+        3.4108435,
+        -76.5812127,
+        3.4108435
+      ],
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.5812127,
+          3.4108435
+        ]
+      },
+      "properties": {
+        "eventtype": "FL",
+        "eventid": 1104294,
+        "episodeid": 4,
+        "eventname": "",
+        "glide": "",
+        "name": "Flood in Colombia",
+        "description": "Flood in Colombia",
+        "htmldescription": "Green Flood in Colombia from: 18 Nov 2026 01 to: 07 Dec 2026 01.",
+        "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconoverall": null,
+        "url": {
+          "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104294&episodeid=4",
+          "report": "https://www.gdacs.org/report.aspx?eventid=1104294&episodeid=4&eventtype=FL",
+          "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=1104294"
+        },
+        "alertlevel": "Green",
+        "alertscore": 1,
+        "episodealertlevel": "Green",
+        "episodealertscore": 0.5,
+        "istemporary": "false",
+        "iscurrent": "true",
+        "country": "Colombia",
+        "fromdate": "2026-11-18T01:00:00",
+        "todate": "2026-12-07T01:00:00",
+        "datemodified": "2026-12-08T09:43:45",
+        "iso3": "COL",
+        "source": "GLOFAS",
+        "sourceid": "c477e363-17a3-4307-8f86-5085f8504ae0",
+        "polygonlabel": "Centroid",
+        "Class": "Point_Centroid",
+        "affectedcountries": [
+          {
+            "iso2": "CO",
+            "iso3": "COL",
+            "countryname": "Colombia"
+          }
+        ],
+        "severitydata": {
+          "severity": 0.0,
+          "severitytext": "Magnitude 0 ",
+          "severityunit": ""
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "bbox": [
+        -76.41258935830726,
+        3.401446029656363,
+        -76.41258935830726,
+        3.401446029656363
+      ],
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.41258935830726,
+          3.401446029656363
+        ]
+      },
+      "properties": {
+        "eventtype": "FL",
+        "eventid": 1104294,
+        "episodeid": 4,
+        "eventname": "",
+        "glide": "",
+        "name": "Flood in Colombia",
+        "description": "Flood in Colombia",
+        "htmldescription": "Green Flood in Colombia from: 18 Nov 2026 01 to: 07 Dec 2026 01.",
+        "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconoverall": null,
+        "url": {
+          "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104294&episodeid=4",
+          "report": "https://www.gdacs.org/report.aspx?eventid=1104294&episodeid=4&eventtype=FL",
+          "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=1104294"
+        },
+        "alertlevel": "Green",
+        "alertscore": 1,
+        "episodealertlevel": "Green",
+        "episodealertscore": 0.5,
+        "istemporary": "false",
+        "iscurrent": "true",
+        "country": "Colombia",
+        "fromdate": "2026-11-18T01:00:00",
+        "todate": "2026-12-07T01:00:00",
+        "datemodified": "2026-12-08T09:43:45",
+        "iso3": "COL",
+        "source": "GLOFAS",
+        "sourceid": "c477e363-17a3-4307-8f86-5085f8504ae0",
+        "polygondate": "2026-12-07T01:00:00",
+        "polygonlabel": "Affected area",
+        "affectedcountries": [
+          {
+            "iso2": "CO",
+            "iso3": "COL",
+            "countryname": "Colombia"
+          }
+        ],
+        "severitydata": {
+          "severity": 0.0,
+          "severitytext": "Magnitude 0 ",
+          "severityunit": ""
+        },
+        "Class": "Point_Affected",
+        "iconeventlink": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconitemlink": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png"
+      }
+    },
+    {
+      "type": "Feature",
+      "bbox": [
+        -74.25412847842793,
+        4.856351819648815,
+        -74.25412847842793,
+        4.856351819648815
+      ],
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -74.25412847842793,
+          4.856351819648815
+        ]
+      },
+      "properties": {
+        "eventtype": "FL",
+        "eventid": 1104294,
+        "episodeid": 4,
+        "eventname": "",
+        "glide": "",
+        "name": "Flood in Colombia",
+        "description": "Flood in Colombia",
+        "htmldescription": "Green Flood in Colombia from: 18 Nov 2026 01 to: 07 Dec 2026 01.",
+        "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconoverall": null,
+        "url": {
+          "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104294&episodeid=4",
+          "report": "https://www.gdacs.org/report.aspx?eventid=1104294&episodeid=4&eventtype=FL",
+          "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=1104294"
+        },
+        "alertlevel": "Green",
+        "alertscore": 1,
+        "episodealertlevel": "Green",
+        "episodealertscore": 0.5,
+        "istemporary": "false",
+        "iscurrent": "true",
+        "country": "Colombia",
+        "fromdate": "2026-11-18T01:00:00",
+        "todate": "2026-12-07T01:00:00",
+        "datemodified": "2026-12-08T09:43:45",
+        "iso3": "COL",
+        "source": "GLOFAS",
+        "sourceid": "c477e363-17a3-4307-8f86-5085f8504ae0",
+        "polygondate": "2026-12-07T01:00:00",
+        "polygonlabel": "Global area",
+        "affectedcountries": [
+          {
+            "iso2": "CO",
+            "iso3": "COL",
+            "countryname": "Colombia"
+          }
+        ],
+        "severitydata": {
+          "severity": 0.0,
+          "severitytext": "Magnitude 0 ",
+          "severityunit": ""
+        },
+        "Class": "Point_Global",
+        "iconeventlink": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconitemlink": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png"
+      }
+    },
+    {
+      "type": "Feature",
+      "bbox": [
+        111.8311946,
+        2.2882863,
+        111.8311946,
+        2.2882863
+      ],
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.8311946,
+          2.2882863
+        ]
+      },
+      "properties": {
+        "eventtype": "FL",
+        "eventid": 1104239,
+        "episodeid": 11,
+        "eventname": "",
+        "glide": "",
+        "name": "Flood in Malaysia",
+        "description": "Flood in Malaysia",
+        "htmldescription": "Green Flood in Malaysia from: 15 Oct 2026 01 to: 08 Dec 2026 01.",
+        "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconoverall": null,
+        "url": {
+          "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104239&episodeid=11",
+          "report": "https://www.gdacs.org/report.aspx?eventid=1104239&episodeid=11&eventtype=FL",
+          "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=1104239"
+        },
+        "alertlevel": "Green",
+        "alertscore": 1,
+        "episodealertlevel": "Green",
+        "episodealertscore": 0.5,
+        "istemporary": "false",
+        "iscurrent": "true",
+        "country": "Malaysia",
+        "fromdate": "2026-10-15T01:00:00",
+        "todate": "2026-12-08T01:00:00",
+        "datemodified": "2026-12-08T12:53:45",
+        "iso3": "MYS",
+        "source": "GLOFAS",
+        "sourceid": "e659c9e3-1fdd-4ef2-b982-d0ad27153fd9",
+        "polygonlabel": "Centroid",
+        "Class": "Point_Centroid",
+        "affectedcountries": [
+          {
+            "iso2": "MY",
+            "iso3": "MYS",
+            "countryname": "Malaysia"
+          }
+        ],
+        "severitydata": {
+          "severity": 0.0,
+          "severitytext": "Magnitude 0 ",
+          "severityunit": ""
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "bbox": [
+        111.8311946000001,
+        2.2882863000000007,
+        111.8311946000001,
+        2.2882863000000007
+      ],
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.8311946000001,
+          2.2882863000000007
+        ]
+      },
+      "properties": {
+        "eventtype": "FL",
+        "eventid": 1104239,
+        "episodeid": 11,
+        "eventname": "",
+        "glide": "",
+        "name": "Flood in Malaysia",
+        "description": "Flood in Malaysia",
+        "htmldescription": "Green Flood in Malaysia from: 15 Oct 2026 01 to: 08 Dec 2026 01.",
+        "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconoverall": null,
+        "url": {
+          "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104239&episodeid=11",
+          "report": "https://www.gdacs.org/report.aspx?eventid=1104239&episodeid=11&eventtype=FL",
+          "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=1104239"
+        },
+        "alertlevel": "Green",
+        "alertscore": 1,
+        "episodealertlevel": "Green",
+        "episodealertscore": 0.5,
+        "istemporary": "false",
+        "iscurrent": "true",
+        "country": "Malaysia",
+        "fromdate": "2026-10-15T01:00:00",
+        "todate": "2026-12-08T01:00:00",
+        "datemodified": "2026-12-08T12:53:45",
+        "iso3": "MYS",
+        "source": "GLOFAS",
+        "sourceid": "e659c9e3-1fdd-4ef2-b982-d0ad27153fd9",
+        "polygondate": "2026-12-04T01:00:00",
+        "polygonlabel": "Affected area",
+        "affectedcountries": [
+          {
+            "iso2": "MY",
+            "iso3": "MYS",
+            "countryname": "Malaysia"
+          }
+        ],
+        "severitydata": {
+          "severity": 0.0,
+          "severitytext": "Magnitude 0 ",
+          "severityunit": ""
+        },
+        "Class": "Point_Affected",
+        "iconeventlink": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconitemlink": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png"
+      }
+    },
+    {
+      "type": "Feature",
+      "bbox": [
+        101.56630446885814,
+        3.1084412146979963,
+        101.56630446885814,
+        3.1084412146979963
+      ],
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.56630446885814,
+          3.1084412146979963
+        ]
+      },
+      "properties": {
+        "eventtype": "FL",
+        "eventid": 1104239,
+        "episodeid": 11,
+        "eventname": "",
+        "glide": "",
+        "name": "Flood in Malaysia",
+        "description": "Flood in Malaysia",
+        "htmldescription": "Green Flood in Malaysia from: 15 Oct 2026 01 to: 08 Dec 2026 01.",
+        "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconoverall": null,
+        "url": {
+          "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104239&episodeid=11",
+          "report": "https://www.gdacs.org/report.aspx?eventid=1104239&episodeid=11&eventtype=FL",
+          "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=1104239"
+        },
+        "alertlevel": "Green",
+        "alertscore": 1,
+        "episodealertlevel": "Green",
+        "episodealertscore": 0.5,
+        "istemporary": "false",
+        "iscurrent": "true",
+        "country": "Malaysia",
+        "fromdate": "2026-10-15T01:00:00",
+        "todate": "2026-12-08T01:00:00",
+        "datemodified": "2026-12-08T12:53:45",
+        "iso3": "MYS",
+        "source": "GLOFAS",
+        "sourceid": "e659c9e3-1fdd-4ef2-b982-d0ad27153fd9",
+        "polygondate": "2026-12-04T01:00:00",
+        "polygonlabel": "Global area",
+        "affectedcountries": [
+          {
+            "iso2": "MY",
+            "iso3": "MYS",
+            "countryname": "Malaysia"
+          }
+        ],
+        "severitydata": {
+          "severity": 0.0,
+          "severitytext": "Magnitude 0 ",
+          "severityunit": ""
+        },
+        "Class": "Point_Global",
+        "iconeventlink": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconitemlink": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png"
+      }
+    },
+    {
+      "type": "Feature",
+      "bbox": [
+        117.146169,
+        -8.7892855,
+        117.146169,
+        -8.7892855
+      ],
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.146169,
+          -8.7892855
+        ]
+      },
+      "properties": {
+        "eventtype": "FL",
+        "eventid": 1104253,
+        "episodeid": 101,
+        "eventname": "",
+        "glide": "",
+        "name": "Flood in Indonesia",
+        "description": "Flood in Indonesia",
+        "htmldescription": "Green Flood in Indonesia from: 24 Oct 2026 01 to: 08 Dec 2026 01.",
+        "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconoverall": null,
+        "url": {
+          "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104253&episodeid=101",
+          "report": "https://www.gdacs.org/report.aspx?eventid=1104253&episodeid=101&eventtype=FL",
+          "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=1104253"
+        },
+        "alertlevel": "Green",
+        "alertscore": 1,
+        "episodealertlevel": "Green",
+        "episodealertscore": 0.5,
+        "istemporary": "false",
+        "iscurrent": "true",
+        "country": "Indonesia",
+        "fromdate": "2026-10-24T01:00:00",
+        "todate": "2026-12-08T01:00:00",
+        "datemodified": "2026-12-08T12:51:49",
+        "iso3": "IDN",
+        "source": "GLOFAS",
+        "sourceid": "a93dfee8-fe58-446a-bd74-51946225f23f",
+        "polygonlabel": "Centroid",
+        "Class": "Point_Centroid",
+        "affectedcountries": [
+          {
+            "iso2": "ID",
+            "iso3": "IDN",
+            "countryname": "Indonesia"
+          }
+        ],
+        "severitydata": {
+          "severity": 0.0,
+          "severitytext": "Magnitude 0 ",
+          "severityunit": ""
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "bbox": [
+        117.42363568791748,
+        -8.500191492071671,
+        117.42363568791748,
+        -8.500191492071671
+      ],
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.42363568791748,
+          -8.500191492071671
+        ]
+      },
+      "properties": {
+        "eventtype": "FL",
+        "eventid": 1104253,
+        "episodeid": 101,
+        "eventname": "",
+        "glide": "",
+        "name": "Flood in Indonesia",
+        "description": "Flood in Indonesia",
+        "htmldescription": "Green Flood in Indonesia from: 24 Oct 2026 01 to: 08 Dec 2026 01.",
+        "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconoverall": null,
+        "url": {
+          "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104253&episodeid=101",
+          "report": "https://www.gdacs.org/report.aspx?eventid=1104253&episodeid=101&eventtype=FL",
+          "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=1104253"
+        },
+        "alertlevel": "Green",
+        "alertscore": 1,
+        "episodealertlevel": "Green",
+        "episodealertscore": 0.5,
+        "istemporary": "false",
+        "iscurrent": "true",
+        "country": "Indonesia",
+        "fromdate": "2026-10-24T01:00:00",
+        "todate": "2026-12-08T01:00:00",
+        "datemodified": "2026-12-08T12:51:49",
+        "iso3": "IDN",
+        "source": "GLOFAS",
+        "sourceid": "a93dfee8-fe58-446a-bd74-51946225f23f",
+        "polygondate": "2026-12-07T01:00:00",
+        "polygonlabel": "Affected area",
+        "affectedcountries": [
+          {
+            "iso2": "ID",
+            "iso3": "IDN",
+            "countryname": "Indonesia"
+          }
+        ],
+        "severitydata": {
+          "severity": 0.0,
+          "severitytext": "Magnitude 0 ",
+          "severityunit": ""
+        },
+        "Class": "Point_Affected",
+        "iconeventlink": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconitemlink": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png"
+      }
+    },
+    {
+      "type": "Feature",
+      "bbox": [
+        106.13555973394374,
+        -2.4835927690496304,
+        106.13555973394374,
+        -2.4835927690496304
+      ],
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.13555973394374,
+          -2.4835927690496304
+        ]
+      },
+      "properties": {
+        "eventtype": "FL",
+        "eventid": 1104253,
+        "episodeid": 101,
+        "eventname": "",
+        "glide": "",
+        "name": "Flood in Indonesia",
+        "description": "Flood in Indonesia",
+        "htmldescription": "Green Flood in Indonesia from: 24 Oct 2026 01 to: 08 Dec 2026 01.",
+        "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconoverall": null,
+        "url": {
+          "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104253&episodeid=101",
+          "report": "https://www.gdacs.org/report.aspx?eventid=1104253&episodeid=101&eventtype=FL",
+          "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=1104253"
+        },
+        "alertlevel": "Green",
+        "alertscore": 1,
+        "episodealertlevel": "Green",
+        "episodealertscore": 0.5,
+        "istemporary": "false",
+        "iscurrent": "true",
+        "country": "Indonesia",
+        "fromdate": "2026-10-24T01:00:00",
+        "todate": "2026-12-08T01:00:00",
+        "datemodified": "2026-12-08T12:51:49",
+        "iso3": "IDN",
+        "source": "GLOFAS",
+        "sourceid": "a93dfee8-fe58-446a-bd74-51946225f23f",
+        "polygondate": "2026-12-07T01:00:00",
+        "polygonlabel": "Global area",
+        "affectedcountries": [
+          {
+            "iso2": "ID",
+            "iso3": "IDN",
+            "countryname": "Indonesia"
+          }
+        ],
+        "severitydata": {
+          "severity": 0.0,
+          "severitytext": "Magnitude 0 ",
+          "severityunit": ""
+        },
+        "Class": "Point_Global",
+        "iconeventlink": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconitemlink": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png"
+      }
+    }
+  ],
+  "bbox": null
+}

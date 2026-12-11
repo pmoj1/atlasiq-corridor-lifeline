@@ -1,0 +1,78 @@
+[
+  {
+    "boundary": "tool",
+    "provider_status": "incomplete",
+    "result_status": "error",
+    "requests": 1,
+    "receipts": 1
+  },
+  {
+    "boundary": "tool",
+    "provider_status": "cancelled",
+    "result_status": "error",
+    "requests": 1,
+    "receipts": 1
+  },
+  {
+    "boundary": "tool",
+    "provider_status": "failed",
+    "result_status": "error",
+    "requests": 1,
+    "receipts": 1
+  },
+  {
+    "boundary": "tool",
+    "provider_status": "queued",
+    "result_status": "error",
+    "requests": 1,
+    "receipts": 1
+  },
+  {
+    "boundary": "tool",
+    "provider_status": "in_progress",
+    "result_status": "error",
+    "requests": 1,
+    "receipts": 1
+  },
+  {
+    "boundary": "final",
+    "provider_status": "incomplete",
+    "result_status": "error",
+    "requests": 2,
+    "receipts": 2
+  },
+  {
+    "boundary": "final",
+    "provider_status": "cancelled",
+    "result_status": "error",
+    "requests": 2,
+    "receipts": 2
+  },
+  {
+    "boundary": "final",
+    "provider_status": "failed",
+    "result_status": "error",
+    "requests": 2,
+    "receipts": 2
+  },
+  {
+    "boundary": "final",
+    "provider_status": "queued",
+    "result_status": "error",
+    "requests": 2,
+    "receipts": 2
+  },
+  {
+    "boundary": "final",
+    "provider_status": "in_progress",
+    "result_status": "error",
+    "requests": 2,
+    "receipts": 2
+  },
+  {
+    "probe": "cancel_after_receipt",
+    "requests": 1,
+    "result_status": "error",
+    "receipts": 1
+  }
+]

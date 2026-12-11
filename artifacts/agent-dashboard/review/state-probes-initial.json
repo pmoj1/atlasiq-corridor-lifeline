@@ -1,0 +1,41 @@
+[
+  {
+    "state": {
+      "status": "worker_error",
+      "enabled": true,
+      "worker_alive": false,
+      "used_today": null
+    },
+    "projected": {
+      "label": "Watching for change",
+      "tone": "muted",
+      "detail": "Runs only on changed usable evidence"
+    }
+  },
+  {
+    "state": {
+      "status": "storage_error",
+      "enabled": true,
+      "worker_alive": true,
+      "used_today": null
+    },
+    "projected": {
+      "label": "Watching for change",
+      "tone": "muted",
+      "detail": "Runs only on changed usable evidence"
+    }
+  },
+  {
+    "state": {
+      "status": "disabled",
+      "enabled": false,
+      "checking": true,
+      "runs": []
+    },
+    "projected": {
+      "label": "Waiting",
+      "tone": "muted",
+      "detail": "Another execution stage is active"
+    }
+  }
+]

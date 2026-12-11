@@ -1,0 +1,17 @@
+[
+  {
+    "provider_status": "incomplete",
+    "result_status": "completed",
+    "requests": 4
+  },
+  {
+    "provider_status": "cancelled",
+    "result_status": "completed",
+    "requests": 4
+  },
+  {
+    "provider_status": "failed",
+    "result_status": "completed",
+    "requests": 4
+  }
+]

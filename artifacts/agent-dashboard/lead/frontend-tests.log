@@ -1,0 +1,28 @@
+✔ financial displays preserve cent exposure rather than presenting an all-zero loss (3.720167ms)
+✔ unknown inputs cannot masquerade as a zero or valid exposure (0.083083ms)
+✔ zero and negative avoidance have unambiguous financial formatting (0.066708ms)
+✔ provider dates without offset never acquire the browser local timezone (1.030083ms)
+✔ explicit provider timezone converts accurately and missing dates stay unknown (6.034959ms)
+✔ a genuine zero attempt count remains zero (0.601625ms)
+✔ a missing or invalid attempt count cannot become a zero budget metric (0.317458ms)
+✔ valid stored attempt counts remain visible (0.2045ms)
+✔ original source references accept only web links (1.326042ms)
+✔ recorded sources retain original dates and deduplicate canonical IDs (1.476917ms)
+✔ polling follows actual running states and backs off when hidden (0.614458ms)
+✔ synthetic map assets cannot request live investigation (0.597208ms)
+✔ idle workers and preflight checks never become working model agents (0.826625ms)
+✔ real actor events drive live role state while historical runs do not (0.597917ms)
+✔ unknown, exhausted and active budget states disable new requests (0.451875ms)
+✔ hidden weather view still displays actual enabled monitoring without rebuilding charts (2.286708ms)
+✔ unchanged polls keep lightweight status correct and skip repeated heavy rendering (0.77625ms)
+✔ paused and stale backend state is displayed without an operational all-clear (0.44725ms)
+✔ visible weather refresh still rebuilds its chart (0.414833ms)
+✔ status request failure retains the previously displayed source state (0.518625ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.324125

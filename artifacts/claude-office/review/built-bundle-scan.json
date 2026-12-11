@@ -1,0 +1,15 @@
+{
+  "built_js_files": [
+    "corridor_lifeline/dashboard_assets/office/assets/index-CtEnjvEK.js"
+  ],
+  "bytes": 220851,
+  "blocked_pattern_counts": {
+    "upstream_websocket": 0,
+    "permission_post": 0,
+    "restricted_cast": 0,
+    "audio": 0
+  },
+  "license_present": false,
+  "notice_present": false,
+  "restricted_paths": []
+}

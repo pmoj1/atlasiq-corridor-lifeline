@@ -1,0 +1,8 @@
+{
+  "tests": 14,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "success": true,
+  "scope": "Isolated caches/SQLite/threads, injected provider responses; credentials removed and sockets forbidden."
+}

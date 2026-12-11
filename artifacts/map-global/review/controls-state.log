@@ -1,0 +1,12 @@
+✔ source details, focused range and source link retain node identity after metadata refresh (3.44125ms)
+✔ configured source with empty viewport remains controllable, not disabled as missing coverage (0.843208ms)
+✔ world and Australia navigation requests explicit geographic extents without inventing features (0.5775ms)
+✔ minute refresh reads cached viewport only while Command is visible (1.342125ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.906042

@@ -1,0 +1,27 @@
+{
+  "status": "disabled",
+  "enabled": false,
+  "used_today": 2,
+  "max_runs_per_day": 1,
+  "worker_alive": true,
+  "feed_coverage": {
+    "available_records": 1088,
+    "included_records": 100,
+    "omitted_records": 988,
+    "geometry_basis": "Canonical feature reference; polygon/route vertices omitted."
+  },
+  "live_attempts": [
+    {
+      "id": "ae5db6f2b5d71aa4ccbf57408bc8d7d5",
+      "status": "error",
+      "started_at": "2026-12-11T14:51:41.080534+00:00",
+      "finished_at": "2026-12-11T14:51:52.436024+00:00"
+    },
+    {
+      "id": "375e2ee65629a9fabde081dd9152e9a4",
+      "status": "error",
+      "started_at": "2026-12-11T14:48:00.646066+00:00",
+      "finished_at": "2026-12-11T14:48:23.594368+00:00"
+    }
+  ]
+}

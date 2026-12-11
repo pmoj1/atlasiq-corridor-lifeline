@@ -52,6 +52,16 @@ class Scenario(BaseModel):
     options: list[dict[str, Any]] = Field(default_factory=list, max_length=10)
 
 
+class PublicSourceRefresh(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    events: StrictBool = True
+    australia: StrictBool = True
+
+
+class FeedRefresh(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+
+
 
 class SensitivityRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
@@ -112,6 +122,18 @@ class Investigation(BaseModel):
     use_ai: StrictBool = False
     refresh_sources: StrictBool = False
 
+
+
+class LiveFeedInvestigation(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    record_id: str | None = Field(default=None, min_length=1, max_length=256, strict=True)
+
+    @field_validator('record_id')
+    @classmethod
+    def valid_record_id(cls, value):
+        if value is not None and (not value.strip() or any(ord(char) < 32 or ord(char) == 127 for char in value)):
+            raise ValueError('Provide a canonical live record ID')
+        return value
 
 
 class IncidentTransition(BaseModel):
@@ -208,6 +230,86 @@ def create_app(service):
         except ValueError:
             raise HTTPException(422, 'Forecast time must be a timezone-aware ISO timestamp') from None
 
+    @app.get('/api/v1/geospatial/sources')
+    async def geospatial_sources():
+        return source_summary(service.global_intelligence.status())
+
+    def map_source_summary(snapshot):
+        result = {**{key:value for key,value in snapshot.items() if key!='features'},
+                  'feature_count':len(snapshot.get('features', []))}
+        result['sources'] = [{**{key:value for key,value in source.items() if key!='features'},
+                              'feature_count':len(source.get('features', []))}
+                             for source in snapshot.get('sources', [])]
+        return result
+
+    @app.get('/api/v1/geospatial/connections')
+    async def all_free_connections():
+        return {'public':source_summary(service.global_intelligence.status()),
+                'hazards':map_source_summary(service.hazard_intelligence.status()),
+                'operations':map_source_summary(service.open_operations.status()),
+                'news':map_source_summary(service.news_intelligence.status())}
+
+    @app.post('/api/v1/geospatial/connections', status_code=202)
+    async def refresh_all_free_connections(body: FeedRefresh):
+        if service.limited('all-free-map-sources', 4):
+            raise HTTPException(429, 'Combined refresh is limited to four requests per minute')
+        results={}
+        for key, collector, summarize in (
+            ('public',service.global_intelligence,source_summary),
+            ('hazards',service.hazard_intelligence,map_source_summary),
+            ('operations',service.open_operations,map_source_summary),
+            ('news',service.news_intelligence,map_source_summary)):
+            try:
+                results[key]={'accepted':True,**summarize(collector.refresh())}
+            except ValueError:
+                results[key]={'accepted':False,'error':'Source refresh is already running with different options or the collector is closed',**summarize(collector.status())}
+        return results
+
+    @app.get('/api/v1/geospatial/hazards')
+    async def hazard_sources():
+        return map_source_summary(service.hazard_intelligence.status())
+
+    @app.post('/api/v1/geospatial/hazards', status_code=202)
+    async def refresh_hazard_sources(body: FeedRefresh):
+        if service.limited('hazard-map-sources', 4):
+            raise HTTPException(429, 'Hazard refresh is limited to four requests per minute')
+        return map_source_summary(service.hazard_intelligence.refresh())
+
+    @app.get('/api/v1/geospatial/operations')
+    async def operation_sources():
+        return map_source_summary(service.open_operations.status())
+
+    @app.post('/api/v1/geospatial/operations', status_code=202)
+    async def refresh_operation_sources(body: FeedRefresh):
+        if service.limited('operations-map-sources', 4):
+            raise HTTPException(429, 'Operational-source refresh is limited to four requests per minute')
+        return map_source_summary(service.open_operations.refresh())
+
+    def source_summary(snapshot):
+        # Health polling needs source receipts, not hundreds of event/frame rows.
+        result = dict(snapshot)
+        for name in ('events', 'australia'):
+            source = dict(snapshot[name])
+            records = source.pop('features', [])
+            sites = source.pop('sites', [])
+            source['cached_event_count'] = len(records)
+            source['cached_point_count'] = len(sites)
+            source['cached_hour_count'] = sum(len(site.get('hours', [])) for site in sites)
+            source['point_names'] = [site.get('name') for site in sites]
+            result[name] = source
+        return result
+
+    @app.post('/api/v1/geospatial/sources', status_code=202)
+    async def refresh_geospatial_sources(body: PublicSourceRefresh):
+        if service.limited('public-map-sources', 4):
+            raise HTTPException(429, 'Public source refresh is limited to four requests per minute')
+        try:
+            return source_summary(service.global_intelligence.refresh(**body.model_dump()))
+        except ValueError as exc:
+            if str(exc).startswith('A different source refresh'):
+                raise HTTPException(409, 'A different source refresh is running; retry when it finishes') from None
+            raise HTTPException(422, 'Select at least one public source to refresh') from None
+
     @app.post('/api/v1/continuity/scenarios', status_code=201)
     async def scenario(body: Scenario):
         from .mining import demo_scenario
@@ -252,6 +354,28 @@ def create_app(service):
             return service.jobs.get(job_id)
         except ValueError:
             raise HTTPException(404, 'Investigation not found') from None
+
+    @app.post('/api/v1/live-agents/investigate', status_code=202)
+    async def investigate_live_feed(body: LiveFeedInvestigation):
+        if service.limited('live-investigation', 6) or service.limited('ai', 3):
+            raise HTTPException(429, 'Live investigation request rate limit reached')
+        try:
+            result = service.live_agents.request_investigation(record_id=body.record_id)
+        except ValueError:
+            raise HTTPException(409, 'Live investigation unavailable. Check source selection, current feed health and agent status.') from None
+        if not result.get('accepted'):
+            return JSONResponse(result, status_code=409)
+        return result
+
+    @app.get('/api/v1/agents/dashboard')
+    async def agent_dashboard():
+        from .agent_dashboard import dashboard
+        return dashboard(service)
+
+    @app.get('/api/v1/office/state')
+    async def office_state():
+        from .office_state import office_state
+        return office_state(service)
 
     @app.get('/api/v1/live-agents')
     async def live_agents():

@@ -1,0 +1,1100 @@
+{
+  "as_of": "2026-12-11T15:12:43.195199+00:00",
+  "collectors": [
+    {
+      "id": "global",
+      "name": "Global context and Australia forecasts",
+      "status": "ok",
+      "checking": false,
+      "enabled": true,
+      "scheduler_alive": true,
+      "next_check_at": "2026-12-11T15:24:25.370266+00:00",
+      "fetched_at": "2026-12-11T15:09:26.892014+00:00",
+      "record_count": 459,
+      "error": null,
+      "coverage": "Cached worldwide USGS context and 17 Australian reference-point forecasts; not comprehensive intelligence."
+    },
+    {
+      "id": "hazards",
+      "name": "Hazard reports and provider areas",
+      "status": "ok",
+      "checking": false,
+      "enabled": true,
+      "scheduler_alive": true,
+      "next_check_at": "2026-12-11T15:24:25.445295+00:00",
+      "fetched_at": "2026-12-11T15:09:29.669721+00:00",
+      "record_count": 101,
+      "error": null,
+      "coverage": "Provider area and curated event-location subset; Victoria warnings cover Victoria only. Not comprehensive national/global hazard coverage."
+    },
+    {
+      "id": "operations",
+      "name": "Road notices and reported aircraft",
+      "status": "partial",
+      "checking": false,
+      "enabled": true,
+      "scheduler_alive": true,
+      "next_check_at": "2026-12-11T15:24:25.448489+00:00",
+      "fetched_at": "2026-12-11T15:09:26.745621+00:00",
+      "record_count": 28,
+      "error": null,
+      "coverage": "Western Australia road notices, max 100; 250 nautical miles centred on Perth; receiver-dependent, never global"
+    },
+    {
+      "id": "news",
+      "name": "Machine-coded news events",
+      "status": "stale",
+      "checking": false,
+      "enabled": true,
+      "scheduler_alive": true,
+      "next_check_at": "2026-12-11T15:24:25.473638+00:00",
+      "fetched_at": "2026-12-11T14:57:15.639990+00:00",
+      "record_count": 500,
+      "error": "Cached collector reports an error; inspect source details.",
+      "coverage": "One bounded latest 15-minute Events export; ActionGeo centroids, not precise confirmed incident positions."
+    },
+    {
+      "id": "monitor",
+      "name": "Mine reference forecasts",
+      "status": "ok",
+      "checking": false,
+      "enabled": true,
+      "scheduler_alive": true,
+      "next_check_at": "2026-12-11T15:24:27.025933+00:00",
+      "fetched_at": "2026-12-11T15:09:25.346087+00:00",
+      "record_count": 4,
+      "error": null,
+      "coverage": "Four illustrative mine-reference point forecasts; no verified operating telemetry."
+    }
+  ],
+  "model_state": {
+    "status": "disabled",
+    "enabled": false,
+    "used_today": 2,
+    "max_runs_per_day": 1,
+    "worker_alive": true,
+    "next_check_at": null,
+    "checking": false,
+    "manual_request_pending": false,
+    "persistence_pending": false,
+    "error": null
+  },
+  "totals": {
+    "records": 1092,
+    "known_records": 1092,
+    "by_layer": {
+      "events": 442,
+      "floods": 2,
+      "cyclones": 71,
+      "fires": 28,
+      "roads": 4,
+      "aircraft": 24,
+      "news": 500,
+      "weather": 21
+    },
+    "queue_count": 20,
+    "queue_current_candidates": 15,
+    "unknown_collectors": 0,
+    "basis": "Collector cached-record counts; queue is a bounded candidate selection and may include legacy context."
+  },
+  "queue": [
+    {
+      "id": "gdacs-fl:1104239:11:1:0",
+      "layer": "floods",
+      "simulated": false,
+      "name": "Flood in Malaysia",
+      "source": "Global Disaster Awareness and Coordination System, GDACS",
+      "source_id": "gdacs-fl",
+      "source_url": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104239&episodeid=11",
+      "event_url": "https://www.gdacs.org/report.aspx?eventid=1104239&eventtype=FL&episodeid=11",
+      "feed_source_url": "https://www.gdacs.org/xml/gdacsFL.geojson",
+      "observed_at": null,
+      "provider_updated_at": "2026-12-08T12:53:45",
+      "retrieved_at": "2026-12-11T15:09:27.917778+00:00",
+      "fromdate": "2026-10-15T01:00:00",
+      "todate": "2026-12-08T01:00:00",
+      "polygondate": "2026-12-04T01:00:00",
+      "polygonlabel": "Affected area",
+      "geometry_role": "reported_affected_area",
+      "raw_geometry_role": "Poly_Affected",
+      "temporal_state": "unknown",
+      "provider_iscurrent": "true",
+      "alert_level": "Green",
+      "notice": "Provider reported/modelled geometry; not satellite-confirmed inundation, burned footprint, active closure or verified mine impact. GDACS latest episode does not prove current hazard.",
+      "date_basis": "Provider dates retained raw; offset-free dates do not establish observed time.",
+      "status": "current",
+      "retrieval_health": "current",
+      "geometry": {
+        "type": "Polygon"
+      },
+      "candidate_status": "candidate",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-12-11T15:09:27.917778+00:00",
+      "time_basis": "retrieved_at"
+    },
+    {
+      "id": "eonet:EONET_26331",
+      "layer": "fires",
+      "simulated": false,
+      "name": "Wildfire Red Hill, Perry, Mississippi",
+      "title": "Wildfire Red Hill, Perry, Mississippi",
+      "source": "NASA Earth Observatory Natural Event Tracker (EONET)",
+      "source_id": "eonet",
+      "source_url": "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30&limit=100",
+      "event_url": "https://irwin.doi.gov/observer/incidents/2026-MSMNF-000713",
+      "observed_at": null,
+      "provider_updated_at": null,
+      "retrieved_at": "2026-12-11T15:09:28.222505+00:00",
+      "fromdate": "2026-11-12T00:22:00Z",
+      "todate": null,
+      "geometry_date": "2026-11-12T00:22:00Z",
+      "geometry_role": "curated_event_location",
+      "raw_geometry_role": "Point",
+      "temporal_state": "curated_open_unconfirmed_active",
+      "provider_status": "open",
+      "notice": "Curated event location/area, not verified active wildfire, flood extent or cyclone impact. Open/closed metadata is approximate; wildfires category can include prescribed fires. Consult original providers.",
+      "date_basis": "Curated geometry timestamp; may default to 00:00Z and is not a verified observation time.",
+      "status": "current",
+      "retrieval_health": "current",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -89.063853,
+          31.130069
+        ]
+      },
+      "categories": [
+        {
+          "id": "wildfires",
+          "title": "Wildfires"
+        }
+      ],
+      "references": [
+        {
+          "id": "IRWIN",
+          "url": "https://irwin.doi.gov/observer/incidents/2026-MSMNF-000713"
+        }
+      ],
+      "candidate_status": "candidate",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-11-12T00:22:00Z",
+      "time_basis": "geometry_date"
+    },
+    {
+      "id": "eonet:EONET_26869",
+      "layer": "cyclones",
+      "simulated": false,
+      "name": "Tropical Cyclone Bertrand",
+      "title": "Tropical Cyclone Bertrand",
+      "source": "NASA Earth Observatory Natural Event Tracker (EONET)",
+      "source_id": "eonet",
+      "source_url": "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30&limit=100",
+      "event_url": "https://www.metoc.navy.mil/jtwc/products/sh0527.tcw",
+      "observed_at": null,
+      "provider_updated_at": null,
+      "retrieved_at": "2026-12-11T15:09:28.222505+00:00",
+      "fromdate": "2026-12-11T06:00:00Z",
+      "todate": null,
+      "geometry_date": "2026-12-11T06:00:00Z",
+      "geometry_role": "curated_event_location",
+      "raw_geometry_role": "Point",
+      "temporal_state": "curated_open_unconfirmed_active",
+      "provider_status": "open",
+      "notice": "Curated event location/area, not verified active wildfire, flood extent or cyclone impact. Open/closed metadata is approximate; wildfires category can include prescribed fires. Consult original providers.",
+      "date_basis": "Curated geometry timestamp; may default to 00:00Z and is not a verified observation time.",
+      "status": "current",
+      "retrieval_health": "current",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.9,
+          -9.4
+        ]
+      },
+      "categories": [
+        {
+          "id": "severeStorms",
+          "title": "Severe Storms"
+        }
+      ],
+      "references": [
+        {
+          "id": "JTWC",
+          "url": "https://www.metoc.navy.mil/jtwc/products/sh0527.tcw"
+        }
+      ],
+      "candidate_status": "candidate",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-12-11T06:00:00Z",
+      "time_basis": "geometry_date"
+    },
+    {
+      "id": "wa-road:350134",
+      "layer": "roads",
+      "simulated": false,
+      "name": "Northam Cranbrook Rd (Great Southern Highway) between Brickhouse Rd and Newton Rd, Cranbrook - Road Surface Damage",
+      "source": "Main Roads Western Australia / ArcGIS",
+      "source_url": "https://services2.arcgis.com/cHGEnmsJ165IBJRM/arcgis/rest/services/WebEoc_RoadClosures/FeatureServer/4/query?where=1%3D1&outFields=Id,Location,IncidentTy,ClosureTyp,EntryDate,UpdateDate,Road,Region,TrafficImp,SeeMoreUrl&outSR=4326&f=geojson&resultRecordCount=100",
+      "event_url": null,
+      "observed_at": null,
+      "retrieved_at": "2026-12-11T15:09:25.949746+00:00",
+      "geometry_role": "official_road_notice_geometry",
+      "notice": "Actual provider notice. Closure type is retained; a notice does not necessarily mean the road is closed.",
+      "status": "current",
+      "retrieval_health": "current",
+      "closure_type": "Road open with caution",
+      "geometry": {
+        "type": "LineString"
+      },
+      "candidate_status": "candidate",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-12-11T15:09:25.949746+00:00",
+      "time_basis": "retrieved_at"
+    },
+    {
+      "id": "gdelt:1337569015",
+      "layer": "news",
+      "simulated": false,
+      "name": "Machine-coded event 030 \u00b7 Melbourne, Victoria, Australia",
+      "source": "GDELT Project \u00b7 Events 2.0",
+      "source_id": "gdelt-events",
+      "source_url": "https://www.theguardian.com/technology/2026/dec/12/supermarkets-banks-government-departments-australia-reels-from-a-week-of-relentless-cyber-attacks",
+      "event_url": "https://www.theguardian.com/technology/2026/dec/12/supermarkets-banks-government-departments-australia-reels-from-a-week-of-relentless-cyber-attacks",
+      "observed_at": null,
+      "retrieved_at": "2026-12-11T14:57:15.639990+00:00",
+      "event_date": "2016-12-13",
+      "event_date_raw": "20161213",
+      "ingested_at": "2026-12-11T15:00:00+00:00",
+      "batch_at": "2026-12-11T15:00:00+00:00",
+      "batch_stamp": "20261211150000",
+      "geometry_role": "machine_coded_news_location",
+      "temporal_state": "machine_coded_report_unconfirmed",
+      "event_code": "030",
+      "location_name": "Melbourne, Victoria, Australia",
+      "country_code": "AS",
+      "notice": "Machine-coded news event/geocode; may be an administrative centroid, historical reference or extraction error. Title is a code/location label, not an article headline. No verified incident or operational impact.",
+      "date_basis": "SQLDATE is a coded event date without an observed time; DATEADDED is GDELT ingestion UTC, not observation/publication time.",
+      "status": "stale",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          144.967,
+          -37.8167
+        ]
+      },
+      "candidate_status": "stale_or_unknown",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-12-11T15:00:00+00:00",
+      "time_basis": "ingested_at"
+    },
+    {
+      "id": "usgs:aka2026xzqptr",
+      "layer": "events",
+      "simulated": false,
+      "name": "161 km SSE of Nikolski, Alaska",
+      "source": "USGS earthquake catalogue",
+      "source_id": "usgs-global",
+      "source_url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026xzqptr",
+      "observed_at": "2026-12-04T15:36:42.430000+00:00",
+      "updated_at": "2026-12-05T19:16:56.214000+00:00",
+      "retrieved_at": "2026-12-11T15:09:26.866335+00:00",
+      "notice": "Reported earthquake context; no verified damage, closure or mine impact.",
+      "status": "current",
+      "magnitude": 3.1,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -167.619,
+          51.708
+        ]
+      },
+      "candidate_status": "candidate",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-12-04T15:36:42.430000+00:00",
+      "time_basis": "observed_at"
+    },
+    {
+      "id": "australia-forecast-0",
+      "layer": "weather",
+      "simulated": false,
+      "name": "Port Hedland",
+      "source": "ECMWF AIFS via Open-Meteo",
+      "source_url": "https://api.open-meteo.com/v1/forecast?latitude=-20.31%2C-30.75%2C-12.46%2C-12.22%2C-20.73%2C-22.0%2C-30.56%2C-32.49%2C-32.93%2C-35.28%2C-38.35%2C-41.05%2C-31.95%2C-31.01%2C-30.85%2C-30.62%2C-30.71&longitude=118.6%2C121.47%2C130.84%2C136.77%2C139.49%2C148.05%2C136.9%2C137.76%2C151.78%2C149.13%2C141.61%2C145.91%2C115.86%2C125.33%2C128.1%2C130.41%2C134.56&hourly=temperature_2m%2Cwind_speed_10m%2Cprecipitation%2Crelative_humidity_2m%2Cdew_point_2m%2Cpressure_msl%2Cwind_direction_10m%2Ccloud_cover&forecast_hours=48&models=ecmwf_aifs025_single&timezone=GMT",
+      "observed_at": null,
+      "retrieved_at": "2026-12-11T15:09:26.892014+00:00",
+      "valid_at": "2026-12-11T15:00:00+00:00",
+      "model_run_at": null,
+      "geometry_role": "point_forecast",
+      "notice": "Forecast validity is not observation time; model initialization may be unknown.",
+      "status": "forecast",
+      "rain_mm": 0.0,
+      "wind_kmh": 15.7,
+      "temp_c": 28.3,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.6,
+          -20.31
+        ]
+      },
+      "candidate_status": "candidate",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-12-11T15:00:00+00:00",
+      "time_basis": "valid_at"
+    },
+    {
+      "id": "adsb:06a1be",
+      "layer": "aircraft",
+      "simulated": false,
+      "name": "QTR7C",
+      "source": "ADSB.lol",
+      "source_url": "https://api.adsb.lol/v2/lat/-31.95/lon/115.86/dist/250",
+      "observed_at": "2026-12-11T15:09:26.018000+00:00",
+      "retrieved_at": "2026-12-11T15:09:26.745348+00:00",
+      "geometry_role": "reported_last_aircraft_position",
+      "notice": "Last provider-reported position, never interpolated. Perth-centred 250 nautical-mile query only; not global or complete aircraft coverage.",
+      "status": "stale",
+      "retrieval_health": "current",
+      "registration": "A7-BEH",
+      "altitude_baro_ft": 31975,
+      "ground_speed_knots": 450.9,
+      "track_degrees": 308.06,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.001896,
+          -30.840271
+        ]
+      },
+      "candidate_status": "stale_or_unknown",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-12-11T15:09:26.018000+00:00",
+      "time_basis": "observed_at"
+    },
+    {
+      "id": "gdacs-fl:1104239:11:2:0",
+      "layer": "floods",
+      "simulated": false,
+      "name": "Flood in Malaysia",
+      "source": "Global Disaster Awareness and Coordination System, GDACS",
+      "source_id": "gdacs-fl",
+      "source_url": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104239&episodeid=11",
+      "event_url": "https://www.gdacs.org/report.aspx?eventid=1104239&eventtype=FL&episodeid=11",
+      "feed_source_url": "https://www.gdacs.org/xml/gdacsFL.geojson",
+      "observed_at": null,
+      "provider_updated_at": "2026-12-08T12:53:45",
+      "retrieved_at": "2026-12-11T15:09:27.917778+00:00",
+      "fromdate": "2026-10-15T01:00:00",
+      "todate": "2026-12-08T01:00:00",
+      "polygondate": "2026-12-04T01:00:00",
+      "polygonlabel": "Global area",
+      "geometry_role": "provider_global_context_area",
+      "raw_geometry_role": "Poly_Global",
+      "temporal_state": "unknown",
+      "provider_iscurrent": "true",
+      "alert_level": "Green",
+      "notice": "Provider reported/modelled geometry; not satellite-confirmed inundation, burned footprint, active closure or verified mine impact. GDACS latest episode does not prove current hazard.",
+      "date_basis": "Provider dates retained raw; offset-free dates do not establish observed time.",
+      "status": "current",
+      "retrieval_health": "current",
+      "geometry": {
+        "type": "MultiPolygon"
+      },
+      "candidate_status": "candidate",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-12-11T15:09:27.917778+00:00",
+      "time_basis": "retrieved_at"
+    },
+    {
+      "id": "eonet:EONET_26332",
+      "layer": "fires",
+      "simulated": false,
+      "name": "Prescribed Fire Bienville CPT 29 Sub 2 RX, Scott, Mississippi",
+      "title": "Prescribed Fire Bienville CPT 29 Sub 2 RX, Scott, Mississippi",
+      "source": "NASA Earth Observatory Natural Event Tracker (EONET)",
+      "source_id": "eonet",
+      "source_url": "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30&limit=100",
+      "event_url": "https://irwin.doi.gov/observer/incidents/2026-MSMNF-000709",
+      "observed_at": null,
+      "provider_updated_at": null,
+      "retrieved_at": "2026-12-11T15:09:28.222505+00:00",
+      "fromdate": "2026-11-11T09:57:00Z",
+      "todate": null,
+      "geometry_date": "2026-11-11T09:57:00Z",
+      "geometry_role": "curated_event_location",
+      "raw_geometry_role": "Point",
+      "temporal_state": "curated_open_unconfirmed_active",
+      "provider_status": "open",
+      "notice": "Curated event location/area, not verified active wildfire, flood extent or cyclone impact. Open/closed metadata is approximate; wildfires category can include prescribed fires. Consult original providers.",
+      "date_basis": "Curated geometry timestamp; may default to 00:00Z and is not a verified observation time.",
+      "status": "current",
+      "retrieval_health": "current",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -89.5974,
+          32.425
+        ]
+      },
+      "categories": [
+        {
+          "id": "wildfires",
+          "title": "Wildfires"
+        }
+      ],
+      "references": [
+        {
+          "id": "IRWIN",
+          "url": "https://irwin.doi.gov/observer/incidents/2026-MSMNF-000709"
+        }
+      ],
+      "candidate_status": "candidate",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-11-11T09:57:00Z",
+      "time_basis": "geometry_date"
+    },
+    {
+      "id": "eonet:EONET_26968",
+      "layer": "cyclones",
+      "simulated": false,
+      "name": "Tropical Cyclone Kaani",
+      "title": "Tropical Cyclone Kaani",
+      "source": "NASA Earth Observatory Natural Event Tracker (EONET)",
+      "source_id": "eonet",
+      "source_url": "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30&limit=100",
+      "event_url": "https://www.metoc.navy.mil/jtwc/products/io0626.tcw",
+      "observed_at": null,
+      "provider_updated_at": null,
+      "retrieved_at": "2026-12-11T15:09:28.222505+00:00",
+      "fromdate": "2026-12-11T06:00:00Z",
+      "todate": null,
+      "geometry_date": "2026-12-11T06:00:00Z",
+      "geometry_role": "curated_event_location",
+      "raw_geometry_role": "Point",
+      "temporal_state": "curated_open_unconfirmed_active",
+      "provider_status": "open",
+      "notice": "Curated event location/area, not verified active wildfire, flood extent or cyclone impact. Open/closed metadata is approximate; wildfires category can include prescribed fires. Consult original providers.",
+      "date_basis": "Curated geometry timestamp; may default to 00:00Z and is not a verified observation time.",
+      "status": "current",
+      "retrieval_health": "current",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.8,
+          2.3
+        ]
+      },
+      "categories": [
+        {
+          "id": "severeStorms",
+          "title": "Severe Storms"
+        }
+      ],
+      "references": [
+        {
+          "id": "JTWC",
+          "url": "https://www.metoc.navy.mil/jtwc/products/io0626.tcw"
+        }
+      ],
+      "candidate_status": "candidate",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-12-11T06:00:00Z",
+      "time_basis": "geometry_date"
+    },
+    {
+      "id": "wa-road:355719",
+      "layer": "roads",
+      "simulated": false,
+      "name": "Corrigin Kondinin Rd between Schultz Road and Connelly Road, Corrigin - Bushfire\r\n\r\n",
+      "source": "Main Roads Western Australia / ArcGIS",
+      "source_url": "https://services2.arcgis.com/cHGEnmsJ165IBJRM/arcgis/rest/services/WebEoc_RoadClosures/FeatureServer/4/query?where=1%3D1&outFields=Id,Location,IncidentTy,ClosureTyp,EntryDate,UpdateDate,Road,Region,TrafficImp,SeeMoreUrl&outSR=4326&f=geojson&resultRecordCount=100",
+      "event_url": null,
+      "observed_at": null,
+      "retrieved_at": "2026-12-11T15:09:25.949746+00:00",
+      "geometry_role": "official_road_notice_geometry",
+      "notice": "Actual provider notice. Closure type is retained; a notice does not necessarily mean the road is closed.",
+      "status": "current",
+      "retrieval_health": "current",
+      "closure_type": "Road open with caution",
+      "geometry": {
+        "type": "LineString"
+      },
+      "candidate_status": "candidate",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-12-11T15:09:25.949746+00:00",
+      "time_basis": "retrieved_at"
+    },
+    {
+      "id": "gdelt:1337569016",
+      "layer": "news",
+      "simulated": false,
+      "name": "Machine-coded event 030 \u00b7 Switzerland",
+      "source": "GDELT Project \u00b7 Events 2.0",
+      "source_id": "gdelt-events",
+      "source_url": "https://www.swissinfo.ch/eng/workplace/swiss-pilots-start-the-new-year-without-a-collective-agreement/92528336",
+      "event_url": "https://www.swissinfo.ch/eng/workplace/swiss-pilots-start-the-new-year-without-a-collective-agreement/92528336",
+      "observed_at": null,
+      "retrieved_at": "2026-12-11T14:57:15.639990+00:00",
+      "event_date": "2025-12-11",
+      "event_date_raw": "20251211",
+      "ingested_at": "2026-12-11T15:00:00+00:00",
+      "batch_at": "2026-12-11T15:00:00+00:00",
+      "batch_stamp": "20261211150000",
+      "geometry_role": "machine_coded_news_location",
+      "temporal_state": "machine_coded_report_unconfirmed",
+      "event_code": "030",
+      "location_name": "Switzerland",
+      "country_code": "SZ",
+      "notice": "Machine-coded news event/geocode; may be an administrative centroid, historical reference or extraction error. Title is a code/location label, not an article headline. No verified incident or operational impact.",
+      "date_basis": "SQLDATE is a coded event date without an observed time; DATEADDED is GDELT ingestion UTC, not observation/publication time.",
+      "status": "stale",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.0,
+          47.0
+        ]
+      },
+      "candidate_status": "stale_or_unknown",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-12-11T15:00:00+00:00",
+      "time_basis": "ingested_at"
+    },
+    {
+      "id": "usgs:aka2026xzqvdh",
+      "layer": "events",
+      "simulated": false,
+      "name": "Rat Islands, Aleutian Islands, Alaska",
+      "source": "USGS earthquake catalogue",
+      "source_id": "usgs-global",
+      "source_url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026xzqvdh",
+      "observed_at": "2026-12-04T15:42:57.829000+00:00",
+      "updated_at": "2026-12-08T21:27:50.708000+00:00",
+      "retrieved_at": "2026-12-11T15:09:26.866335+00:00",
+      "notice": "Reported earthquake context; no verified damage, closure or mine impact.",
+      "status": "current",
+      "magnitude": 3,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          177.457,
+          51.938
+        ]
+      },
+      "candidate_status": "candidate",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-12-04T15:42:57.829000+00:00",
+      "time_basis": "observed_at"
+    },
+    {
+      "id": "australia-forecast-1",
+      "layer": "weather",
+      "simulated": false,
+      "name": "Kalgoorlie",
+      "source": "ECMWF AIFS via Open-Meteo",
+      "source_url": "https://api.open-meteo.com/v1/forecast?latitude=-20.31%2C-30.75%2C-12.46%2C-12.22%2C-20.73%2C-22.0%2C-30.56%2C-32.49%2C-32.93%2C-35.28%2C-38.35%2C-41.05%2C-31.95%2C-31.01%2C-30.85%2C-30.62%2C-30.71&longitude=118.6%2C121.47%2C130.84%2C136.77%2C139.49%2C148.05%2C136.9%2C137.76%2C151.78%2C149.13%2C141.61%2C145.91%2C115.86%2C125.33%2C128.1%2C130.41%2C134.56&hourly=temperature_2m%2Cwind_speed_10m%2Cprecipitation%2Crelative_humidity_2m%2Cdew_point_2m%2Cpressure_msl%2Cwind_direction_10m%2Ccloud_cover&forecast_hours=48&models=ecmwf_aifs025_single&timezone=GMT",
+      "observed_at": null,
+      "retrieved_at": "2026-12-11T15:09:26.892014+00:00",
+      "valid_at": "2026-12-11T15:00:00+00:00",
+      "model_run_at": null,
+      "geometry_role": "point_forecast",
+      "notice": "Forecast validity is not observation time; model initialization may be unknown.",
+      "status": "forecast",
+      "rain_mm": 0.0,
+      "wind_kmh": 7.6,
+      "temp_c": 24.1,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.47,
+          -30.75
+        ]
+      },
+      "candidate_status": "candidate",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-12-11T15:00:00+00:00",
+      "time_basis": "valid_at"
+    },
+    {
+      "id": "adsb:7c045d",
+      "layer": "aircraft",
+      "simulated": false,
+      "name": "JST989",
+      "source": "ADSB.lol",
+      "source_url": "https://api.adsb.lol/v2/lat/-31.95/lon/115.86/dist/250",
+      "observed_at": "2026-12-11T15:09:26.018000+00:00",
+      "retrieved_at": "2026-12-11T15:09:26.745348+00:00",
+      "geometry_role": "reported_last_aircraft_position",
+      "notice": "Last provider-reported position, never interpolated. Perth-centred 250 nautical-mile query only; not global or complete aircraft coverage.",
+      "status": "stale",
+      "retrieval_health": "current",
+      "registration": "VH-A5B",
+      "altitude_baro_ft": null,
+      "ground_speed_knots": 15.5,
+      "track_degrees": 14.0,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.97124,
+          -31.931087
+        ]
+      },
+      "candidate_status": "stale_or_unknown",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-12-11T15:09:26.018000+00:00",
+      "time_basis": "observed_at"
+    },
+    {
+      "id": "eonet:EONET_26464",
+      "layer": "fires",
+      "simulated": false,
+      "name": "Wildfire 201W, Perry, Mississippi",
+      "title": "Wildfire 201W, Perry, Mississippi",
+      "source": "NASA Earth Observatory Natural Event Tracker (EONET)",
+      "source_id": "eonet",
+      "source_url": "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30&limit=100",
+      "event_url": "https://irwin.doi.gov/observer/incidents/2026-MSMNF-000720",
+      "observed_at": null,
+      "provider_updated_at": null,
+      "retrieved_at": "2026-12-11T15:09:28.222505+00:00",
+      "fromdate": "2026-11-13T13:31:00Z",
+      "todate": null,
+      "geometry_date": "2026-11-13T13:31:00Z",
+      "geometry_role": "curated_event_location",
+      "raw_geometry_role": "Point",
+      "temporal_state": "curated_open_unconfirmed_active",
+      "provider_status": "open",
+      "notice": "Curated event location/area, not verified active wildfire, flood extent or cyclone impact. Open/closed metadata is approximate; wildfires category can include prescribed fires. Consult original providers.",
+      "date_basis": "Curated geometry timestamp; may default to 00:00Z and is not a verified observation time.",
+      "status": "current",
+      "retrieval_health": "current",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -89.079783,
+          31.119783
+        ]
+      },
+      "categories": [
+        {
+          "id": "wildfires",
+          "title": "Wildfires"
+        }
+      ],
+      "references": [
+        {
+          "id": "IRWIN",
+          "url": "https://irwin.doi.gov/observer/incidents/2026-MSMNF-000720"
+        }
+      ],
+      "candidate_status": "candidate",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-11-13T13:31:00Z",
+      "time_basis": "geometry_date"
+    },
+    {
+      "id": "gdacs-tc:1001353:37:100:0",
+      "layer": "cyclones",
+      "simulated": false,
+      "name": "Tropical Cyclone BERTRAND-27",
+      "source": "Global Disaster Awareness and Coordination System, GDACS",
+      "source_id": "gdacs-tc",
+      "source_url": "https://www.gdacs.org/xml/gdacsTC.geojson",
+      "event_url": "https://www.gdacs.org/report.aspx?eventid=1001353&eventtype=TC&episodeid=37",
+      "observed_at": null,
+      "provider_updated_at": "2026-12-11T15:05:47",
+      "retrieved_at": "2026-12-11T15:09:29.616487+00:00",
+      "fromdate": "2026-12-03T06:00:00",
+      "todate": "2026-12-11T12:00:00",
+      "polygondate": "2026-12-11T12:00:00",
+      "polygonlabel": "07/12 00:00 UTC",
+      "geometry_role": "forecast_track_position_area",
+      "raw_geometry_role": "Point_Polygon_Point_18",
+      "temporal_state": "unknown",
+      "provider_iscurrent": "true",
+      "alert_level": "Green",
+      "notice": "Provider reported/modelled geometry; not satellite-confirmed inundation, burned footprint, active closure or verified mine impact. GDACS latest episode does not prove current hazard.",
+      "date_basis": "Provider dates retained raw; offset-free dates do not establish observed time.",
+      "status": "current",
+      "retrieval_health": "current",
+      "geometry": {
+        "type": "Polygon"
+      },
+      "candidate_status": "candidate",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-12-11T15:09:29.616487+00:00",
+      "time_basis": "retrieved_at"
+    },
+    {
+      "id": "wa-road:356321",
+      "layer": "roads",
+      "simulated": false,
+      "name": "Marble Bar Rd At House Creek - Water Over Road",
+      "source": "Main Roads Western Australia / ArcGIS",
+      "source_url": "https://services2.arcgis.com/cHGEnmsJ165IBJRM/arcgis/rest/services/WebEoc_RoadClosures/FeatureServer/4/query?where=1%3D1&outFields=Id,Location,IncidentTy,ClosureTyp,EntryDate,UpdateDate,Road,Region,TrafficImp,SeeMoreUrl&outSR=4326&f=geojson&resultRecordCount=100",
+      "event_url": null,
+      "observed_at": null,
+      "retrieved_at": "2026-12-11T15:09:25.949746+00:00",
+      "geometry_role": "official_road_notice_geometry",
+      "notice": "Actual provider notice. Closure type is retained; a notice does not necessarily mean the road is closed.",
+      "status": "current",
+      "retrieval_health": "current",
+      "closure_type": "Road open with caution",
+      "geometry": {
+        "type": "LineString"
+      },
+      "candidate_status": "candidate",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-12-11T15:09:25.949746+00:00",
+      "time_basis": "retrieved_at"
+    },
+    {
+      "id": "gdelt:1337569017",
+      "layer": "news",
+      "simulated": false,
+      "name": "Machine-coded event 050 \u00b7 Switzerland",
+      "source": "GDELT Project \u00b7 Events 2.0",
+      "source_id": "gdelt-events",
+      "source_url": "https://www.swissinfo.ch/eng/workplace/swiss-pilots-start-the-new-year-without-a-collective-agreement/92528336",
+      "event_url": "https://www.swissinfo.ch/eng/workplace/swiss-pilots-start-the-new-year-without-a-collective-agreement/92528336",
+      "observed_at": null,
+      "retrieved_at": "2026-12-11T14:57:15.639990+00:00",
+      "event_date": "2025-12-11",
+      "event_date_raw": "20251211",
+      "ingested_at": "2026-12-11T15:00:00+00:00",
+      "batch_at": "2026-12-11T15:00:00+00:00",
+      "batch_stamp": "20261211150000",
+      "geometry_role": "machine_coded_news_location",
+      "temporal_state": "machine_coded_report_unconfirmed",
+      "event_code": "050",
+      "location_name": "Switzerland",
+      "country_code": "SZ",
+      "notice": "Machine-coded news event/geocode; may be an administrative centroid, historical reference or extraction error. Title is a code/location label, not an article headline. No verified incident or operational impact.",
+      "date_basis": "SQLDATE is a coded event date without an observed time; DATEADDED is GDELT ingestion UTC, not observation/publication time.",
+      "status": "stale",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.0,
+          47.0
+        ]
+      },
+      "candidate_status": "stale_or_unknown",
+      "analysis_status": "not_assessed_by_dashboard",
+      "time": "2026-12-11T15:00:00+00:00",
+      "time_basis": "ingested_at"
+    }
+  ],
+  "recent": {
+    "runs": [
+      {
+        "id": "ae5db6f2b5d71aa4ccbf57408bc8d7d5",
+        "status": "error",
+        "started_at": "2026-12-11T14:51:41.080534+00:00",
+        "finished_at": "2026-12-11T14:51:52.436024+00:00",
+        "analysis_type": "real_model_live_feed_analysis",
+        "execution_status": "not_executed",
+        "provider_attempted": true
+      },
+      {
+        "id": "375e2ee65629a9fabde081dd9152e9a4",
+        "status": "error",
+        "started_at": "2026-12-11T14:48:00.646066+00:00",
+        "finished_at": "2026-12-11T14:48:23.594368+00:00",
+        "analysis_type": "real_model_live_feed_analysis",
+        "execution_status": "not_executed",
+        "provider_attempted": true
+      },
+      {
+        "id": "9454292ae0c869f0170013d10ac3ffda",
+        "status": "completed",
+        "started_at": "2026-12-09T17:37:20.393949+00:00",
+        "finished_at": "2026-12-09T17:37:44.158398+00:00",
+        "analysis_type": "real_model_live_feed_analysis",
+        "execution_status": "not_executed"
+      }
+    ],
+    "events": [
+      {
+        "id": 4,
+        "at": "2026-12-09T17:37:20.378113+00:00",
+        "run_id": null,
+        "stage": "configured",
+        "status": "enabled",
+        "actor": "orchestrator",
+        "tool": "live_analysis"
+      },
+      {
+        "id": 5,
+        "at": "2026-12-09T17:37:20.397276+00:00",
+        "run_id": "9454292ae0c869f0170013d10ac3ffda",
+        "stage": "started",
+        "status": "running",
+        "actor": "orchestrator",
+        "tool": "live_analysis"
+      },
+      {
+        "id": 6,
+        "at": "2026-12-09T17:37:20.404062+00:00",
+        "run_id": "9454292ae0c869f0170013d10ac3ffda",
+        "stage": "tool_started",
+        "status": "running",
+        "actor": "Sentinel weather analyst",
+        "tool": "model_request"
+      },
+      {
+        "id": 7,
+        "at": "2026-12-09T17:37:24.418452+00:00",
+        "run_id": "9454292ae0c869f0170013d10ac3ffda",
+        "stage": "tool_started",
+        "status": "running",
+        "actor": "Sentinel weather analyst",
+        "tool": "read_live_feed"
+      },
+      {
+        "id": 8,
+        "at": "2026-12-09T17:37:24.422062+00:00",
+        "run_id": "9454292ae0c869f0170013d10ac3ffda",
+        "stage": "tool_completed",
+        "status": "completed",
+        "actor": "Sentinel weather analyst",
+        "tool": "read_live_feed"
+      },
+      {
+        "id": 9,
+        "at": "2026-12-09T17:37:31.413726+00:00",
+        "run_id": "9454292ae0c869f0170013d10ac3ffda",
+        "stage": "tool_completed",
+        "status": "completed",
+        "actor": "Sentinel weather analyst",
+        "tool": "model_request"
+      },
+      {
+        "id": 10,
+        "at": "2026-12-09T17:37:31.415703+00:00",
+        "run_id": "9454292ae0c869f0170013d10ac3ffda",
+        "stage": "tool_started",
+        "status": "running",
+        "actor": "Auditor evidence reviewer",
+        "tool": "model_request"
+      },
+      {
+        "id": 11,
+        "at": "2026-12-09T17:37:35.453914+00:00",
+        "run_id": "9454292ae0c869f0170013d10ac3ffda",
+        "stage": "tool_started",
+        "status": "running",
+        "actor": "Auditor evidence reviewer",
+        "tool": "read_feed_and_analyst_findings"
+      },
+      {
+        "id": 12,
+        "at": "2026-12-09T17:37:35.457033+00:00",
+        "run_id": "9454292ae0c869f0170013d10ac3ffda",
+        "stage": "tool_completed",
+        "status": "completed",
+        "actor": "Auditor evidence reviewer",
+        "tool": "read_feed_and_analyst_findings"
+      },
+      {
+        "id": 13,
+        "at": "2026-12-09T17:37:44.156117+00:00",
+        "run_id": "9454292ae0c869f0170013d10ac3ffda",
+        "stage": "tool_completed",
+        "status": "completed",
+        "actor": "Auditor evidence reviewer",
+        "tool": "model_request"
+      },
+      {
+        "id": 14,
+        "at": "2026-12-09T17:37:44.163540+00:00",
+        "run_id": "9454292ae0c869f0170013d10ac3ffda",
+        "stage": "completed",
+        "status": "completed",
+        "actor": "orchestrator",
+        "tool": "live_analysis"
+      },
+      {
+        "id": 15,
+        "at": "2026-12-09T17:38:14.186272+00:00",
+        "run_id": null,
+        "stage": "blocked",
+        "status": "budget_blocked",
+        "actor": "orchestrator",
+        "tool": "live_analysis"
+      },
+      {
+        "id": 16,
+        "at": "2026-12-11T14:48:00.438521+00:00",
+        "run_id": "375e2ee65629a9fabde081dd9152e9a4",
+        "stage": "queued",
+        "status": "queued",
+        "actor": "orchestrator",
+        "tool": "live_analysis"
+      },
+      {
+        "id": 17,
+        "at": "2026-12-11T14:48:00.683197+00:00",
+        "run_id": "375e2ee65629a9fabde081dd9152e9a4",
+        "stage": "started",
+        "status": "running",
+        "actor": "orchestrator",
+        "tool": "live_analysis"
+      },
+      {
+        "id": 18,
+        "at": "2026-12-11T14:48:00.765637+00:00",
+        "run_id": "375e2ee65629a9fabde081dd9152e9a4",
+        "stage": "tool_started",
+        "status": "running",
+        "actor": "Sentinel operational-intelligence analyst",
+        "tool": "model_request"
+      },
+      {
+        "id": 19,
+        "at": "2026-12-11T14:48:06.256404+00:00",
+        "run_id": "375e2ee65629a9fabde081dd9152e9a4",
+        "stage": "tool_started",
+        "status": "running",
+        "actor": "Sentinel operational-intelligence analyst",
+        "tool": "read_live_feed"
+      },
+      {
+        "id": 20,
+        "at": "2026-12-11T14:48:06.257951+00:00",
+        "run_id": "375e2ee65629a9fabde081dd9152e9a4",
+        "stage": "tool_completed",
+        "status": "completed",
+        "actor": "Sentinel operational-intelligence analyst",
+        "tool": "read_live_feed"
+      },
+      {
+        "id": 21,
+        "at": "2026-12-11T14:48:23.561830+00:00",
+        "run_id": "375e2ee65629a9fabde081dd9152e9a4",
+        "stage": "blocked",
+        "status": "error",
+        "actor": "Atlas Prime coordinator",
+        "tool": "model_request"
+      },
+      {
+        "id": 22,
+        "at": "2026-12-11T14:48:23.620836+00:00",
+        "run_id": "375e2ee65629a9fabde081dd9152e9a4",
+        "stage": "error",
+        "status": "error",
+        "actor": "orchestrator",
+        "tool": "live_analysis"
+      },
+      {
+        "id": 23,
+        "at": "2026-12-11T14:48:23.660378+00:00",
+        "run_id": null,
+        "stage": "blocked",
+        "status": "error",
+        "actor": "orchestrator",
+        "tool": "live_analysis"
+      },
+      {
+        "id": 24,
+        "at": "2026-12-11T14:51:35.026770+00:00",
+        "run_id": null,
+        "stage": "configured",
+        "status": "disabled",
+        "actor": "orchestrator",
+        "tool": "live_analysis"
+      },
+      {
+        "id": 25,
+        "at": "2026-12-11T14:51:40.969375+00:00",
+        "run_id": "ae5db6f2b5d71aa4ccbf57408bc8d7d5",
+        "stage": "queued",
+        "status": "queued",
+        "actor": "orchestrator",
+        "tool": "live_analysis"
+      },
+      {
+        "id": 26,
+        "at": "2026-12-11T14:51:41.082974+00:00",
+        "run_id": "ae5db6f2b5d71aa4ccbf57408bc8d7d5",
+        "stage": "started",
+        "status": "running",
+        "actor": "orchestrator",
+        "tool": "live_analysis"
+      },
+      {
+        "id": 27,
+        "at": "2026-12-11T14:51:41.088441+00:00",
+        "run_id": "ae5db6f2b5d71aa4ccbf57408bc8d7d5",
+        "stage": "tool_started",
+        "status": "running",
+        "actor": "Sentinel operational-intelligence analyst",
+        "tool": "model_request"
+      },
+      {
+        "id": 28,
+        "at": "2026-12-11T14:51:42.959251+00:00",
+        "run_id": "ae5db6f2b5d71aa4ccbf57408bc8d7d5",
+        "stage": "tool_started",
+        "status": "running",
+        "actor": "Sentinel operational-intelligence analyst",
+        "tool": "read_live_feed"
+      },
+      {
+        "id": 29,
+        "at": "2026-12-11T14:51:42.960387+00:00",
+        "run_id": "ae5db6f2b5d71aa4ccbf57408bc8d7d5",
+        "stage": "tool_completed",
+        "status": "completed",
+        "actor": "Sentinel operational-intelligence analyst",
+        "tool": "read_live_feed"
+      },
+      {
+        "id": 30,
+        "at": "2026-12-11T14:51:52.432754+00:00",
+        "run_id": "ae5db6f2b5d71aa4ccbf57408bc8d7d5",
+        "stage": "blocked",
+        "status": "error",
+        "actor": "Atlas Prime coordinator",
+        "tool": "model_request"
+      },
+      {
+        "id": 31,
+        "at": "2026-12-11T14:51:52.438960+00:00",
+        "run_id": "ae5db6f2b5d71aa4ccbf57408bc8d7d5",
+        "stage": "error",
+        "status": "error",
+        "actor": "orchestrator",
+        "tool": "live_analysis"
+      },
+      {
+        "id": 32,
+        "at": "2026-12-11T14:51:52.439482+00:00",
+        "run_id": null,
+        "stage": "blocked",
+        "status": "error",
+        "actor": "orchestrator",
+        "tool": "live_analysis"
+      },
+      {
+        "id": 33,
+        "at": "2026-12-11T14:52:38.140692+00:00",
+        "run_id": null,
+        "stage": "configured",
+        "status": "disabled",
+        "actor": "orchestrator",
+        "tool": "live_analysis"
+      }
+    ]
+  },
+  "workflow_worker": {
+    "status": "running",
+    "heartbeat_fresh": true,
+    "checked_at": "2026-12-11T15:12:41.565508+00:00",
+    "last_successful_tick_at": "2026-12-11T15:12:41.565500+00:00",
+    "scope": "Optional local deterministic workflow worker; no model/provider readiness inferred.",
+    "notice": "Recent self-reported heartbeat only; does not independently prove process liveness."
+  },
+  "gaps": [],
+  "notice": "Read-only cached operational view. Candidate records do not establish model investigation, verified impact or autonomous action."
+}

@@ -1,0 +1,6 @@
+{
+  "returned": false,
+  "exception": "ValueError",
+  "requests": 1,
+  "receipts_available_to_caller": false
+}

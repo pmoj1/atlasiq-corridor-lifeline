@@ -1,0 +1,21 @@
+test_cached_get_restart_singleflight_and_source_failure_retains (tests.test_hazard_intelligence.HazardTests.test_cached_get_restart_singleflight_and_source_failure_retains) ... ok
+test_cyclone_model_role_dates_not_active_or_observation (tests.test_hazard_intelligence.HazardTests.test_cyclone_model_role_dates_not_active_or_observation) ... ok
+test_default_fetch_one_real_flood_geometry_query_not_centroid_buffer (tests.test_hazard_intelligence.HazardTests.test_default_fetch_one_real_flood_geometry_query_not_centroid_buffer) ... ok
+test_explicit_scheduler_and_storage_failure (tests.test_hazard_intelligence.HazardTests.test_explicit_scheduler_and_storage_failure) ... ok
+test_flood_geometry_request_failure_retains_prior_but_success_empty_clears (tests.test_hazard_intelligence.HazardTests.test_flood_geometry_request_failure_retains_prior_but_success_empty_clears) ... ok
+test_geometry_preserves_holes_dateline_rejects_invalid_limits (tests.test_hazard_intelligence.HazardTests.test_geometry_preserves_holes_dateline_rejects_invalid_limits) ... ok
+test_gzip_bounds_source_allowlist_and_timeout (tests.test_hazard_intelligence.HazardTests.test_gzip_bounds_source_allowlist_and_timeout) ... ok
+test_partial_source_failure_retains_only_failed_source_original_times (tests.test_hazard_intelligence.HazardTests.test_partial_source_failure_retains_only_failed_source_original_times) ... ok
+test_stale_empty_source_does_not_become_current_empty (tests.test_hazard_intelligence.HazardTests.test_stale_empty_source_does_not_become_current_empty) ... ok
+test_vic_warning_only_no_planned_burn_no_contact_or_html (tests.test_hazard_intelligence.HazardTests.test_vic_warning_only_no_planned_burn_no_contact_or_html) ... ok
+test_bad_geometry_timestamps_and_unsafe_references (tests.test_hazard_eonet.EonetTests.test_bad_geometry_timestamps_and_unsafe_references) ... ok
+test_fixed_url_transport_and_event_limit (tests.test_hazard_eonet.EonetTests.test_fixed_url_transport_and_event_limit) ... ok
+test_latest_geometry_prescribed_title_no_active_observation_claim (tests.test_hazard_eonet.EonetTests.test_latest_geometry_prescribed_title_no_active_observation_claim) ... ok
+test_persistence_read_only_counts_and_failure_retention (tests.test_hazard_eonet.EonetTests.test_persistence_read_only_counts_and_failure_retention) ... ok
+test_polygon_preserved_and_non_eonet_points_rejected (tests.test_hazard_eonet.EonetTests.test_polygon_preserved_and_non_eonet_points_rejected) ... ok
+test_storm_classification_and_unsupported_categories_omitted (tests.test_hazard_eonet.EonetTests.test_storm_classification_and_unsupported_categories_omitted) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.020s
+
+OK

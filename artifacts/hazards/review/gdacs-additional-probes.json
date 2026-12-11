@@ -1,0 +1,19 @@
+[
+  {
+    "name": "FL-geometry",
+    "status": 200,
+    "bytes": 453580,
+    "type": "FeatureCollection",
+    "features": 3,
+    "geometries": [
+      "MultiPolygon",
+      "Point",
+      "Polygon"
+    ]
+  },
+  {
+    "name": "terms",
+    "status": 200,
+    "bytes": 160415
+  }
+]

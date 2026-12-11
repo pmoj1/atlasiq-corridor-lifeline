@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-10",
+  "backend_tests": {
+    "passed": 250,
+    "seconds": 8.117
+  },
+  "existing_frontend_tests": 11,
+  "browser": {
+    "initial_defect": "Open source disclosure disappeared after cached viewport refresh",
+    "fixed_drawer": "Main browser disclosure remained open after Refresh viewport; checkbox toggle/check and Escape close verified",
+    "source_href": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson",
+    "world": "Single-world detailed basemap, 511 event /21 forecast GPU records",
+    "australia": "10 earthquake reports and17 Australian forecast points in national view at verification",
+    "perth": "CBD streets, readable street names, roads and building outlines visibly rendered",
+    "counts": "Global coverage tiles and viewport queue connected to actual map-source records",
+    "refresh_button": "Real authenticated public-source refresh completed ok;511/17/816 receipts retained",
+    "provider_fetched_at": "2026-12-10T05:38:57.662374+00:00",
+    "scheduler_alive": true,
+    "new_main_console_errors": []
+  },
+  "limits": [
+    "USGS coverage is M2.5+ earthquakes in the past7days, not all hazards",
+    "Australia forecasts are17 reference localities, not mine telemetry or continuous national raster",
+    "Cartography uses OSM/OpenFreeMap; no ASGS statistical boundary integration claimed",
+    "Tracking/flood/cyclone/customer feeds remain unavailable without corresponding integrations",
+    "No PostGIS, enterprise isolation, cloud or Mac-off acceptance established"
+  ],
+  "preserved_unrelated_work": [
+    "Companion changes to AGENTS.md, agents/GITHUB_PUBLICATION.md and its STATUS append left intact"
+  ],
+  "new_paid_model_calls": 0
+}

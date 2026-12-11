@@ -35,6 +35,14 @@ jobs:
           node --check corridor_lifeline/dashboard_assets/mining-map.mjs
       - name: Frontend behavior regressions
         run: node --test tests/frontend-*.test.cjs
+      - name: Install pinned native office frontend
+        working-directory: integrations/claude-office
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Native office behavior and build
+        working-directory: integrations/claude-office
+        run: |
+          npm test
+          npm run build
       - name: Typed API contract drift
         run: PYTHONPATH=. python scripts/export_openapi.py --check
       - name: Offline corridor regression

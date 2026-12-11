@@ -1,0 +1,245 @@
+{
+  "upstream_revision": "54766ef46dc755bdcaf88cfb7e049920f61ac270",
+  "files": {
+    "public/LICENSE": {
+      "sha256": "be2ba1e050163b9ad45e81b6c56be53fadd82c5e01a6e3bdd8a0634bad6e87d4",
+      "bytes": 1063
+    },
+    "public/NOTICE.md": {
+      "sha256": "03a48232791294525a7349aa9ecbdcfb5e29cb11bc2f03bd917f50cac851a643",
+      "bytes": 1644
+    },
+    "public/THIRD-PARTY-LICENSES.txt": {
+      "sha256": "7ce5284c0e039aec52adc1c23d4465285028736d40a9d188350613d56ef70a50",
+      "bytes": 3288
+    },
+    "public/rooms/office-day.png": {
+      "sha256": "3fa2d846482858c13999721d26ceaf303a29fb8b3cd07e27c3169e851ee29b51",
+      "bytes": 2006365
+    },
+    "public/sprites/appliances/coffee-off.png": {
+      "sha256": "2bcd16dd305963d8c711eec5f5550981e98bf44a13fa26dea739cc374a1255e1",
+      "bytes": 162516
+    },
+    "public/sprites/characters/Claude-1-front-left.png": {
+      "sha256": "baea9616cc1522fd877b359d2195efea6043d4b95c24bb7441a9472698836984",
+      "bytes": 332457
+    },
+    "public/sprites/characters/Claude-1-front-right.png": {
+      "sha256": "9afe0a7cf17d075222eef903f31eb3d1a054bdaba3b2861053e1f3055e549617",
+      "bytes": 345550
+    },
+    "public/sprites/characters/Claude-1-rear-left.png": {
+      "sha256": "25fd50abd33ab568032da629ca3d5a700f8ba7664b18e8dfdf928a18d872818b",
+      "bytes": 334097
+    },
+    "public/sprites/characters/Claude-1-rear-right.png": {
+      "sha256": "a175f25dca4ad0cebd59379eebacfc6605031ac8d41d5aab56341cfeb5196561",
+      "bytes": 333167
+    },
+    "public/sprites/characters/Me-1-front-left.png": {
+      "sha256": "923153b83bab0531df1d9aed61ef4a8c468afbeeff0e5410a7c90ab9aa0f6791",
+      "bytes": 299933
+    },
+    "public/sprites/characters/Me-1-front-right.png": {
+      "sha256": "e49662250264bc153b037340046de97c3cc104263630b4bb4296e646e4363127",
+      "bytes": 301130
+    },
+    "public/sprites/characters/Me-1-rear-left.png": {
+      "sha256": "290a004cb924d6d2868e1a33419c9be3cb9d69862e526df9d3dc241ecafa135e",
+      "bytes": 274788
+    },
+    "public/sprites/characters/Me-1-rear-right.png": {
+      "sha256": "a8726e80da014599c2f4aacc98e0b1e36e8256f13e222e726c7f12b092e1dce0",
+      "bytes": 273882
+    },
+    "public/sprites/characters/employee-1-front-left.png": {
+      "sha256": "8a9645b140e231031262f84e1fa06f599608d3f5de9f400d85c9b11c1369ce34",
+      "bytes": 297168
+    },
+    "public/sprites/characters/employee-1-front-right.png": {
+      "sha256": "11115a18c68b7cc0862c969f950053d4836832b8827f06a23e2e7ec3112bccc5",
+      "bytes": 297056
+    },
+    "public/sprites/characters/employee-1-rear-left.png": {
+      "sha256": "2ad0c4b88c63250cd72d1d35aa6b516c5d161d7df4e730bff98e37ab2eb825f0",
+      "bytes": 282925
+    },
+    "public/sprites/characters/employee-1-rear-right.png": {
+      "sha256": "395c4d00eab54674d3e0f54ae3c5a4165f0f2a1c4c71c7aff5cec37421dad831",
+      "bytes": 282862
+    },
+    "public/sprites/decoration/money-tree.png": {
+      "sha256": "e9fa1f8daae1f18a6d849a6629b7f8bb9514c35e8f9c950303fa7f589d23cad5",
+      "bytes": 202202
+    },
+    "public/sprites/decoration/monstera-plant.png": {
+      "sha256": "d68f3aab1798a2367593a4af02de44e1fcbf458cd027c73496abbf5084c53649",
+      "bytes": 287348
+    },
+    "public/sprites/decoration/printer-working.png": {
+      "sha256": "ced3130fc22bbcbb87370c6266863d902bbece19f16baafdbe079343fc79acdd",
+      "bytes": 232766
+    },
+    "public/sprites/decoration/snake-plant.png": {
+      "sha256": "fea8884f07f55ec6324f4399dbc92a3485f6f6d263b31d342789302fc5d1cc12",
+      "bytes": 182647
+    },
+    "public/sprites/effects/typing.png": {
+      "sha256": "4dd2a379add5ccc88b7920492534b00ac45d827dd02cac34c2584c42ea6bcf50",
+      "bytes": 19190
+    },
+    "public/sprites/furniture/filling-closed.png": {
+      "sha256": "27baee56f2ae130e607bfcb8ebddf8b5d6a9bbe1b3225d74d4895dff28e0139e",
+      "bytes": 126897
+    },
+    "public/sprites/furniture/standing-desk-left-front.png": {
+      "sha256": "4b7a5f991141654e23efc555bcee9cef54c69fe28c1cbeda752feb2b8973f2c7",
+      "bytes": 422501
+    },
+    "public/sprites/furniture/standing-desk-left-rear.png": {
+      "sha256": "dd5d7914157d02c25ec8cd6e3a2016dc865de3c0d8f6d0716e017bebce7783ed",
+      "bytes": 379173
+    },
+    "public/sprites/furniture/standing-desk-right-front.png": {
+      "sha256": "89a7c1d80decf3b1520616fe6375e03b4618a6cdc90c007f04496ea9add11e14",
+      "bytes": 426436
+    },
+    "public/sprites/furniture/standing-desk-right-rear.png": {
+      "sha256": "0769750b61249fbaf39430778e715a8f048acd40f4f5290a437716e7f155d82c",
+      "bytes": 370984
+    },
+    "src/adapter.mjs": {
+      "sha256": "2efc8481bac2397917cf530a7dbb64127cf5a6992e30452a58a6b6268a840e6e",
+      "bytes": 695
+    },
+    "src/main.tsx": {
+      "sha256": "8bc89cec947c0730e892bd46fa372d35789438b4d77db14c6be5262522aead57",
+      "bytes": 9336
+    },
+    "src/office.css": {
+      "sha256": "1720843d832a5a06147360e0b099557a0882edbf30848a499cfd6981e142ba02",
+      "bytes": 5863
+    },
+    "vendor/src/agentManager.ts": {
+      "sha256": "47b0ec93d99c2e8a8f74dc1ea871d2ff3ed1ed1e346012a860cb6188574e74a6",
+      "bytes": 13859
+    },
+    "vendor/src/assets.ts": {
+      "sha256": "37513c45e71c53e8177fbc4e4d7c944bec2722e56a74ecc89386614fc7843fdf",
+      "bytes": 9538
+    },
+    "vendor/src/components/Character.tsx": {
+      "sha256": "771f989761a5e6473a2fa4894b4e2aaf632c469c76cbec09ece694dbda7e99a0",
+      "bytes": 16967
+    },
+    "vendor/src/components/DeskScreens.tsx": {
+      "sha256": "e11fb000fca97c1388159e47e9ed60bb56bd16777aaab006d67c392a1a710082",
+      "bytes": 21141
+    },
+    "vendor/src/components/EffectBubble.tsx": {
+      "sha256": "2fd1ec4cbfabf5c982392d5394b6da2a13ae591c2a78475dbe25b67df2052dba",
+      "bytes": 863
+    },
+    "vendor/src/components/FurnitureRenderer.tsx": {
+      "sha256": "faf6cd707bcb469a7d58f8e6c5f2875f84a6d4f177a1fb9e255bfb8a0b0d01a6",
+      "bytes": 7592
+    },
+    "vendor/src/components/ResilientImg.tsx": {
+      "sha256": "7d82d1f472c6f7d5eba80bc6aa798dc4b819d85fd599de768cc5e24a0cd48e74",
+      "bytes": 2938
+    },
+    "vendor/src/components/SpeechBubble.tsx": {
+      "sha256": "64cc217a9f9042049d095d500f40db05297574425619ab4e204c91bf5fa9a1dc",
+      "bytes": 632
+    },
+    "vendor/src/config.ts": {
+      "sha256": "dfcb4b2ca21d79c5630411b5b9bd853e3056655e72f5fda0bd84cf53c837af68",
+      "bytes": 342
+    },
+    "vendor/src/eyes.ts": {
+      "sha256": "a909b312d5ccf516bff88d6fc7f2ec5b0edcaa6683d56af29fee7635550a69b5",
+      "bytes": 6259
+    },
+    "vendor/src/hat.ts": {
+      "sha256": "442ff41a905503f216045a81ab1f7b4a31d0d3cd62eaafd83a40291dffa43363",
+      "bytes": 16014
+    },
+    "vendor/src/hatFit.ts": {
+      "sha256": "813f9404a052af156b0a5b43a4ef924ff648fa95e99284864800a7474d54ac41",
+      "bytes": 10089
+    },
+    "vendor/src/i18n.ts": {
+      "sha256": "1ac344128256353f599088c5a8e0d5a76e42dd9561750f2d806247849a855a2b",
+      "bytes": 223
+    },
+    "vendor/src/incident.ts": {
+      "sha256": "f9abf2b7ebb946aede4e3614d2767d74b0ff66bea41119a4183349604954acc1",
+      "bytes": 218
+    },
+    "vendor/src/incidentAssets.ts": {
+      "sha256": "0baff56a627ea50ca653d7ed85fcfc6870a155707dfc51f4a99410000463f8db",
+      "bytes": 6992
+    },
+    "vendor/src/mainState.ts": {
+      "sha256": "e6823a4d70657301a6fb011f08b56e0be16b28a0b56aff32b4444b1de26e3791",
+      "bytes": 9426
+    },
+    "vendor/src/meters.ts": {
+      "sha256": "bdf277abd93d0b32936a4c328c48523b93983b25ff8d057de4136dde5b91e9a1",
+      "bytes": 12720
+    },
+    "vendor/src/roomText.ts": {
+      "sha256": "c3c6e8c235f0c0ed7b1df5b1b02fc1912212055b5409ee0517c291f119aa7972",
+      "bytes": 3531
+    },
+    "vendor/src/rooms.ts": {
+      "sha256": "f0fa42e933d44e8d36f6ecff7bab28f0551a88514161c58288baf68bb84dbd8c",
+      "bytes": 34819
+    },
+    "vendor/src/screens.ts": {
+      "sha256": "1fdc7ddd6c6c973e62746ac994d262f3723f7954cb7547df699f1bd66618b398",
+      "bytes": 9992
+    },
+    "vendor/src/season.ts": {
+      "sha256": "fb177c7dbd0917d6b3cc768554c93460d14c26d6db6134354eb573605c013008",
+      "bytes": 202
+    },
+    "vendor/src/seasonNames.ts": {
+      "sha256": "7fd73f970a3fab3646ac3f509525ce2c47f11b72b828bc929d0cd861ab3b927e",
+      "bytes": 2685
+    },
+    "vendor/src/settings.ts": {
+      "sha256": "10e32528f6efc01bdc9809159aa7567c885ca75dfbd2efd024017b3397748fea",
+      "bytes": 6561
+    },
+    "vendor/src/signals.ts": {
+      "sha256": "bf80947b03d8fb2d9bc61db386bf5914e6cbcec41aa9e3dfc6ec0f7276bd4aad",
+      "bytes": 3149
+    },
+    "vendor/src/styles/office.css": {
+      "sha256": "921d41f972f880889c91447daa0d5ad7c6e91811b4f40d0886c41e3c654c240a",
+      "bytes": 37861
+    },
+    "vendor/src/styles/rooms.css": {
+      "sha256": "d7646891d8d4bc6714b34329e92c9746274ba18ca187226c372277aa4a37f8a0",
+      "bytes": 7592
+    },
+    "vendor/src/taskBoard.ts": {
+      "sha256": "d0ba9c2bdb6009641ceb9e02c77bf72167a294344aefe50d9aafa2bafab79515",
+      "bytes": 16441
+    },
+    "vendor/src/theme.ts": {
+      "sha256": "59dc4cdbfb28fe7cb990c6cf12893a3f7ad68e52cf3d9081d739fc0632236f25",
+      "bytes": 563
+    },
+    "vendor/src/types.ts": {
+      "sha256": "b9f72f8018c6a7349f226bc5535acaf172424e87967c67b6f590fc6f6b9e396b",
+      "bytes": 17932
+    },
+    "vendor/src/walk.ts": {
+      "sha256": "9b2da2ce726034dffcaa5f974edd891719ed30fa2de62f5c42202e79813b880f",
+      "bytes": 124
+    }
+  }
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "path": "/office/",
+    "authenticated": false,
+    "status": 401,
+    "bytes": 40,
+    "sha256": null
+  },
+  {
+    "path": "/office/",
+    "authenticated": true,
+    "status": 200,
+    "bytes": 376,
+    "sha256": "1a90c8b9ee5d8605227cd32c88f28e93a45823cc07680a4ff7e5275428b46cb7"
+  },
+  {
+    "path": "/office/LICENSE",
+    "authenticated": false,
+    "status": 401,
+    "bytes": 40,
+    "sha256": null
+  },
+  {
+    "path": "/office/LICENSE",
+    "authenticated": true,
+    "status": 200,
+    "bytes": 1063,
+    "sha256": "be2ba1e050163b9ad45e81b6c56be53fadd82c5e01a6e3bdd8a0634bad6e87d4"
+  },
+  {
+    "path": "/office/NOTICE.md",
+    "authenticated": false,
+    "status": 401,
+    "bytes": 40,
+    "sha256": null
+  },
+  {
+    "path": "/office/NOTICE.md",
+    "authenticated": true,
+    "status": 200,
+    "bytes": 1644,
+    "sha256": "03a48232791294525a7349aa9ecbdcfb5e29cb11bc2f03bd917f50cac851a643"
+  },
+  {
+    "path": "/office/THIRD-PARTY-LICENSES.txt",
+    "authenticated": false,
+    "status": 401,
+    "bytes": 40,
+    "sha256": null
+  },
+  {
+    "path": "/office/THIRD-PARTY-LICENSES.txt",
+    "authenticated": true,
+    "status": 200,
+    "bytes": 3288,
+    "sha256": "7ce5284c0e039aec52adc1c23d4465285028736d40a9d188350613d56ef70a50"
+  },
+  {
+    "path": "/office/assets/index-2QPmX4Lw.js",
+    "authenticated": false,
+    "status": 401,
+    "bytes": 40,
+    "sha256": null
+  },
+  {
+    "path": "/office/assets/index-2QPmX4Lw.js",
+    "authenticated": true,
+    "status": 200,
+    "bytes": 220885,
+    "sha256": "8e7e254674f690250ffc54e2871f68e46763fb27f5191e73f2c626d5e11ce96b"
+  },
+  {
+    "path": "/office/assets/index-B36hB-sX.css",
+    "authenticated": false,
+    "status": 401,
+    "bytes": 40,
+    "sha256": null
+  },
+  {
+    "path": "/office/assets/index-B36hB-sX.css",
+    "authenticated": true,
+    "status": 200,
+    "bytes": 32453,
+    "sha256": "234b2d0bee9dfe29a95d263c1a4b2e7286a71ce4552ea0886dbc1f72782dcdd1"
+  }
+]

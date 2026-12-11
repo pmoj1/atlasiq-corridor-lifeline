@@ -1,0 +1,6 @@
+{
+  "direct_unauthorized": 403,
+  "gateway_status": 200,
+  "live_agents_remain_uninitialized": true,
+  "unknown_collectors": 5
+}

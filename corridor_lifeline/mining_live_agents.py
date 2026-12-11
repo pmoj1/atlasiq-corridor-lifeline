@@ -27,20 +27,36 @@ def _analysis(snapshot, on_event=None):
 
 
 def content_fingerprint(snapshot):
-    """Changed observations/forecast content, not transport/check timestamps."""
+    """Hash source facts, never passage-of-time health or transport metadata.
+
+    A stale label still gates execution and remains visible in the immutable
+    snapshot. It is not a new observation and must not spend another attempt.
+    Provider status/action, original dates, geometry and forecast values remain
+    factual inputs. Source-health receipts and coverage summaries are excluded.
+    """
     ignored = {'fetched_at', 'retrieved_at', 'last_check_at', 'next_check_at', 'checked_at',
-               'age_hours', 'fetched_at_basis'}
+               'age_hours', 'age_seconds', 'fetched_at_basis', 'freshness_as_of', 'as_of',
+               'status', 'health', 'retrieval_health', 'error', 'errors', 'gaps',
+               'freshness_error', 'freshness_notice', 'freshness_basis', 'usable_current'}
     def clean(value):
         if isinstance(value, dict):
             return {key: clean(item) for key, item in sorted(value.items()) if key not in ignored}
         if isinstance(value, list):
             return [clean(item) for item in value]
         return value
-    weather = snapshot['weather_context']['weather']
-    content = {'weather': {key: weather.get(key) for key in
-                          ('model', 'model_run_at', 'source_url', 'request_url', 'sites')},
-               'source_evidence': snapshot.get('source_context', {}).get('evidence', [])}
-    return hashlib.sha256(json.dumps(clean(content), sort_keys=True, allow_nan=False).encode()).hexdigest()
+    context = snapshot.get('weather_context') or {}
+    weather = context.get('weather') or {}
+    feed = snapshot.get('feed_context') or {}
+    def records(values):
+        cleaned = clean(values) if isinstance(values, list) else []
+        return sorted(cleaned, key=lambda item: json.dumps(item, sort_keys=True, allow_nan=False))
+    content = {'fingerprint_version': 2,
+               'weather': clean({key: weather.get(key) for key in
+                          ('model', 'model_run_at', 'source_url', 'request_url', 'sites')}),
+               'source_evidence': records(snapshot.get('source_context', {}).get('evidence', [])),
+               'feed_records': records(feed.get('records', [])),
+               'selected_record_id': (feed.get('selection') or {}).get('record_id')}
+    return hashlib.sha256(json.dumps(content, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
 class LiveAgents:
@@ -62,6 +78,10 @@ class LiveAgents:
         self.state = 'disabled'
         self.error = None
         self._pending_run = None
+        self._settings_persistence_error = False
+        self._manual_request = None
+        self._cancel_generation = 0
+        self._feed_coverage = None
         self.next_check_at = None
         self.max_runs_per_day = 4
         with self.store.connect() as db:
@@ -138,19 +158,29 @@ class LiveAgents:
             run['events'] = events
             return run
 
-    def _save_settings(self):
-        with self.store.connect() as db:
-            db.execute('INSERT OR REPLACE INTO live_agent_settings VALUES (?,?)', ('default', json.dumps(
+    def _save_settings(self, db=None):
+        def write(connection):
+            connection.execute('INSERT OR REPLACE INTO live_agent_settings VALUES (?,?)', ('default', json.dumps(
                 {'enabled': self.enabled, 'max_runs_per_day': self.max_runs_per_day,
                  'updated_at': utcnow().isoformat(), 'restart_policy': 'disabled_after_restart'})))
+        if db is not None:
+            write(db)
+        else:
+            with self.store.connect() as connection:
+                write(connection)
 
-    def _event(self, run_id=None, **event):
+    def _event(self, run_id=None, db=None, **event):
         payload = {key: event[key] for key in ('stage', 'status', 'actor', 'tool', 'message') if key in event}
         payload.setdefault('actor', 'orchestrator')
         payload.update(at=utcnow().isoformat(), run_id=run_id)
-        with self.store.connect() as db:
-            cursor = db.execute('INSERT INTO live_agent_events(run_id,payload) VALUES (?,?)', (run_id, json.dumps(payload)))
+        def write(connection):
+            cursor = connection.execute('INSERT INTO live_agent_events(run_id,payload) VALUES (?,?)', (run_id, json.dumps(payload)))
             payload['id'] = cursor.lastrowid
+        if db is not None:
+            write(db)
+        else:
+            with self.store.connect() as connection:
+                write(connection)
         return payload
 
     def _block(self, message, state='blocked'):
@@ -187,17 +217,27 @@ class LiveAgents:
         with self.condition:
             if self.closed:
                 raise ValueError('Live agents are stopped')
+            previous_limit = self.max_runs_per_day
             self.enabled, self.max_runs_per_day = enabled, limit
+            if not enabled:
+                self._cancel_generation += 1
+                self._manual_request = None
             if not self.checking:
                 self.state = 'waiting' if enabled else 'disabled'
                 self.error = None
             try:
-                self._save_settings()
-                self._event(stage='configured', status='enabled' if enabled else 'disabled', tool='live_analysis',
-                            message=f'Live feed analysis {"enabled" if enabled else "disabled"}; daily cap {limit} attempts (UTC day).')
+                with self.store.connect() as db:
+                    self._save_settings(db=db)
+                    self._event(db=db, stage='configured', status='enabled' if enabled else 'disabled', tool='live_analysis',
+                                message=f'Live feed analysis {"enabled" if enabled else "disabled"}; daily cap {limit} attempts (UTC day).')
+                self._settings_persistence_error = False
             except sqlite3.Error:
                 self.enabled = False
-                self.state, self.error = 'storage_error', 'Live analysis settings could not be saved; analysis remains disabled.'
+                self.max_runs_per_day = previous_limit
+                self._settings_persistence_error = True
+                self._cancel_generation += 1
+                self._manual_request = None
+                self.state, self.error = 'storage_error', 'Live analysis settings could not be saved; prior limit retained. Successfully save configuration before further analysis.'
                 self.condition.notify_all()
                 raise ValueError(self.error) from None
             self.condition.notify_all()
@@ -223,7 +263,9 @@ class LiveAgents:
             alive = bool(self.thread and self.thread.is_alive())
             if self.enabled and self.thread is not None and not alive:
                 self.state, self.error = 'worker_error', 'Live analysis scheduler is not running; explicitly re-enable after checking service health.'
-            return {'enabled': self.enabled, 'status': self.state, 'last_run': runs[0] if runs else None,
+            return {'enabled': self.enabled, 'status': self.state,
+                    'feed_coverage': copy.deepcopy(self._feed_coverage),
+                    'manual_request_pending': self._manual_request is not None, 'last_run': runs[0] if runs else None,
                     'runs': runs, 'events': list(reversed(events)), 'used_today': used_today, 'worker_alive': alive,
                     'persistence_pending': self._pending_run is not None,
                     'max_runs_per_day': self.max_runs_per_day, 'error': self.error,
@@ -232,7 +274,7 @@ class LiveAgents:
                     'restart_policy': 'Disabled after service restart. Explicitly enable to allow model calls.',
                     'notice': 'Read-only model analysis of changed cached real feeds; no verified mine impact or autonomous operational action.'}
 
-    def _snapshot(self):
+    def _snapshot(self, record_id=None):
         weather = copy.deepcopy(self.service.monitor.status())
         with getattr(self.service, 'lock', nullcontext()):
             sources = copy.deepcopy(getattr(self.service, 'source_state', {'status': 'not_fetched', 'evidence': []}))
@@ -278,27 +320,92 @@ class LiveAgents:
             sources['status'] = 'partial'
         if not aged:
             sources['gaps'].append('No external event evidence is available; absence of records is not an all-clear.')
-        return {'mode': 'live_feed_analysis', 'as_of': now.isoformat(), 'weather_context': weather, 'source_context': sources,
-                'scope': 'Real point forecasts at illustrative coordinates and available external event evidence; no fictional mine inventory, losses or incident assumptions.',
+        from .live_feed_evidence import build_feed_context
+        feed = build_feed_context(self.service, weather, sources, now, record_id)
+        self._feed_coverage = copy.deepcopy(feed['coverage'])
+        return {'feed_context': feed, 'mode': 'live_feed_analysis', 'as_of': now.isoformat(), 'weather_context': weather, 'source_context': sources,
+                'scope': 'Bounded cached public hazards, road notices, news geocodes, aircraft samples, earthquakes and point forecasts; no fictional mine inventory or realized losses.',
                 'limitations': ['Forecast validity times are not observed conditions.',
                                'Missing model initialization time cannot be replaced by fetch time.',
                                'No verified mine impact, road closure, supplier commitment or production outcome established.']}
 
-    def snapshot(self):
+    def snapshot(self, record_id=None):
         """Return a provenance-preserving, read-time-aged snapshot; never fetch."""
-        return self._snapshot()
+        return self._snapshot(record_id)
+
+    def request_investigation(self, record_id=None):
+        """Queue one explicit run without enabling recurring model work."""
+        with self.condition:
+            if self.closed or self.checking or self._manual_request is not None:
+                raise ValueError('An investigation is active or agents are stopped')
+            if self._settings_persistence_error:
+                return {'accepted': False, 'status': 'storage_error', 'error': 'Save configuration successfully before further analysis.', 'run_id': None}
+            if not self.configuration_fn().get('configured'):
+                return {'accepted': False, 'status': 'blocked', 'error': 'OpenAI is not configured.', 'run_id': None}
+            if self._used_today() >= self.max_runs_per_day:
+                return {'accepted': False, 'status': 'budget_blocked', 'error': 'Daily model attempt cap reached.', 'run_id': None}
+            snapshot = self._snapshot(record_id)
+            if not self._usable(snapshot):
+                return {'accepted': False, 'status': 'blocked', 'error': 'No current usable evidence for this selection. Inspect source health.', 'run_id': None}
+            fingerprint = content_fingerprint(snapshot)
+            with self.store.connect() as db:
+                seen = self._find_seen(db, snapshot, fingerprint)
+            if seen:
+                return {'accepted': False, 'status': 'unchanged', 'run_id': seen[0],
+                        'error': 'This evidence was already investigated or has an indeterminate prior attempt. Inspect recorded history.'}
+            request_id = secrets.token_hex(16)
+            self._manual_request = {'record_id': record_id, 'id': request_id}
+            self.state, self.error = 'queued', None
+            try:
+                self._event(request_id, stage='queued', status='queued', tool='live_analysis',
+                            message='Explicit read-only investigation queued against cached public feeds; no source refresh requested.')
+            except sqlite3.Error:
+                self._manual_request = None
+                self.state, self.error = 'storage_error', 'Unable to persist investigation request; no model operation started.'
+                raise ValueError(self.error) from None
+            self.start()
+            self.condition.notify_all()
+            return {'accepted': True, 'status': 'queued', 'request_id': request_id,
+                    'run_id': request_id, 'automation_enabled': self.enabled}
+
+    @staticmethod
+    def _usable(snapshot):
+        feed = snapshot.get('feed_context') or {}
+        if feed.get('selection', {}).get('record_id') is not None:
+            return feed.get('usable_current') is True
+        context = snapshot.get('weather_context') or {}
+        weather = context.get('weather') or {}
+        return feed.get('usable_current') is True or (context.get('status') in ('ok', 'partial') and
+                weather.get('status') in ('ok', 'partial') and bool(weather.get('sites')))
+
+    @staticmethod
+    def _find_seen(db, snapshot, fingerprint):
+        seen = db.execute("SELECT id,status FROM live_agent_runs WHERE fingerprint=? AND status IN ('completed','indeterminate') LIMIT 1", (fingerprint,)).fetchone()
+        if seen:
+            return seen
+        # Compatibility for prior canonicalization versions. Recalculate only
+        # bounded recent snapshots; keep old fingerprints/history untouched.
+        for key, status, raw in db.execute("SELECT id,status,payload FROM live_agent_runs WHERE status IN ('completed','indeterminate') ORDER BY started_at DESC,id DESC LIMIT 24"):
+            prior = json.loads(raw)
+            previous_snapshot = prior.get('snapshot')
+            if isinstance(previous_snapshot, dict) and content_fingerprint(previous_snapshot) == fingerprint:
+                return key, status
+        return None
 
     def _save_run(self, run):
         with self.store.connect() as db:
             db.execute('INSERT OR REPLACE INTO live_agent_runs VALUES (?,?,?,?,?)',
                        (run['id'], run['fingerprint'], run['status'], run['started_at'], json.dumps(run, allow_nan=False)))
 
-    def _check(self):
+    def _check(self, manual=False, record_id=None, request_id=None):
         """One bounded poll, exposed for deterministic tests; does not collect feeds."""
         with self.condition:
-            if self.closed or not self.enabled or self.checking:
+            if self.closed or (not self.enabled and not manual) or self.checking:
                 return
+            if manual:
+                self._manual_request = None
             self.checking = True
+            cancellation = self._cancel_generation
         run = None
         provider_started = False
         credential_identity = None
@@ -308,21 +415,22 @@ class LiveAgents:
             if self._pending_run is not None:
                 self._save_run(self._pending_run)
                 self._pending_run = None
+            if self._settings_persistence_error:
+                self._block('Settings persistence failed; successfully save configuration before further analysis.', 'storage_error')
+                return
             if not self.configuration_fn().get('configured'):
                 self._block('OpenAI is not configured. No live model calls made.')
                 return
             if self._used_today() >= self.max_runs_per_day:
                 self._block('Daily model attempt cap reached; no further calls until the next UTC day.', 'budget_blocked')
                 return
-            snapshot = self._snapshot()
-            context = snapshot['weather_context']
-            weather = context.get('weather')
-            if context.get('status') not in ('ok', 'partial') or not isinstance(weather, dict) or weather.get('status') not in ('ok', 'partial') or not weather.get('sites'):
-                self._block('Current usable weather is unavailable or stale. No live model analysis or all-clear produced.')
+            snapshot = self._snapshot(record_id)
+            if not self._usable(snapshot):
+                self._block('Current usable public feed evidence is unavailable or stale. No model analysis or all-clear produced.')
                 return
             fingerprint = content_fingerprint(snapshot)
             with self.store.connect() as db:
-                seen = db.execute("SELECT id,status FROM live_agent_runs WHERE fingerprint=? AND status IN ('completed','indeterminate') LIMIT 1", (fingerprint,)).fetchone()
+                seen = self._find_seen(db, snapshot, fingerprint)
                 failed = db.execute("SELECT payload FROM live_agent_runs WHERE status IN ('error','interrupted') ORDER BY started_at DESC LIMIT 1").fetchone()
             if seen:
                 with self.condition:
@@ -337,10 +445,10 @@ class LiveAgents:
                     self._block('Previous analysis failed; retry backoff is at least 60 seconds.', 'backoff')
                     return
             with self.condition:
-                if self.closed or not self.enabled:
+                if self.closed or (not manual and not self.enabled) or cancellation != self._cancel_generation:
                     return
                 self.state, self.error = 'running', None
-                run = {'id': secrets.token_hex(16), 'fingerprint': fingerprint, 'status': 'running',
+                run = {'id': request_id or secrets.token_hex(16), 'fingerprint': fingerprint, 'fingerprint_version': 2, 'status': 'running',
                        'started_at': utcnow().isoformat(), 'finished_at': None, 'snapshot': snapshot, 'result': None,
                        'analysis_type': 'real_model_live_feed_analysis', 'execution_status': 'not_executed',
                        'provider_attempted': False}
@@ -349,10 +457,10 @@ class LiveAgents:
                         message='Starting real model analysis of changed cached feed content.')
             def on_event(event):
                 with self.condition:
-                    if self.closed or not self.enabled:
+                    if self.closed or (not manual and not self.enabled) or cancellation != self._cancel_generation:
                         raise ValueError('Live analysis cancelled before the next operation')
                 if isinstance(event, dict):
-                    self._event(run['id'], **event)
+                    self._event(run['id'], **{key: event[key] for key in ('stage','status','actor','tool','message') if key in event})
             credential_identity = self._credential_identity()
             # Durable marker before crossing the provider boundary. A crash
             # after this write is conservatively indeterminate on restart.
@@ -410,12 +518,16 @@ class LiveAgents:
     def _run(self):
         while True:
             with self.condition:
-                while not self.closed and not self.enabled:
+                while not self.closed and not self.enabled and self._manual_request is None:
                     self.condition.wait()
                 if self.closed:
                     return
+                manual_request = self._manual_request
             try:
-                self._check()
+                if manual_request:
+                    self._check(manual=True, record_id=manual_request['record_id'], request_id=manual_request['id'])
+                else:
+                    self._check()
             except Exception:
                 # Final containment: unexpected errors must never silently kill
                 # an enabled scheduler or expose private storage/provider text.
@@ -432,6 +544,8 @@ class LiveAgents:
         with self.condition:
             self.enabled = False
             self.closed = True
+            self._manual_request = None
+            self._cancel_generation += 1
             self.next_check_at = None
             if not self.checking:
                 self.state = 'disabled'

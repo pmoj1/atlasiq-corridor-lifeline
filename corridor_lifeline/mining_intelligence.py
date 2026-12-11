@@ -15,8 +15,11 @@ def _summary(run):
     result = run.get('result') or {}
     return {**{key: run.get(key) for key in ('id', 'status', 'started_at', 'finished_at', 'error')},
             'narrative': result.get('narrative', ''), 'artifact': result.get('artifact'),
-            'agents': result.get('agents', []), 'model_calls': result.get('model_calls', []),
+            'error': result.get('error') or run.get('error'), 'claim_guard': result.get('claim_guard'),
+            'agents': result.get('agents', []), 'rejected_drafts': result.get('rejected_drafts', []), 'model_calls': result.get('model_calls', []),
+            'tool_evidence_ids': result.get('tool_evidence_ids'), 'tool_record_count': result.get('feed_record_count', len(((result.get('tool_context') or {}).get('feed_context') or {}).get('records', [])) if result.get('tool_context') else None),
             'source_snapshot_at': (run.get('snapshot') or {}).get('as_of'),
+            'feed_selection': ((run.get('snapshot') or {}).get('feed_context') or {}).get('selection'),
             'provenance_url': f"/api/v1/live-agents/runs/{run['id']}/provenance"}
 
 
@@ -42,6 +45,14 @@ def source_records(snapshot):
                                 (['Some forecast measurements are unavailable.'] if weather.get('status') == 'partial' else []),
                         'temporal_resolution': weather.get('temporal_resolution'),
                         'precipitation_period': weather.get('precipitation_period')})
+    seen = {record.get('id') for record in records}
+    for item in (snapshot.get('feed_context') or {}).get('records', []):
+        if isinstance(item, dict) and item.get('id') and item['id'] not in seen:
+            record = copy.deepcopy(item)
+            record.setdefault('kind', 'live_feed_record')
+            record.setdefault('url', record.get('source_url') or record.get('event_url'))
+            records.append(record)
+            seen.add(record['id'])
     return records
 
 
@@ -58,6 +69,7 @@ class Intelligence:
                 'weather': {**{key: weather.get(key) for key in ('status', 'enabled', 'last_check_at', 'next_check_at', 'error')},
                             **{key: value.get(key) for key in ('fetched_at', 'model_run_at', 'source_url', 'request_url')},
                             'site_count': len(value.get('sites', []))},
+                'feeds': {key: copy.deepcopy((snapshot.get('feed_context') or {}).get(key)) for key in ('status', 'sources', 'coverage', 'record_count', 'gaps')},
                 'context': {'status': context.get('status'), 'gaps': context.get('gaps', []),
                             'error': context.get('error'), 'freshness_as_of': context.get('freshness_as_of'),
                             'evidence': [{key: entry.get(key) for key in ('id', 'url', 'health', 'observed_at', 'retrieved_at', 'age_hours', 'freshness_error')}
@@ -68,7 +80,8 @@ class Intelligence:
         snapshot = copy.deepcopy(run.get('snapshot') or {})
         return {'run': _summary(run), 'recorded_snapshot': snapshot,
                 'sources': source_records(snapshot), 'events': run.get('events', []),
-                'recorded_gaps': (snapshot.get('source_context') or {}).get('gaps', []) + snapshot.get('limitations', []),
+                'model_tool_context': copy.deepcopy((run.get('result') or {}).get('tool_context')),
+                'recorded_gaps': (snapshot.get('source_context') or {}).get('gaps', []) + (snapshot.get('feed_context') or {}).get('gaps', []) + snapshot.get('limitations', []),
                 'current_freshness': self.current_freshness(),
                 'notice': 'Recorded snapshot is immutable historical evidence; current freshness does not revalidate prior findings.'}
 
@@ -84,7 +97,7 @@ class Intelligence:
         return {'as_of': datetime.now(timezone.utc).isoformat(), 'scope': 'real-feed-intelligence',
                 'latest_successful_run': _summary(completed), 'latest_attempt': _summary(attempt),
                 'sources': source_records(snapshot),
-                'recorded_gaps': (snapshot.get('source_context') or {}).get('gaps', []) + snapshot.get('limitations', []),
+                'recorded_gaps': (snapshot.get('source_context') or {}).get('gaps', []) + (snapshot.get('feed_context') or {}).get('gaps', []) + snapshot.get('limitations', []),
                 'current_freshness': self.current_freshness(), 'connection': agents.connection_status(),
                 'notice': 'Stored AI interpretation; latest success can predate a failed attempt. No mine impact, all-clear or operational action is established.'}
 

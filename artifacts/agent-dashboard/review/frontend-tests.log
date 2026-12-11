@@ -1,0 +1,12 @@
+✔ original source references accept only web links (4.4395ms)
+✔ recorded sources retain original dates and deduplicate canonical IDs (2.197167ms)
+✔ polling follows actual running states and backs off when hidden (0.721333ms)
+✔ synthetic map assets cannot request live investigation (1.055125ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94.348666

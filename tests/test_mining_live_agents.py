@@ -212,7 +212,8 @@ class LiveAgentTests(unittest.TestCase):
         self.assertTrue(aged['source_context']['gaps'])
         self.assertEqual(original['health'], 'current')
         from corridor_lifeline.mining_live_agents import content_fingerprint
-        self.assertNotEqual(content_fingerprint(current), content_fingerprint(aged))
+        # Ageing remains visible in snapshots but does not fund a duplicate model run.
+        self.assertEqual(content_fingerprint(current), content_fingerprint(aged))
 
     def test_invalid_and_mixed_source_freshness_visible_to_model(self):
         now = datetime(2026, 12, 10, tzinfo=timezone.utc)

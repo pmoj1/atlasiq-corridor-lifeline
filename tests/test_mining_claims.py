@@ -92,7 +92,8 @@ class ClaimTests(unittest.TestCase):
                 self.assertEqual(result['narrative'], '')
                 self.assertEqual(result['agents'], [])
                 self.assertEqual(result['claim_guard']['status'], 'rejected')
-                self.assertEqual(len(calls), 2)
+                # Auditor gets one bounded independent chance to correct the rejected draft.
+                self.assertEqual(len(calls), 4)
                 self.assertTrue(all(value == 'not_established' for value in result['operational_authority'].values()))
     def test_negated_uncertain_and_weather_only_interpretations_allowed(self):
         for text in ALLOW:

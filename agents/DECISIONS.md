@@ -1,5 +1,33 @@
 # AtlasIQ decisions
 
+## 12 December 2026 — Native office as a passive command centre
+
+Use the pinned Claude-Office native renderer and original licensed artwork with AtlasIQ's existing backend authority. Adapt only the frontend import closure; keep all operational control, model budgets, source collection and human approval in AtlasIQ. Do not run the upstream agent-control server, hooks, Electron, random simulations, audio or restricted TV skin. Read-only office telemetry and selected-run provenance share the existing gateway. Sprite working states require actual current operations; retained stale telemetry cannot continue animating work. The founder explicitly authorized installation and publication of completed work to the existing GitHub repository, including updated screenshots and detailed product documentation. Preserve remote history and never force-push.
+
+## 12 December 2026 — Make live investigations usable while preserving bounded authority and cost
+
+Keep the conservative authority guard unchanged and request source facts/missing fields rather than model-written authority disclaimers. Require completed provider responses at both role boundaries; retain receipts through cancellation. Save daily limits and audit events atomically and preserve failed attempts. Separate limit saving from automation toggling.
+
+Deduplicate factual evidence rather than passage-of-time health transitions. Keep stale-data gating and display, preserve provider status/actions/original observations/geometry and selected-record meaning, and recognize24recent legacy snapshots without altering history. Current source updates can trigger bounded automatic analysis; ageing alone cannot.
+
+Founder requested actual execution and daily-limit repair. After verified selected and automatic completions, enable automatic analysis at8live-feed attempts per UTC day with all7recorded attempts retained and no unlimited spending. The cap includes failures and is not a monetary/account-wide budget. Restart remains explicitly paused; host/cloud availability is separate. All operational actions still require human control.
+
+## 11 December 2026 — Agent command presentation and truthful activity
+
+Use a dedicated command workspace over read-only cached telemetry. Visually distinguish source collectors, model roles, historical executions and investigation candidates. Keep current model state independent from a selected historical success. Alive/idle workers, preflight checking, unknown attempt counts and collector retrieval timestamps cannot become fabricated model execution or all-clear signals. Preserve existing mining jobs/history and the model cap/pause policy. Dashboard creation does not authorize another paid run.
+
+## 11 December 2026 — Connect evidence to real model execution without upgrading authority
+
+Use bounded cache-only evidence tools, canonical IDs and balanced source sampling for manual and automatic analysis. Preserve independent source/occurrence/ingestion/retrieval times and retain the exact model tool projection. Manual requests share the existing durable attempt cap without enabling recurring paid work. Rejected analyst drafts may be reviewed in memory by the Auditor within the same four-request bound; unsupported text is not published, and final output must pass the unchanged claim guard. Model-generated text cannot upgrade source authority.
+
+The founder approved one additional test after the first failed attempt exhausted the existing cap1. Temporarily allow2total attempts, then restore1. Both real attempts failed validation; no successful new live finding is established. The repair is offline-tested, and further paid validation remains outside the used authorization. Preserve history and counts; never retry by resetting them.
+
+## 11 December 2026 — Free map-source connections
+
+Use separate bounded collectors for GDACS/NASA hazard context, WA road notices, Perth-area aircraft and GDELT machine-coded event locations. Cached viewport reads never call providers. Every collection exposes retrieval times, coverage, failure/partial status and original source references. Aircraft requests reserve a durable local attempt before the call; an unreadable quota ledger blocks outbound aircraft requests until recovered.
+
+Provider polygons remain provider polygons; point locations never become invented perimeters. Offset-free dates retain an unknown timezone. GDELT event date, ingestion and retrieval are separate, and its title is a code/location label rather than an invented article headline. Rail toggles control existing OpenFreeMap cartography only. No live rail operation, vessel position or customer fleet claim follows. Victoria warnings remain local evaluation and are excluded from public-origin map output until rights are resolved. No PostGIS, live causal exposure, cloud deployment or new paid AI run is implied.
+
 ## 10 December 2026 — Evidence-based backend audit and conservative recovery
 
 Preserve the backend baseline and independent initial findings before repairs (`fd20f59`). Evaluate actual responsibilities rather than dependency installation; retain compatible working components while recording absent target infrastructure. The backend rubric includes all Core/Pilot target responsibilities, with only justified Later/Conditional choices excluded. It is independent of the earlier UI rubric and cannot override a broken correlated scenario or customer security gates.
@@ -157,3 +185,7 @@ The autonomous directive explicitly phases implementation. Retain existing SQLit
 ## 10 December 2026 — Use the specified geospatial software
 
 The founder rejected treating temporary compatible substitutes as fulfillment of the named stack. Use actual MapLibre+deck.gl+Turf for the map. Current MapLibre6 integration uses the compatible deck MapLibreOverlay, with every Luma transitive dependency pinned to9.4.3 after a browser-discovered duplicate-version failure. Use the documented OpenFreeMap public commercial-capable service with visible attribution and an offline coarse fallback; no basemap account or purchase was required. Keep current SQLite display records until a real PostGIS service exists; never label viewport culling as authoritative exposure. The founder confirmed no existing database. Broader target-stack changes remain open rather than being silently waived by compatibility ADRs.
+
+## 10 December 2026 — Stable controls and bounded global coverage
+
+Retain keyed layer controls across cached refreshes and portal the source drawer outside map-panel clipping. Geographic navigation is independent of fictional operational scope and persists a chosen region. Keep global map geometry and basemap detail separate from source coverage. Persistent canonical USGS records supersede older legacy copies; small operational/forecast layers receive display capacity before dense catalogue events. Public-source collection is fixed-host, bounded, cached, explicitly scheduled by --monitor and separate from model analysis. Australian reference forecasts and OSM cartography do not establish customer telemetry, official hazard polygons or ASGS boundaries.

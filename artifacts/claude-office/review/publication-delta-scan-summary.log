@@ -1,0 +1,16 @@
+{
+  "baseline": "origin/main",
+  "candidate_paths": 427,
+  "text_files_scanned": 205,
+  "binary_files_not_text_scanned": 221,
+  "bytes_considered": 51487865,
+  "forbidden_runtime_paths": [],
+  "candidate_matches": [
+    {
+      "path": "tests/test_mining_claims.py",
+      "type": "credential_assignment",
+      "matches": 1
+    }
+  ],
+  "note": "Candidate matches require source review; no matched values printed. Images not OCR scanned. No credentials file read outside publication delta."
+}

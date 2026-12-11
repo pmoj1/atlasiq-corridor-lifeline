@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');const code=fs.readFileSync('corridor_lifeline/dashboard_assets/live-agents.js','utf8');
+const helper=name=>vm.runInNewContext('('+code.split('\n').find(l=>l.trim().startsWith('function '+name+'(')).trim()+')');const role=helper('modelRoleState'),invoke=helper('canInvokeModel');
+assert.equal(role({enabled:true,status:'worker_error',worker_alive:false,used_today:null},[],'Sentinel').label,'Blocked');
+assert.equal(role({enabled:true,status:'storage_error',worker_alive:true,used_today:null},[],'Auditor').label,'Blocked');
+assert.equal(role({enabled:false,status:'disabled',checking:true,runs:[],used_today:0,max_runs_per_day:4},[],'Sentinel').label,'Paused');
+assert.equal(role({enabled:true,status:'idle',worker_alive:true,used_today:null},[],'Sentinel').label,'Unconfirmed');
+assert.equal(invoke({configured:true},{status:'disabled',used_today:null,max_runs_per_day:4},false),false);
+assert.equal(invoke({configured:true},{status:'disabled',used_today:4,max_runs_per_day:4},false),false);
+assert.equal(invoke({configured:true},{status:'running',used_today:0,max_runs_per_day:4},false),false);
+assert.equal(invoke({configured:true},{status:'disabled',used_today:0,max_runs_per_day:4},false),true);
+console.log('8 independent frontend state/control assertions PASS');

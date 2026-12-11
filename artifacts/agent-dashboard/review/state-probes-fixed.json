@@ -1,0 +1,41 @@
+[
+  {
+    "state": {
+      "status": "worker_error",
+      "enabled": true,
+      "worker_alive": false,
+      "used_today": null
+    },
+    "projected": {
+      "label": "Blocked",
+      "tone": "error",
+      "detail": "Model worker health is not confirmed"
+    }
+  },
+  {
+    "state": {
+      "status": "storage_error",
+      "enabled": true,
+      "worker_alive": true,
+      "used_today": null
+    },
+    "projected": {
+      "label": "Blocked",
+      "tone": "error",
+      "detail": "Model worker health is not confirmed"
+    }
+  },
+  {
+    "state": {
+      "status": "disabled",
+      "enabled": false,
+      "checking": true,
+      "runs": []
+    },
+    "projected": {
+      "label": "Unconfirmed",
+      "tone": "warn",
+      "detail": "Attempt count is unknown; model requests are blocked"
+    }
+  }
+]

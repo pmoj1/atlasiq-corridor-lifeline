@@ -1,0 +1,13 @@
+test_bounds_and_deduplication (tests.test_news_intelligence.NewsTests.test_bounds_and_deduplication) ... ok
+test_cached_reads_restart_failed_refresh_retention_and_stale_empty (tests.test_news_intelligence.NewsTests.test_cached_reads_restart_failed_refresh_retention_and_stale_empty) ... ok
+test_download_only_manifest_and_export_never_article (tests.test_news_intelligence.NewsTests.test_download_only_manifest_and_export_never_article) ... ok
+test_integrity_archive_member_traversal_count_and_decode_bounds (tests.test_news_intelligence.NewsTests.test_integrity_archive_member_traversal_count_and_decode_bounds) ... ok
+test_manifest_whitelist_size_digest_and_no_gkg_or_mentions (tests.test_news_intelligence.NewsTests.test_manifest_whitelist_size_digest_and_no_gkg_or_mentions) ... ok
+test_official_column_positions_and_dates_not_observed_or_headline (tests.test_news_intelligence.NewsTests.test_official_column_positions_and_dates_not_observed_or_headline) ... ok
+test_scheduler_singleflight_and_storage_failure (tests.test_news_intelligence.NewsTests.test_scheduler_singleflight_and_storage_failure) ... ok
+test_strict_61_columns_invalid_geo_missing_geo_and_urls (tests.test_news_intelligence.NewsTests.test_strict_61_columns_invalid_geo_missing_geo_and_urls) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.016s
+
+OK

@@ -25,3 +25,5 @@ This prototype produces an explainable rule score, not a calibrated probability 
 ## Verification
 
 Use the project's available Python interpreter. If system Python fails on this Mac, the README documents a bundled interpreter. Run `python -m unittest discover -s tests -v` for behavioral changes and `python -m corridor_lifeline demo` for affected end-to-end output. Use a temporary output directory for verification when practical. Test meaningful failures and stale-data behavior for adapter/scoring changes. Report commands and actual results; never claim a check ran when it did not. Documentation-only edits need link and consistency checks, not new product tests.
+
+For the founder-authorized GitHub publication handoff and published checkpoint ledger, read `agents/GITHUB_PUBLICATION.md` before publication work.

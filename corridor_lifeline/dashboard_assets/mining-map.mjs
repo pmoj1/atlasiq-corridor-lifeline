@@ -6,7 +6,7 @@ maplibre.setWorkerCount(1);
 const container = document.getElementById('maplibre-canvas');
 const shell = document.getElementById('map-shell');
 let map, loaded = false, fallback = false, lastData = '', lastScope, lastSelected, hadAssets=false;
-let labelMarkers=[],lastLabelKey='';
+let labelMarkers=[],lastLabelKey='', requestedBounds=null, activeRegion='';
 const empty = () => ({type:'FeatureCollection',features:[]});
 const state = () => window.AtlasIQ?.state();
 const feature = (geometry, properties) => ({type:'Feature',geometry,properties});
@@ -24,11 +24,13 @@ function showFallback(message) {
 let deckModule, deckOverlay, deckStatus='loading', apiCollection=null, basemap='Natural Earth reference', switchingStyle=false;
 let deckGeneration=0,styleGeneration=0;
 const layerPreferences={};
-const layerNames=['assets','routes','events','weather'];
+const hazardLayers=['floods','fires','cyclones'];
+const lineLayers=['routes','roads'];
+const layerNames=[...hazardLayers,'roads','assets','routes','events','weather','aircraft','news'];
 const validPoint=p=>Array.isArray(p)&&p.length>=2&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90;
 function validGeometry(g){
   if(!g||!Array.isArray(g.coordinates))return false;
-  const line=c=>Array.isArray(c)&&c.length>=2&&c.length<=10000&&c.every(validPoint);
+  const line=c=>Array.isArray(c)&&c.length>=2&&c.length<=20000&&c.every(validPoint);
   const polygon=c=>Array.isArray(c)&&c.length>0&&c.every(r=>line(r)&&r.length>=4&&r[0][0]===r.at(-1)[0]&&r[0][1]===r.at(-1)[1]);
   return g.type==='Point'?validPoint(g.coordinates):g.type==='MultiPoint'?g.coordinates.every(validPoint):g.type==='LineString'?line(g.coordinates):g.type==='MultiLineString'?g.coordinates.every(line):g.type==='Polygon'?polygon(g.coordinates):g.type==='MultiPolygon'?g.coordinates.every(polygon):false;
 }
@@ -65,15 +67,15 @@ function deckFailure(){
 function updateDeck(features){
   if(!deckOverlay||!deckModule)return;
   try{
-    const colors={assets:[54,181,217,230],routes:[228,182,93,230],events:[243,154,70,230],weather:[92,141,255,190]};
+    const colors={assets:[54,181,217,230],routes:[228,182,93,230],events:[243,154,70,230],weather:[92,141,255,190],floods:[52,163,224,75],fires:[235,111,58,75],cyclones:[181,113,224,50],roads:[245,151,66,230],aircraft:[226,172,232,240],news:[151,195,151,210]};
     const selected=state()?.network?.assets?.find(a=>a.key===state()?.selectedAsset)?.id;
     const layers=layerNames.map(id=>new deckModule.GeoJsonLayer({
       id:'deck-'+id,data:collection(features.filter(f=>(f.properties?.layer||f.properties?.layer_id)===id)),
       pickable:true,visible:layerSettings(id).visible,opacity:layerSettings(id).opacity,
       stroked:true,filled:true,pointType:'circle',pointRadiusUnits:'pixels',getPointRadius:id==='weather'?9:6,
       lineWidthUnits:'pixels',getLineWidth:id==='routes'?2.5:1.5,lineWidthMinPixels:1,pointRadiusMinPixels:4,
-      getFillColor:f=>id==='assets'&&f.properties.id===selected?[228,182,93,255]:id==='events'&&f.properties.status!=='current'?[99,116,136,210]:colors[id],
-      getLineColor:id==='routes'?colors.routes:[229,237,245,230],lineAntialiasing:true,
+      getFillColor:f=>hazardLayers.includes(id)&&f.properties.status==='stale'?[99,116,136,35]:id==='assets'&&f.properties.id===selected?[228,182,93,255]:['events','aircraft'].includes(id)&&f.properties.status!=='current'?[99,116,136,160]:colors[id],
+      getLineColor:hazardLayers.includes(id)?[...colors[id].slice(0,3),200]:lineLayers.includes(id)?colors[id]:[229,237,245,230],lineAntialiasing:true,
       updateTriggers:{getFillColor:[selected]},
       onClick:info=>{if(info.object){const p=info.object.properties||{},canvas=map.getCanvas();canvas.dataset.lastPickedFeature=String(info.object.id||p.id||'').slice(0,128);canvas.dataset.lastPickedLayer=id;window.dispatchEvent(new CustomEvent('atlasiq:map-feature-select',{detail:{feature:info.object}}));}},
     }));
@@ -87,7 +89,7 @@ async function installDeck(){
     deckModule=await import('./vendor/deck-gl9.4.2.mjs');
     if(generation!==deckGeneration||switchingStyle)return;
     deckOverlay=new deckModule.MapLibreOverlay({interleaved:true,layers:[],onAfterRender:()=>{if(generation===deckGeneration&&map?.getCanvas())map.getCanvas().dataset.deckRendered='true';},onError:()=>{if(generation===deckGeneration)deckFailure();},
-      getTooltip:({object})=>{if(!object)return null;const p=object.properties||{};return {text:[p.name||p.title||p.id,p.simulated?'Synthetic operational record':p.layer==='weather'?'Point forecast; not observed conditions':'Source record',p.source||'Source unavailable',p.status?'Status: '+p.status:null,p.observed_at?'Observed/model run: '+p.observed_at:null,p.valid_at?'Forecast valid: '+p.valid_at:null,p.layer==='weather'?'Rain: '+(Number.isFinite(p.rain_mm)?p.rain_mm+' mm':'unknown')+' · Wind: '+(Number.isFinite(p.wind_kmh)?p.wind_kmh+' km/h':'unknown'):null,p.retrieved_at?'Retrieved: '+p.retrieved_at:null,p.source_url||p.url].filter(Boolean).join('\n')};}});
+      getTooltip:({object})=>{if(!object)return null;const p=object.properties||{};return {text:[p.name||p.title||p.id,p.simulated?'Synthetic operational record':p.layer==='weather'?'Point forecast; not observed conditions':'Source record',p.source||'Source unavailable',p.geometry_role?'Geometry: '+p.geometry_role:null,p.temporal_state?'Validity: '+p.temporal_state:null,p.closure_type?'Road notice: '+p.closure_type:null,p.provider_action?'Provider action: '+p.provider_action:null,p.status?'Status: '+p.status:null,p.observed_at?'Observed/model run: '+p.observed_at:null,p.valid_at?'Forecast valid: '+p.valid_at:null,p.layer==='weather'?'Rain: '+(Number.isFinite(p.rain_mm)?p.rain_mm+' mm':'unknown')+' · Wind: '+(Number.isFinite(p.wind_kmh)?p.wind_kmh+' km/h':'unknown'):null,p.retrieved_at?'Retrieved: '+p.retrieved_at:null,p.source_url||p.url].filter(Boolean).join('\n')};}});
     map.addControl(deckOverlay);deckStatus='ready';update();
   }catch{if(generation===deckGeneration)deckFailure();}
 }
@@ -104,11 +106,11 @@ window.addEventListener('atlasiq:map-data',event=>{
 window.addEventListener('atlasiq:map-feature-select',event=>selectFeature(event.detail?.feature));
 window.addEventListener('atlasiq:map-controls',event=>{
   const data=event.detail||{};
-  for(const [id,value] of Object.entries(data.layers||{}))if(layerNames.includes(id)){
+  for(const [id,value] of Object.entries(data.layers||{}))if(layerNames.includes(id)||id==='rail'){
     layerPreferences[id]={...layerPreferences[id],...(typeof value.visible==='boolean'?{visible:value.visible}:{}),...(Number.isFinite(value.opacity)?{opacity:Math.max(0,Math.min(1,value.opacity))}:{})};
     const old={assets:'layer-assets',routes:'layer-corridor',events:'layer-context'}[id];if(old&&typeof value.visible==='boolean')document.getElementById(old).checked=value.visible;
   }
-  if(loaded&&data.fitBounds)try{let bounds=data.fitBounds;if(!Array.isArray(bounds)){const {west,east,south,north}=bounds;if(![west,east,south,north].every(Number.isFinite))throw new Error('Invalid bounds');const pad=(west===east&&south===north)?0.02:0;bounds=[[west-pad,south-pad],[east+pad,north+pad]];}map.fitBounds(bounds,{padding:65,maxZoom:12,duration:0});}catch{/* Invalid bounds never replace current map. */}
+  if(data.fitBounds)navigateBounds(data.fitBounds,data.region||'');
   if(data.selectedFeatureId){const selected=apiCollection?.features.find(f=>String(f.id||f.properties?.id)===String(data.selectedFeatureId));selectFeature(selected);}
   update();
 });
@@ -127,18 +129,20 @@ function update() {
     for(const id of layerNames)map.getSource(id)?.setData(collection(features.filter(f=>(f.properties?.layer||f.properties?.layer_id)===id)));
   }
   updateDeck(features);
-  if(!hadAssets&&(s.network?.assets||[]).length){hadAssets=true;if(s.scope==='mine')fit();}
+  if(!hadAssets&&(s.network?.assets||[]).length){hadAssets=true;if(s.scope==='mine'&&!requestedBounds)fit();}
   if (lastScope !== s.scope) {
     lastScope = s.scope;lastSelected=null;
-    if (s.scope === 'mine') fit(); else map.jumpTo({center:[0,13],zoom:1.3,pitch:0,bearing:0});
+    if(requestedBounds)navigateBounds(requestedBounds,activeRegion);
+    else if(s.scope==='mine')fit();else worldView();
   }
   if(lastSelected!==s.selectedAsset){
     lastSelected=s.selectedAsset;
     const selected=s.network?.assets?.find(a=>a.key===s.selectedAsset);
     map.setFilter('selected-asset',['==',['get','id'],s.scope==='mine'?(selected?.id||''):'']);
   }
-  for(const id of layerNames){map.setLayoutProperty(id,'visibility',layerSettings(id).visible&&deckStatus!=='ready'?'visible':'none');const kind=id==='routes'?'line':'circle';map.setPaintProperty(id,kind+'-opacity',layerSettings(id).opacity);}
+  for(const id of layerNames){map.setLayoutProperty(id,'visibility',layerSettings(id).visible&&deckStatus!=='ready'?'visible':'none');const kind=hazardLayers.includes(id)?'fill':lineLayers.includes(id)?'line':'circle';map.setPaintProperty(id,kind+'-opacity',layerSettings(id).opacity*(kind==='fill'?0.25:1));}
   map.setLayoutProperty('selected-asset','visibility',layerSettings('assets').visible?'visible':'none');
+  for(const layer of map.getStyle().layers||[])if(/^railway(?:_|$)/.test(layer.id)){map.setLayoutProperty(layer.id,'visibility',layerSettings('rail').visible?'visible':'none');if(layer.type==='line')map.setPaintProperty(layer.id,'line-opacity',layerSettings('rail').opacity);}
   map.resize();updateLabels();
   if(!fallback)document.getElementById('geometry-status').textContent=(deckStatus==='ready'?'MapLibre + deck.gl / ':'MapLibre / ')+basemap+(deckStatus==='unavailable'?' / native overlays retained':'');
 }
@@ -163,13 +167,42 @@ function updateLabels(){
     labelMarkers.push(new maplibre.Marker({element,anchor:'left',offset:[10,-10]}).setLngLat([asset.lon,asset.lat]).addTo(map));
   }
 }
+function updateRegionLabel(){
+  if(!loaded)return;
+  const center=map.getCenter();
+  const australia=center.lng>=110&&center.lng<=156&&center.lat<=-9&&center.lat>=-46;
+  const name=activeRegion==='world'&&map.getZoom()<3?'Global map':australia?'Australia':activeRegion==='mine'?'Synthetic mining network':'Geographic context';
+  const label=document.querySelector('.map-top-label div');
+  if(label){label.replaceChildren(document.createTextNode(name));const small=document.createElement('small');small.textContent='Detailed reference basemap · operational coverage varies by source';label.append(small);}
+  const meta=document.querySelector('.map-panel .panel-meta');if(meta)meta.textContent=name+' / source coverage shown per layer';
+  container.dataset.mapRegion=name;
+}
+function navigateBounds(value,region=''){
+  try{
+    let bounds=value;
+    if(Array.isArray(bounds))bounds={west:bounds[0][0],south:bounds[0][1],east:bounds[1][0],north:bounds[1][1]};
+    const {west,east,south,north}=bounds;
+    if(![west,east,south,north].every(Number.isFinite)||west < -180||east>180||south < -90||north>90||south>north) return;
+    requestedBounds={west,east,south,north};activeRegion=region;
+    if(!loaded||fallback){
+      const svg=document.getElementById('operations-map'),width=(east-west)*1000/360,height=(north-south)*500/180;
+      if(svg&&width>0&&height>0)svg.setAttribute('viewBox',`${(west+180)*1000/360} ${(90-north)*500/180} ${width} ${height}`);
+      return;
+    }
+    map.setProjection({type:'mercator'});document.getElementById('map-projection').textContent='Globe';
+    const pad=west===east&&south===north?0.02:0;
+    map.fitBounds([[west-pad,Math.max(-85.05,south-pad)],[east+pad,Math.min(85.05,north+pad)]],{padding:region==='world'?12:45,maxZoom:16,duration:0,pitch:0,bearing:0});
+    updateRegionLabel();viewport();
+  }catch{/* Invalid coordinates never replace the current map. */}
+}
+function worldView(){navigateBounds({west:-180,east:180,south:-85,north:85},'world');}
 function fit() {
   const points=state()?.network?.assets?.filter(a=>Number.isFinite(a.lat)&&Number.isFinite(a.lon))||[];
   if(!points.length)return;
   const bounds = new maplibre.LngLatBounds();
   if(deckModule?.bbox){const [west,south,east,north]=deckModule.bbox(collection(points.map(a=>feature({type:'Point',coordinates:[a.lon,a.lat]},{}))));bounds.extend([west,south]);bounds.extend([east,north]);}
   else points.forEach(a=>bounds.extend([a.lon,a.lat]));
-  map.fitBounds(bounds,{padding:65,maxZoom:6,duration:0});
+  requestedBounds=null;activeRegion='mine';map.fitBounds(bounds,{padding:65,maxZoom:8,duration:0});updateRegionLabel();
 }
 function useVector() {
   if(!loaded)return;
@@ -210,27 +243,45 @@ async function upgradeBasemap(){
     const response=await fetch('https://tiles.openfreemap.org/styles/dark',{signal:abort.signal,credentials:'omit',referrerPolicy:'no-referrer'});
     if(!response.ok)throw new Error('Basemap unavailable');
     const style=await response.json();if(style.version!==8||!style.sources||!Array.isArray(style.layers))throw new Error('Invalid style');
+    // Atlas palette keeps local streets, buildings and labels readable at
+    // Australian city zooms; provider geometry and attribution stay intact.
+    for(const layer of style.layers){
+      layer.paint={...layer.paint};
+      if(layer.type==='background')layer.paint['background-color']='#0c1420';
+      if(layer.type==='symbol'&&layer.layout?.['text-field'])Object.assign(layer.paint,{'text-color':'#b8c7d5','text-halo-color':'#0b121c','text-halo-width':1.1});
+      if(layer.type==='fill'&&layer['source-layer']==='building')Object.assign(layer.paint,{'fill-color':'#304252','fill-opacity':0.72});
+      if(layer.type==='fill'&&layer['source-layer']==='water')layer.paint['fill-color']='#102735';
+      if(layer.type==='line'&&layer['source-layer']==='transportation')layer.paint['line-color']='#526477';
+    }
     switchBasemap(style,'OpenFreeMap dark');
   }catch{basemap='Natural Earth reference';update();}finally{clearTimeout(timer);}
 }
 
-function referenceStyle(){return {version:8,projection:{type:'mercator'},sources:{countries:{type:'geojson',data:'/assets/mining-world.geojson'},assets:{type:'geojson',data:empty()},routes:{type:'geojson',data:empty()},events:{type:'geojson',data:empty()},weather:{type:'geojson',data:empty()}},
-      layers:[{id:'ocean',type:'background',paint:{'background-color':'#0b1522'}},{id:'countries',type:'fill',source:'countries',paint:{'fill-color':'#1b2937','fill-outline-color':'#3e5369'}},{id:'weather',type:'circle',source:'weather',paint:{'circle-radius':9,'circle-color':'#5c8dff','circle-opacity':0.6}},{id:'routes',type:'line',source:'routes',paint:{'line-color':'#e4b65d','line-width':2,'line-dasharray':[3,2]}},{id:'selected-asset',type:'circle',source:'assets',filter:['==',['get','id'],''],paint:{'circle-radius':15,'circle-color':'#5c8dff','circle-opacity':0.2,'circle-stroke-color':'#5c8dff','circle-stroke-width':2}},{id:'assets',type:'circle',source:'assets',paint:{'circle-radius':6,'circle-color':['case',['==',['get','key'],'mine'],'#e4b65d','#36b5d9'],'circle-stroke-color':'#e5edf5','circle-stroke-width':1.5}},{id:'events',type:'circle',source:'events',paint:{'circle-radius':5,'circle-color':['case',['==',['coalesce',['get','status'],['get','health']],'current'],'#f39a46','#637488'],'circle-stroke-color':'#e5edf5','circle-stroke-width':1}}]};}
+function referenceStyle(){const style={version:8,projection:{type:'mercator'},sources:{countries:{type:'geojson',data:'/assets/mining-world.geojson'},assets:{type:'geojson',data:empty()},routes:{type:'geojson',data:empty()},events:{type:'geojson',data:empty()},weather:{type:'geojson',data:empty()}},
+      layers:[{id:'ocean',type:'background',paint:{'background-color':'#0b1522'}},{id:'countries',type:'fill',source:'countries',paint:{'fill-color':'#1b2937','fill-outline-color':'#3e5369'}},{id:'weather',type:'circle',source:'weather',paint:{'circle-radius':9,'circle-color':'#5c8dff','circle-opacity':0.6}},{id:'routes',type:'line',source:'routes',paint:{'line-color':'#e4b65d','line-width':2,'line-dasharray':[3,2]}},{id:'selected-asset',type:'circle',source:'assets',filter:['==',['get','id'],''],paint:{'circle-radius':15,'circle-color':'#5c8dff','circle-opacity':0.2,'circle-stroke-color':'#5c8dff','circle-stroke-width':2}},{id:'assets',type:'circle',source:'assets',paint:{'circle-radius':6,'circle-color':['case',['==',['get','key'],'mine'],'#e4b65d','#36b5d9'],'circle-stroke-color':'#e5edf5','circle-stroke-width':1.5}},{id:'events',type:'circle',source:'events',paint:{'circle-radius':5,'circle-color':['case',['==',['coalesce',['get','status'],['get','health']],'current'],'#f39a46','#637488'],'circle-stroke-color':'#e5edf5','circle-stroke-width':1}}] };
+  const palette={floods:'#34a3e0',fires:'#eb6f3a',cyclones:'#b571e0'};
+  for(const id of [...hazardLayers,'roads','aircraft','news'])style.sources[id]={type:'geojson',data:empty()};
+  const polygons=hazardLayers.map(id=>({id,type:'fill',source:id,paint:{'fill-color':palette[id],'fill-outline-color':palette[id],'fill-opacity':0.25}}));
+  style.layers.splice(2,0,...polygons,{id:'roads',type:'line',source:'roads',paint:{'line-color':'#f59742','line-width':3}});
+  style.layers.push({id:'aircraft',type:'circle',source:'aircraft',paint:{'circle-color':'#e2ace8','circle-radius':5,'circle-stroke-color':'#e5edf5','circle-stroke-width':1}});
+  style.layers.push({id:'news',type:'circle',source:'news',paint:{'circle-color':'#97c397','circle-radius':4,'circle-opacity':0.8}});
+  return style;
+}
 async function init() {
   if(!container)return;
   try {
-    map = new maplibre.Map({container,attributionControl:{customAttribution:'Natural Earth public-domain geography · Synthetic operations'},center:[0,13],zoom:1.3,
+    map = new maplibre.Map({container,renderWorldCopies:false,attributionControl:{customAttribution:'Natural Earth · Synthetic assets · <a href="https://www.gdacs.org/" target="_blank" rel="noopener noreferrer">GDACS</a> · <a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA EONET</a> · <a href="https://www.adsb.lol/" target="_blank" rel="noopener noreferrer">ADSB.lol ODbL</a> · <a href="https://www.mainroads.wa.gov.au/" target="_blank" rel="noopener noreferrer">Main Roads WA CC BY</a> · Victoria warnings (local research)' },center:[0,13],zoom:1.3,
       style:referenceStyle()});
     map.addControl(new maplibre.NavigationControl({showZoom:false,showCompass:true,visualizePitch:true}),'top-right');
     map.addControl(new maplibre.ScaleControl({unit:'metric'}),'bottom-right');
-    map.once('load',()=>{loaded=true;useVector();viewport();installDeck();upgradeBasemap();});
+    map.once('load',()=>{loaded=true;useVector();viewport();installDeck();upgradeBasemap();window.dispatchEvent(new CustomEvent('atlasiq:map-ready'));});
     map.on('error',event=>{if(basemap==='OpenFreeMap dark'&&!switchingStyle)restoreReference();else if(!loaded)showFallback('Vector map unavailable / 2D reference retained');});
     map.on('webglcontextlost',()=>showFallback('Graphics connection lost / 2D reference retained'));
     map.on('click','assets',event=>{const key=event.features?.[0]?.properties?.key;if(key){window.AtlasIQ.setScope('mine',false);window.AtlasIQ.selectAsset(key);}});
     map.on('click','events',event=>{const id=event.features?.[0]?.properties?.id;if(id)window.dispatchEvent(new CustomEvent('atlasiq:source',{detail:{eventId:id}}));});
     map.on('mouseenter','assets',()=>map.getCanvas().style.cursor='pointer');
     map.on('mouseleave','assets',()=>map.getCanvas().style.cursor='');
-    map.on('moveend',()=>{updateLabels();viewport();});
+    map.on('moveend',()=>{updateLabels();updateRegionLabel();viewport();});
     map.on('mousemove',event=>{document.getElementById('map-coordinates').textContent=`${event.lngLat.lat.toFixed(3)}°, ${event.lngLat.lng.toFixed(3)}° · Reference map`;});
     new ResizeObserver(()=>map.resize()).observe(shell);
     setTimeout(()=>{if(!loaded)showFallback('Vector map did not initialize / use 2D reference');},15000);
@@ -238,7 +289,7 @@ async function init() {
 }
 function control(id,action){document.getElementById(id)?.addEventListener('click',event=>{if(loaded&&!fallback){event.stopImmediatePropagation();action();}},{capture:true});}
 control('map-in',()=>map.zoomIn({duration:0}));control('map-out',()=>map.zoomOut({duration:0}));control('map-fit',fit);
-control('map-world',()=>map.jumpTo({center:[0,13],zoom:1.3,pitch:0,bearing:0}));
+control('map-world',worldView);
 document.getElementById('map-projection')?.addEventListener('click',()=>{if(!loaded||fallback)return;const globe=map.getProjection().type!=='globe';map.setProjection({type:globe?'globe':'mercator'});document.getElementById('map-projection').textContent=globe?'2D':'Globe';update();viewport();});
 document.getElementById('map-fallback')?.addEventListener('click',()=>{if(fallback)useVector();else showFallback('2D accessible reference / keyboard and asset list available');});
 window.addEventListener('atlasiq:state',update);

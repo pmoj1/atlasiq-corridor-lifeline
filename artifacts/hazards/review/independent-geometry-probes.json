@@ -1,0 +1,36 @@
+[
+  {
+    "probe": "actual_FL",
+    "accepted_polygons": 0,
+    "status": "ok",
+    "roles": []
+  },
+  {
+    "probe": "actual_WF",
+    "accepted_polygons": 0,
+    "status": "ok",
+    "roles": []
+  },
+  {
+    "probe": "actual_TC",
+    "accepted_polygons": 58,
+    "status": "ok",
+    "roles": [
+      "forecast_track_position_area",
+      "forecast_uncertainty_cone",
+      "modelled_wind_band"
+    ]
+  },
+  {
+    "probe": "open_ring",
+    "rejected": true
+  },
+  {
+    "probe": "nan",
+    "rejected": true
+  },
+  {
+    "probe": "point",
+    "accepted_polygons": 0
+  }
+]

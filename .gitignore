@@ -7,3 +7,7 @@ output/
 .env
 .env.*
 !.env.example
+
+# Rebuildable frontend dependencies and tool caches
+node_modules/
+.npm/

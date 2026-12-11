@@ -1,0 +1,33 @@
+{
+  "scope": "Injected oldlegacy and revisedglobal records ofsameproviderID, no livefetch",
+  "layer_status": "stale",
+  "returned_event": {
+    "type": "Feature",
+    "id": "same-quake",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        130,
+        -20
+      ]
+    },
+    "properties": {
+      "id": "same-quake",
+      "name": "Older provider fixture",
+      "title": "Older provider fixture",
+      "layer": "events",
+      "simulated": false,
+      "source": "USGS earthquake catalogue",
+      "source_url": "https://earthquake.usgs.gov/earthquakes/eventpage/same-quake",
+      "observed_at": "2026-12-10T04:29:07.031709+00:00",
+      "retrieved_at": "2026-12-08T05:29:07.031709+00:00",
+      "status": "current"
+    }
+  },
+  "expected_coordinates": [
+    140,
+    -21
+  ],
+  "expected_status": "stale",
+  "passed": false
+}

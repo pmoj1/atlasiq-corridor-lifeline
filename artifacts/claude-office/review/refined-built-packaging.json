@@ -1,0 +1,23 @@
+{
+  "bundles": [
+    {
+      "path": "corridor_lifeline/dashboard_assets/office/assets/index-o6g46Htg.js",
+      "bytes": 220892,
+      "sha256": "ff763dd71ffe13ded4cfe824097662c9bb65f68eec821769ac6e5e6abfbd170a"
+    }
+  ],
+  "required_default_assets": 23,
+  "missing_assets": [],
+  "notice_hashes": {
+    "LICENSE": "be2ba1e050163b9ad45e81b6c56be53fadd82c5e01a6e3bdd8a0634bad6e87d4",
+    "NOTICE.md": "03a48232791294525a7349aa9ecbdcfb5e29cb11bc2f03bd917f50cac851a643",
+    "THIRD-PARTY-LICENSES.txt": "7ce5284c0e039aec52adc1c23d4465285028736d40a9d188350613d56ef70a50"
+  },
+  "notices_match_public": true,
+  "blocked_counts": {
+    "socket": 0,
+    "mutations": 0,
+    "tvcast": 0,
+    "audio": 0
+  }
+}

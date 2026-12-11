@@ -1,0 +1,12 @@
+{
+  "corrupt_quota_ledger": {
+    "initial_error": "Saved public-operation cache unavailable; source coverage not established.",
+    "aircraft_calls": 1,
+    "final_error": null
+  },
+  "original_empty_stale_recheck": {
+    "overall": "stale",
+    "source": "stale",
+    "fires": "stale"
+  }
+}

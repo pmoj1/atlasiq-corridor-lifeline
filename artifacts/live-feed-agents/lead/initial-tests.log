@@ -1,0 +1,27 @@
+/Users/a111/.codex/worktrees/atlasiq-github/atlasiq-corridor-lifeline/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_cached_source_freshness_reaged_without_changing_timestamps (tests.test_mining_live_agents.LiveAgentTests.test_cached_source_freshness_reaged_without_changing_timestamps) ... ok
+test_configuration_validation_status_does_not_read_monitor (tests.test_mining_live_agents.LiveAgentTests.test_configuration_validation_status_does_not_read_monitor) ... ok
+test_configured_background_worker_runs_without_browser_and_stops (tests.test_mining_live_agents.LiveAgentTests.test_configured_background_worker_runs_without_browser_and_stops) ... ok
+test_daily_cap_counts_failed_attempts_and_backoff (tests.test_mining_live_agents.LiveAgentTests.test_daily_cap_counts_failed_attempts_and_backoff) ... ok
+test_disabled_and_missing_key_never_call_model (tests.test_mining_live_agents.LiveAgentTests.test_disabled_and_missing_key_never_call_model) ... ok
+test_failed_model_result_keeps_actual_receipts (tests.test_mining_live_agents.LiveAgentTests.test_failed_model_result_keeps_actual_receipts) ... ok
+test_invalid_and_mixed_source_freshness_visible_to_model (tests.test_mining_live_agents.LiveAgentTests.test_invalid_and_mixed_source_freshness_visible_to_model) ... ok
+test_real_callback_provenance_and_dedupe_transport_times (tests.test_mining_live_agents.LiveAgentTests.test_real_callback_provenance_and_dedupe_transport_times) ... ok
+test_restart_interrupts_unfinished_run_and_enforces_backoff (tests.test_mining_live_agents.LiveAgentTests.test_restart_interrupts_unfinished_run_and_enforces_backoff) ... ok
+test_single_flight (tests.test_mining_live_agents.LiveAgentTests.test_single_flight) ... ok
+test_stale_error_missing_weather_blocked (tests.test_mining_live_agents.LiveAgentTests.test_stale_error_missing_weather_blocked) ... ok
+test_success_dedupe_survives_restart_disabled (tests.test_mining_live_agents.LiveAgentTests.test_success_dedupe_survives_restart_disabled) ... ok
+test_canonical_sources_do_not_duplicate_existing_ids (tests.test_live_feed_api.LiveFeedApiTests.test_canonical_sources_do_not_duplicate_existing_ids) ... ok
+test_feed_provenance_is_historical_and_source_linked (tests.test_live_feed_api.LiveFeedApiTests.test_feed_provenance_is_historical_and_source_linked) ... ok
+test_manual_route_authority_strict_input_acceptance_and_conflict (tests.test_live_feed_api.LiveFeedApiTests.test_manual_route_authority_strict_input_acceptance_and_conflict) ... ok
+test_canonical_feed_citation_selection_and_four_request_bound (tests.test_live_feed_ai.LiveFeedAITests.test_canonical_feed_citation_selection_and_four_request_bound) ... ok
+test_injection_remains_data_and_stale_and_news_limits_are_instructions (tests.test_live_feed_ai.LiveFeedAITests.test_injection_remains_data_and_stale_and_news_limits_are_instructions) ... ok
+test_news_and_aircraft_canonical_ids_and_bounded_point_context (tests.test_live_feed_ai.LiveFeedAITests.test_news_and_aircraft_canonical_ids_and_bounded_point_context) ... ok
+test_unknown_citation_rejected_after_two_calls (tests.test_live_feed_ai.LiveFeedAITests.test_unknown_citation_rejected_after_two_calls) ... ok
+test_weather_measurements_valid_time_and_truncation_notice_survive (tests.test_live_feed_ai.LiveFeedAITests.test_weather_measurements_valid_time_and_truncation_notice_survive) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.228s
+
+OK

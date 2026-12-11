@@ -1,0 +1,39 @@
+{
+  "checks": [
+    {
+      "case": "constructor/status never fetch",
+      "passed": true
+    },
+    {
+      "case": "17 actual cached fixture points rendered for Australia without synthetic mine relabeling",
+      "passed": true
+    },
+    {
+      "case": "missing rain/model-run preserved explicitly",
+      "passed": true
+    },
+    {
+      "case": "empty viewport does not disable configured available sources",
+      "passed": true
+    },
+    {
+      "case": "unconfigured tracking/hazards remain unavailable",
+      "passed": true
+    },
+    {
+      "case": "restart retains17points and original timestamps without network or auto-enable",
+      "passed": true
+    },
+    {
+      "case": "read-time source aging marks stale without refetch/timestamp upgrade",
+      "passed": true
+    },
+    {
+      "case": "failed refresh retains records/times and exposes sanitized error",
+      "passed": true
+    }
+  ],
+  "passed": 8,
+  "total": 8,
+  "scope": "Actual temporary cache/thread/GeoJSON with USGS-format and17-point model fixtures; no fresh real provider verification."
+}

@@ -5,13 +5,14 @@ import hashlib
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import mimetypes
 import os
 from pathlib import Path
 import secrets
 import sqlite3
 import threading
 import time
-from urllib.parse import urlsplit, parse_qs
+from urllib.parse import urlsplit, parse_qs, unquote
 from datetime import datetime, timezone
 from . import mining
 from .mining_ai import configuration, investigate_with_ai
@@ -108,6 +109,10 @@ class MiningService:
         self._live_agents = None
         self._typed_api = None
         self._workflows = None
+        self._global_intelligence = None
+        self._hazard_intelligence = None
+        self._open_operations = None
+        self._news_intelligence = None
         from .mining_domain import Domain
         self.domain = Domain(self.store)
 
@@ -120,6 +125,14 @@ class MiningService:
             return self._monitor
 
     def close(self):
+        if self._news_intelligence is not None:
+            self._news_intelligence.close()
+        if self._hazard_intelligence is not None:
+            self._hazard_intelligence.close()
+        if self._open_operations is not None:
+            self._open_operations.close()
+        if self._global_intelligence is not None:
+            self._global_intelligence.close()
         if self._workflows is not None:
             self._workflows.close()
         if self._live_agents is not None:
@@ -127,6 +140,38 @@ class MiningService:
         self.jobs.shutdown()
         if self._monitor is not None:
             self._monitor.stop()
+
+    @property
+    def global_intelligence(self):
+        with self.lock:
+            if self._global_intelligence is None:
+                from .global_intelligence import GlobalIntelligence
+                self._global_intelligence = GlobalIntelligence(self.store.path.parent / 'global-intelligence.json')
+            return self._global_intelligence
+
+    @property
+    def hazard_intelligence(self):
+        with self.lock:
+            if self._hazard_intelligence is None:
+                from .hazard_intelligence import HazardIntelligence
+                self._hazard_intelligence = HazardIntelligence(self.store.path.parent / 'hazard-intelligence.json')
+            return self._hazard_intelligence
+
+    @property
+    def open_operations(self):
+        with self.lock:
+            if self._open_operations is None:
+                from .open_operations import OpenOperations
+                self._open_operations = OpenOperations(self.store.path.parent / 'open-operations.json')
+            return self._open_operations
+
+    @property
+    def news_intelligence(self):
+        with self.lock:
+            if self._news_intelligence is None:
+                from .news_intelligence import NewsIntelligence
+                self._news_intelligence = NewsIntelligence(self.store.path.parent / 'news-intelligence.json')
+            return self._news_intelligence
 
     @property
     def workflows(self):
@@ -204,10 +249,16 @@ class MiningService:
             def reply(self, value, status=200, mime='application/json', cookie=None):
                 raw = json.dumps(value, allow_nan=False).encode() if mime == 'application/json' else value
                 self.send_response(status)
+                office = urlsplit(self.path).path == '/office' or urlsplit(self.path).path.startswith('/office/')
+                policy = "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://tiles.openfreemap.org; worker-src 'self'; img-src 'self' data: https://tiles.openfreemap.org; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+                if office:
+                    # Native room/sprite positioning uses React style attributes.
+                    # Keep this exception inside the passive, self-hosted office.
+                    policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'self'; form-action 'none'; object-src 'none'"
                 for key, val in {'Content-Type': mime, 'Content-Length': str(len(raw)),
                                  'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
-                                 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY',
-                                 'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://tiles.openfreemap.org; worker-src 'self'; img-src 'self' data: https://tiles.openfreemap.org; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"}.items():
+                                 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'SAMEORIGIN' if office else 'DENY',
+                                 'Content-Security-Policy': policy}.items():
                     self.send_header(key, val)
                 if cookie:
                     self.send_header('Set-Cookie', cookie)
@@ -299,6 +350,7 @@ class MiningService:
                          '/assets/vendor/deck-LICENSES.txt': 'text/plain',
                          '/assets/vendor/maplibre-LICENSE.txt': 'text/plain', '/assets/mining.css': 'text/css',
                          '/assets/live-agents.js': 'text/javascript',
+                         '/assets/agent-dashboard.css': 'text/css',
                          '/assets/workflows.js': 'text/javascript',
                          '/assets/workflows.css': 'text/css',
                          '/assets/map-controls.js': 'text/javascript',
@@ -312,6 +364,17 @@ class MiningService:
                     return self.reply((folder / Path(path).name).read_bytes(), mime=names[path])
                 if not self.authenticated():
                     return self.reply({'error': 'Enter the demo access token'}, 401)
+                if path == '/office' or path.startswith('/office/'):
+                    root = (ASSETS / 'office').resolve()
+                    relative = unquote(path.removeprefix('/office')).lstrip('/') or 'index.html'
+                    target = (root / relative).resolve()
+                    if not target.is_relative_to(root) or not target.is_file():
+                        return self.reply({'error': 'Office asset not found'}, 404)
+                    allowed = {'.html', '.js', '.css', '.png', '.webp', '.svg', '.json', '.ttf', '.woff2', '.txt'}
+                    if target.suffix not in allowed and target.name not in {'LICENSE', 'NOTICE.md'}:
+                        return self.reply({'error': 'Office asset not found'}, 404)
+                    mime = mimetypes.guess_type(str(target))[0] or 'application/octet-stream'
+                    return self.reply(target.read_bytes(), mime=mime)
                 if path.startswith('/api/v1/workflows/executions/') and path.endswith('/stream'):
                     return self.workflow_stream(path)
                 if path.startswith('/api/v1/'):
@@ -473,6 +536,10 @@ def main():
     with ThreadingHTTPServer((args.host, args.port), service.handler()) as server:
         if args.monitor:
             service.monitor.configure(True)
+            service.global_intelligence.start()
+            service.hazard_intelligence.start()
+            service.open_operations.start()
+            service.news_intelligence.start()
         print(f'AtlasIQ synthetic mining demo: http://{args.host}:{args.port}', flush=True)
         try:
             server.serve_forever()

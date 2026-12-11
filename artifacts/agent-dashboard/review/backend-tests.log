@@ -1,0 +1,12 @@
+test_cached_totals_queue_provenance_and_no_model_or_fetch (test_agent_dashboard.DashboardTests.test_cached_totals_queue_provenance_and_no_model_or_fetch) ... ok
+test_malformed_or_failed_cached_provider_visible_without_exception_details (test_agent_dashboard.DashboardTests.test_malformed_or_failed_cached_provider_visible_without_exception_details) ... ok
+test_missing_and_lazy_services_not_initialized_by_dashboard (test_agent_dashboard.DashboardTests.test_missing_and_lazy_services_not_initialized_by_dashboard) ... ok
+test_queue_balanced_bounded_and_public_vic_filtered (test_agent_dashboard.DashboardTests.test_queue_balanced_bounded_and_public_vic_filtered) ... ok
+test_recent_records_metadata_only_and_no_secrets (test_agent_dashboard.DashboardTests.test_recent_records_metadata_only_and_no_secrets) ... ok
+test_stale_checking_paused_and_budget_not_conflated (test_agent_dashboard.DashboardTests.test_stale_checking_paused_and_budget_not_conflated) ... ok
+test_worker_heartbeat_fresh_stale_stopped_invalid (test_agent_dashboard.DashboardTests.test_worker_heartbeat_fresh_stale_stopped_invalid) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.028s
+
+OK

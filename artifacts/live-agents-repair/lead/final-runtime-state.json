@@ -1,0 +1,25 @@
+{
+  "enabled": true,
+  "status": "waiting_for_change",
+  "used_today": 7,
+  "max_runs_per_day": 8,
+  "worker_alive": true,
+  "next_check_at": "2026-12-11T20:39:41.765400+00:00",
+  "error": null,
+  "latest_run": {
+    "id": "deeb02fd7f6ce74297232bc0f70ddc1f",
+    "status": "completed",
+    "started_at": "2026-12-11T20:34:52.908871+00:00",
+    "finished_at": "2026-12-11T20:35:10.771189+00:00"
+  },
+  "connection": {
+    "configured": true,
+    "model": "gpt-6.2-sol",
+    "verified": true,
+    "verification_status": "verified_current_process",
+    "verified_at": "2026-12-11T20:35:10.778089+00:00",
+    "verification_run_id": "deeb02fd7f6ce74297232bc0f70ddc1f",
+    "verification_scope": "Current process and exact configured credential/model only; no request is made by this status read.",
+    "local_setup_allowed": true
+  }
+}

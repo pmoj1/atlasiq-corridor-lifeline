@@ -1,0 +1,13 @@
+✔ only supported actual working roles animate (0.461375ms)
+✔ idle failed capped unknown states never imply work (0.079083ms)
+✔ polling reflects visibility and actual work (0.063584ms)
+✔ original evidence URLs are restricted to web protocols (0.086084ms)
+✔ original source URLs reject embedded credentials (0.393666ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.822709

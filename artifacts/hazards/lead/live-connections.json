@@ -1,0 +1,422 @@
+{
+  "public": {
+    "version": 1,
+    "events": {
+      "status": "ok",
+      "configured": true,
+      "available": true,
+      "source_id": "usgs-global",
+      "source": "USGS M2.5+ worldwide catalogue \u00b7 past 7 days",
+      "source_url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson",
+      "generated_at": "2026-12-11T09:03:24+00:00",
+      "fetched_at": "2026-12-11T09:03:24.810362+00:00",
+      "count": 469,
+      "total_count": 469,
+      "rejected_count": 0,
+      "truncated_count": 0,
+      "error": null,
+      "gaps": [],
+      "coverage": "Worldwide reported earthquakes M2.5+ from the last 7 days; not comprehensive hazards, transport or tracking.",
+      "notice": "An empty or distant catalogue is not an operational all-clear.",
+      "last_attempt_at": "2026-12-11T09:03:23.240604+00:00",
+      "last_success_at": "2026-12-11T09:03:23.240604+00:00",
+      "freshness_as_of": "2026-12-11T09:03:51.490878+00:00",
+      "cached_event_count": 469,
+      "cached_point_count": 0,
+      "cached_hour_count": 0,
+      "point_names": []
+    },
+    "australia": {
+      "status": "partial",
+      "fetched_at": "2026-12-11T09:03:24.828365+00:00",
+      "model": "ECMWF AIFS Single",
+      "source_url": "https://open-meteo.com/en/docs/ecmwf-api",
+      "model_run_at": null,
+      "error": null,
+      "fetched_at_basis": "Request started; not observation or model initialization time",
+      "temporal_resolution": "Hourly API interpolation from native 6-hour AIFS output",
+      "precipitation_period": "Preceding hour total; not instantaneous rain rate",
+      "coverage": "17 Australian reference localities across all states/territories; point forecasts, not continuous hazard coverage or site telemetry.",
+      "service_use": "Evaluation prototype; commercial API licence not configured",
+      "request_url": "https://api.open-meteo.com/v1/forecast?latitude=-20.31%2C-30.75%2C-12.46%2C-12.22%2C-20.73%2C-22.0%2C-30.56%2C-32.49%2C-32.93%2C-35.28%2C-38.35%2C-41.05%2C-31.95%2C-31.01%2C-30.85%2C-30.62%2C-30.71&longitude=118.6%2C121.47%2C130.84%2C136.77%2C139.49%2C148.05%2C136.9%2C137.76%2C151.78%2C149.13%2C141.61%2C145.91%2C115.86%2C125.33%2C128.1%2C130.41%2C134.56&hourly=temperature_2m%2Cwind_speed_10m%2Cprecipitation%2Crelative_humidity_2m%2Cdew_point_2m%2Cpressure_msl%2Cwind_direction_10m%2Ccloud_cover&forecast_hours=48&models=ecmwf_aifs025_single&timezone=GMT",
+      "gaps": [
+        "Some forecast measurements are unavailable.",
+        "Model initialization time is unavailable; forecast valid time is separate from observations."
+      ],
+      "configured": true,
+      "available": true,
+      "last_attempt_at": "2026-12-11T09:03:24.828349+00:00",
+      "last_success_at": "2026-12-11T09:03:24.828349+00:00",
+      "count": 17,
+      "freshness_as_of": "2026-12-11T09:03:51.490878+00:00",
+      "cached_event_count": 0,
+      "cached_point_count": 17,
+      "cached_hour_count": 816,
+      "point_names": [
+        "Port Hedland",
+        "Kalgoorlie",
+        "Darwin",
+        "Gove",
+        "Mount Isa",
+        "Moranbah",
+        "Roxby Downs",
+        "Port Augusta",
+        "Newcastle",
+        "Canberra",
+        "Portland",
+        "Burnie",
+        "Perth",
+        "Rawlinna",
+        "Forrest",
+        "Cook",
+        "Tarcoola"
+      ]
+    },
+    "checking": false,
+    "refresh_sources": null,
+    "error": null,
+    "enabled": true,
+    "interval_seconds": 900,
+    "next_check_at": "2026-12-11T09:18:23.240703+00:00",
+    "scheduler_alive": true,
+    "status": "partial",
+    "notice": "Cached real global earthquake context and Australian reference-point forecasts; not comprehensive live global intelligence or verified operational impact."
+  },
+  "hazards": {
+    "status": "partial",
+    "checking": false,
+    "enabled": true,
+    "scheduler_alive": true,
+    "next_check_at": "2026-12-11T09:18:23.287263+00:00",
+    "interval_seconds": 900,
+    "fetched_at": "2026-12-11T09:03:33.706503+00:00",
+    "error": null,
+    "layers": [
+      {
+        "id": "floods",
+        "name": "Floods reports / provider areas",
+        "configured": true,
+        "available": false,
+        "status": "partial",
+        "count": 0,
+        "geometry_counts": {
+          "Point": 0,
+          "Polygon": 0,
+          "MultiPolygon": 0
+        },
+        "geometry_role_counts": {},
+        "source": "GDACS / State of Victoria / NASA EONET (where supported)",
+        "coverage": "Provider area and curated event-location subset; Victoria warnings cover Victoria only. Not comprehensive national/global hazard coverage.",
+        "notice": "Curated locations and reported, warning or model areas; not confirmed active hazards, inundation/burned footprints or operational closures.",
+        "gaps": [
+          "6 non-polygon or out-of-scope records excluded; no synthetic buffers generated.",
+          "Bounded per-event flood geometry request failed; centroids were not buffered.",
+          "Only one flood event geometry requested per refresh; global coverage remains incomplete.",
+          "Bounded per-event flood geometry request failed; retained prior polygons, if any, are stale. Centroids were not buffered.",
+          "144 non-polygon or out-of-scope records excluded; no synthetic buffers generated.",
+          "EONET is curated event context, not authoritative warnings, continuous coverage or independently verified active hazards.",
+          "11 unsupported-category event records excluded.",
+          "No event location or polygon geometry available in retained source records."
+        ]
+      },
+      {
+        "id": "fires",
+        "name": "Fires reports / provider areas",
+        "configured": true,
+        "available": true,
+        "status": "ok",
+        "count": 28,
+        "geometry_counts": {
+          "Point": 28,
+          "Polygon": 0,
+          "MultiPolygon": 0
+        },
+        "geometry_role_counts": {
+          "curated_event_location": 28
+        },
+        "source": "GDACS / State of Victoria / NASA EONET (where supported)",
+        "coverage": "Provider area and curated event-location subset; Victoria warnings cover Victoria only. Not comprehensive national/global hazard coverage.",
+        "notice": "Curated locations and reported, warning or model areas; not confirmed active hazards, inundation/burned footprints or operational closures.",
+        "gaps": [
+          "144 non-polygon or out-of-scope records excluded; no synthetic buffers generated.",
+          "EONET is curated event context, not authoritative warnings, continuous coverage or independently verified active hazards.",
+          "11 unsupported-category event records excluded."
+        ]
+      },
+      {
+        "id": "cyclones",
+        "name": "Cyclones reports / provider areas",
+        "configured": true,
+        "available": true,
+        "status": "ok",
+        "count": 70,
+        "geometry_counts": {
+          "Point": 2,
+          "Polygon": 68,
+          "MultiPolygon": 0
+        },
+        "geometry_role_counts": {
+          "curated_event_location": 2,
+          "forecast_track_position_area": 60,
+          "forecast_uncertainty_cone": 2,
+          "modelled_wind_band": 6
+        },
+        "source": "GDACS / State of Victoria / NASA EONET (where supported)",
+        "coverage": "Provider area and curated event-location subset; Victoria warnings cover Victoria only. Not comprehensive national/global hazard coverage.",
+        "notice": "Curated locations and reported, warning or model areas; not confirmed active hazards, inundation/burned footprints or operational closures.",
+        "gaps": [
+          "60 non-polygon or out-of-scope records excluded; no synthetic buffers generated.",
+          "EONET is curated event context, not authoritative warnings, continuous coverage or independently verified active hazards.",
+          "11 unsupported-category event records excluded."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "gdacs-fl",
+        "source_url": "https://www.gdacs.org/xml/gdacsFL.geojson",
+        "configured": true,
+        "status": "error",
+        "retrieved_at": "2026-12-11T08:59:18.999649+00:00",
+        "generated_at": null,
+        "count": 0,
+        "error": "Per-event flood geometry acquisition failed; no new polygon coverage established.",
+        "gaps": [
+          "6 non-polygon or out-of-scope records excluded; no synthetic buffers generated.",
+          "Bounded per-event flood geometry request failed; centroids were not buffered.",
+          "Only one flood event geometry requested per refresh; global coverage remains incomplete.",
+          "Bounded per-event flood geometry request failed; retained prior polygons, if any, are stale. Centroids were not buffered."
+        ],
+        "coverage": "GDACS global provider polygon subset; point-only events omitted",
+        "excluded_count": 6,
+        "invalid_count": 0,
+        "last_attempt_at": "2026-12-11T09:03:23.277941+00:00",
+        "geometry_acquisition_failed": true,
+        "geometry_request_url": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104239&episodeid=11",
+        "feature_count": 0
+      },
+      {
+        "id": "gdacs-wf",
+        "source_url": "https://www.gdacs.org/xml/gdacsWF.geojson",
+        "configured": true,
+        "status": "ok",
+        "retrieved_at": "2026-12-11T09:03:25.164188+00:00",
+        "generated_at": null,
+        "count": 0,
+        "error": null,
+        "gaps": [],
+        "coverage": "GDACS global provider polygon subset; point-only events omitted",
+        "excluded_count": 0,
+        "invalid_count": 0,
+        "feature_count": 0
+      },
+      {
+        "id": "gdacs-tc",
+        "source_url": "https://www.gdacs.org/xml/gdacsTC.geojson",
+        "configured": true,
+        "status": "ok",
+        "retrieved_at": "2026-12-11T09:03:30.200875+00:00",
+        "generated_at": null,
+        "count": 68,
+        "error": null,
+        "gaps": [
+          "60 non-polygon or out-of-scope records excluded; no synthetic buffers generated."
+        ],
+        "coverage": "GDACS global provider polygon subset; point-only events omitted",
+        "excluded_count": 60,
+        "invalid_count": 0,
+        "feature_count": 0
+      },
+      {
+        "id": "vic",
+        "source_url": "https://emergency.vic.gov.au/public/osom-geojson.json",
+        "configured": true,
+        "status": "ok",
+        "retrieved_at": "2026-12-11T09:03:23.463826+00:00",
+        "generated_at": "2026-12-11T09:03:00.332Z",
+        "count": 0,
+        "error": null,
+        "gaps": [
+          "144 non-polygon or out-of-scope records excluded; no synthetic buffers generated."
+        ],
+        "coverage": "Victoria published flood/fire warning areas only",
+        "excluded_count": 144,
+        "invalid_count": 0,
+        "feature_count": 0
+      },
+      {
+        "id": "eonet",
+        "source_url": "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30&limit=100",
+        "configured": true,
+        "status": "ok",
+        "retrieved_at": "2026-12-11T09:03:25.624600+00:00",
+        "generated_at": null,
+        "count": 30,
+        "error": null,
+        "gaps": [
+          "EONET is curated event context, not authoritative warnings, continuous coverage or independently verified active hazards.",
+          "11 unsupported-category event records excluded."
+        ],
+        "coverage": "NASA EONET open events in the last 30 days, at most100 events; latest supplied Point/Polygon only.",
+        "excluded_count": 11,
+        "invalid_count": 0,
+        "feature_count": 0
+      }
+    ],
+    "notice": "Real provider geometry only. Retrieval health is separate from hazard validity. No PostGIS exposure or verified operational impact.",
+    "feature_count": 98
+  },
+  "operations": {
+    "status": "ok",
+    "checking": false,
+    "enabled": true,
+    "scheduler_alive": true,
+    "next_check_at": "2026-12-11T09:18:23.291918+00:00",
+    "interval_seconds": 900,
+    "fetched_at": "2026-12-11T09:03:24.764109+00:00",
+    "error": null,
+    "layers": [
+      {
+        "id": "roads",
+        "name": "WA road notices",
+        "configured": true,
+        "available": true,
+        "status": "ok",
+        "count": 4,
+        "total_count": 4,
+        "source": "Main Roads WA",
+        "source_url": "https://services2.arcgis.com/cHGEnmsJ165IBJRM/arcgis/rest/services/WebEoc_RoadClosures/FeatureServer/4/query?where=1%3D1&outFields=Id,Location,IncidentTy,ClosureTyp,EntryDate,UpdateDate,Road,Region,TrafficImp,SeeMoreUrl&outSR=4326&f=geojson&resultRecordCount=100",
+        "retrieved_at": "2026-12-11T09:03:23.999120+00:00",
+        "error": null,
+        "quota_notice": null,
+        "coverage": "Western Australia road notices, max 100",
+        "notice": "Provider notice ClosureTyp retained; not all notices are closures.",
+        "requirements": "No account/key required; attribution/licence and provider limits apply."
+      },
+      {
+        "id": "aircraft",
+        "name": "Perth-area reported aircraft positions",
+        "configured": true,
+        "available": true,
+        "status": "ok",
+        "count": 51,
+        "total_count": 51,
+        "source": "ADSB.lol",
+        "source_url": "https://api.adsb.lol/v2/lat/-31.95/lon/115.86/dist/250",
+        "retrieved_at": "2026-12-11T09:03:24.763225+00:00",
+        "error": null,
+        "quota_notice": null,
+        "coverage": "250 nautical miles centred on Perth; receiver-dependent, never global",
+        "notice": "Reported last positions only; stale after 120 seconds; no interpolation.",
+        "requirements": "No account/key required; attribution/licence and provider limits apply."
+      }
+    ],
+    "sources": [
+      {
+        "id": "roads",
+        "source_url": "https://services2.arcgis.com/cHGEnmsJ165IBJRM/arcgis/rest/services/WebEoc_RoadClosures/FeatureServer/4/query?where=1%3D1&outFields=Id,Location,IncidentTy,ClosureTyp,EntryDate,UpdateDate,Road,Region,TrafficImp,SeeMoreUrl&outSR=4326&f=geojson&resultRecordCount=100",
+        "status": "ok",
+        "retrieved_at": "2026-12-11T09:03:23.999120+00:00",
+        "invalid_features": 0,
+        "error": null,
+        "gaps": [
+          "WA-only provider notice coverage; capped at 100. No comprehensive road closure guarantee.",
+          "Provider local date strings have no explicit timezone."
+        ],
+        "attribution": "Main Roads Western Australia, CC BY 4.0",
+        "feature_count": 0
+      },
+      {
+        "id": "aircraft",
+        "source_url": "https://api.adsb.lol/v2/lat/-31.95/lon/115.86/dist/250",
+        "status": "ok",
+        "retrieved_at": "2026-12-11T09:03:24.763225+00:00",
+        "provider_generated_at": "2026-12-11T09:03:24.501000+00:00",
+        "invalid_features": 0,
+        "error": null,
+        "gaps": [
+          "Receiver-dependent coverage within 250 nautical miles of Perth. Positions older than 120 seconds are stale.",
+          "Free provider tier: 500 requests/day/IP; local rolling budget is 400, including failed attempts. Other IP users are not measurable here."
+        ],
+        "attribution": "ADSB.lol contributors, ODbL 1.0",
+        "feature_count": 0
+      }
+    ],
+    "aircraft_quota": {
+      "recovery_required": false,
+      "recovery_notice": null,
+      "attempts_last_24h": 4,
+      "local_limit": 400,
+      "provider_ip_daily_limit": 500,
+      "minimum_attempt_interval_seconds": 60,
+      "retry_at": null,
+      "scope": "Local ledger only; other users of this IP are not measurable."
+    },
+    "feature_count": 55
+  },
+  "news": {
+    "status": "partial",
+    "checking": false,
+    "enabled": true,
+    "scheduler_alive": true,
+    "interval_seconds": 900,
+    "next_check_at": "2026-12-11T09:18:23.315672+00:00",
+    "fetched_at": "2026-12-11T09:03:24.385279+00:00",
+    "error": null,
+    "layers": [
+      {
+        "id": "news",
+        "name": "Machine-coded news-event locations",
+        "configured": true,
+        "available": true,
+        "status": "partial",
+        "count": 500,
+        "source": "GDELT Project",
+        "coverage": "One bounded latest 15-minute Events export; ActionGeo centroids, not precise confirmed incident positions.",
+        "gaps": [
+          "One bounded latest export batch only; not comprehensive news or verified live incident coverage.",
+          "Original article links are references only; article content has not been fetched or validated.",
+          "36 rows without supported ActionGeo geocodes omitted.",
+          "490 geocoded rows beyond the 500-feature cap omitted."
+        ],
+        "notice": "Machine-coded reports, not verified incidents or article headlines."
+      }
+    ],
+    "sources": [
+      {
+        "status": "partial",
+        "source_id": "gdelt-events",
+        "source_url": "https://data.gdeltproject.org/gdeltv2/lastupdate.txt",
+        "retrieved_at": "2026-12-11T09:03:24.385279+00:00",
+        "batch_at": "2026-12-11T09:00:00+00:00",
+        "batch_stamp": "20261211090000",
+        "export_url": "https://data.gdeltproject.org/gdeltv2/20261211090000.export.CSV.zip",
+        "md5": "55ba870e54e53984399b85863dd45708",
+        "integrity_notice": "Manifest size and MD5 checked for download integrity; MD5 is not a security/authenticity proof.",
+        "rows_inspected": 1026,
+        "invalid_rows": 0,
+        "missing_geocode_rows": 36,
+        "unsafe_source_rows": 0,
+        "duplicate_rows": 0,
+        "omitted_geocoded_rows": 490,
+        "row_bound_reached": false,
+        "count": 500,
+        "gaps": [
+          "One bounded latest export batch only; not comprehensive news or verified live incident coverage.",
+          "Original article links are references only; article content has not been fetched or validated.",
+          "36 rows without supported ActionGeo geocodes omitted.",
+          "490 geocoded rows beyond the 500-feature cap omitted."
+        ],
+        "error": null,
+        "codebook_url": "https://data.gdeltproject.org/documentation/GDELT-Event_Codebook-V2.0.pdf",
+        "schema_columns": 61,
+        "id": "gdelt-events",
+        "source": "GDELT Project \u00b7 Events 2.0",
+        "configured": true,
+        "available": true,
+        "feature_count": 0
+      }
+    ],
+    "feature_count": 500
+  }
+}

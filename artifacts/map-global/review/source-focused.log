@@ -1,0 +1,19 @@
+test_failed_refresh_retains_cache_and_read_time_stale (test_global_intelligence.GlobalTests.test_failed_refresh_retains_cache_and_read_time_stale) ... ok
+test_first_failure_empty_success_and_singleflight (test_global_intelligence.GlobalTests.test_first_failure_empty_success_and_singleflight) ... ok
+test_parser_rejects_bad_records_limits_and_preserves_observation (test_global_intelligence.GlobalTests.test_parser_rejects_bad_records_limits_and_preserves_observation) ... ok
+test_persistence_failure_and_corrupt_cache_explicit (test_global_intelligence.GlobalTests.test_persistence_failure_and_corrupt_cache_explicit) ... ok
+test_read_only_start_and_restart_provenance (test_global_intelligence.GlobalTests.test_read_only_start_and_restart_provenance) ... ok
+test_scheduler_explicit_no_constructor_network_and_stop (test_global_intelligence.GlobalTests.test_scheduler_explicit_no_constructor_network_and_stop) ... ok
+test_selective_busy_refresh_not_silently_dropped (test_global_intelligence.GlobalTests.test_selective_busy_refresh_not_silently_dropped) ... ok
+test_transport_size_timeout_and_allowlist (test_global_intelligence.GlobalTests.test_transport_size_timeout_and_allowlist) ... ok
+test_all17_reference_points_816_hours_preserves_mine_contract (test_global_weather.NationalWeatherTests.test_all17_reference_points_816_hours_preserves_mine_contract) ... ok
+test_missing_values_keep_partial_unit_and_size_fail_closed (test_global_weather.NationalWeatherTests.test_missing_values_keep_partial_unit_and_size_fail_closed) ... ok
+test_antimeridian_and_malformed_coordinates (test_geospatial.GeospatialTests.test_antimeridian_and_malformed_coordinates) ... ok
+test_api_query_validation_and_auth (test_geospatial.GeospatialTests.test_api_query_validation_and_auth) ... ok
+test_forecast_frames_nulls_and_stale_provenance (test_geospatial.GeospatialTests.test_forecast_frames_nulls_and_stale_provenance) ... ok
+test_provenance_bounds_limits_and_missing_layers (test_geospatial.GeospatialTests.test_provenance_bounds_limits_and_missing_layers) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.174s
+
+OK

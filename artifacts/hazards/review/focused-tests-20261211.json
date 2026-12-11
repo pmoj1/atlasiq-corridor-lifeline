@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/Users/a111/.codex/worktrees/atlasiq-github/atlasiq-corridor-lifeline/.venv/bin/python",
+    "-m",
+    "unittest",
+    "tests.test_hazard_intelligence",
+    "tests.test_open_operations",
+    "tests.test_geospatial",
+    "tests.test_geospatial_global_api",
+    "-v"
+  ],
+  "returncode": 0,
+  "tests": 33,
+  "date_perth": "2026-12-11",
+  "scope": "offline focused tests; stored provider fixtures and injected callbacks; no new provider request"
+}

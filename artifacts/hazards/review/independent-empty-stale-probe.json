@@ -1,0 +1,6 @@
+{
+  "probe": "two-day-old empty successful feed",
+  "status": "ok",
+  "source": "ok",
+  "fires": "empty"
+}

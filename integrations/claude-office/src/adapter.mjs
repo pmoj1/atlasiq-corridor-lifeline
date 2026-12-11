@@ -1,0 +1,3 @@
+export function officeAgents(state){return (state?.agents||[]).filter(a=>a.supported!==false&&a.kind!=='unavailable').map((a,i)=>({...a,role:i===0?'boss':/auditor/i.test(a.name||a.role)?'code-reviewer':'assistant',state:a.status==='working'?'working':'idle',position:[{x:49,y:43},{x:42,y:57},{x:30,y:69}][i]||{x:55+i*3,y:66},color:a.status==='working'?'#37c98b':a.status==='capped'?'#e4b65d':'#93a4b8'}));}
+export function snapshotDelay(state,hidden){return hidden?30000:(state?.agents||[]).some(a=>a.status==='working')?2000:5000;}
+export function safeURL(value){try{const url=new URL(value);return ['http:','https:'].includes(url.protocol)&&!url.username&&!url.password;}catch{return false;}}

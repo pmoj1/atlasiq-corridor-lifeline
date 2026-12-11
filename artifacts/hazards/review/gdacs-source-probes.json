@@ -1,0 +1,156 @@
+[
+  {
+    "key": "swagger",
+    "url": "https://www.gdacs.org/gdacsapi/swagger/v1/swagger.json",
+    "error_type": "TimeoutError"
+  },
+  {
+    "key": "FL",
+    "url": "https://www.gdacs.org/xml/gdacsFL.geojson",
+    "http_status": 200,
+    "bytes": 17579,
+    "type": "FeatureCollection",
+    "features": 12,
+    "geometries": [
+      "Point"
+    ],
+    "sample": {
+      "type": "Feature",
+      "bbox": [
+        -79.5542485,
+        -1.4941273,
+        -79.5542485,
+        -1.4941273
+      ],
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -79.5542485,
+          -1.4941273
+        ]
+      },
+      "properties": {
+        "eventtype": "FL",
+        "eventid": 1104167,
+        "episodeid": 18,
+        "eventname": "",
+        "glide": "",
+        "name": "Flood in Ecuador",
+        "description": "Flood in Ecuador",
+        "htmldescription": "Green Flood in Ecuador from: 15 Sep 2026 01 to: 07 Dec 2026 01.",
+        "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+        "iconoverall": null,
+        "url": {
+          "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104167&episodeid=18",
+          "report": "https://www.gdacs.org/report.aspx?eventid=1104167&episodeid=18&eventtype=FL",
+          "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=1104167"
+        },
+        "alertlevel": "Green",
+        "alertscore": 1,
+        "episodealertlevel": "Green",
+        "episodealertscore": 0.5,
+        "istemporary": "false",
+        "iscurrent": "true",
+        "country": "Ecuador",
+        "fromdate": "2026-09-15T01:00:00",
+        "todate": "2026-12-07T01:00:00",
+        "datemodified": "2026-12-09T12:13:50",
+        "iso3": "ECU",
+        "source": "GLOFAS",
+        "sourceid": "fdcf45e5-1bf1-4429-9723-8881add9a324",
+        "polygonlabel": "Centroid",
+        "Class": "Point_Centroid",
+        "affectedcountries": [
+          {
+            "iso2": "EC",
+            "iso3": "ECU",
+            "countryname": "Ecuador"
+          }
+        ],
+        "severitydata": {
+          "severity": 0.0,
+          "severitytext": "Magnitude 0 ",
+          "severityunit": ""
+        }
+      }
+    }
+  },
+  {
+    "key": "WF",
+    "url": "https://www.gdacs.org/xml/gdacsWF.geojson",
+    "http_status": 200,
+    "bytes": 56,
+    "type": "FeatureCollection",
+    "features": 0,
+    "geometries": [],
+    "sample": null
+  },
+  {
+    "key": "TC",
+    "url": "https://www.gdacs.org/xml/gdacsTC.geojson",
+    "http_status": 200,
+    "bytes": 522063,
+    "type": "FeatureCollection",
+    "features": 108,
+    "geometries": [
+      "LineString",
+      "Point",
+      "Polygon"
+    ],
+    "sample": {
+      "type": "Feature",
+      "bbox": [
+        78.9,
+        1.4,
+        78.9,
+        1.4
+      ],
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.9,
+          1.4
+        ]
+      },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001355,
+        "episodeid": 5,
+        "eventname": "KAANI-26",
+        "glide": "",
+        "name": "Tropical Cyclone KAANI-26",
+        "description": "Tropical Cyclone KAANI-26",
+        "htmldescription": "Green Tropical Cyclone KAANI-26 off-shore from: 08 Dec 2026  to: 09 Dec 2026 .",
+        "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/TC.png",
+        "iconoverall": null,
+        "url": {
+          "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=TC&eventid=1001355&episodeid=5",
+          "report": "https://www.gdacs.org/report.aspx?eventid=1001355&episodeid=5&eventtype=TC",
+          "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=TC&eventid=1001355"
+        },
+        "alertlevel": "Green",
+        "alertscore": 1,
+        "episodealertlevel": "Green",
+        "episodealertscore": 1.0,
+        "istemporary": "false",
+        "iscurrent": "true",
+        "country": "",
+        "fromdate": "2026-12-08T06:00:00",
+        "todate": "2026-12-09T06:00:00",
+        "datemodified": "2026-12-10T05:52:46",
+        "iso3": "",
+        "source": "JTWC",
+        "sourceid": "",
+        "polygonlabel": "Centroid",
+        "Class": "Point_Centroid",
+        "countryonland": "",
+        "affectedcountries": [],
+        "severitydata": {
+          "severity": 120.3696,
+          "severitytext": "Tropical Storm (maximum wind speed of 120 km/h)",
+          "severityunit": "km/h"
+        }
+      }
+    }
+  }
+]

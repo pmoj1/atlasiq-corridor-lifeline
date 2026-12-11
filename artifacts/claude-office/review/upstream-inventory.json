@@ -1,0 +1,17 @@
+{
+  "revision": "54766ef46dc755bdcaf88cfb7e049920f61ac270",
+  "lockfileVersion": 3,
+  "package_entries": 479,
+  "install_scripts": [
+    {
+      "path": "node_modules/electron-winstaller",
+      "version": "5.4.0"
+    },
+    {
+      "path": "node_modules/fsevents",
+      "version": "2.3.3"
+    }
+  ],
+  "executed_package_scripts": false,
+  "vulnerability_scan_performed": false
+}

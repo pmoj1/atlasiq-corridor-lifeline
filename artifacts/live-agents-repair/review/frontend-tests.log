@@ -1,0 +1,18 @@
+✔ original source references accept only web links (1.27375ms)
+✔ recorded sources retain original dates and deduplicate canonical IDs (0.7135ms)
+✔ polling follows actual running states and backs off when hidden (0.34575ms)
+✔ synthetic map assets cannot request live investigation (0.768042ms)
+✔ idle workers and preflight checks never become working model agents (0.39925ms)
+✔ real actor events drive live role state while historical runs do not (0.344875ms)
+✔ unknown, exhausted and active budget states disable new requests (0.772125ms)
+✔ saving a daily limit preserves backend automation state and sends no attempt reset (0.098208ms)
+✔ automation changes only through explicit toggle and cap remains validated (0.185833ms)
+✔ UTC rollover display uses next UTC midnight rather than local midnight (1.050875ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59.101

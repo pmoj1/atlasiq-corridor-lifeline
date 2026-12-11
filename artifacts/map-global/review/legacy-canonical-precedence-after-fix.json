@@ -1,0 +1,41 @@
+{
+  "scope": "Injected oldlegacy and revisedglobal records ofsameproviderID, no livefetch",
+  "layer_status": "stale",
+  "returned_event": {
+    "type": "Feature",
+    "id": "usgs:same-quake",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140,
+        -21
+      ]
+    },
+    "properties": {
+      "id": "same-quake",
+      "layer": "events",
+      "name": "Revised provider fixture",
+      "source": "USGS earthquake catalogue",
+      "source_id": "usgs-global",
+      "source_url": "https://earthquake.usgs.gov/earthquakes/eventpage/same-quake",
+      "feed_url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson",
+      "observed_at": "2026-12-10T04:30:58.127000+00:00",
+      "updated_at": "2026-12-10T05:30:58.127000+00:00",
+      "retrieved_at": "2026-12-10T05:30:58.127857+00:00",
+      "generated_at": "2026-12-10T05:30:58.127000+00:00",
+      "magnitude": 4,
+      "simulated": false,
+      "category": "earthquake",
+      "status": "stale",
+      "max_age_hours": 168,
+      "notice": "Reported earthquake context; no verified damage, closure or mine impact.",
+      "depth_km": 5
+    }
+  },
+  "expected_coordinates": [
+    140,
+    -21
+  ],
+  "expected_status": "stale",
+  "passed": true
+}

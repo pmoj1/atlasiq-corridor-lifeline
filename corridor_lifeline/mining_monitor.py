@@ -9,7 +9,7 @@ import threading
 import time
 from urllib.parse import urlencode
 from urllib.request import urlopen
-from .weather import ANALYST_FIELDS, MODEL, SOURCE, UNITS, series
+from .weather import ANALYST_FIELDS, MODEL, SOURCE, UNITS, NATIONAL_SITES, series
 
 SITES = (
     {'name': 'Demo mine', 'lat': 7.2, 'lon': -5.6},
@@ -18,6 +18,8 @@ SITES = (
     {'name': 'Alternative depot', 'lat': 6.0, 'lon': -6.5},
 )
 MAX_BYTES = 250000
+AUSTRALIA_SITES = tuple(dict(name=name, state=state, lat=lat, lon=lon)
+                        for name, state, lat, lon in NATIONAL_SITES)
 
 
 def utcnow():
@@ -25,6 +27,17 @@ def utcnow():
 
 
 def fetch_weather():
+    return _fetch_points(SITES, MAX_BYTES)
+
+
+def fetch_australia_weather():
+    """Separate national coverage; does not mutate the four mining forecasts."""
+    result = _fetch_points(AUSTRALIA_SITES, 1_200_000)
+    result['coverage'] = '17 Australian reference localities across all states/territories; point forecasts, not continuous hazard coverage or site telemetry.'
+    return result
+
+
+def _fetch_points(sites, max_bytes):
     now = utcnow()
     result = {'status': 'unavailable', 'fetched_at': now.isoformat(), 'model': MODEL,
               'source_url': SOURCE, 'model_run_at': None, 'sites': [], 'error': None,
@@ -34,19 +47,19 @@ def fetch_weather():
               'coverage': 'Real model point forecasts at illustrative coordinates; not verified mine telemetry, flooding or road status',
               'service_use': 'Evaluation prototype; commercial API licence not configured'}
     try:
-        query = urlencode({'latitude': ','.join(str(s['lat']) for s in SITES),
-                           'longitude': ','.join(str(s['lon']) for s in SITES),
+        query = urlencode({'latitude': ','.join(str(s['lat']) for s in sites),
+                           'longitude': ','.join(str(s['lon']) for s in sites),
                            'hourly': ','.join([k for k in UNITS if k != 'time'] + list(ANALYST_FIELDS)),
                            'forecast_hours': 48, 'models': 'ecmwf_aifs025_single', 'timezone': 'GMT'})
         result['request_url'] = 'https://api.open-meteo.com/v1/forecast?' + query
         with urlopen(result['request_url'], timeout=10) as response:
-            raw = response.read(MAX_BYTES + 1)
-        if len(raw) > MAX_BYTES:
+            raw = response.read(max_bytes + 1)
+        if len(raw) > max_bytes:
             raise ValueError('Oversize response')
         rows = json.loads(raw)
-        if not isinstance(rows, list) or len(rows) != len(SITES):
+        if not isinstance(rows, list) or len(rows) != len(sites):
             raise ValueError('Missing sites')
-        parsed = [series(row, site, now) for row, site in zip(rows, SITES)]
+        parsed = [series(row, site, now) for row, site in zip(rows, sites)]
         fields = ['temp_c', 'rain_mm', 'wind_kmh'] + [f[0] for f in ANALYST_FIELDS.values()]
         missing = any(h[field] is None for s in parsed for h in s['hours'] for field in fields)
         result.update(sites=parsed, status='partial' if missing else 'ok',

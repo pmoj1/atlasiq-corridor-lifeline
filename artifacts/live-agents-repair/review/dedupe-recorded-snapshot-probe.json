@@ -1,0 +1,17 @@
+{
+  "actual_snapshots_hash_equal": true,
+  "changed_observation_hash_differs": true,
+  "differing_paths": [
+    "/feed_context/sources/8/status",
+    "/feed_context/records/7/status",
+    "/feed_context/records/15/status",
+    "/feed_context/records/22/status",
+    "/feed_context/records/29/status",
+    "/feed_context/records/35/status",
+    "/feed_context/records/41/status",
+    "/feed_context/records/47/status",
+    "/feed_context/records/53/status",
+    "/as_of",
+    "/source_context/freshness_as_of"
+  ]
+}

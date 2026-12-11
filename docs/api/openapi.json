@@ -267,6 +267,12 @@
         "title": "Execute",
         "type": "object"
       },
+      "FeedRefresh": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "FeedRefresh",
+        "type": "object"
+      },
       "FuelInputs": {
         "additionalProperties": false,
         "properties": {
@@ -562,6 +568,26 @@
         "title": "Investigation",
         "type": "object"
       },
+      "LiveFeedInvestigation": {
+        "additionalProperties": false,
+        "properties": {
+          "record_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Id"
+          }
+        },
+        "title": "LiveFeedInvestigation",
+        "type": "object"
+      },
       "Node": {
         "additionalProperties": false,
         "properties": {
@@ -607,6 +633,23 @@
           }
         },
         "title": "Position",
+        "type": "object"
+      },
+      "PublicSourceRefresh": {
+        "additionalProperties": false,
+        "properties": {
+          "australia": {
+            "default": true,
+            "title": "Australia",
+            "type": "boolean"
+          },
+          "events": {
+            "default": true,
+            "title": "Events",
+            "type": "boolean"
+          }
+        },
+        "title": "PublicSourceRefresh",
         "type": "object"
       },
       "Scenario": {
@@ -1040,6 +1083,22 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/agents/dashboard": {
+      "get": {
+        "operationId": "agent_dashboard_api_v1_agents_dashboard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Agent Dashboard"
+      }
+    },
     "/api/v1/ai/connection": {
       "get": {
         "operationId": "connection_api_v1_ai_connection_get",
@@ -1128,6 +1187,56 @@
           }
         },
         "summary": "Scenario Sensitivity"
+      }
+    },
+    "/api/v1/geospatial/connections": {
+      "get": {
+        "operationId": "all_free_connections_api_v1_geospatial_connections_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "All Free Connections"
+      },
+      "post": {
+        "operationId": "refresh_all_free_connections_api_v1_geospatial_connections_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedRefresh"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh All Free Connections"
       }
     },
     "/api/v1/geospatial/features": {
@@ -1233,6 +1342,156 @@
           }
         },
         "summary": "Geospatial Features"
+      }
+    },
+    "/api/v1/geospatial/hazards": {
+      "get": {
+        "operationId": "hazard_sources_api_v1_geospatial_hazards_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Hazard Sources"
+      },
+      "post": {
+        "operationId": "refresh_hazard_sources_api_v1_geospatial_hazards_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedRefresh"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh Hazard Sources"
+      }
+    },
+    "/api/v1/geospatial/operations": {
+      "get": {
+        "operationId": "operation_sources_api_v1_geospatial_operations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Operation Sources"
+      },
+      "post": {
+        "operationId": "refresh_operation_sources_api_v1_geospatial_operations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedRefresh"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh Operation Sources"
+      }
+    },
+    "/api/v1/geospatial/sources": {
+      "get": {
+        "operationId": "geospatial_sources_api_v1_geospatial_sources_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Geospatial Sources"
+      },
+      "post": {
+        "operationId": "refresh_geospatial_sources_api_v1_geospatial_sources_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicSourceRefresh"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh Geospatial Sources"
       }
     },
     "/api/v1/health/ready": {
@@ -1502,6 +1761,42 @@
         "summary": "Live Agents"
       }
     },
+    "/api/v1/live-agents/investigate": {
+      "post": {
+        "operationId": "investigate_live_feed_api_v1_live_agents_investigate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveFeedInvestigation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Investigate Live Feed"
+      }
+    },
     "/api/v1/live-agents/runs/{run_id}/provenance": {
       "get": {
         "operationId": "provenance_api_v1_live_agents_runs__run_id__provenance_get",
@@ -1537,6 +1832,22 @@
           }
         },
         "summary": "Provenance"
+      }
+    },
+    "/api/v1/office/state": {
+      "get": {
+        "operationId": "office_state_api_v1_office_state_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Office State"
       }
     },
     "/api/v1/operations/network": {

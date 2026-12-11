@@ -1,0 +1,43 @@
+{
+  "quota_run_0": {
+    "calls": 0,
+    "quota": {
+      "recovery_required": true,
+      "recovery_notice": "Explicit operator recovery is required before further aircraft requests; do not reset an unknown usage budget.",
+      "attempts_last_24h": null,
+      "local_limit": 400,
+      "provider_ip_daily_limit": 500,
+      "minimum_attempt_interval_seconds": 60,
+      "retry_at": null,
+      "scope": "Local ledger only; other users of this IP are not measurable."
+    },
+    "error": "Aircraft quota ledger requires explicit operator recovery; aircraft refresh is disabled."
+  },
+  "quota_run_1": {
+    "calls": 0,
+    "quota": {
+      "recovery_required": true,
+      "recovery_notice": "Explicit operator recovery is required before further aircraft requests; do not reset an unknown usage budget.",
+      "attempts_last_24h": null,
+      "local_limit": 400,
+      "provider_ip_daily_limit": 500,
+      "minimum_attempt_interval_seconds": 60,
+      "retry_at": null,
+      "scope": "Local ledger only; other users of this IP are not measurable."
+    },
+    "error": "Aircraft quota ledger requires explicit operator recovery; aircraft refresh is disabled."
+  },
+  "public_vic": {
+    "vic_features": 0,
+    "layer": {
+      "id": "floods",
+      "available": false,
+      "status": "limited_coverage",
+      "count": 0,
+      "total_count": 0,
+      "doc_url": null,
+      "permission_notice": "Victoria warning polygons excluded; public-use permission is unresolved.",
+      "notice": " Victoria warning data is excluded here until public-use rights are resolved."
+    }
+  }
+}

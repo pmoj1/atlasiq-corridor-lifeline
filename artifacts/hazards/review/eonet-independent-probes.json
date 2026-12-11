@@ -1,0 +1,11 @@
+{
+  "old_four_source_cache": {
+    "error": null,
+    "source_count": 4
+  },
+  "eonet_point_accepts": true,
+  "vic_point_rejected": true,
+  "gdacs-fl_point_rejected": true,
+  "gdacs-wf_point_rejected": true,
+  "gdacs-tc_point_rejected": true
+}
