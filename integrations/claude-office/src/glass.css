@@ -199,3 +199,6 @@
 
 /* Ratio spacer resolves against the stage itself, including its mobile min-width. */
 .atlas-office.minimal-workspace .office-view .room-container::before {content:"";display:block;padding-top:74.668435%;pointer-events:none;}
+
+/* Avoid WebKit filter clipping on furniture PNGs; character role hues are separate. */
+.atlas-office.minimal-workspace .office-view .furniture-item img {filter:none!important;}
