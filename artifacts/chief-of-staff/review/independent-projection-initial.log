@@ -1,0 +1,39 @@
+test_chief_review_phase_is_exposed (__main__.ProjectionIndependent.test_chief_review_phase_is_exposed) ... FAIL
+test_expired_task_is_not_working_in_read_only_projection (__main__.ProjectionIndependent.test_expired_task_is_not_working_in_read_only_projection) ... FAIL
+test_oldest_running_case_not_hidden_behind_five_newer_cases (__main__.ProjectionIndependent.test_oldest_running_case_not_hidden_behind_five_newer_cases) ... FAIL
+test_read_does_not_initialize_engine (__main__.ProjectionIndependent.test_read_does_not_initialize_engine) ... ok
+
+======================================================================
+FAIL: test_chief_review_phase_is_exposed (__main__.ProjectionIndependent.test_chief_review_phase_is_exposed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/a111/.codex/worktrees/atlasiq-github/atlasiq-corridor-lifeline/artifacts/chief-of-staff/review/probe_chief_view.py", line 31, in test_chief_review_phase_is_exposed
+    self.assertIn(chief['status'],('under_review','queued','working'));self.assertEqual(chief['case_id'],case['id'])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'idle' not found in ('under_review', 'queued', 'working')
+
+======================================================================
+FAIL: test_expired_task_is_not_working_in_read_only_projection (__main__.ProjectionIndependent.test_expired_task_is_not_working_in_read_only_projection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/a111/.codex/worktrees/atlasiq-github/atlasiq-corridor-lifeline/artifacts/chief-of-staff/review/probe_chief_view.py", line 26, in test_expired_task_is_not_working_in_read_only_projection
+    self.assertNotEqual(sentinel['status'],'working');self.assertEqual(before,self.engine.get(case['id']))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'working' == 'working'
+
+======================================================================
+FAIL: test_oldest_running_case_not_hidden_behind_five_newer_cases (__main__.ProjectionIndependent.test_oldest_running_case_not_hidden_behind_five_newer_cases)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/a111/.codex/worktrees/atlasiq-github/atlasiq-corridor-lifeline/artifacts/chief-of-staff/review/probe_chief_view.py", line 20, in test_oldest_running_case_not_hidden_behind_five_newer_cases
+    self.assertEqual(sentinel['status'],'working');self.assertEqual(sentinel['case_id'],old['id'])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'queued' != 'working'
+- queued
++ working
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.021s
+
+FAILED (failures=3)

@@ -1,0 +1,9 @@
+test_chief_review_phase_is_exposed (__main__.ProjectionIndependent.test_chief_review_phase_is_exposed) ... ok
+test_expired_task_is_not_working_in_read_only_projection (__main__.ProjectionIndependent.test_expired_task_is_not_working_in_read_only_projection) ... ok
+test_oldest_running_case_not_hidden_behind_five_newer_cases (__main__.ProjectionIndependent.test_oldest_running_case_not_hidden_behind_five_newer_cases) ... ok
+test_read_does_not_initialize_engine (__main__.ProjectionIndependent.test_read_does_not_initialize_engine) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.017s
+
+OK

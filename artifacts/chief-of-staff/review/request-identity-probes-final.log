@@ -1,0 +1,8 @@
+test_failed_prior_identity_not_retried (__main__.IdentityHandoff.test_failed_prior_identity_not_retried) ... ok
+test_invalid_identity_rejected_before_execution (__main__.IdentityHandoff.test_invalid_identity_rejected_before_execution) ... ok
+test_queued_identity_is_stable_and_repeat_does_not_call_or_count (__main__.IdentityHandoff.test_queued_identity_is_stable_and_repeat_does_not_call_or_count) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.016s
+
+OK

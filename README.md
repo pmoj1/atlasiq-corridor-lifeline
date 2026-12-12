@@ -6,11 +6,27 @@ The application is a working, single-workspace demonstration under active develo
 
 ## Agent command centre
 
-![AtlasIQ native office command centre](docs/screenshots/office-command-centre.jpg)
+![AtlasIQ native office command centre](docs/screenshots/chief-office.jpg)
 
-The command centre adapts the native React office renderer and original pixel artwork from [W17ANT/Claude-Office](https://github.com/W17ant/Claude-Office), pinned to revision `54766ef46dc755bdcaf88cfb7e049920f61ac270`. Each desk represents an AtlasIQ model role or source-monitoring service. Click a desk to inspect the backend state and supporting records. Working, waiting, paused, unavailable and daily-cap states come from recorded telemetry. A running server or animated sprite does not establish a running model request.
+The command centre adapts the native React office renderer and original pixel artwork from [W17ANT/Claude-Office](https://github.com/W17ant/Claude-Office), pinned to revision `54766ef46dc755bdcaf88cfb7e049920f61ac270`. The current build adds a Chief of Staff above Atlas Prime and eight specialist executors. Characters and role cards expose the execution type, task, evidence, review feedback and blockers. Working states come from current backend tasks. Short movements can also represent newly recorded handoffs, labelled as recorded activity; selecting historical work never makes a character work again.
 
-Open **http://127.0.0.1:8780/office/** after starting the service. Existing operational tools remain available through the office navigation and the original shared workspace at **http://127.0.0.1:8780/**. The office itself reads cached state; opening it does not run models or fetch providers. The upstream terminal controls, hooks, simulated chatter, random incidents, audio and restricted television-show artwork are excluded. See [integration and verification](docs/claude-office-integration.md) and [independent source review](docs/claude-office-review.md).
+Open **http://127.0.0.1:8780/office/** after starting the service. Existing operational tools remain available through the office navigation and the original shared workspace at **http://127.0.0.1:8780/**. Opening the office reads cached telemetry. Its explicit controls create, pause, resume or cancel an investigation; merely viewing it starts no model request or provider fetch. The upstream terminal controls, hooks, simulated chatter, random incidents, audio and restricted television-show artwork are excluded. See [integration and verification](docs/claude-office-integration.md) and [independent source review](docs/claude-office-review.md).
+
+## Chief of Staff supervision
+
+The Chief of Staff records acceptance questions, delegates specialist work through Atlas Prime, checks returned evidence and calculations, and issues targeted revisions when a correctable defect remains. SQLite stores tasks, dependencies, attempts, review decisions and events. Default investigations have three review cycles, 32 tasks and a five-minute execution allowance. Missing evidence, repeated failure, indeterminate external work or an exhausted allowance produces an explicit stopped/waiting state.
+
+The ten logical roles are **Chief of Staff, Atlas Prime, Sentinel, Vanguard, Navigator, Supply, Quant, Oracle, Resolve and Auditor**. Supervision and scheduling are deterministic. Specialist executors inspect cached environmental, news and transport records or run the existing resource, financial, sensitivity and contingency tools. They are not ten continuously running models. Optional paid mode adds question-specific Chief model review and an independent model Auditor through the existing shared LiveAgents service.
+
+The paid path preserves the saved daily allowance, currently eight attempts per UTC day, with failures counted. A Chief case defaults to at most four model requests and a 32,000-token accounting allowance. It does not silently buy more calls for every specialist or revision. Existing assessment-AI controls remain separate; these limits are not an account-wide monetary budget.
+
+The automatic observer checks recorded model outcomes every five seconds, queues bounded post-run reviews and keeps a durable seen/baseline ledger. It reviews existing results, including the newest startup historical result; it does not prove that the Chief approved an earlier run before execution or initiate fresh paid analysis itself.
+
+Use the office control panel to submit a brief, inspect question coverage and revisions, or recheck current cached evidence. A recheck records revised inputs and pauses the case until explicit Resume. Completion refers to the listed acceptance questions. Unrestricted research coverage of an arbitrary free-text brief is not established. The semantic Chief/Auditor path has now completed a real WA road-source investigation with four recorded OpenAI receipts. Its accepted answer distinguished retrieval time from the missing observation time. An earlier synthetic model attempt failed validation and remains visible; scenario quantities are supplied by deterministic calculation artifacts, while synthetic model prose stays qualitative.
+
+See [implementation, role roster and acceptance status](docs/chief-of-staff-implementation.md) and [independent review](docs/chief-of-staff-review.md). The current local checks pass 426 backend tests, 26 existing frontend checks and 16 native Office checks. Desktop/mobile controls and recorded handoff movement were inspected in the browser. See the report for dated model receipts and publication status.
+
+![Chief review controls and accepted source answer](docs/screenshots/chief-evidence-briefing.jpg)
 
 ## What the system does
 
@@ -18,7 +34,7 @@ Open **http://127.0.0.1:8780/office/** after starting the service. Existing oper
 | --- | --- | --- |
 | Command/map | MapLibre GL JS, deck.gl overlays, Turf bounds, layer controls, source inspector, geographic bookmarks and global/Australian navigation | Detailed OpenFreeMap cartography; actual overlay coverage varies by provider. Synthetic assets/routes are marked. |
 | Intelligence | Cached source records, timestamps, health, coverage, errors and source links | Occurrence, ingestion and retrieval times remain distinct; missing or stale data remains visible. |
-| Agent activity | Candidate queue, Sentinel/Auditor states, persisted stages, tool events, findings and model-response receipts | Two bounded model roles. Collectors are identified as source services, not additional AI agents. |
+| Agent activity | Chief supervision, ten logical roles, question coverage, tasks/revisions, source services, recorded model investigations and receipts | Deterministic/tool work and optional model reasoning are labelled separately. Paid allowance and human review remain enforced. |
 | Operations | Mine, port, supplier, route, resource, shipment and dependency records | Supplied demonstration operations are fictional; no customer telemetry is connected. |
 | Continuity | Fuel runway, reserve threshold, delivery/burn scenarios, interruption, sensitivity and financial exposure | Deterministic calculations from explicit assumptions; no calibrated closure or loss prediction. |
 | Investigations | Source-grounded live-feed investigation and assessment investigation tools | Accepted findings retain source IDs and recorded context; rejected or failed runs remain in history. |
@@ -102,7 +118,7 @@ flowchart LR
   D --> H[Recorded human review]
 ```
 
-The current implementation retains Python services, FastAPI/Pydantic contracts, SQLite persistence and the established browser workspace. The office is a self-hosted React frontend using a cached, read-only AtlasIQ endpoint. It introduces no separate agent-control server, WebSocket listener, shell commands or Claude Code credentials. PostgreSQL/PostGIS, Redis, full distributed orchestration, enterprise identity and tenant isolation remain target work, rather than installed features.
+The current implementation retains Python services, FastAPI/Pydantic contracts, SQLite persistence and the established browser workspace. The office is a self-hosted React frontend using cached telemetry plus authenticated, CSRF-protected investigation controls. Durable Chief tasks and the post-run observer share the existing ledger and model-service boundary. It introduces no separate agent-control server, WebSocket listener, shell commands or Claude Code credentials. PostgreSQL/PostGIS, Redis, full distributed orchestration, enterprise identity and tenant isolation remain target work, rather than installed features.
 
 The controlled-demo gateway includes Host checking, optional shared-token sessions, same-origin mutation checks, CSRF protection, bounded requests and browser security headers. The office shares authentication and has a scoped style policy for native sprite positioning. A shared demo token and Python HTTP server are insufficient for a customer multi-tenant release. Do not enter customer operational data without the appropriate security and data-handling work.
 
@@ -115,7 +131,7 @@ PYTHONPATH=. .venv/bin/python scripts/export_openapi.py --check
 .venv/bin/python -m corridor_lifeline demo --out /tmp/atlasiq-corridor-verification
 ```
 
-The latest office report records the commands actually run, results, browser checks and remaining limitations. [The API contract](docs/api/openapi.json), [feature status](docs/master-feature-status.md), [backend audit](artifacts/backend-audit/initial/ATLASIQ_BACKEND_COMPLIANCE_REPORT.md) and [dated build history](BUILD_HISTORY.md) retain implementation evidence. Dated reports describe their own checkpoints and may differ from current runtime state.
+The [Chief implementation report](docs/chief-of-staff-implementation.md) records the current acceptance status; the [original office report](docs/claude-office-integration.md) records the preceding integration checkpoint. [The API contract](docs/api/openapi.json), [feature status](docs/master-feature-status.md), [backend audit](artifacts/backend-audit/initial/ATLASIQ_BACKEND_COMPLIANCE_REPORT.md) and [dated build history](BUILD_HISTORY.md) retain implementation evidence. Dated reports describe their own checkpoints and may differ from current runtime state.
 
 A non-root Docker/Compose demonstration package is prepared under [deploy/mining-demo](deploy/mining-demo/README.md). No cloud environment or DNS has been changed, and container execution remains unverified on this Mac because Docker is unavailable. Hosting, HTTPS, source permissions, backup/restore and security checks remain release gates. The founder selected a subdomain of `atlasiqco.com`; exact name and authenticated domain control must be confirmed before DNS changes.
 

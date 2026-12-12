@@ -22,6 +22,9 @@ def utcnow():
 
 
 def _analysis(snapshot, on_event=None):
+    if snapshot.get('chief_case'):
+        from .chief_ai import analyze_chief_case
+        return analyze_chief_case(snapshot, on_event=on_event)
     from .mining_ai import analyze_live_feed
     return analyze_live_feed(snapshot, on_event=on_event)
 
@@ -56,6 +59,12 @@ def content_fingerprint(snapshot):
                'source_evidence': records(snapshot.get('source_context', {}).get('evidence', [])),
                'feed_records': records(feed.get('records', [])),
                'selected_record_id': (feed.get('selection') or {}).get('record_id')}
+    if snapshot.get('investigation_brief'):
+        content['investigation_brief'] = snapshot['investigation_brief']
+    if snapshot.get('chief_case'):
+        # A changed operational assumption must not reuse an unrelated answer.
+        chief = snapshot['chief_case']
+        content['chief_case'] = clean({k: chief.get(k) for k in ('scope', 'deterministic_summary', 'accepted_ids')})
     return hashlib.sha256(json.dumps(content, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
@@ -333,9 +342,48 @@ class LiveAgents:
         """Return a provenance-preserving, read-time-aged snapshot; never fetch."""
         return self._snapshot(record_id)
 
-    def request_investigation(self, record_id=None):
+    def request_investigation(self, record_id=None, *, request_id=None, investigation_brief=None, token_budget=None, request_guard=None, evidence_ids=None, chief_case=None):
         """Queue one explicit run without enabling recurring model work."""
+        if request_id is not None and (not isinstance(request_id, str) or len(request_id) != 32
+                                       or any(c not in '0123456789abcdef' for c in request_id)):
+            raise ValueError('Internal request identity must be 32 lowercase hexadecimal characters')
+        if investigation_brief is not None:
+            if not isinstance(investigation_brief, str) or not 1 <= len(investigation_brief.strip()) <= 2000:
+                raise ValueError('Investigation brief must contain 1 to 2000 characters')
+            investigation_brief = investigation_brief.strip()
+        if token_budget is not None and (type(token_budget) is not int or not 1 <= token_budget <= 128000):
+            raise ValueError('Invalid investigation token allowance')
+        if request_guard is not None and not callable(request_guard):
+            raise ValueError('Invalid internal request guard')
+        if evidence_ids is not None and (request_id is None or not isinstance(evidence_ids, list) or not 1 <= len(evidence_ids) <= 200
+                                        or any(not isinstance(i, str) or not 1 <= len(i) <= 200 for i in evidence_ids)):
+            raise ValueError('Invalid internal evidence scope')
+        if chief_case is not None:
+            if (request_id is None or not isinstance(chief_case, dict)
+                    or set(chief_case) - {'case_id', 'scope', 'deterministic_summary', 'accepted_ids', 'model_token_budget'}
+                    or len(json.dumps(chief_case, allow_nan=False).encode()) > 30000):
+                raise ValueError('Invalid internal Chief context')
         with self.condition:
+            if request_id is not None:
+                # The Chief persists task identity before queueing paid work.
+                # A repeated handoff inspects its original attempt; it cannot
+                # replace a failed/running/completed run or spend again.
+                with self.store.connect() as db:
+                    existing = db.execute('SELECT status,payload FROM live_agent_runs WHERE id=?', (request_id,)).fetchone()
+                if existing:
+                    previous = json.loads(existing[1]).get('snapshot') or {}
+                    if ((previous.get('feed_context') or {}).get('selection', {}).get('record_id') != record_id
+                            or previous.get('investigation_brief') != investigation_brief
+                            or previous.get('chief_case') != chief_case):
+                        raise ValueError('Investigation identity is already bound to different evidence selection or brief')
+                    return {'accepted': False, 'status': 'existing', 'run_id': request_id,
+                            'execution_status': existing[0]}
+                if self._manual_request and self._manual_request.get('id') == request_id:
+                    if any(self._manual_request.get(key) != value for key, value in
+                           (('record_id', record_id), ('investigation_brief', investigation_brief), ('chief_case', chief_case), ('evidence_ids', evidence_ids))):
+                        raise ValueError('Queued investigation identity is already bound to different inputs')
+                    return {'accepted': True, 'status': 'queued', 'run_id': request_id,
+                            'request_id': request_id, 'automation_enabled': self.enabled}
             if self.closed or self.checking or self._manual_request is not None:
                 raise ValueError('An investigation is active or agents are stopped')
             if self._settings_persistence_error:
@@ -345,6 +393,13 @@ class LiveAgents:
             if self._used_today() >= self.max_runs_per_day:
                 return {'accepted': False, 'status': 'budget_blocked', 'error': 'Daily model attempt cap reached.', 'run_id': None}
             snapshot = self._snapshot(record_id)
+            self._focus_evidence(snapshot, evidence_ids)
+            if investigation_brief:
+                snapshot['investigation_brief'] = investigation_brief
+            if token_budget is not None:
+                snapshot['model_token_budget'] = token_budget
+            if chief_case is not None:
+                snapshot['chief_case'] = copy.deepcopy(chief_case)
             if not self._usable(snapshot):
                 return {'accepted': False, 'status': 'blocked', 'error': 'No current usable evidence for this selection. Inspect source health.', 'run_id': None}
             fingerprint = content_fingerprint(snapshot)
@@ -353,8 +408,9 @@ class LiveAgents:
             if seen:
                 return {'accepted': False, 'status': 'unchanged', 'run_id': seen[0],
                         'error': 'This evidence was already investigated or has an indeterminate prior attempt. Inspect recorded history.'}
-            request_id = secrets.token_hex(16)
-            self._manual_request = {'record_id': record_id, 'id': request_id}
+            request_id = request_id or secrets.token_hex(16)
+            self._manual_request = {'record_id': record_id, 'id': request_id, 'investigation_brief': investigation_brief,
+                                    'token_budget': token_budget, 'request_guard': request_guard, 'evidence_ids': evidence_ids, 'chief_case': chief_case}
             self.state, self.error = 'queued', None
             try:
                 self._event(request_id, stage='queued', status='queued', tool='live_analysis',
@@ -369,7 +425,29 @@ class LiveAgents:
                     'run_id': request_id, 'automation_enabled': self.enabled}
 
     @staticmethod
+    def _focus_evidence(snapshot, evidence_ids):
+        if evidence_ids is None:
+            return
+        allowed = set(evidence_ids)
+        feed = snapshot.get('feed_context') or {}
+        feed['records'] = [r for r in feed.get('records', []) if r.get('id') in allowed]
+        feed['usable_current'] = any(r.get('status') in ('current', 'ok', 'partial', 'forecast') for r in feed['records'])
+        feed['evidence_scope'] = 'Only canonical source IDs selected by the originating Chief investigation.'
+        weather_names = {r.get('name') for r in feed['records'] if r.get('layer') == 'weather'}
+        weather = snapshot.get('weather_context', {}).get('weather') or {}
+        weather['sites'] = [site for site in weather.get('sites', []) if site.get('name') in weather_names]
+        source = snapshot.get('source_context') or {}
+        source['evidence'] = [r for r in source.get('evidence', []) if r.get('id') in allowed]
+
+    @staticmethod
     def _usable(snapshot):
+        chief = snapshot.get('chief_case') or {}
+        scenario = chief.get('deterministic_summary') or {}
+        if (chief.get('scope') == 'mine' and scenario.get('mode') == 'synthetic'
+                and isinstance(scenario.get('assessment_id'), str)
+                and scenario['assessment_id'] in chief.get('accepted_ids', [])
+                and isinstance(scenario.get('baseline'), dict)):
+            return True  # Explicit synthetic-calculation review, never live impact.
         feed = snapshot.get('feed_context') or {}
         if feed.get('selection', {}).get('record_id') is not None:
             return feed.get('usable_current') is True
@@ -397,7 +475,7 @@ class LiveAgents:
             db.execute('INSERT OR REPLACE INTO live_agent_runs VALUES (?,?,?,?,?)',
                        (run['id'], run['fingerprint'], run['status'], run['started_at'], json.dumps(run, allow_nan=False)))
 
-    def _check(self, manual=False, record_id=None, request_id=None):
+    def _check(self, manual=False, record_id=None, request_id=None, investigation_brief=None, token_budget=None, request_guard=None, evidence_ids=None, chief_case=None):
         """One bounded poll, exposed for deterministic tests; does not collect feeds."""
         with self.condition:
             if self.closed or (not self.enabled and not manual) or self.checking:
@@ -410,6 +488,9 @@ class LiveAgents:
         provider_started = False
         credential_identity = None
         try:
+            if request_guard is not None and not request_guard():
+                self._block('The originating investigation no longer permits this model operation.', 'cancelled')
+                return
             # Recover persistence first. Never repeat a model operation merely
             # because saving its result failed or its outcome is indeterminate.
             if self._pending_run is not None:
@@ -425,6 +506,13 @@ class LiveAgents:
                 self._block('Daily model attempt cap reached; no further calls until the next UTC day.', 'budget_blocked')
                 return
             snapshot = self._snapshot(record_id)
+            self._focus_evidence(snapshot, evidence_ids)
+            if investigation_brief:
+                snapshot['investigation_brief'] = investigation_brief
+            if token_budget is not None:
+                snapshot['model_token_budget'] = token_budget
+            if chief_case is not None:
+                snapshot['chief_case'] = copy.deepcopy(chief_case)
             if not self._usable(snapshot):
                 self._block('Current usable public feed evidence is unavailable or stale. No model analysis or all-clear produced.')
                 return
@@ -459,6 +547,8 @@ class LiveAgents:
                 with self.condition:
                     if self.closed or (not manual and not self.enabled) or cancellation != self._cancel_generation:
                         raise ValueError('Live analysis cancelled before the next operation')
+                if request_guard is not None and not request_guard():
+                    raise ValueError('The originating Chief investigation stopped this operation')
                 if isinstance(event, dict):
                     self._event(run['id'], **{key: event[key] for key in ('stage','status','actor','tool','message') if key in event})
             credential_identity = self._credential_identity()
@@ -525,7 +615,10 @@ class LiveAgents:
                 manual_request = self._manual_request
             try:
                 if manual_request:
-                    self._check(manual=True, record_id=manual_request['record_id'], request_id=manual_request['id'])
+                    self._check(manual=True, record_id=manual_request['record_id'], request_id=manual_request['id'],
+                                investigation_brief=manual_request.get('investigation_brief'), token_budget=manual_request.get('token_budget'),
+                                request_guard=manual_request.get('request_guard'), evidence_ids=manual_request.get('evidence_ids'),
+                                chief_case=manual_request.get('chief_case'))
                 else:
                     self._check()
             except Exception:

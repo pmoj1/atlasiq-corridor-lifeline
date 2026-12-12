@@ -1,0 +1,15 @@
+test_capacity_retains_unseen_backlog_until_room_is_available (test_chief_monitor.ChiefMonitorTests.test_capacity_retains_unseen_backlog_until_room_is_available) ... ok
+test_competing_observers_do_not_duplicate_case_or_acknowledgement (test_chief_monitor.ChiefMonitorTests.test_competing_observers_do_not_duplicate_case_or_acknowledgement) ... ok
+test_crash_after_case_commit_recovers_mapping_even_at_full_capacity (test_chief_monitor.ChiefMonitorTests.test_crash_after_case_commit_recovers_mapping_even_at_full_capacity) ... ok
+test_error_and_interrupted_runs_are_reviewed_without_assuming_success (test_chief_monitor.ChiefMonitorTests.test_error_and_interrupted_runs_are_reviewed_without_assuming_success) ... ok
+test_first_start_reviews_only_latest_and_explicitly_marks_older_history (test_chief_monitor.ChiefMonitorTests.test_first_start_reviews_only_latest_and_explicitly_marks_older_history) ... ok
+test_invalid_interval_and_closed_restart (test_chief_monitor.ChiefMonitorTests.test_invalid_interval_and_closed_restart) ... ok
+test_new_terminal_run_creates_posthoc_case_and_restart_does_not_duplicate (test_chief_monitor.ChiefMonitorTests.test_new_terminal_run_creates_posthoc_case_and_restart_does_not_duplicate) ... ok
+test_one_check_is_bounded_and_more_than_status_window_is_not_lost (test_chief_monitor.ChiefMonitorTests.test_one_check_is_bounded_and_more_than_status_window_is_not_lost) ... ok
+test_running_at_baseline_is_reviewed_when_it_later_finishes (test_chief_monitor.ChiefMonitorTests.test_running_at_baseline_is_reviewed_when_it_later_finishes) ... ok
+test_uninitialized_services_are_never_lazily_constructed (test_chief_monitor.ChiefMonitorTests.test_uninitialized_services_are_never_lazily_constructed) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.224s
+
+OK

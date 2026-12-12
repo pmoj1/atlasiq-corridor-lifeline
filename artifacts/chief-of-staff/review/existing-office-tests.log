@@ -1,0 +1,13 @@
+test_connection_no_secret_sources_and_snapshot_no_claude_capabilities (test_office_state.OfficeTests.test_connection_no_secret_sources_and_snapshot_no_claude_capabilities) ... ok
+test_historical_started_event_never_turns_completed_or_idle_role_working (test_office_state.OfficeTests.test_historical_started_event_never_turns_completed_or_idle_role_working) ... ok
+test_idle_paused_capped_and_unsupported_roles_honest (test_office_state.OfficeTests.test_idle_paused_capped_and_unsupported_roles_honest) ... ok
+test_missing_services_and_failed_connection_no_fabricated_verified (test_office_state.OfficeTests.test_missing_services_and_failed_connection_no_fabricated_verified) ... ok
+test_no_refresh_models_snapshot_mutations_and_bounded_events_runs (test_office_state.OfficeTests.test_no_refresh_models_snapshot_mutations_and_bounded_events_runs) ... ok
+test_only_actual_running_actor_working_read_tool_completion_not_model_end (test_office_state.OfficeTests.test_only_actual_running_actor_working_read_tool_completion_not_model_end) ... ok
+test_real_sqlite_event_order_and_actual_role_names_drive_lifecycle (test_office_state.OfficeTests.test_real_sqlite_event_order_and_actual_role_names_drive_lifecycle) ... ok
+test_source_provenance_cap_independent_of_dashboard_queue_size (test_office_state.OfficeTests.test_source_provenance_cap_independent_of_dashboard_queue_size) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.037s
+
+OK

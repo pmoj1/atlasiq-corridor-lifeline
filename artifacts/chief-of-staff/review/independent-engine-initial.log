@@ -1,0 +1,25 @@
+test_async_final_receipts_count_once (__main__.ChiefIndependent.test_async_final_receipts_count_once) ... ok
+test_cancel_discards_late_output_without_reopening (__main__.ChiefIndependent.test_cancel_discards_late_output_without_reopening) ... ok
+test_custom_unanswered_subquestion_not_implicitly_answered (__main__.ChiefIndependent.test_custom_unanswered_subquestion_not_implicitly_answered) ... ok
+test_expired_started_lease_never_replays (__main__.ChiefIndependent.test_expired_started_lease_never_replays) ... ok
+test_pause_retains_late_result_but_does_not_advance (__main__.ChiefIndependent.test_pause_retains_late_result_but_does_not_advance) ... ok
+test_repeated_failure_bound_counts_attempts (__main__.ChiefIndependent.test_repeated_failure_bound_counts_attempts) ... ok
+test_targeted_revision_resolves_and_keeps_original (__main__.ChiefIndependent.test_targeted_revision_resolves_and_keeps_original) ... FAIL
+test_two_instances_do_not_execute_same_task (__main__.ChiefIndependent.test_two_instances_do_not_execute_same_task) ... ok
+
+======================================================================
+FAIL: test_targeted_revision_resolves_and_keeps_original (__main__.ChiefIndependent.test_targeted_revision_resolves_and_keeps_original)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/a111/.codex/worktrees/atlasiq-github/atlasiq-corridor-lifeline/artifacts/chief-of-staff/review/probe_chief_engine.py", line 55, in test_targeted_revision_resolves_and_keeps_original
+    self.assertEqual(final['state'],'completed');self.assertEqual(final['cycle'],2);self.assertGreaterEqual(len(final['tasks']),4)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'waiting_for_evidence' != 'completed'
+- waiting_for_evidence
++ completed
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.086s
+
+FAILED (failures=1)

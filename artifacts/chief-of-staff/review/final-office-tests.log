@@ -1,0 +1,22 @@
+✔ supported roles derive activity exclusively from current backend state (1.1575ms)
+✔ idle failed capped unknown roles do not animate work (0.105292ms)
+✔ deterministic work remains visible despite exhausted paid budget (0.068416ms)
+✔ ten role desks are distinct and chief oversees specialist floor (0.12775ms)
+✔ actual task transitions produce distinct motion targets without random movement (0.515875ms)
+✔ recorded handoff is presentation motion and does not set actual working state (0.053041ms)
+✔ polling reflects visibility and real work (0.053333ms)
+✔ web evidence links reject executable protocols and credentials (0.266209ms)
+✔ case lists and coverage count recorded outcomes without invented percentages (0.163334ms)
+✔ selected historical events are isolated from current office roster (0.156833ms)
+✔ cancelled or blocked task state stops motion even when last role label was idle (0.053667ms)
+✔ native walking frames exist for every implemented default sprite and movement direction (63.666708ms)
+✔ failed retries retain the submission intent, changed briefs get a new key (0.124208ms)
+✔ cached evidence recheck adds an assessment only to mining scope (0.052917ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.445708

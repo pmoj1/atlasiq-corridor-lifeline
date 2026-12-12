@@ -1,5 +1,14 @@
 # AtlasIQ session status
 
+## 12 December 2026 — Chief of Staff supervision and native office controls
+
+- Implemented durable deterministic Chief of Staff supervision above Atlas Prime and eight specialist executors. Captured questions, tasks, dependencies, canonical evidence, review defects and targeted revisions persist in SQLite. Defaults: three cycles, 32 tasks, two attempts per task, five minutes; explicit waiting, human-input, budget, failure and cancellation outcomes. No unbounded paid loop or external operational action.
+- Added optional question-specific Chief model review plus independent model Auditor through the existing shared LiveAgents path. Existing saved allowance remains eight attempts/day with failures counted; Chief defaults to four requests and a 32,000-token accounting allowance. The allowance reset naturally; a real WA road Chief/Auditor run completed with four receipts, an earlier synthetic attempt failed validation, and a normal automatic run completed. Latest captured use 3/8, enabled; no cap increase/reset. Deterministic specialist work remains available independently of that cap.
+- Added a durable five-second post-run observer with baseline, seen/mapping records, lease and bounded queueing. Historical/model outcomes are reviewed after execution; the observer makes no model requests and cannot be described as prior approval. Native office now has branded walls, ten supported role positions, real walking frames, current-task animation, labelled recorded handoffs, case controls, acceptance coverage, review feedback and evidence inspection.
+- Final426backend/26existingfrontend/16nativeOfficechecks PASS; TS/Vite, syntax, OpenAPI drift and offline corridor demo PASS. Browser create/Pause/recheck/Resume/Cancel,390px mobile/no overflow or broken images, and changed real handoff positions verified. Device reduced-motion explained; explicit page-only animation control added. Current screenshots captured. Main8780 and workflow worker running with private SQLite; temporary build caches cleared after a disk-full interruption, then the full suite rerun successfully. GitHub publication/CI pending the release step.
+
+- Report: docs/chief-of-staff-implementation.md. Completion is bounded to explicit acceptance questions; arbitrary complete research and production/cloud readiness are not established. No hosting purchase or DNS changes.
+
 ## 12 December 2026 — Native Claude-Office command centre
 
 - Integrated upstream native React character/furniture renderer and original MIT artwork at /office/, with authenticated cache-only telemetry, factual role states, recorded investigation evidence/receipts and navigation to preserved AtlasIQ views. Unsupported roles remain unavailable. Excluded upstream server/hooks/terminal/demo/random events/audio and restricted TV skin; retained notices and dependency licences.

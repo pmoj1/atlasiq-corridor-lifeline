@@ -1,5 +1,17 @@
 # AtlasIQ decisions
 
+## 12 December 2026 — Bounded Chief supervision, semantic review and truthful office motion
+
+Use a durable deterministic Chief of Staff quality loop above Atlas Prime scheduling, with eight concrete specialist executors. Keep task ownership, leases, dependencies, acceptance questions, canonical evidence IDs, review defects, revisions and stop reasons in the existing SQLite ledger. Default to three review cycles and finite task/time allowances. A gap is a waiting or human-input state; an indeterminate external attempt is not automatically replayed.
+
+Optional semantic Chief review answers the exact founder brief and decomposes it against a bounded captured context, then an independent model Auditor checks the result. Invoke this only through the shared LiveAgents request identity and budget authority. Preserve the saved eight-attempt daily allowance, the four-request ceiling and a default 32,000-token accounting allowance. Reject unsupported IDs/claims, retain receipts before status/usage validation and stop subsequent requests after a detected overrun. No new paid live verification is claimed while the current allowance is 8/8.
+
+Run the automatic observer over recorded terminal model outcomes, using a durable startup baseline and seen/mapping ledger. Its reviews are post-hoc and make no fresh model requests. They do not retroactively approve the original request, revalidate historical evidence or replay failed paid work. Revised current cached input requires explicit resumption after the case is paused.
+
+Drive native character work from current leased backend tasks. A brief movement may represent a newly recorded assignment/handoff, labelled accordingly; historical selection and reconnect cannot invent present work. Disconnect stops movement. Reduced-motion preferences disable it by default; an explicit page-only control lets the founder enable office movement without changing the device setting. Retain upstream MIT/default artwork notices and exclude the restricted television skin. AtlasIQ wall branding and the operational wall display use project assets and actual state.
+
+Expose the bounded question-coverage notice beside the acceptance matrix. Generic role checks cannot silently satisfy an unrelated free-text question. Customer operational authority, tenant security and hosted deployment remain separate work.
+
 ## 12 December 2026 — Native office as a passive command centre
 
 Use the pinned Claude-Office native renderer and original licensed artwork with AtlasIQ's existing backend authority. Adapt only the frontend import closure; keep all operational control, model budgets, source collection and human approval in AtlasIQ. Do not run the upstream agent-control server, hooks, Electron, random simulations, audio or restricted TV skin. Read-only office telemetry and selected-run provenance share the existing gateway. Sprite working states require actual current operations; retained stale telemetry cannot continue animating work. The founder explicitly authorized installation and publication of completed work to the existing GitHub repository, including updated screenshots and detailed product documentation. Preserve remote history and never force-push.
@@ -189,3 +201,7 @@ The founder rejected treating temporary compatible substitutes as fulfillment of
 ## 10 December 2026 — Stable controls and bounded global coverage
 
 Retain keyed layer controls across cached refreshes and portal the source drawer outside map-panel clipping. Geographic navigation is independent of fictional operational scope and persists a chosen region. Keep global map geometry and basemap detail separate from source coverage. Persistent canonical USGS records supersede older legacy copies; small operational/forecast layers receive display capacity before dense catalogue events. Public-source collection is fixed-host, bounded, cached, explicitly scheduled by --monitor and separate from model analysis. Australian reference forecasts and OSM cartography do not establish customer telemetry, official hazard polygons or ASGS boundaries.
+
+## 12 December 2026 — Keep model scenario interpretation qualitative
+
+Independent adversarial review demonstrated that natural-language unit matching could accept inventory as financial exposure, a rate as a duration, scaled amounts and signed variants. Remove that matcher. Exact numeric results belong to the existing typed deterministic calculation artifacts; synthetic Chief model prose must be qualitative and its schema rejects numeric prose. Preserve failed real attempts and their receipts. Paid semantic coverage must include the original brief and cannot inherit a different generic role question. Refreshed inputs require a fresh bounded semantic case rather than silently applying a historical model answer.

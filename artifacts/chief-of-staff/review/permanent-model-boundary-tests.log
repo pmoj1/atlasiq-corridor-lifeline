@@ -1,0 +1,11 @@
+test_chief_context_is_bounded_without_losing_selected_first_record (test_chief_model_boundary.ChiefModelBudgetBoundaryTests.test_chief_context_is_bounded_without_losing_selected_first_record) ... ok
+test_observed_overrun_keeps_actual_paid_response_receipt (test_chief_model_boundary.ChiefModelBudgetBoundaryTests.test_observed_overrun_keeps_actual_paid_response_receipt) ... ok
+test_successful_pair_retains_exactly_four_transport_receipts (test_chief_model_boundary.ChiefModelBudgetBoundaryTests.test_successful_pair_retains_exactly_four_transport_receipts) ... ok
+test_tiny_allowance_prevents_provider_entry (test_chief_model_boundary.ChiefModelBudgetBoundaryTests.test_tiny_allowance_prevents_provider_entry) ... ok
+test_cancel_queued_handoff_prevents_provider_entry_and_attempt_count (test_chief_model_boundary.ChiefSharedModelHandoffTests.test_cancel_queued_handoff_prevents_provider_entry_and_attempt_count) ... ok
+test_pause_after_first_response_stops_later_calls_and_keeps_receipt (test_chief_model_boundary.ChiefSharedModelHandoffTests.test_pause_after_first_response_stops_later_calls_and_keeps_receipt) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.046s
+
+OK

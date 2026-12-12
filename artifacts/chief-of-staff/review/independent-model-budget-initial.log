@@ -1,0 +1,9 @@
+test_chief_context_is_bounded_preserves_first_record (__main__.BudgetIndependent.test_chief_context_is_bounded_preserves_first_record) ... ok
+test_post_provider_overrun_keeps_actual_receipt (__main__.BudgetIndependent.test_post_provider_overrun_keeps_actual_receipt) ... ok
+test_successful_pair_keeps_four_actual_injected_receipts (__main__.BudgetIndependent.test_successful_pair_keeps_four_actual_injected_receipts) ... ok
+test_tiny_budget_prevents_any_provider_request (__main__.BudgetIndependent.test_tiny_budget_prevents_any_provider_request) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+OK

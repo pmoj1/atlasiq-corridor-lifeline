@@ -1,0 +1,7 @@
+test_failed_historical_revision_cannot_replace_original_source_context (__main__.PostRunIndependent.test_failed_historical_revision_cannot_replace_original_source_context) ... ok
+test_observer_to_executor_preserves_history_and_does_not_recharge_receipts (__main__.PostRunIndependent.test_observer_to_executor_preserves_history_and_does_not_recharge_receipts) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.078s
+
+OK

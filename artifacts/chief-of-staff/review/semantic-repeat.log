@@ -1,0 +1,1 @@
+{'state': 'waiting_for_evidence', 'cycles': 2, 'calls': [('sentinel', 0), ('supply', 0), ('auditor', 0), ('supply', 1), ('auditor', 1)], 'model_calls': 0}

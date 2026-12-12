@@ -113,6 +113,8 @@ class MiningService:
         self._hazard_intelligence = None
         self._open_operations = None
         self._news_intelligence = None
+        self._chief = None
+        self._chief_monitor = None
         from .mining_domain import Domain
         self.domain = Domain(self.store)
 
@@ -125,6 +127,10 @@ class MiningService:
             return self._monitor
 
     def close(self):
+        if self._chief_monitor is not None:
+            self._chief_monitor.close()
+        if self._chief is not None:
+            self._chief.close()
         if self._news_intelligence is not None:
             self._news_intelligence.close()
         if self._hazard_intelligence is not None:
@@ -172,6 +178,23 @@ class MiningService:
                 from .news_intelligence import NewsIntelligence
                 self._news_intelligence = NewsIntelligence(self.store.path.parent / 'news-intelligence.json')
             return self._news_intelligence
+
+    @property
+    def chief_monitor(self):
+        with self.lock:
+            if self._chief_monitor is None:
+                from .chief_monitor import ChiefMonitor
+                self._chief_monitor = ChiefMonitor(self)
+            return self._chief_monitor
+
+    @property
+    def chief(self):
+        with self.lock:
+            if self._chief is None:
+                from .chief_of_staff import ChiefOfStaff
+                from .chief_tools import ChiefExecutor
+                self._chief = ChiefOfStaff(self, executor=ChiefExecutor(self))
+            return self._chief
 
     @property
     def workflows(self):
@@ -374,7 +397,10 @@ class MiningService:
                     if target.suffix not in allowed and target.name not in {'LICENSE', 'NOTICE.md'}:
                         return self.reply({'error': 'Office asset not found'}, 404)
                     mime = mimetypes.guess_type(str(target))[0] or 'application/octet-stream'
-                    return self.reply(target.read_bytes(), mime=mime)
+                    raw = target.read_bytes()
+                    if target.name == 'index.html':
+                        raw = raw.replace(b'__MINING_TOKEN__', service.csrf.encode())
+                    return self.reply(raw, mime=mime)
                 if path.startswith('/api/v1/workflows/executions/') and path.endswith('/stream'):
                     return self.workflow_stream(path)
                 if path.startswith('/api/v1/'):
@@ -533,6 +559,9 @@ def main():
     from .mining_credentials import load_credentials
     load_credentials()
     service = MiningService(os.environ.get('ATLASIQ_DATA_DIR', 'output/mining'), token, origin)
+    service.chief.start()
+    service.live_agents.start()
+    service.chief_monitor.start()
     with ThreadingHTTPServer((args.host, args.port), service.handler()) as server:
         if args.monitor:
             service.monitor.configure(True)

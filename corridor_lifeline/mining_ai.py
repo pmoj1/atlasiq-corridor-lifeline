@@ -51,6 +51,10 @@ class ModelResponseStatusError(ValueError):
     pass
 
 
+class ModelBudgetError(ValueError):
+    pass
+
+
 def _require_completed_response(response):
     # Older injected test providers omit status; an explicit provider state
     # must never be promoted from cancelled/failed/incomplete to completed.
@@ -99,6 +103,28 @@ def _live_feed_context(snapshot):
     context = {'feed_context': bounded,
                'weather_context': compact(snapshot.get('weather_context') or {}),
                'source_context': compact(snapshot.get('source_context') or {})}
+    if isinstance(snapshot.get('investigation_brief'), str):
+        context['investigation_brief'] = snapshot['investigation_brief'][:2000]
+        # Chief reasoning is a focused supplement to the full deterministic
+        # specialist ledger. Bound its context before any provider request.
+        context['feed_context']['records'] = context['feed_context']['records'][:8]
+        context['feed_context']['sources'] = context['feed_context']['sources'][:2]
+        context['source_context']['evidence'] = context['source_context'].get('evidence', [])[:1]
+        weather = context.get('weather_context', {}).get('weather') or {}
+        weather['sites'] = weather.get('sites', [])[:1]
+        for site in weather['sites']:
+            site['hours'] = site.get('hours', [])[:4]
+        context['model_input_limit_bytes'] = 8000
+        while len(json.dumps(context, allow_nan=False).encode()) > 8000 and len(context['feed_context']['records']) > 1:
+            context['feed_context']['records'].pop()
+        if len(json.dumps(context, allow_nan=False).encode()) > 8000:
+            context['weather_context'] = {}
+            context['source_context'] = {}
+            context['feed_context']['sources'] = []
+        context['feed_context']['record_limit'] = len(context['feed_context']['records'])
+        context['feed_context']['records_omitted'] = max(0, len(feed.get('records') or []) - len(context['feed_context']['records']))
+        if len(json.dumps(context, allow_nan=False).encode()) > 8000:
+            raise ModelBudgetError('Selected evidence exceeds the bounded Chief model context')
     return context
 
 
@@ -110,9 +136,32 @@ def analyze_live_feed(snapshot, on_event=None, request_fn=None):
     config = configuration()
     if not config['configured']:
         return {**config, 'status': 'unconfigured', 'error': 'Connect OpenAI locally first.', 'tool_trace': [], **authority_metadata('not_run')}
-    request_fn = request_fn or _request
+    provider_request = request_fn or _request
+    budget = snapshot.get('model_token_budget')
+    reported_or_reserved = 0
+
+    def bounded_request(payload):
+        nonlocal reported_or_reserved
+        # UTF-8 envelope size + output ceiling + framing reserve is a
+        # conservative local preflight, not an account-wide spending guarantee.
+        reserve = len(json.dumps(payload, allow_nan=False).encode()) + payload.get('max_output_tokens', 0) + 2048
+        if budget is not None and reported_or_reserved + reserve > budget:
+            raise ModelBudgetError('The next model request cannot fit the case allowance')
+        response = provider_request(payload)
+        tokens = _receipt(response)['usage'].get('total_tokens')
+        reported_or_reserved += tokens if type(tokens) is int else reserve
+        # Return even an over-limit receipt so the caller durably retains the
+        # actual paid response. The next preflight blocks further requests;
+        # the Chief also records an observed overrun without hiding its usage.
+        return response
+
+    request_fn = bounded_request
     trace, receipts, drafts, rejected = [], [], [], []
-    snapshot = _live_feed_context(snapshot)
+    try:
+        snapshot = _live_feed_context(snapshot)
+    except ModelBudgetError:
+        return {**config, 'status': 'error', 'error': 'Chief model context exceeds its bounded allowance; no provider request made.',
+                'model_calls': [], 'narrative': '', 'tool_trace': [], **authority_metadata('not_completed')}
     feed = snapshot['feed_context']
     weather = (snapshot.get('weather_context') or {}).get('weather') or {}
     evidence = (snapshot.get('source_context') or {}).get('evidence') or []
@@ -155,6 +204,9 @@ def analyze_live_feed(snapshot, on_event=None, request_fn=None):
                 'End the summary with exactly: Human assessment remains required. '
                 'Be concise: summary at most 60 words, at most 3 findings of 35 words each, at most 2 gaps of 30 words each. Prioritize evidence requiring review; do not enumerate every record.')
             history = [{'role': 'user', 'content': 'Read the supplied live feed using your tool, then return evidence-linked findings and gaps.'}]
+            if snapshot.get('investigation_brief'):
+                history[0]['content'] += (' Focus on this investigation question, within the existing read-only evidence and output limits: '
+                                          + snapshot['investigation_brief'])
             definition = {'type': 'function', 'name': tool, 'description': 'Read the actual source snapshot, timestamps and canonical source IDs.',
                           'strict': True, 'parameters': {'type': 'object', 'properties': {}, 'required': [], 'additionalProperties': False}}
             payload = {'model': config['model'], 'instructions': instructions, 'input': history,
@@ -209,7 +261,8 @@ def analyze_live_feed(snapshot, on_event=None, request_fn=None):
                 **authority_metadata(),
                 'notice': 'AI interpretation of real feed snapshots; no verified mine impact or external action.'}
     except Exception as exc:
-        error = ('Model answer reached its output limit; no successful findings saved. Review receipts before retrying.' if isinstance(exc, ModelOutputLimitError) else
+        error = ('Chief model allowance cannot fit another request; partial receipts remain recorded.' if isinstance(exc, ModelBudgetError) else
+                 'Model answer reached its output limit; no successful findings saved. Review receipts before retrying.' if isinstance(exc, ModelOutputLimitError) else
                  'Provider response was incomplete, failed or cancelled; no successful findings saved.' if isinstance(exc, ModelResponseStatusError) else
                  'Unsupported operational claim rejected: current tools do not establish operational authority.' if isinstance(exc, ClaimAuthorityError) else
                  'OpenAI authentication failed. Check the locally configured key.' if isinstance(exc, HTTPError) and exc.code == 401 else

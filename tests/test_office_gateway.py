@@ -18,7 +18,7 @@ class OfficeGatewayTests(unittest.TestCase):
             assets = Path(directory) / 'assets'
             office = assets / 'office'
             office.mkdir(parents=True)
-            (office / 'index.html').write_text('<!doctype html><title>Office</title>')
+            (office / 'index.html').write_text('<!doctype html><title>Office</title><meta name="atlasiq-token" content="__MINING_TOKEN__">')
             (office / 'entry.js').write_text('console.info("Office")')
             (assets / 'private.txt').write_text('must not expose')
             (office / 'private.py').write_text('must not expose')
@@ -48,6 +48,8 @@ class OfficeGatewayTests(unittest.TestCase):
                     code, content, headers = request('/office/', cookie)
                     self.assertEqual(code, 200)
                     self.assertIn(b'<title>Office</title>', content)
+                    self.assertNotIn(b'__MINING_TOKEN__', content)
+                    self.assertIn(service.csrf.encode(), content)
                     self.assertIn("frame-ancestors 'self'", headers['Content-Security-Policy'])
                     self.assertIn("script-src 'self';", headers['Content-Security-Policy'])
                     self.assertEqual(headers['X-Frame-Options'], 'SAMEORIGIN')

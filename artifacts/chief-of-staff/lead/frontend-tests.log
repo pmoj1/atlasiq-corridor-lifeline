@@ -1,0 +1,34 @@
+✔ financial displays preserve cent exposure rather than presenting an all-zero loss (0.800125ms)
+✔ unknown inputs cannot masquerade as a zero or valid exposure (0.109875ms)
+✔ zero and negative avoidance have unambiguous financial formatting (0.071792ms)
+✔ provider dates without offset never acquire the browser local timezone (1.159083ms)
+✔ explicit provider timezone converts accurately and missing dates stay unknown (1.365041ms)
+✔ a genuine zero attempt count remains zero (1.515166ms)
+✔ a missing or invalid attempt count cannot become a zero budget metric (0.13825ms)
+✔ valid stored attempt counts remain visible (0.118084ms)
+✔ original source references accept only web links (3.277208ms)
+✔ recorded sources retain original dates and deduplicate canonical IDs (0.840667ms)
+✔ polling follows actual running states and backs off when hidden (0.368208ms)
+✔ synthetic map assets cannot request live investigation (0.474542ms)
+✔ idle workers and preflight checks never become working model agents (0.845333ms)
+✔ real actor events drive live role state while historical runs do not (1.336875ms)
+✔ unknown, exhausted and active budget states disable new requests (0.413542ms)
+✔ saving a daily limit preserves backend automation state and sends no attempt reset (0.101125ms)
+✔ automation changes only through explicit toggle and cap remains validated (0.181333ms)
+✔ UTC rollover display uses next UTC midnight rather than local midnight (1.71875ms)
+✔ follow latest selects newest actual run while explicit history selection stays pinned (0.427ms)
+✔ changing selected run invalidates stale provenance and outstanding requests (0.402542ms)
+✔ daily budget exhaustion is amber limit reached, while genuine service faults remain blocked (1.266625ms)
+✔ hidden weather view still displays actual enabled monitoring without rebuilding charts (1.998959ms)
+✔ unchanged polls keep lightweight status correct and skip repeated heavy rendering (0.428917ms)
+✔ paused and stale backend state is displayed without an operational all-clear (0.34625ms)
+✔ visible weather refresh still rebuilds its chart (0.342709ms)
+✔ status request failure retains the previously displayed source state (0.354ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92.776833

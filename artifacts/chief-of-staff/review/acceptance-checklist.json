@@ -1,0 +1,52 @@
+[
+  {
+    "id": "R1",
+    "scope": "engine",
+    "requirement": "Only one owner executes a task across competing engine instances; expired lease recovery cannot duplicate paid work"
+  },
+  {
+    "id": "R2",
+    "scope": "engine",
+    "requirement": "Late executor result after pause/cancel does not reopen or advance the case"
+  },
+  {
+    "id": "R3",
+    "scope": "engine",
+    "requirement": "Repeated unchanged defect terminates at explicit configured bound"
+  },
+  {
+    "id": "R4",
+    "scope": "quality",
+    "requirement": "Empty evidence, stale evidence, omitted required subquestion never silently produce completed"
+  },
+  {
+    "id": "R5",
+    "scope": "budget",
+    "requirement": "Chief cannot bypass LiveAgents singleton and counted provider boundary; prior failures/receipts remain counted"
+  },
+  {
+    "id": "R6",
+    "scope": "quality",
+    "requirement": "Revision names owner, defect, affected claim, expected evidence and acceptance criteria"
+  },
+  {
+    "id": "R7",
+    "scope": "office",
+    "requirement": "Current lease-valid task establishes work; selecting history cannot animate current roles; disconnect freezes work"
+  },
+  {
+    "id": "R8",
+    "scope": "API",
+    "requirement": "Authenticated reads and same-origin CSRF guarded validated mutations; no secrets or arbitrary URL fetch"
+  },
+  {
+    "id": "R9",
+    "scope": "provenance",
+    "requirement": "Actual evidence IDs and times retained; historical AI reuse explicitly labelled and scoped"
+  },
+  {
+    "id": "R10",
+    "scope": "calculation",
+    "requirement": "Synthetic operating context remains labelled and deterministic calculation errors remain visible"
+  }
+]

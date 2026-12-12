@@ -257,7 +257,9 @@ const Character: React.FC<CharacterProps> = ({ agent, idleDurationMs = 0, zIndex
         // The sprite alone takes the click (the wrapper stays pointer-events: none)
         onClick={onClick ? () => onClick(agent.id) : undefined}
         role={onClick ? 'button' : undefined}
-        aria-label={onClick ? tr('ui.character.inspect', { name: agent.name }) : undefined}
+        aria-label={onClick ? `Inspect ${agent.name}` : undefined}
+        tabIndex={onClick ? 0 : undefined}
+        onKeyDown={onClick ? event => {if (event.key === 'Enter' || event.key === ' ') {event.preventDefault(); onClick(agent.id)}} : undefined}
         aria-pressed={onClick ? !!inspected : undefined}
         data-agent-id={agent.id}
       >

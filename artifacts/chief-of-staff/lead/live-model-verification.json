@@ -1,0 +1,390 @@
+{
+  "notice": "Actual provider receipts and accepted or failed outcomes; no credentials or raw customer data.",
+  "runs": [
+    {
+      "id": "cbe06ee937687bee5ea2ad06fb5d39b7",
+      "status": "completed",
+      "started_at": "2026-12-12T04:39:32.640629+00:00",
+      "completed_at": null,
+      "model_calls": [
+        {
+          "response_id": "resp_04f2c0fec1b72322016b1cd004f8b887d089ab918bfb134902",
+          "model": "gpt-6.2-sol",
+          "usage": {
+            "input_tokens": 552,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 15,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 567
+          },
+          "response_status": "completed",
+          "agent": "Sentinel operational-intelligence analyst"
+        },
+        {
+          "response_id": "resp_04f2c0fec1b72322016b1cd006398887d0a2228e0ced0bf779",
+          "model": "gpt-6.2-sol",
+          "usage": {
+            "input_tokens": 25697,
+            "input_tokens_details": {
+              "cache_write_tokens": 25143,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 25143
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 380,
+            "output_tokens_details": {
+              "reasoning_tokens": 51
+            },
+            "total_tokens": 26077
+          },
+          "response_status": "completed",
+          "agent": "Sentinel operational-intelligence analyst"
+        },
+        {
+          "response_id": "resp_061626143f662589016b1cd00bd5ac87d0a4f29fa21028070b",
+          "model": "gpt-6.2-sol",
+          "usage": {
+            "input_tokens": 555,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 20,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 575
+          },
+          "response_status": "completed",
+          "agent": "Auditor evidence reviewer"
+        },
+        {
+          "response_id": "resp_061626143f662589016b1cd00d251487d0aea160476c17c087",
+          "model": "gpt-6.2-sol",
+          "usage": {
+            "input_tokens": 26167,
+            "input_tokens_details": {
+              "cache_write_tokens": 25615,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 25615
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 327,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 26494
+          },
+          "response_status": "completed",
+          "agent": "Auditor evidence reviewer"
+        }
+      ],
+      "error": null,
+      "validation_reason": null,
+      "chief_review": null,
+      "tool_evidence_ids": [
+        "weather:Demo mine",
+        "weather:Regional depot",
+        "weather:Coastal supplier",
+        "weather:Alternative depot",
+        "eonet:EONET_26869",
+        "eonet:EONET_26331",
+        "wa-road:350134",
+        "gdelt:1337622079",
+        "usgs:aka2026ybgoxv",
+        "australia-forecast-0",
+        "adsb:7c1447",
+        "eonet:EONET_26968",
+        "eonet:EONET_26464",
+        "wa-road:355719",
+        "gdelt:1337622080",
+        "usgs:aka2026ybhkqe",
+        "australia-forecast-1",
+        "adsb:7c1833",
+        "gdacs-tc:1001353:39:106:0",
+        "eonet:EONET_26465",
+        "wa-road:356321",
+        "gdelt:1337622081",
+        "usgs:aka2026ybirwg",
+        "australia-forecast-10",
+        "adsb:7c2526",
+        "gdacs-tc:1001353:39:107:0",
+        "eonet:EONET_26467",
+        "wa-road:356372",
+        "gdelt:1337622082",
+        "usgs:aka2026ybsmwj",
+        "australia-forecast-11",
+        "adsb:7c2e45",
+        "gdacs-tc:1001353:39:108:0",
+        "eonet:EONET_26468",
+        "wa-road:356874",
+        "gdelt:1337622083"
+      ]
+    },
+    {
+      "id": "7282cf5dafa697ca8dc5196b1e71d833",
+      "status": "completed",
+      "started_at": "2026-12-12T04:37:46.302570+00:00",
+      "completed_at": null,
+      "model_calls": [
+        {
+          "response_id": "resp_0e2b579ff8a3136e016b1ccf9b0ce887d080019aa42ec09446",
+          "model": "gpt-6.2-sol",
+          "usage": {
+            "input_tokens": 569,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 18,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 587
+          },
+          "response_status": "completed",
+          "agent": "Chief of Staff model reviewer"
+        },
+        {
+          "response_id": "resp_0e2b579ff8a3136e016b1ccf9c655887d0b45892dac5446240",
+          "model": "gpt-6.2-sol",
+          "usage": {
+            "input_tokens": 2564,
+            "input_tokens_details": {
+              "cache_write_tokens": 2020,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 2020
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 697,
+            "output_tokens_details": {
+              "reasoning_tokens": 60
+            },
+            "total_tokens": 3261
+          },
+          "response_status": "completed",
+          "agent": "Chief of Staff model reviewer"
+        },
+        {
+          "response_id": "resp_0008dc6752f4f9ce016b1ccfa5196487d096f2f712d08bbc51",
+          "model": "gpt-6.2-sol",
+          "usage": {
+            "input_tokens": 569,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 20,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 589
+          },
+          "response_status": "completed",
+          "agent": "Auditor evidence reviewer"
+        },
+        {
+          "response_id": "resp_0008dc6752f4f9ce016b1ccfa6372c87d0bf586892a810a561",
+          "model": "gpt-6.2-sol",
+          "usage": {
+            "input_tokens": 3641,
+            "input_tokens_details": {
+              "cache_write_tokens": 3099,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 3099
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 563,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4204
+          },
+          "response_status": "completed",
+          "agent": "Auditor evidence reviewer"
+        }
+      ],
+      "error": null,
+      "validation_reason": null,
+      "chief_review": {
+        "brief_answer": {
+          "question": "What facts are explicitly present in the selected WA road-source record, and which observation-time fields are missing? Describe source metadata only.",
+          "status": "answered",
+          "answer": "`wa-road:350134` is a `roads` record from Main Roads Western Australia / ArcGIS. It names Northam Cranbrook Rd (Great Southern Highway) between Brickhouse Rd and Newton Rd, Cranbrook, and identifies road surface damage. The record is labeled `current`, its `closure_type` is \u201cRoad open with caution,\u201d and its `geometry_role` is `official_road_notice_geometry`. The source URL is an ArcGIS feature-layer query. `retrieved_at` is `2026-12-12T04:37:22.057556+00:00`; this is retrieval time, not observation time. `observed_at` is explicitly null. The query requests `EntryDate` and `UpdateDate`, but neither value appears in the captured record.",
+          "evidence_ids": [
+            "wa-road:350134"
+          ]
+        },
+        "subquestions": [
+          {
+            "question": "What source and notice metadata does the selected record contain?",
+            "status": "answered",
+            "answer": "`wa-road:350134` is in the `roads` layer and cites Main Roads Western Australia / ArcGIS through an ArcGIS feature-layer query. It identifies road surface damage on Northam Cranbrook Rd (Great Southern Highway) between Brickhouse Rd and Newton Rd, Cranbrook. Its status is `current`, its `closure_type` is \u201cRoad open with caution,\u201d and its `geometry_role` is `official_road_notice_geometry`.",
+            "evidence_ids": [
+              "wa-road:350134"
+            ],
+            "role": "navigator"
+          },
+          {
+            "question": "Which timestamp is populated, and which time values are missing?",
+            "status": "answered",
+            "answer": "`retrieved_at` is `2026-12-12T04:37:22.057556+00:00` and records retrieval, not observation. `observed_at` is explicitly null. `EntryDate` and `UpdateDate` are named in the query, but their values are absent from the captured record.",
+            "evidence_ids": [
+              "wa-road:350134"
+            ],
+            "role": "sentinel"
+          }
+        ],
+        "issues": []
+      },
+      "tool_evidence_ids": [
+        "wa-road:350134",
+        "eonet:EONET_26869",
+        "eonet:EONET_26331",
+        "wa-road:355719",
+        "gdelt:1337622079",
+        "usgs:aka2026ybgoxv",
+        "australia-forecast-0",
+        "adsb:7c1447"
+      ]
+    },
+    {
+      "id": "68e1933c319fae6901c6b26c39b28664",
+      "status": "error",
+      "started_at": "2026-12-12T04:35:30.797980+00:00",
+      "completed_at": null,
+      "model_calls": [
+        {
+          "response_id": "resp_06de45e98edb7965016b1ccf1447c887d0b851e2cf881cd7b4",
+          "model": "gpt-6.2-sol",
+          "usage": {
+            "input_tokens": 522,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 18,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 540
+          },
+          "response_status": "completed",
+          "agent": "Chief of Staff model reviewer"
+        },
+        {
+          "response_id": "resp_06de45e98edb7965016b1ccf15b7c087d0b539c83ce983a327",
+          "model": "gpt-6.2-sol",
+          "usage": {
+            "input_tokens": 2532,
+            "input_tokens_details": {
+              "cache_write_tokens": 2045,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 2045
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 1248,
+            "output_tokens_details": {
+              "reasoning_tokens": 87
+            },
+            "total_tokens": 3780
+          },
+          "response_status": "completed",
+          "agent": "Chief of Staff model reviewer"
+        },
+        {
+          "response_id": "resp_09a2477d14cf0ee3016b1ccf24b71c87d0b68f75e802b242a9",
+          "model": "gpt-6.2-sol",
+          "usage": {
+            "input_tokens": 522,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 20,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 542
+          },
+          "response_status": "completed",
+          "agent": "Auditor evidence reviewer"
+        },
+        {
+          "response_id": "resp_09a2477d14cf0ee3016b1ccf27dc7c87d0ac14b94c70c2c14c",
+          "model": "gpt-6.2-sol",
+          "usage": {
+            "input_tokens": 3672,
+            "input_tokens_details": {
+              "cache_write_tokens": 3187,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 3187
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 1145,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4817
+          },
+          "response_status": "completed",
+          "agent": "Auditor evidence reviewer"
+        }
+      ],
+      "error": "Chief review failed evidence, question, calculation or response validation; no accepted final answer is established.",
+      "validation_reason": null,
+      "chief_review": null,
+      "tool_evidence_ids": [
+        "eonet:EONET_26869",
+        "assessment:541c54f93abc45eeee349d91dce6a6a94a354b27ae4e18b67cc102974ec4fdb4"
+      ]
+    }
+  ],
+  "current_runtime": {
+    "enabled": true,
+    "status": "waiting_for_change",
+    "used_today": 3,
+    "max_runs_per_day": 8
+  }
+}

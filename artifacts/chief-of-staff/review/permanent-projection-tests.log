@@ -1,0 +1,24 @@
+test_chief_projection (unittest.loader._FailedTest.test_chief_projection) ... ERROR
+
+======================================================================
+ERROR: test_chief_projection (unittest.loader._FailedTest.test_chief_projection)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_chief_projection
+Traceback (most recent call last):
+  File "/Users/a111/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/a111/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/Users/a111/.codex/worktrees/atlasiq-github/atlasiq-corridor-lifeline/tests/test_chief_projection.py", line 9, in <module>
+    from corridor_lifeline.chief_view import projection
+  File "/Users/a111/.codex/worktrees/atlasiq-github/atlasiq-corridor-lifeline/corridor_lifeline/chief_view.py", line 20
+    semantic = (((latest_sentinel.get('output') or {}).get('artifacts') or {}).get('chief_review')
+               ^
+SyntaxError: '(' was never closed
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

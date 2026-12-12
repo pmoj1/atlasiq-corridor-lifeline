@@ -1,0 +1,9 @@
+test_actual_all_tools_complete_synthetic_mine_and_reproduce_finance (__main__.ToolsIndependent.test_actual_all_tools_complete_synthetic_mine_and_reproduce_finance) ... ok
+test_australian_scope_excludes_non_australian_fixture_records (__main__.ToolsIndependent.test_australian_scope_excludes_non_australian_fixture_records) ... ok
+test_custom_question_never_inherits_template_complete_answer (__main__.ToolsIndependent.test_custom_question_never_inherits_template_complete_answer) ... ok
+test_missing_real_tool_evidence_triggers_one_targeted_recheck_then_gap (__main__.ToolsIndependent.test_missing_real_tool_evidence_triggers_one_targeted_recheck_then_gap) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.087s
+
+OK

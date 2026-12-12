@@ -1,0 +1,13 @@
+test_async_final_receipts_count_once (__main__.ChiefIndependent.test_async_final_receipts_count_once) ... ok
+test_cancel_discards_late_output_without_reopening (__main__.ChiefIndependent.test_cancel_discards_late_output_without_reopening) ... ok
+test_custom_unanswered_subquestion_not_implicitly_answered (__main__.ChiefIndependent.test_custom_unanswered_subquestion_not_implicitly_answered) ... ok
+test_expired_started_lease_never_replays (__main__.ChiefIndependent.test_expired_started_lease_never_replays) ... ok
+test_pause_retains_late_result_but_does_not_advance (__main__.ChiefIndependent.test_pause_retains_late_result_but_does_not_advance) ... ok
+test_repeated_failure_bound_counts_attempts (__main__.ChiefIndependent.test_repeated_failure_bound_counts_attempts) ... ok
+test_targeted_revision_resolves_and_keeps_original (__main__.ChiefIndependent.test_targeted_revision_resolves_and_keeps_original) ... ok
+test_two_instances_do_not_execute_same_task (__main__.ChiefIndependent.test_two_instances_do_not_execute_same_task) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.077s
+
+OK

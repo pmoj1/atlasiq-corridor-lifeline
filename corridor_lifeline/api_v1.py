@@ -170,6 +170,55 @@ class IncidentTransitionResult(BaseModel):
     audit: dict[str, Any]
 
 
+ChiefRole = Literal['sentinel', 'vanguard', 'navigator', 'supply', 'quant', 'oracle', 'resolve', 'auditor']
+
+
+class ChiefRequirement(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    id: str = Field(min_length=1, max_length=64)
+    role: ChiefRole
+    question: str = Field(min_length=1, max_length=2000)
+    requires_evidence: StrictBool = True
+
+
+class ChiefInvestigation(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    brief: str = Field(min_length=10, max_length=2000)
+    scope: Literal['global', 'mine'] = 'global'
+    assessment_id: str | None = Field(default=None, min_length=1, max_length=128)
+    record_id: str | None = Field(default=None, min_length=1, max_length=200)
+    roles: list[ChiefRole] | None = Field(default=None, min_length=1, max_length=8)
+    requirements: list[ChiefRequirement] | None = Field(default=None, min_length=1, max_length=32)
+    limits: dict[str, StrictInt] | None = None
+    allow_paid: StrictBool = False
+    idempotency_key: str | None = Field(default=None, min_length=8, max_length=100)
+
+    @field_validator('brief')
+    @classmethod
+    def clean_brief(cls, value):
+        if not value.strip() or any(ord(c) < 32 and c not in '\n\t' for c in value):
+            raise ValueError('Use readable investigation text')
+        return value.strip()
+
+    @field_validator('idempotency_key')
+    @classmethod
+    def user_request_key(cls, value):
+        if value and (value.startswith('live-review:') or any(ord(c) < 32 for c in value)):
+            raise ValueError('Choose a nonreserved readable request identity')
+        return value
+
+
+class ChiefControl(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    action: Literal['run', 'pause', 'resume', 'cancel']
+
+
+class ChiefInput(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    refresh_cached_evidence: StrictBool = True
+    assessment_id: str | None = Field(default=None, min_length=1, max_length=128)
+
+
 def create_app(service):
     app = FastAPI(title='AtlasIQ operational intelligence API', version='1.0.0',
                   openapi_url='/api/v1/openapi.json', docs_url=None, redoc_url=None)
@@ -376,6 +425,103 @@ def create_app(service):
     async def office_state():
         from .office_state import office_state
         return office_state(service)
+
+    @app.get('/api/v1/chief/investigations')
+    async def chief_investigations():
+        from .chief_view import projection
+        view = projection(service)
+        return {'items': view['cases'], 'roles': view['roles'], 'worker': view['worker']}
+
+    @app.post('/api/v1/chief/investigations', status_code=202)
+    async def create_chief_investigation(body: ChiefInvestigation):
+        from .chief_tools import capture_context, plan_requirements
+        from .chief_view import public_case
+        if service.limited('chief-create', 6):
+            raise HTTPException(429, 'Investigation creation rate limit reached')
+        try:
+            engine = service.chief
+            if sum(c['state'] in ('queued', 'running', 'revision_requested', 'under_review') for c in engine.list(100)['items']) >= 8:
+                raise HTTPException(409, 'Eight Chief investigations are already active; pause or finish one before adding more')
+            roles, requirements = plan_requirements(body.scope, body.roles, body.brief)
+            if body.allow_paid and 'sentinel' not in roles:
+                roles, requirements = plan_requirements(body.scope, ['sentinel'] + roles)
+            if body.requirements:
+                requirements = [r.model_dump() for r in body.requirements]
+            if body.allow_paid:
+                if body.requirements is None:
+                    requirements = [r for r in requirements if r['role'] != 'sentinel']
+                if any(r['id'] == 'original-brief' and (r['question'] != body.brief or r['role'] != 'sentinel' or not r['requires_evidence']) for r in requirements):
+                    raise ValueError('original-brief is reserved for evidence-grounded Sentinel coverage of the submitted brief')
+                if not any(r['id'] == 'original-brief' for r in requirements):
+                    requirements.append({'id': 'original-brief', 'role': 'sentinel', 'question': body.brief, 'requires_evidence': True})
+            context = capture_context(service, body.scope, body.assessment_id, body.record_id, body.brief)
+            created = engine.create(body.brief, roles=roles,
+                                    requirements=requirements,
+                                    context=context, limits=body.limits, allow_paid=body.allow_paid,
+                                    idempotency_key=body.idempotency_key)
+            engine.start()
+            return public_case(created)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from None
+
+    @app.get('/api/v1/chief/investigations/{case_id}')
+    async def chief_investigation(case_id: str):
+        from .chief_view import public_case
+        if service._chief is None:
+            raise HTTPException(404, 'Chief investigation not found')
+        try:
+            return public_case(service.chief.get(case_id))
+        except ValueError:
+            raise HTTPException(404, 'Chief investigation not found') from None
+
+    @app.get('/api/v1/chief/investigations/{case_id}/events')
+    async def chief_events(case_id: str, after: int = Query(0, ge=0), limit: int = Query(200, ge=1, le=500)):
+        if service._chief is None:
+            raise HTTPException(404, 'Chief investigation not found')
+        try:
+            return {'items': service.chief.events(case_id, after, limit)}
+        except ValueError:
+            raise HTTPException(404, 'Chief investigation not found') from None
+
+    @app.post('/api/v1/chief/investigations/{case_id}/control')
+    async def chief_control(case_id: str, body: ChiefControl):
+        from .chief_view import public_case
+        if service._chief is None:
+            raise HTTPException(404, 'Chief investigation not found')
+        try:
+            result = service.chief.control(case_id, 'resume' if body.action == 'run' else body.action)
+            if body.action in ('run', 'resume'):
+                service.chief.start()
+            return public_case(result)
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from None
+
+    @app.post('/api/v1/chief/investigations/{case_id}/input')
+    async def chief_input(case_id: str, body: ChiefInput):
+        from .chief_tools import capture_context
+        from .chief_view import public_case
+        if service._chief is None:
+            raise HTTPException(404, 'Chief investigation not found')
+        try:
+            case = service.chief.get(case_id)
+            old = case.get('context') or {}
+            assessment_id = body.assessment_id or (old.get('assessment') or {}).get('assessment_id')
+            if body.refresh_cached_evidence:
+                context = capture_context(service, old.get('scope', 'global'), assessment_id, old.get('record_id'), case['brief'])
+                context.update(historical_review=False, review_origin='human_requested_followup')
+            else:
+                if not body.assessment_id or old.get('scope') != 'mine':
+                    raise ValueError('An assessment-only update requires a selected mine assessment')
+                import copy
+                context = copy.deepcopy(old)
+                assessment = service.store.load(body.assessment_id)
+                context['assessment'] = assessment
+                context['evidence_ids'] = list(dict.fromkeys(context.get('evidence_ids', []) + ['assessment:' + body.assessment_id]))
+            result = service.chief.provide_input(case_id, context)
+            service.chief.start()
+            return public_case(result)
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from None
 
     @app.get('/api/v1/live-agents')
     async def live_agents():

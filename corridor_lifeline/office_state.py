@@ -7,6 +7,7 @@ from datetime import datetime,timezone
 from .agent_dashboard import dashboard,_peek
 
 ACTOR_NAMES={'Sentinel':'Sentinel','Sentinel operational-intelligence analyst':'Sentinel',
+ 'Chief of Staff model reviewer':'Chief of Staff','Chief of Staff':'Chief of Staff',
  'Auditor':'Auditor','Auditor evidence reviewer':'Auditor',
  'orchestrator':'Atlas Prime','Atlas Prime coordinator':'Atlas Prime'}
 
@@ -118,7 +119,25 @@ def office_state(service):
               'activeAgents':[{'id':r['id'],'name':r['name'],'role':r['role'],'state':'working' if r['status']=='working' else 'idle',
                                'status':r['detail'],'atlasStatus':r['status']} for r in roster if r['supported']],
               'sessions':[],'mcpServers':[],'pendingPermissions':[],'taskBoards':[],'signals':[]}
-    return {'as_of':atlas['as_of'],'connection':connection,'model_state':model,'agents':roster,
+    from .chief_view import projection
+    chief = projection(service)
+    if _peek(service, 'chief') is not None:
+        old_roles = {row['id']: row for row in roster}
+        merged = []
+        for row in chief['roles']:
+            prior = old_roles.get(row['id'])
+            # Actual model operation events remain authoritative even while
+            # the Chief task waits for that shared external execution.
+            if prior and prior['status'] == 'working' and row['status'] != 'working':
+                row = {**row, **prior, 'execution_kind': 'model' if prior['kind'] == 'model' else 'deterministic'}
+            if row['id'] == 'chief-of-staff' and running and 'Chief of Staff' in active:
+                row = {**row, 'status': 'working', 'kind': 'model', 'execution_kind': 'model', 'run_id': current_id,
+                       'event': latest.get('Chief of Staff'), 'detail': 'Actual Chief of Staff model review is inspecting the originating brief and bounded evidence.'}
+            merged.append(row)
+        roster = merged
+        snapshot['activeAgents'] = [{'id':r['id'],'name':r['name'],'role':r['role'],'state':'working' if r['status']=='working' else 'idle',
+                                    'status':r['detail'],'atlasStatus':r['status']} for r in roster]
+    return {'as_of':atlas['as_of'],'connection':connection,'model_state':model,'agents':roster,'chief':chief,
             'collectors':atlas['collectors'],'runs':runs,'events':events[-50:],'sources':sources,
             'atlas':atlas,'snapshot':snapshot,'transport':{'mode':'authenticated_cached_projection','read_only':True},
             'notice':'Office characters visualize actual AtlasIQ telemetry. Unsupported roles are unavailable. Collector checks are deterministic, not AI activity; no terminal, permissions, fictional chat or simulated work is connected.'}
