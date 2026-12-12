@@ -185,10 +185,11 @@
  -webkit-backdrop-filter:none;backdrop-filter:none;filter:none;
 }
 .atlas-office.minimal-workspace .office-view .room-container {
- isolation:isolate;overflow:hidden;transform:none;background:#0d1420;
+ isolation:isolate;overflow:hidden;transform:none;
+ background:#0d1420 url("/office/rooms/office-day.png") center/100% 100% no-repeat;
 }
 .atlas-office.minimal-workspace .office-view .atlas-room-art {
  position:relative;display:block;width:100%;height:auto;max-height:none;
- aspect-ratio:1508/1126;object-fit:contain;transform:translateZ(0);
+ aspect-ratio:1508/1126;object-fit:contain;transform:none;opacity:0;
  -webkit-backface-visibility:hidden;backface-visibility:hidden;
 }
