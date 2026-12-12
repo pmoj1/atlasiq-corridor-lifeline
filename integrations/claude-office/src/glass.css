@@ -223,3 +223,7 @@
 @media(max-width:560px){.atlas-office.minimal-workspace .office-picker-label{display:none}.atlas-office.minimal-workspace .office-view-controls label{flex:1}.atlas-office.minimal-workspace .office-view-controls select{width:100%;max-width:none}.atlas-office.minimal-workspace .office-view-controls{padding:8px;gap:8px}}
 /* Role colours stay on nameplates. Unfiltered sprites avoid WebKit offscreen image masks. */
 .atlas-office.minimal-workspace .office-world .char-sprite {filter:none!important;}
+/* The fixed world gives WebKit definite image dimensions before any scaling. */
+.atlas-office.minimal-workspace .office-world .room-container {width:1000px;height:746.68435px!important;}
+.atlas-office.minimal-workspace .office-world .room-container::before {display:none;}
+.atlas-office.minimal-workspace .office-world .atlas-room-art {width:1000px;height:746.68435px;}
