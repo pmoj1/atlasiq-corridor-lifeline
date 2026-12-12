@@ -1,0 +1,169 @@
+{
+  "as_of": "2026-12-12T11:43:26.461466+00:00",
+  "service_url": "https://atlasiq-cloud.onrender.com",
+  "connection": {
+    "configured": true,
+    "verified": true,
+    "model": "gpt-6.2-sol",
+    "verification_status": "verified_current_process"
+  },
+  "model_state": {
+    "status": "waiting_for_change",
+    "enabled": true,
+    "used_today": 3,
+    "max_runs_per_day": 8,
+    "worker_alive": true,
+    "next_check_at": "2026-12-12T11:43:45.715126+00:00",
+    "checking": false,
+    "manual_request_pending": false,
+    "persistence_pending": false,
+    "error": null
+  },
+  "collectors": [
+    {
+      "id": "global",
+      "name": "Global context and Australia forecasts",
+      "status": "partial",
+      "checking": false,
+      "enabled": true,
+      "scheduler_alive": true,
+      "next_check_at": "2026-12-12T11:45:55.096017+00:00",
+      "fetched_at": "2026-12-12T11:30:56.524985+00:00",
+      "record_count": 459,
+      "error": null,
+      "coverage": "Cached worldwide USGS context and 17 Australian reference-point forecasts; not comprehensive intelligence."
+    },
+    {
+      "id": "hazards",
+      "name": "Hazard reports and provider areas",
+      "status": "ok",
+      "checking": false,
+      "enabled": true,
+      "scheduler_alive": true,
+      "next_check_at": "2026-12-12T11:45:55.317830+00:00",
+      "fetched_at": "2026-12-12T11:31:01.842414+00:00",
+      "record_count": 113,
+      "error": null,
+      "coverage": "Provider area and curated event-location subset; Victoria warnings cover Victoria only. Not comprehensive national/global hazard coverage."
+    },
+    {
+      "id": "operations",
+      "name": "Road notices and reported aircraft",
+      "status": "partial",
+      "checking": false,
+      "enabled": true,
+      "scheduler_alive": true,
+      "next_check_at": "2026-12-12T11:45:55.394927+00:00",
+      "fetched_at": "2026-12-12T11:30:56.772395+00:00",
+      "record_count": 24,
+      "error": null,
+      "coverage": "Western Australia road notices, max 100; 250 nautical miles centred on Perth; receiver-dependent, never global"
+    },
+    {
+      "id": "news",
+      "name": "Machine-coded news events",
+      "status": "partial",
+      "checking": false,
+      "enabled": true,
+      "scheduler_alive": true,
+      "next_check_at": "2026-12-12T11:45:55.525050+00:00",
+      "fetched_at": "2026-12-12T11:30:56.033207+00:00",
+      "record_count": 500,
+      "error": null,
+      "coverage": "One bounded latest 15-minute Events export; ActionGeo centroids, not precise confirmed incident positions."
+    },
+    {
+      "id": "monitor",
+      "name": "Mine reference forecasts",
+      "status": "partial",
+      "checking": false,
+      "enabled": true,
+      "scheduler_alive": true,
+      "next_check_at": "2026-12-12T11:45:56.326877+00:00",
+      "fetched_at": "2026-12-12T11:30:54.990393+00:00",
+      "record_count": 4,
+      "error": null,
+      "coverage": "Four illustrative mine-reference point forecasts; no verified operating telemetry."
+    }
+  ],
+  "runs": [
+    {
+      "id": "7b6ee96bcb8e2cda1cb41d6df3298a60",
+      "status": "completed",
+      "started_at": "2026-12-12T11:31:26.231222+00:00",
+      "finished_at": "2026-12-12T11:31:41.055907+00:00",
+      "analysis_type": "real_model_live_feed_analysis",
+      "execution_status": "not_executed",
+      "provider_attempted": true,
+      "provider_receipt_count": 4,
+      "provenance_path": "/api/v1/live-agents/runs/7b6ee96bcb8e2cda1cb41d6df3298a60/provenance"
+    },
+    {
+      "id": "ab0fe8a6ee3ef60c25edffcef3b3e0e9",
+      "status": "completed",
+      "started_at": "2026-12-12T11:24:15.486340+00:00",
+      "finished_at": "2026-12-12T11:24:28.061938+00:00",
+      "analysis_type": "real_model_live_feed_analysis",
+      "execution_status": "not_executed",
+      "provider_attempted": true,
+      "provider_receipt_count": 4,
+      "provenance_path": "/api/v1/live-agents/runs/ab0fe8a6ee3ef60c25edffcef3b3e0e9/provenance"
+    },
+    {
+      "id": "217f1081fa52abf651886380ea5fe867",
+      "status": "completed",
+      "started_at": "2026-12-12T11:23:25.291695+00:00",
+      "finished_at": "2026-12-12T11:23:45.290416+00:00",
+      "analysis_type": "real_model_live_feed_analysis",
+      "execution_status": "not_executed",
+      "provider_attempted": true,
+      "provider_receipt_count": 4,
+      "provenance_path": "/api/v1/live-agents/runs/217f1081fa52abf651886380ea5fe867/provenance"
+    }
+  ],
+  "cases": [
+    {
+      "id": "226eeef51ebcd2a2b6891217",
+      "state": "completed_with_limitations",
+      "created_at": "2026-12-12T11:31:45.224477+00:00",
+      "updated_at": "2026-12-12T11:31:52.468353+00:00",
+      "allow_paid": false
+    },
+    {
+      "id": "14d62148b44e58889f7f53ec",
+      "state": "completed_with_limitations",
+      "created_at": "2026-12-12T11:26:10.791875+00:00",
+      "updated_at": "2026-12-12T11:26:18.076919+00:00",
+      "allow_paid": false
+    },
+    {
+      "id": "6d3c506739c77d1ed4622409",
+      "state": "waiting_for_evidence",
+      "created_at": "2026-12-12T11:24:29.756019+00:00",
+      "updated_at": "2026-12-12T11:24:40.304102+00:00",
+      "allow_paid": false
+    },
+    {
+      "id": "bd527f31ca586082d557b026",
+      "state": "completed_with_limitations",
+      "created_at": "2026-12-12T11:23:49.576125+00:00",
+      "updated_at": "2026-12-12T11:23:56.810880+00:00",
+      "allow_paid": false
+    },
+    {
+      "id": "4c3ca2d925ea2f70a77b0daa",
+      "state": "completed_with_limitations",
+      "created_at": "2026-12-12T11:22:44.526905+00:00",
+      "updated_at": "2026-12-12T11:22:50.584381+00:00",
+      "allow_paid": false
+    }
+  ],
+  "checks": {
+    "unauthenticated_office": 401,
+    "health": 200,
+    "authenticated_office": 200,
+    "native_artwork": "visually verified 2026-12-12 19:43 AWST",
+    "physical_mac_shutdown_tested": false
+  },
+  "release_url": "https://github.com/pmoj1/atlasiq-corridor-lifeline/releases/tag/desktop-v0.3.0"
+}

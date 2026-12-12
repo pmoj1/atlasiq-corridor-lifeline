@@ -2,13 +2,17 @@
 
 AtlasIQ connects global disruption evidence to operational decisions. It combines an interactive intelligence map, source monitoring, evidence-linked AI investigations, mining supply continuity calculations and a recorded human decision workflow.
 
-The application is a working, single-workspace demonstration under active development. Real external evidence and genuine model execution are kept separate from the explicitly synthetic mine, inventory, suppliers and financial assumptions. Customer production readiness and hosted deployment are not claimed.
+The application is a working, cloud-hosted, single-workspace demonstration under active development. Real external evidence and genuine model execution are kept separate from the explicitly synthetic mine, inventory, suppliers and financial assumptions. Customer production readiness is not claimed.
 
 ## macOS cloud app and GitHub downloads
 
 AtlasIQ has a native macOS cloud client for Apple Silicon and Intel Macs running macOS 13 or later. The app connects to a separately deployed HTTPS AtlasIQ server, so closing the app does not stop cloud monitoring. [GitHub Releases](https://github.com/pmoj1/atlasiq-corridor-lifeline/releases) distributes the DMGs and checksums; GitHub hosts the source and build pipeline. GitHub Pages is static hosting and does not run this Python backend.
 
-The current DMGs are **development previews, ad-hoc signed and not Apple-notarized**. No credentials or database are bundled. First launch asks for your cloud-server address and uses the server's normal login. Read [desktop build and connection instructions](desktop/macos/README.md), [cloud deployment configuration](deploy/render/README.md), and [independent review](docs/desktop-cloud-review.md). The cloud service is being provisioned under the founder-approved budget; a download alone does not establish a running cloud backend or verified cloud AI access.
+The [cloud workspace](https://atlasiq-cloud.onrender.com) runs on a paid Render instance with persistent storage. Download the [Apple Silicon DMG](https://github.com/pmoj1/atlasiq-corridor-lifeline/releases/download/desktop-v0.3.0/AtlasIQ-0.3.0-macOS-arm64.dmg) or [Intel DMG](https://github.com/pmoj1/atlasiq-corridor-lifeline/releases/download/desktop-v0.3.0/AtlasIQ-0.3.0-macOS-x86_64.dmg). The current DMGs are **development previews, ad-hoc signed and not Apple-notarized**. No credentials or database are bundled. First launch asks for `https://atlasiq-cloud.onrender.com` and uses the server's normal workspace-token login. Retrieve the access token privately from the service's Render environment; never put it in a URL or GitHub.
+
+Three automatic cloud investigations completed with four recorded provider receipts each by 19:43 AWST on 12 December 2026. Automatic analysis is enabled with an eight-attempt UTC-day allowance. Cloud case persistence across redeployment and work with the Mac app closed were verified. See the [release verification and remaining limits](docs/desktop-cloud-release.md), [desktop connection instructions](desktop/macos/README.md), [cloud configuration](deploy/render/README.md), and [independent source review](docs/desktop-cloud-review.md).
+
+![Native Mac app connected to the live cloud Agent Office](docs/screenshots/desktop-cloud-office.png)
 
 ## Agent command centre
 
