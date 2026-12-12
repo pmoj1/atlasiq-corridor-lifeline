@@ -422,8 +422,8 @@
       "bytes": 27684
     },
     "src/office.css": {
-      "sha256": "d23565cd98a91d55d1e2c5963d3ac73ae7a80f89fb82d4ca07d246b15a351b6b",
-      "bytes": 19154
+      "sha256": "ba153d707778807e1368a7e2c3fe324b0f896bb1e57e5e6a9c5c5e19540ffae2",
+      "bytes": 19186
     },
     "tests/adapter.test.mjs": {
       "sha256": "58dc7d85f626375874e6fc2797731529151f99e8ca243151f12b49a426b45af4",
