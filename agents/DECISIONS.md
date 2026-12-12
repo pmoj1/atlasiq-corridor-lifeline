@@ -219,3 +219,8 @@ Independent adversarial review demonstrated that natural-language unit matching 
 ## 12 December 2026 — Distribute a cloud client through GitHub
 
 The founder explicitly selected a cloud backend so agents continue while the Mac is off and approved approximatelyUS$7.25/month before tax for Render compute plus1GB persistent storage. GitHub owns source/build/download distribution; the Python runtime requires separate compute. Keep the existing single-workspace SQLite architecture on one persistent host rather than rebuilding it for static GitHub Pages. The native client contains no model key, access token or operational database and validates the configured HTTPS origin. Public installer trust remains blocked by the missing Developer ID/notarization identity; label the ad-hoc-signed DMGs as development previews. No app/OS certificate or Gatekeeper protections are disabled. Model credentials must be configured privately on the cloud host, separately from the user's local Mac key.
+
+
+## 12 December 2026 — Office rendering compatibility boundary
+
+Keep the existing real telemetry/character renderer and percentage stage positions. Use a 1508:1126 ratio spacer and a decoded same-origin JPEG canvas with the original image fallback to avoid reliance on automatic replaced-image sizing. Preserve accessible image naming. Native WebKit repeat rendering still intermittently drops background/furniture layers; browser checks pass. Record this as unresolved rather than treating one successful native frame as acceptance. No OS security changes or backend/model-budget changes were made.

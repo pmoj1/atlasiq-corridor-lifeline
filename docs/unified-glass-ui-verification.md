@@ -58,4 +58,18 @@ Cross-entrypoint navigation restored the synthetic Chief case, its three missing
 
 Publish source, compiled office assets, shared assets and updated manifest together; the root gateway allowlist contains the three new static assets. Deploy to the existing Render service without provisioning another service or changing DNS. The Mac client loads the server UI, so this web update needs no new DMG. Login sessions normally reset on deployment.
 
-Native WebKit and authenticated cloud read-back must be verified after deployment. Roll back by redeploying the prior known application revision; this increment introduces no database migration. Apple-inspired styling does not establish Apple signing, notarization or endorsement. Existing source coverage, model budgets and production architecture limitations remain unchanged.
+Native WebKit and authenticated cloud read-back were checked after deployment. The Mac renderer clipped the large room image under the original ratio/compositing rules. A ratio spacer inside the stage, an absolutely sized room image, compact JPEG artwork and opaque scene materials produced a full-floor native frame, but repeated reloads still intermittently dropped image layers. A decoded 2D canvas with an ordinary image fallback was added and reviewed; it also produced a full frame, but repeat native checks reproduced clipping. Therefore native office visual acceptance remains OPEN; these mitigations are not a verified final fix. Browser rendering and geometry pass. The 740 px mobile stage measured 740 × 553 px with zero document overflow; desktop stage and image both measured 1201 × 897 px. Furniture image filters were removed separately to avoid native sprite clipping. Office status uses an opaque material across the React workspace, while the shared header disables backdrop filtering only on the Office destination. Other glass surfaces remain. Roll back by redeploying the prior known application revision; this increment introduces no database migration. Apple-inspired styling does not establish Apple signing, notarization or endorsement. Existing source coverage, model budgets and production architecture limitations remain unchanged.
+
+
+## Published cloud acceptance
+
+The shared interface was published at `c54acab46714e2d2ab5c3e28f5520bfc62911c20`; native compatibility mitigations culminate in `795bbf1b2182713bdb3f751d8327f52812e721ed`, exact tree `5c97996753e7344cc240a9109c0e9c50c5ed00c4`. Render deployment `dep-dcekkqmgekts73c6o970` uses the existing service. No new DMG is required because the client loads this server interface. Final post-deployment acceptance is recorded below.
+
+Final Python rerun: 457 tests passed in 13.968 seconds. Independent JPEG repair review verified all 145 manifest entries, identical source/served JPEG bytes and dimensions, authenticated JPEG 200 with image/jpeg, unauthenticated 401 and traversal 404. TypeScript and 23 Office checks passed; final Vite build passed.
+
+- Final deployment reached **live at 21:22:35 AWST, 12 December 2026**; GitHub CI **48979236180 success**.
+- Authenticated cloud read-back confirmed current Office assets. Unauthenticated Office remains 401; all 12 existing cases and the enabled 8/8 allowance are retained. No real user answers, new model request or source refresh was submitted for UI QA.
+- Native Overview, Map and Operations shared shell was checked. Office background rendered fully in some frames but intermittently clipped again after reload/scroll, with some furniture affected. This remains an unresolved native WebKit visual defect; do not use the successful frame below as evidence of repeatable native acceptance. The Mac app was left on Overview.
+- Temporary offline servers/tabs were closed and viewport/window changes restored.
+
+![One successful native office frame; repeat rendering remains intermittent](screenshots/glass-office-native.png)

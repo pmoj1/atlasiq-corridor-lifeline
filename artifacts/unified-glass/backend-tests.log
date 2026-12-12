@@ -129,12 +129,12 @@ test_invalid_and_empty_feed (test_context.ContextTests.test_invalid_and_empty_fe
 test_network_failure_never_all_clear (test_context.ContextTests.test_network_failure_never_all_clear) ... ok
 test_stale_and_future_feed (test_context.ContextTests.test_stale_and_future_feed) ... ok
 test_history_dedup_retention (test_corridor_workspace.WorkspaceTests.test_history_dedup_retention) ... ok
-test_http_checks_and_collection_authorization (test_corridor_workspace.WorkspaceTests.test_http_checks_and_collection_authorization) ... 127.0.0.1 - - [12/Dec/2026 20:38:43] "GET /api/location-check?lat=-30.75&lon=121.47 HTTP/1.1" 200 -
-127.0.0.1 - - [12/Dec/2026 20:38:43] "GET /api/location-check?lat=nan&lon=121 HTTP/1.1" 400 -
-127.0.0.1 - - [12/Dec/2026 20:38:43] "GET /api/location-check?lat=91&lon=0 HTTP/1.1" 400 -
-127.0.0.1 - - [12/Dec/2026 20:38:43] "GET /api/location-check?lat=0&lat=1&lon=2 HTTP/1.1" 400 -
-127.0.0.1 - - [12/Dec/2026 20:38:43] "POST /api/collect HTTP/1.1" 403 -
-127.0.0.1 - - [12/Dec/2026 20:38:43] "POST /api/collect HTTP/1.1" 202 -
+test_http_checks_and_collection_authorization (test_corridor_workspace.WorkspaceTests.test_http_checks_and_collection_authorization) ... 127.0.0.1 - - [12/Dec/2026 21:06:26] "GET /api/location-check?lat=-30.75&lon=121.47 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 21:06:26] "GET /api/location-check?lat=nan&lon=121 HTTP/1.1" 400 -
+127.0.0.1 - - [12/Dec/2026 21:06:26] "GET /api/location-check?lat=91&lon=0 HTTP/1.1" 400 -
+127.0.0.1 - - [12/Dec/2026 21:06:26] "GET /api/location-check?lat=0&lat=1&lon=2 HTTP/1.1" 400 -
+127.0.0.1 - - [12/Dec/2026 21:06:26] "POST /api/collect HTTP/1.1" 403 -
+127.0.0.1 - - [12/Dec/2026 21:06:26] "POST /api/collect HTTP/1.1" 202 -
 ok
 test_json_roundtrip_and_empty_workspace (test_corridor_workspace.WorkspaceTests.test_json_roundtrip_and_empty_workspace) ... ok
 test_worker_failure_and_single_flight (test_corridor_workspace.WorkspaceTests.test_worker_failure_and_single_flight) ... ok
@@ -467,8 +467,8 @@ test_stream_replays_durable_event_ids_and_rejects_bad_cursors (test_workflow_str
 test_stream_requires_gateway_login (test_workflow_stream_gateway.WorkflowStreamTests.test_stream_requires_gateway_login) ... ok
 
 ----------------------------------------------------------------------
-Ran 457 tests in 13.943s
+Ran 457 tests in 13.968s
 
 OK
-2024-03-27T08:00:00+00:00 | CRITICAL 100/100 | complete for configured inputs | /var/folders/0m/hb36v0d526sdtfyrh3wvf3j00000gn/T/tmp4gx8m66_
-2024-03-27T08:00:00+00:00 | CRITICAL 100/100 | complete for configured inputs | /var/folders/0m/hb36v0d526sdtfyrh3wvf3j00000gn/T/tmpl2iur_r_
+2024-03-27T08:00:00+00:00 | CRITICAL 100/100 | complete for configured inputs | /var/folders/0m/hb36v0d526sdtfyrh3wvf3j00000gn/T/tmpmfx1bc4i
+2024-03-27T08:00:00+00:00 | CRITICAL 100/100 | complete for configured inputs | /var/folders/0m/hb36v0d526sdtfyrh3wvf3j00000gn/T/tmphm8bp4kv
