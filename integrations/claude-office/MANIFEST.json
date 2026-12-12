@@ -414,8 +414,8 @@
       "bytes": 2482
     },
     "src/Workspace.tsx": {
-      "sha256": "867e33dbca66460fe3c1ecef50f9c8624ab3991bce42bd1f61ac76b4264e96d3",
-      "bytes": 25731
+      "sha256": "94d3f57cbefbdccc4294e287b2ddbccca36bd241816654aba32d687f2da52273",
+      "bytes": 25756
     },
     "src/adapter.mjs": {
       "sha256": "280576ac4547194da02c3c078d9adcc3692c5fe270235bd9f18fa3ffac4edad6",
@@ -426,8 +426,8 @@
       "bytes": 13711
     },
     "src/minimal-model.mjs": {
-      "sha256": "279a006bea44a09ea715cfef7b0b92eb0368f942b45c08bb3ff54c5760a46da1",
-      "bytes": 3435
+      "sha256": "5f4d9317f38175d0f8d12ed504865cb4351b689708e4f913b07f34f2990723cb",
+      "bytes": 3673
     },
     "src/minimal.css": {
       "sha256": "8da7b6a61906b4eeae1a72b6e75effbad2cc68a92b710cfa33800714fae2de61",

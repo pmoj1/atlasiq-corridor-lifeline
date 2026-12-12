@@ -32,3 +32,8 @@ export function caseDirection(detail){
  if(state==='cancelled')return 'This investigation was cancelled. Its recorded results are preserved.';
  return 'AtlasIQ is checking the available evidence. You can leave this page while it works.';
 }
+
+export function caseTitle(value){
+ const text=typeof value==='string'?value:'Untitled investigation';
+ return text.startsWith('Automatic post-run review of recorded live-feed investigation ')?'Review of a recorded investigation':text;
+}

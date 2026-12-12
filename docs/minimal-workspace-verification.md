@@ -62,6 +62,8 @@ Actual browser interaction against a separate temporary, explicitly labelled off
 
 ## Release and remaining limits
 
+The initial reviewed runtime was published as GitHub `d180d7ac7ea99caea687982c67118409c1055b25`, exact tree `0375d55057ac4472e8132f917814b57cdb60d5de`; GitHub CI run 48973517932 passed. Render deploy `dep-dcejo97f3r2c73cv7vfg` reached live at 20:21 AWST. Authenticated read-back retained all 12 prior cases and the existing 8/8 daily usage. The real Tanzania case returned three user questions, one system evidence gap and 64 bounded source records. Actual native Mac WebKit login, overview, answer dialog and full office artwork were verified. Real user answers were not changed for testing. A subsequent presentation-only polish shortens automatic review row titles while retaining the original brief in Activity technical details.
+
 Publish the reviewed source and compiled assets together. Update the existing Render service without provisioning another instance or changing DNS. Deployment resets normal login sessions; sign in again through the root workspace when needed. The existing Mac client loads the server UI and does not need a new DMG solely for this frontend update.
 
 For rollback, redeploy the prior known code checkpoint. New fields/tables are additive; retain the database and answer audit history. Backup restoration remains a separate unverified operational gate. Verify cloud schema availability and native WebKit after deployment before claiming the new UI is live.
