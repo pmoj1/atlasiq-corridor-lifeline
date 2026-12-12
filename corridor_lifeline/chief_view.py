@@ -14,12 +14,34 @@ def public_case(case):
     result['context'] = {key: context.get(key) for key in ('scope', 'geography', 'captured_at', 'notice')}
     assessment = context.get('assessment') or {}
     result['context'].update(assessment_id=assessment.get('assessment_id'), evidence_count=len(context.get('evidence_ids') or []))
+    result['context'].update(origin_case_id=context.get('origin_case_id'), origin_input_revision=context.get('origin_input_revision'))
+    from .chief_inputs import projection as input_projection
+    result['human_input'] = input_projection(case)
+    from .live_feed_evidence import url
+    snapshot = context.get('snapshot') or {}
+    rows = list((snapshot.get('feed_context') or {}).get('records') or []) + list((snapshot.get('source_context') or {}).get('evidence') or [])
+    seen, sources = set(), []
+    fields = ('id', 'name', 'title', 'source', 'status', 'observed_at', 'retrieved_at', 'valid_at', 'event_date', 'ingested_at', 'model_run_at', 'temporal_state', 'layer')
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get('id'), str) or row['id'] in seen:
+            continue
+        seen.add(row['id'])
+        record = {key: row[key][:2000] for key in fields if isinstance(row.get(key), str)}
+        record['source_url'] = url(row.get('source_url') or row.get('url') or row.get('event_url'))
+        sources.append(record)
+        if len(sources) >= 64:
+            break
+    result['source_records'] = sources
+    result['sources'] = sources
+    result['source_records_notice'] = 'Up to 64 records from this case capture; retrieval time is not event time. Full recorded evidence remains in provenance.'
     result['brief_coverage'] = {'mode': 'bounded_source_and_scenario_review',
                                'notice': 'Completion refers to the listed acceptance questions. Unrestricted research coverage of the free-text brief is not established.'}
     latest_sentinel = next((task for task in reversed(case.get('tasks', [])) if task.get('role') == 'sentinel'), {})
     semantic = ((latest_sentinel.get('output') or {}).get('artifacts') or {}).get('chief_review')
     if semantic and (semantic.get('brief_answer', {}).get('question') != case.get('brief')
-                     or context.get('review_origin') == 'human_requested_followup'):
+                     or context.get('review_origin') == 'human_requested_followup'
+                     or (context.get('review_origin') == 'human_answers' and
+                         ((latest_sentinel.get('output') or {}).get('artifacts') or {}).get('input_revision') != context.get('input_revision'))):
         semantic = None
     if semantic:
         result['brief_coverage'] = {'mode': 'model_assisted_evidence_bound_review',

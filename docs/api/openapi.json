@@ -56,6 +56,33 @@
         "title": "BurnRate",
         "type": "object"
       },
+      "ChiefAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Answer",
+            "type": "string"
+          },
+          "question_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Question Id",
+            "type": "string"
+          },
+          "unknown": {
+            "default": false,
+            "title": "Unknown",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "question_id"
+        ],
+        "title": "ChiefAnswer",
+        "type": "object"
+      },
       "ChiefControl": {
         "additionalProperties": false,
         "properties": {
@@ -76,9 +103,47 @@
         "title": "ChiefControl",
         "type": "object"
       },
+      "ChiefFollowup": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_revision": {
+            "minimum": 0.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "submission_id": {
+            "maxLength": 100,
+            "minLength": 8,
+            "title": "Submission Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "submission_id"
+        ],
+        "title": "ChiefFollowup",
+        "type": "object"
+      },
       "ChiefInput": {
         "additionalProperties": false,
         "properties": {
+          "answers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ChiefAnswer"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answers"
+          },
           "assessment_id": {
             "anyOf": [
               {
@@ -92,10 +157,40 @@
             ],
             "title": "Assessment Id"
           },
+          "expected_revision": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
           "refresh_cached_evidence": {
             "default": true,
             "title": "Refresh Cached Evidence",
             "type": "boolean"
+          },
+          "resume": {
+            "default": false,
+            "title": "Resume",
+            "type": "boolean"
+          },
+          "submission_id": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 8,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submission Id"
           }
         },
         "title": "ChiefInput",
@@ -1520,6 +1615,53 @@
           }
         },
         "summary": "Chief Events"
+      }
+    },
+    "/api/v1/chief/investigations/{case_id}/followup": {
+      "post": {
+        "operationId": "chief_followup_api_v1_chief_investigations__case_id__followup_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChiefFollowup"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Chief Followup"
       }
     },
     "/api/v1/chief/investigations/{case_id}/input": {

@@ -137,6 +137,11 @@ class ChiefExecutor:
         emit = execution.get('emit', lambda *_args, **_kwargs: None)
         emit('tool_started', 'Inspecting captured evidence with ' + tool, tool=tool, status='running', execution_kind='deterministic')
         result = self._execute(role, task, execution)
+        statements = (execution.get('context') or {}).get('user_statements') or []
+        if statements:
+            result.setdefault('artifacts', {})['user_statements'] = copy.deepcopy(statements)
+            result['artifacts']['input_revision'] = (execution.get('context') or {}).get('input_revision', 0)
+            result.setdefault('limitations', []).append('User answers are attributed statements, not independently verified operating facts or source evidence.')
         result['tool'] = tool
         result['answers'] = [self._answer(req, role, result) for req in execution.get('requirements', []) if req.get('role') == role]
         emit('tool_completed', result['summary'], tool=tool, status=result['status'], execution_kind=result['execution_kind'])
@@ -283,6 +288,7 @@ class ChiefExecutor:
                                'inputs': scenario['inputs'], 'baseline': comparison['baseline'], 'options': comparison['options']}
                 chief_case = {'case_id': execution['case_id'], 'scope': case_context.get('scope', 'global'),
                               'deterministic_summary': summary, 'accepted_ids': case_context.get('evidence_ids', []),
+                              'user_statements': case_context.get('user_statements', []),
                               'model_token_budget': limits.get('max_tokens', 32000)}
                 queued = live.request_investigation(case_context.get('record_id'), request_id=request_id, investigation_brief=execution['brief'][:2000],
                                                     token_budget=limits.get('max_tokens', 32000),

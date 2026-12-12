@@ -110,6 +110,7 @@ class ChiefOfStaff:
                              'CREATE TABLE IF NOT EXISTS chief_events (id INTEGER PRIMARY KEY AUTOINCREMENT,case_id TEXT NOT NULL,payload TEXT NOT NULL);'
                              'CREATE INDEX IF NOT EXISTS chief_events_case ON chief_events(case_id,id);'
                              'CREATE TABLE IF NOT EXISTS chief_requests (request_key TEXT PRIMARY KEY,intent_hash TEXT NOT NULL,case_id TEXT NOT NULL);')
+            db.execute('CREATE TABLE IF NOT EXISTS chief_input_requests (case_id TEXT NOT NULL,submission_id TEXT NOT NULL,intent_hash TEXT NOT NULL,PRIMARY KEY(case_id,submission_id))')
 
     @contextmanager
     def _db(self, write=False):
@@ -275,6 +276,8 @@ class ChiefOfStaff:
             elif action == 'pause':
                 case['state'] = 'paused'
             else:
+                if case.get('input_resume_blocker'):
+                    raise ValueError(case['input_resume_blocker'])
                 # Resume does not replay indeterminate external operations.
                 if any(t.get('indeterminate') for t in case['tasks']):
                     raise ValueError('An interrupted external operation needs explicit evidence; automatic replay is blocked')
@@ -284,11 +287,152 @@ class ChiefOfStaff:
                         raise ValueError('Eight Chief investigations are already active; pause or finish one before resuming another')
                 case['state'] = 'queued'
                 for task in case['tasks']:
+                    if case.get('input_task_ids') and task['id'] not in case['input_task_ids']:
+                        continue
                     if task['state'] in ('waiting_for_evidence', 'needs_human_input', 'budget_blocked', 'blocked'):
                         task['state'] = 'waiting_for_evidence' if task.get('pending') else 'queued'
             self._save(db, case)
             self._event(db, case, action, 'chief-of-staff', f'Investigation {action} requested by the user.')
         return self.get(case_id)
+
+    def provide_answers(self, case_id, answers, expected_revision, submission_id, resume=False):
+        """Atomically save attributed answers and bounded targeted revisions.
+
+        Retries bind to exact caller intent, including resume; a saved answer
+        remains durable even when unchanged limits prevent further execution.
+        """
+        from .chief_inputs import projection, resume_blocker
+        if type(expected_revision) is not int or expected_revision < 0 or type(resume) is not bool:
+            raise ValueError('A valid answer revision and resume choice are required')
+        _text(submission_id, 'Submission ID', 100)
+        if len(submission_id) < 8:
+            raise ValueError('Submission ID must contain 8 to 100 characters')
+        if not isinstance(answers, list) or not 1 <= len(answers) <= 32:
+            raise ValueError('Provide 1 to 32 answers')
+        normalized = []
+        for item in answers:
+            if not isinstance(item, dict) or set(item) - {'question_id', 'answer', 'unknown'}:
+                raise ValueError('Invalid answer fields')
+            identity = _text(item.get('question_id'), 'Question ID', 64)
+            unknown, answer = item.get('unknown', False), item.get('answer', '')
+            if type(unknown) is not bool or not isinstance(answer, str) or len(answer) > 4000:
+                raise ValueError('Invalid answer text or unknown choice')
+            if (unknown and answer.strip()) or (not unknown and not answer.strip()):
+                raise ValueError('Provide an answer or choose I do not know, not both')
+            normalized.append({'question_id': identity, 'answer': answer.strip(), 'unknown': unknown})
+        if len({a['question_id'] for a in normalized}) != len(normalized):
+            raise ValueError('Each question may be answered once per submission')
+        intent = hashlib.sha256(_json({'answers': normalized, 'revision': expected_revision, 'resume': resume}).encode()).hexdigest()
+        with self._db(True) as db:
+            case = self._load(db, case_id)
+            prior = db.execute('SELECT intent_hash FROM chief_input_requests WHERE case_id=? AND submission_id=?', (case_id, submission_id)).fetchone()
+            if prior:
+                if prior[0] != intent:
+                    raise ValueError('Submission ID is already bound to different answers')
+                return self.get(case_id)
+            if case['state'] in TERMINAL or case['state'] in ACTIVE:
+                raise ValueError('Pause or wait for this investigation before answering; terminal cases cannot change')
+            if expected_revision != case.get('input_revision', 0):
+                raise ValueError('These answers changed elsewhere. Reload the investigation before saving')
+            questions = {q['id']: q for q in projection(case)['questions']}
+            if any(a['question_id'] not in questions for a in normalized):
+                raise ValueError('Question does not belong to this investigation')
+            previous = copy.deepcopy(case.get('human_answers') or case['context'].get('user_statements') or [])
+            saved = {a['question_id']: a for a in previous}
+            unchanged = all(item['question_id'] in saved and
+                            all(item[key] == saved[item['question_id']].get(key) for key in ('answer', 'unknown'))
+                            for item in normalized)
+            if unchanged:
+                if resume:
+                    roles = {a['role'] for a in saved.values() if a.get('role') in SPECIALISTS}
+                    if case.get('allow_paid') and any(t['role'] == 'sentinel' for t in case['tasks']):
+                        roles.add('sentinel')
+                    blocker = resume_blocker(case, roles)
+                    if any(identity not in saved for identity in questions):
+                        blocker = 'Some questions still need an answer or an explicit I do not know choice.'
+                    active_count = db.execute("SELECT count(*) FROM chief_cases WHERE json_extract(payload,'$.state') IN ('queued','running','revision_requested','under_review')").fetchone()[0]
+                    if active_count >= 8:
+                        blocker = 'Eight investigations are active; answers remain saved. Finish or pause one before resuming.'
+                    prepared = case.get('input_task_ids') or []
+                    if not blocker and not (prepared and all(any(t['id'] == identity and t['state'] == 'queued' for t in case['tasks']) for identity in prepared)):
+                        blocker = 'These answers have already been evaluated. Provide new information or start an explicit follow-up.'
+                    case['input_resume_blocker'] = blocker
+                    case['state'] = 'paused' if blocker else 'queued'
+                    self._save(db, case)
+                    self._event(db, case, 'resume' if not blocker else 'resume_blocked', 'human', blocker or 'Saved answers unchanged; existing prepared tasks resumed without another revision.')
+                db.execute('INSERT INTO chief_input_requests VALUES (?,?,?)', (case_id, submission_id, intent))
+                db.commit()
+                return self.get(case_id)
+            revision, at = expected_revision + 1, now()
+            roles = set()
+            for item in normalized:
+                q = questions[item['question_id']]
+                saved[item['question_id']] = {**item, **{k: q.get(k) for k in ('question', 'reason', 'requirement_id', 'role')},
+                                             'revision': revision, 'at': at, 'actor': 'workspace_user', 'source': 'user_statement', 'verified': False}
+                if q.get('role') in SPECIALISTS:
+                    roles.add(q['role'])
+            case.setdefault('human_answer_history', []).append({'revision': expected_revision, 'at': at, 'answers': previous})
+            case['human_answers'], case['input_revision'] = list(saved.values()), revision
+            case['context']['user_statements'] = copy.deepcopy(case['human_answers'])
+            case['context']['input_revision'] = revision
+            case['context']['review_origin'] = 'human_answers'
+            roles.update(a['role'] for a in saved.values() if a.get('role') in SPECIALISTS)
+            # A changed input must never inherit accepted semantic coverage from
+            # a model run that did not see it. The existing bounded allowance is
+            # retained and no old request is replayed.
+            if case.get('allow_paid') and any(t['role'] == 'sentinel' for t in case['tasks']):
+                roles.add('sentinel')
+            for requirement in case['requirements']:
+                if requirement['role'] in roles:
+                    requirement.update(status='pending', reason='User answers changed; revised findings have not yet been accepted.')
+            blocker = resume_blocker(case, roles)
+            slot_blocker = ('Eight investigations are active. Answers are saved; finish or pause one before resuming.'
+                            if resume and db.execute("SELECT count(*) FROM chief_cases WHERE json_extract(payload,'$.state') IN ('queued','running','revision_requested','under_review')").fetchone()[0] >= 8 else None)
+            unanswered = [q for identity, q in questions.items() if identity not in saved]
+            if unanswered:
+                blocker = 'Some questions still need an answer or an explicit I do not know choice.'
+            case['input_resume_blocker'] = blocker or slot_blocker
+            case['state'] = 'paused'
+            case['briefing'] = None
+            if not blocker:
+                # New task objects preserve original outputs and receipts. Only
+                # roles affected by answers plus the independent Auditor rerun.
+                issues = [{'role': role, 'defect': 'Review newly supplied user statements and remaining evidence gaps.',
+                           'expected_output': 'Use the attributed case answers; do not treat them as verified source evidence.'} for role in roles]
+                review = {'id': 'human-input-' + str(revision)}
+                prepared = case.get('input_task_ids') or []
+                reuse = (bool(prepared) and set(case.get('input_task_roles') or []) == roles
+                         and all(any(t['id'] == identity and t['state'] == 'queued' for t in case['tasks']) for identity in prepared))
+                if not reuse:
+                    before = {t['id'] for t in case['tasks']}
+                    self._schedule_revision(db, case, issues, review)
+                    case['input_task_ids'] = [t['id'] for t in case['tasks'] if t['id'] not in before]
+                    case['input_task_roles'] = sorted(roles)
+                case['state'] = 'queued' if resume and not slot_blocker else 'paused'
+                case.pop('blocker', None)
+            self._save(db, case)
+            self._event(db, case, 'answers_saved', 'human', 'User statements saved; ' + ('further work is blocked by the recorded limit or missing answer.' if blocker else 'affected tasks queued.' if resume else 'choose Resume to continue.'), input_revision=revision)
+            db.execute('INSERT INTO chief_input_requests VALUES (?,?,?)', (case_id, submission_id, intent))
+        return self.get(case_id)
+
+    def followup(self, case_id, expected_revision, submission_id):
+        """An explicit new bounded case, never a reset or replay of old work."""
+        _text(submission_id, 'Submission ID', 100)
+        if len(submission_id) < 8 or type(expected_revision) is not int:
+            raise ValueError('A valid submission ID and saved-answer revision are required')
+        case = self.get(case_id)
+        if not case.get('human_answers') or expected_revision != case.get('input_revision', 0):
+            raise ValueError('Save current answers and reload their revision before starting a follow-up')
+        if case['state'] in ACTIVE:
+            raise ValueError('Pause or finish the current investigation before starting its follow-up')
+        context = copy.deepcopy(case['context'])
+        context.update(origin_case_id=case_id, origin_input_revision=expected_revision,
+                       review_origin='explicit_followup', user_statements=copy.deepcopy(case['human_answers']))
+        requirements = [{k: req[k] for k in ('id', 'question', 'role', 'requires_evidence')} for req in case['requirements']]
+        roles = list(dict.fromkeys(t['role'] for t in case['tasks']))
+        key = 'answer-followup:' + hashlib.sha256((case_id + ':' + str(expected_revision) + ':' + submission_id).encode()).hexdigest()
+        return self.create(case['brief'], roles=roles, requirements=requirements, context=context,
+                           limits=case['limits'], allow_paid=case['allow_paid'], idempotency_key=key)
 
     def provide_input(self, case_id, context):
         if not isinstance(context, dict):

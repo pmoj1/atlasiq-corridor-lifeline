@@ -1,5 +1,16 @@
 # AtlasIQ session status
 
+## 12 December 2026 — Minimal workspace and human answers
+
+- Implemented Overview/Investigations/Office with shared five-destination navigation, Findings/Sources/Activity tabs, collapsed technical detail, on-demand character/task inspector, and preserved branded office artwork and factual movement. Map/operations shell now has readable navigation and secondary tools, collapsed layout/coverage/activity controls; existing domain screens remain available.
+- Added durable attributed answers with unknown choices, revisions, conflict checks and submission idempotency. Save pauses; resume revises affected executors plus Auditor within unchanged budgets. Source/tool defects are separate from missing user facts. Explicit follow-ups retain the old case, copied source capture times and unverified answers while using normal new-case limits and the shared daily model allowance. Added safe bounded case source projection and updated OpenAPI.
+- Independent review passed 97 Chief tests, 22 Office tests, TypeScript and additional auth/stale/idempotent/follow-up probes. Lead full suite: 457 tests PASS; existing frontend26 PASS; Office22 PASS; TypeScript/Vite, syntax, OpenAPI drift and offline corridor demo PASS. No paid call was made for development or screenshots.
+- Browser tested actual temporary offline case: partial save, reload/prefill, unknown choices, corrected Save and resume, truthful source-limited stop, separate Sources, inspector/Escape, office artwork with no broken images, and 390/768/1280/1440 widths without page overflow. Corrected inherited upstream flex layout and legacy icon-rail conflicts. Screenshots are labelled synthetic UI-test evidence. Native WebKit/cloud deployment verification follows publication; no current claim of a full all-page redesign or production readiness. Report docs/minimal-workspace-verification.md.
+
+## 12 December 2026 — Minimal UI redesign directive
+
+- Created docs/AtlasIQ_Minimal_UI_Redesign_Prompt.md and a matching Downloads copy at the founder's request. Directive preserves the virtual office and existing capabilities while simplifying navigation, default detail and investigation screens. Prioritizes a real persisted answer-questions/resume flow and distinguishes missing user facts from source/tool failures shown in the Tanzania screenshot. This session produced a prompt only; no product redesign, cloud mutation or new model call was performed. Markdown whitespace check passed.
+
 ## 12 December 2026 — Native macOS cloud packaging
 
 - Added native Swift/AppKit/WKWebView cloud client with bounded HTTPS health verification, normal server-cookie login, safe external evidence links, persistent server address, and no embedded credentials/backend/database. Built Apple Silicon and Intel macOS13+ DMGs; image and ad-hoc signature checks passed. Both are development previews, not Apple-notarized. Actual native setup UI and insecure-origin rejection were tested.

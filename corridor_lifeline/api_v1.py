@@ -213,10 +213,27 @@ class ChiefControl(BaseModel):
     action: Literal['run', 'pause', 'resume', 'cancel']
 
 
+class ChiefAnswer(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    question_id: str = Field(min_length=1, max_length=64, strict=True)
+    answer: str = Field(default='', max_length=4000, strict=True)
+    unknown: StrictBool = False
+
+
 class ChiefInput(BaseModel):
     model_config = ConfigDict(extra='forbid')
     refresh_cached_evidence: StrictBool = True
     assessment_id: str | None = Field(default=None, min_length=1, max_length=128)
+    answers: list[ChiefAnswer] | None = Field(default=None, min_length=1, max_length=32)
+    expected_revision: Annotated[StrictInt, Field(ge=0)] | None = None
+    submission_id: str | None = Field(default=None, min_length=8, max_length=100, strict=True)
+    resume: StrictBool = False
+
+
+class ChiefFollowup(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    expected_revision: Annotated[StrictInt, Field(ge=0)]
+    submission_id: str = Field(min_length=8, max_length=100, strict=True)
 
 
 def create_app(service):
@@ -504,6 +521,18 @@ def create_app(service):
             raise HTTPException(404, 'Chief investigation not found')
         try:
             case = service.chief.get(case_id)
+            if body.answers is not None:
+                if body.expected_revision is None or body.submission_id is None or body.assessment_id is not None:
+                    raise ValueError('Answer submissions require expected_revision and submission_id, without an assessment change')
+                # Answer submission never refreshes sources, even when omitted
+                # refresh_cached_evidence retains its legacy true default.
+                result = service.chief.provide_answers(case_id, [a.model_dump() for a in body.answers],
+                                                       body.expected_revision, body.submission_id, body.resume)
+                if result['state'] == 'queued':
+                    service.chief.start()
+                return public_case(result)
+            if body.expected_revision is not None or body.submission_id is not None or body.resume:
+                raise ValueError('Answer revision, submission and resume fields require answers')
             old = case.get('context') or {}
             assessment_id = body.assessment_id or (old.get('assessment') or {}).get('assessment_id')
             if body.refresh_cached_evidence:
@@ -518,6 +547,20 @@ def create_app(service):
                 context['assessment'] = assessment
                 context['evidence_ids'] = list(dict.fromkeys(context.get('evidence_ids', []) + ['assessment:' + body.assessment_id]))
             result = service.chief.provide_input(case_id, context)
+            service.chief.start()
+            return public_case(result)
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from None
+
+    @app.post('/api/v1/chief/investigations/{case_id}/followup', status_code=202)
+    async def chief_followup(case_id: str, body: ChiefFollowup):
+        from .chief_view import public_case
+        if service._chief is None:
+            raise HTTPException(404, 'Chief investigation not found')
+        if service.limited('chief-create', 6):
+            raise HTTPException(429, 'Investigation creation rate limit reached')
+        try:
+            result = service.chief.followup(case_id, body.expected_revision, body.submission_id)
             service.chief.start()
             return public_case(result)
         except ValueError as error:

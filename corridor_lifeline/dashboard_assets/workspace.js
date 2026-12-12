@@ -79,7 +79,7 @@
     else root.append(node('p','No completed live intelligence analysis is available.','empty'));
   }
   function renderGlobalMetrics(){
-    let root=$('global-record-metrics');if(!root){root=node('section',undefined,'global-records');root.id='global-record-metrics';root.setAttribute('aria-label','Global record coverage');document.querySelector('.metric-strip').before(root);}
+    let root=$('global-record-metrics');if(!root){root=node('section',undefined,'global-records');root.id='global-record-metrics';root.setAttribute('aria-label','Global record coverage');const disclosure=node('details',undefined,'coverage-disclosure');disclosure.append(node('summary','Coverage and cached records'),root);document.querySelector('.metric-strip').before(disclosure);}
     const s=state(),network=s.network,weather=brief?.current_freshness?.weather,geoWeather=s.geospatial?.layers?.find(layer=>layer.id==='weather'),geoEvents=s.geospatial?.layers?.find(layer=>layer.id==='events');root.replaceChildren();
     for(const [title,value,basis,view] of [['Configured assets',network?.assets?.length??'—','Synthetic / no telemetry','operations'],['Incoming shipments',network?.shipments?.length??'—','Synthetic / commitments unverified','operations'],['Resource models',network?.resources?.length??'—','Scenario assumptions','continuity'],['Map forecast points',geoWeather?.total_count??weather?.site_count??'—',geoWeather?`Australia + demo reference points / ${label(geoWeather.status)}`:`Cached forecast / ${label(weather?.status)}`,'map-sources'],['Map catalogue reports',geoEvents?.total_count??s.evidence.length,'Worldwide earthquake context / impact unverified','map-sources'],['Recorded live analysis',brief?.latest_successful_run?'Completed':'None',brief?.latest_successful_run?time(brief.latest_successful_run.finished_at):'No model result available','agents']]){const metric=button('',()=>{if(view==='map-sources'){app.navigate('command');const manager=document.querySelector('.map-manager');if(manager)manager.open=true;}else app.navigate(view);},'coverage-metric');metric.append(node('span',title),node('strong',value),node('small',basis));root.append(metric);}
   }
@@ -94,8 +94,8 @@
     finally{timer=setTimeout(loadBrief,30000);}
   }
   function renderExecution(){
-    let root=$('command-execution');if(!root){root=node('section',undefined,'panel execution-drawer');root.id='command-execution';$('view-command').append(root);}
-    root.replaceChildren(node('h2','Recorded live-agent execution'));
+    let root=$('command-execution');if(!root){root=node('details',undefined,'panel execution-drawer');root.id='command-execution';$('view-command').append(root);}
+    root.replaceChildren(node('summary','Recorded agent activity'));
     const events=provenance?.events||[];
     if(!events.length){root.append(node('p','No execution events recorded.','empty'));return;}
     const row=node('div',undefined,'execution-stages');events.forEach(event=>{const item=node('article',undefined,'execution-stage');item.append(node('strong',event.actor||'Coordinator'),node('span',`${label(event.tool||event.stage)} / ${label(event.status)}`),node('time',time(event.at)));row.append(item);});root.append(row);

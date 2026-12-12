@@ -64,7 +64,7 @@ def content_fingerprint(snapshot):
     if snapshot.get('chief_case'):
         # A changed operational assumption must not reuse an unrelated answer.
         chief = snapshot['chief_case']
-        content['chief_case'] = clean({k: chief.get(k) for k in ('scope', 'deterministic_summary', 'accepted_ids')})
+        content['chief_case'] = clean({k: chief.get(k) for k in ('scope', 'deterministic_summary', 'accepted_ids', 'user_statements')})
     return hashlib.sha256(json.dumps(content, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
@@ -360,7 +360,7 @@ class LiveAgents:
             raise ValueError('Invalid internal evidence scope')
         if chief_case is not None:
             if (request_id is None or not isinstance(chief_case, dict)
-                    or set(chief_case) - {'case_id', 'scope', 'deterministic_summary', 'accepted_ids', 'model_token_budget'}
+                    or set(chief_case) - {'case_id', 'scope', 'deterministic_summary', 'accepted_ids', 'model_token_budget', 'user_statements'}
                     or len(json.dumps(chief_case, allow_nan=False).encode()) > 30000):
                 raise ValueError('Invalid internal Chief context')
         with self.condition:

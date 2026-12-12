@@ -1,0 +1,166 @@
+TAP version 13
+# Subtest: financial displays preserve cent exposure rather than presenting an all-zero loss
+ok 1 - financial displays preserve cent exposure rather than presenting an all-zero loss
+  ---
+  duration_ms: 6.915875
+  type: 'test'
+  ...
+# Subtest: unknown inputs cannot masquerade as a zero or valid exposure
+ok 2 - unknown inputs cannot masquerade as a zero or valid exposure
+  ---
+  duration_ms: 0.074583
+  type: 'test'
+  ...
+# Subtest: zero and negative avoidance have unambiguous financial formatting
+ok 3 - zero and negative avoidance have unambiguous financial formatting
+  ---
+  duration_ms: 0.063417
+  type: 'test'
+  ...
+# Subtest: provider dates without offset never acquire the browser local timezone
+ok 4 - provider dates without offset never acquire the browser local timezone
+  ---
+  duration_ms: 0.732042
+  type: 'test'
+  ...
+# Subtest: explicit provider timezone converts accurately and missing dates stay unknown
+ok 5 - explicit provider timezone converts accurately and missing dates stay unknown
+  ---
+  duration_ms: 7.674667
+  type: 'test'
+  ...
+# Subtest: a genuine zero attempt count remains zero
+ok 6 - a genuine zero attempt count remains zero
+  ---
+  duration_ms: 0.788
+  type: 'test'
+  ...
+# Subtest: a missing or invalid attempt count cannot become a zero budget metric
+ok 7 - a missing or invalid attempt count cannot become a zero budget metric
+  ---
+  duration_ms: 0.137375
+  type: 'test'
+  ...
+# Subtest: valid stored attempt counts remain visible
+ok 8 - valid stored attempt counts remain visible
+  ---
+  duration_ms: 0.090833
+  type: 'test'
+  ...
+# Subtest: original source references accept only web links
+ok 9 - original source references accept only web links
+  ---
+  duration_ms: 1.90675
+  type: 'test'
+  ...
+# Subtest: recorded sources retain original dates and deduplicate canonical IDs
+ok 10 - recorded sources retain original dates and deduplicate canonical IDs
+  ---
+  duration_ms: 0.956458
+  type: 'test'
+  ...
+# Subtest: polling follows actual running states and backs off when hidden
+ok 11 - polling follows actual running states and backs off when hidden
+  ---
+  duration_ms: 0.468667
+  type: 'test'
+  ...
+# Subtest: synthetic map assets cannot request live investigation
+ok 12 - synthetic map assets cannot request live investigation
+  ---
+  duration_ms: 0.65175
+  type: 'test'
+  ...
+# Subtest: idle workers and preflight checks never become working model agents
+ok 13 - idle workers and preflight checks never become working model agents
+  ---
+  duration_ms: 0.954584
+  type: 'test'
+  ...
+# Subtest: real actor events drive live role state while historical runs do not
+ok 14 - real actor events drive live role state while historical runs do not
+  ---
+  duration_ms: 0.850791
+  type: 'test'
+  ...
+# Subtest: unknown, exhausted and active budget states disable new requests
+ok 15 - unknown, exhausted and active budget states disable new requests
+  ---
+  duration_ms: 1.241292
+  type: 'test'
+  ...
+# Subtest: saving a daily limit preserves backend automation state and sends no attempt reset
+ok 16 - saving a daily limit preserves backend automation state and sends no attempt reset
+  ---
+  duration_ms: 0.126333
+  type: 'test'
+  ...
+# Subtest: automation changes only through explicit toggle and cap remains validated
+ok 17 - automation changes only through explicit toggle and cap remains validated
+  ---
+  duration_ms: 0.497792
+  type: 'test'
+  ...
+# Subtest: UTC rollover display uses next UTC midnight rather than local midnight
+ok 18 - UTC rollover display uses next UTC midnight rather than local midnight
+  ---
+  duration_ms: 1.722083
+  type: 'test'
+  ...
+# Subtest: follow latest selects newest actual run while explicit history selection stays pinned
+ok 19 - follow latest selects newest actual run while explicit history selection stays pinned
+  ---
+  duration_ms: 0.453791
+  type: 'test'
+  ...
+# Subtest: changing selected run invalidates stale provenance and outstanding requests
+ok 20 - changing selected run invalidates stale provenance and outstanding requests
+  ---
+  duration_ms: 0.651792
+  type: 'test'
+  ...
+# Subtest: daily budget exhaustion is amber limit reached, while genuine service faults remain blocked
+ok 21 - daily budget exhaustion is amber limit reached, while genuine service faults remain blocked
+  ---
+  duration_ms: 0.797209
+  type: 'test'
+  ...
+# Subtest: hidden weather view still displays actual enabled monitoring without rebuilding charts
+ok 22 - hidden weather view still displays actual enabled monitoring without rebuilding charts
+  ---
+  duration_ms: 2.177333
+  type: 'test'
+  ...
+# Subtest: unchanged polls keep lightweight status correct and skip repeated heavy rendering
+ok 23 - unchanged polls keep lightweight status correct and skip repeated heavy rendering
+  ---
+  duration_ms: 1.710208
+  type: 'test'
+  ...
+# Subtest: paused and stale backend state is displayed without an operational all-clear
+ok 24 - paused and stale backend state is displayed without an operational all-clear
+  ---
+  duration_ms: 0.774
+  type: 'test'
+  ...
+# Subtest: visible weather refresh still rebuilds its chart
+ok 25 - visible weather refresh still rebuilds its chart
+  ---
+  duration_ms: 0.385167
+  type: 'test'
+  ...
+# Subtest: status request failure retains the previously displayed source state
+ok 26 - status request failure retains the previously displayed source state
+  ---
+  duration_ms: 0.639334
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141.350541

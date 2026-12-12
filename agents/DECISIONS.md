@@ -1,5 +1,11 @@
 # AtlasIQ decisions
 
+## 12 December 2026 — Minimal presentation and attributed human answers
+
+Prioritize the question, state and next action. Keep the virtual office as a dedicated destination, with heavy traces and source details available on request. Preserve existing operational tools through shared navigation rather than replacing their domain logic.
+
+Store user answers separately from canonical external evidence, with stable question IDs, revision checks and durable retry identities. An unknown answer remains unknown. Changed inputs invalidate affected acceptance results. Resume only within existing case allowances; exhausted cases may start an explicit linked follow-up with copied capture timestamps, normal new-case limits and the same daily model budget. Never reset an old paid allowance or replay an uncertain model call to make the interface appear successful.
+
 ## 12 December 2026 — Bounded Chief supervision, semantic review and truthful office motion
 
 Use a durable deterministic Chief of Staff quality loop above Atlas Prime scheduling, with eight concrete specialist executors. Keep task ownership, leases, dependencies, acceptance questions, canonical evidence IDs, review defects, revisions and stop reasons in the existing SQLite ledger. Default to three review cycles and finite task/time allowances. A gap is a waiting or human-input state; an indeterminate external attempt is not automatically replayed.

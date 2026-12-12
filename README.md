@@ -6,6 +6,10 @@ The application is a working, cloud-hosted, single-workspace demonstration under
 
 ## macOS cloud app and GitHub downloads
 
+The [minimal workspace](https://atlasiq-cloud.onrender.com/office/#overview) brings investigations and the virtual office into a simpler navigation. Blocked cases now offer **Answer questions**, with durable **Save answers** and **Save and resume** controls. Findings, Sources and Activity are separate tabs; detailed logs open on demand. User statements remain distinct from verified external evidence. An exhausted case can explicitly start a bounded follow-up using saved answers, without resetting the original case or shared daily allowance. See [implementation and verified limits](docs/minimal-workspace-verification.md).
+
+![Minimal AtlasIQ overview with an explicitly synthetic UI test case](docs/screenshots/minimal-overview.png)
+
 AtlasIQ has a native macOS cloud client for Apple Silicon and Intel Macs running macOS 13 or later. The app connects to a separately deployed HTTPS AtlasIQ server, so closing the app does not stop cloud monitoring. [GitHub Releases](https://github.com/pmoj1/atlasiq-corridor-lifeline/releases) distributes the DMGs and checksums; GitHub hosts the source and build pipeline. GitHub Pages is static hosting and does not run this Python backend.
 
 The [cloud workspace](https://atlasiq-cloud.onrender.com) runs on a paid Render instance with persistent storage. Download the [Apple Silicon DMG](https://github.com/pmoj1/atlasiq-corridor-lifeline/releases/download/desktop-v0.3.0/AtlasIQ-0.3.0-macOS-arm64.dmg) or [Intel DMG](https://github.com/pmoj1/atlasiq-corridor-lifeline/releases/download/desktop-v0.3.0/AtlasIQ-0.3.0-macOS-x86_64.dmg). The current DMGs are **development previews, ad-hoc signed and not Apple-notarized**. No credentials or database are bundled. First launch asks for `https://atlasiq-cloud.onrender.com` and uses the server's normal workspace-token login. Retrieve the access token privately from the service's Render environment; never put it in a URL or GitHub.
