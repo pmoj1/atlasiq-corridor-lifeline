@@ -410,8 +410,8 @@
       "bytes": 370984
     },
     "src/OfficeCharacter.tsx": {
-      "sha256": "7f558ad4a9451785da95c0792405ab09737f53ac361c2499be0d8973ff3e64ff",
-      "bytes": 2482
+      "sha256": "529338b9808314be6faf0c1fc877cc1ab475eb2eb3cf30d4cafa4b81624748cc",
+      "bytes": 2518
     },
     "src/Workspace.tsx": {
       "sha256": "26a78220031179881282addc3c6beeac7c04557019bfcf2978cdeb5d7838f4e3",
@@ -422,8 +422,8 @@
       "bytes": 4369
     },
     "src/glass.css": {
-      "sha256": "808833bb5b6c147ed3c59d22d1bc51000e2992095d94a12d2c47bc657bf782fa",
-      "bytes": 15846
+      "sha256": "2b31a86e9aef35d84bab9bf2943bb8a18444eb2f6c6b212ae5a008ecec29418c",
+      "bytes": 16027
     },
     "src/main.tsx": {
       "sha256": "f76327c87306fe6941aa71c9c3a10224c0936306cb4ce0f98e7a9250cf354073",

@@ -29,7 +29,7 @@ export default function OfficeCharacter({agent,selected,halted,motionEnabled,onS
  const state=halted?'idle':walking?'walking-to-desk':agent.state;
  return <div className={'office-role role-'+agent.identity} style={{'--role-color':agent.color} as React.CSSProperties}>
   <Character agent={{...agent,position,targetPosition:agent.position,deskPosition:agent.deskPosition,type:'subagent',state,room:'main-office',assignedRoom:'main-office',hiredAt:0,emoji:'',spriteFacing:'front-left',statusText:agent.activity} as Agent}
-    idleDurationMs={0} isTyping={!halted&&agent.state==='working'} inspected={selected} onClick={onSelect}/>
+    zIndex={120+Math.round(position.y)} idleDurationMs={0} isTyping={!halted&&agent.state==='working'} inspected={selected} onClick={onSelect}/>
   <button className={'character-name'+(selected?' selected':'')} style={{left:position.x+'%',top:position.y+'%'}} onClick={()=>onSelect(agent.id)} title={agent.activity}>
    <strong>{agent.name}</strong><small>{halted?'Unconfirmed':agent.motionEvent||walking&&!agent.active?'Recorded handoff':String(agent.status||'unknown').replace(/_/g,' ')}</small>
   </button>

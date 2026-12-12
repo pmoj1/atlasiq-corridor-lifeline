@@ -227,3 +227,6 @@
 .atlas-office.minimal-workspace .office-world .room-container {width:1000px;height:746.68435px!important;}
 .atlas-office.minimal-workspace .office-world .room-container::before {display:none;}
 .atlas-office.minimal-workspace .office-world .atlas-room-art {width:1000px;height:746.68435px;}
+
+/* Operational characters stay selectable above furniture; preserve their depth order. */
+.atlas-office.minimal-workspace .office-world .office-role .character-name {z-index:300;}
