@@ -29,3 +29,5 @@ atlas-navigation{display:block;position:sticky;top:0;z-index:110;isolation:isola
 
 /* WebKit must not composite the large office artwork over a fixed body layer. */
 body.atlas-unified.atlas-office-page{background-attachment:scroll}
+
+:host([active="office"]) .atlas-nav-frame{backdrop-filter:none;-webkit-backdrop-filter:none;background:#102235}

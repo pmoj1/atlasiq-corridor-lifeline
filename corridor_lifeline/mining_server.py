@@ -396,7 +396,7 @@ class MiningService:
                     target = (root / relative).resolve()
                     if not target.is_relative_to(root) or not target.is_file():
                         return self.reply({'error': 'Office asset not found'}, 404)
-                    allowed = {'.html', '.js', '.css', '.png', '.webp', '.svg', '.json', '.ttf', '.woff2', '.txt'}
+                    allowed = {'.html', '.js', '.css', '.png', '.jpg', '.webp', '.svg', '.json', '.ttf', '.woff2', '.txt'}
                     if target.suffix not in allowed and target.name not in {'LICENSE', 'NOTICE.md'}:
                         return self.reply({'error': 'Office asset not found'}, 404)
                     mime = mimetypes.guess_type(str(target))[0] or 'application/octet-stream'
