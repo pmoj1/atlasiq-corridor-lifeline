@@ -11,3 +11,8 @@ output/
 # Rebuildable frontend dependencies and tool caches
 node_modules/
 .npm/
+
+# Native desktop build outputs (release assets belong in GitHub Releases)
+dist/
+*.dmg
+*.dmg.sha256

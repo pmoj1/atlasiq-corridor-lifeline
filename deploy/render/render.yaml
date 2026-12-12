@@ -1,0 +1,29 @@
+# Prepared configuration. Creating this paid service requires founder approval.
+services:
+  - type: web
+    name: atlasiq-cloud
+    runtime: docker
+    region: singapore
+    plan: 0.5c-512mb
+    numInstances: 1
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/health
+    disk:
+      name: atlasiq-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: ATLASIQ_ACCESS_TOKEN
+        generateValue: true
+      - key: ATLASIQ_DATA_DIR
+        value: /var/data/atlasiq
+      - key: ATLASIQ_CLOUD_AUTO_AI
+        value: "false"
+      - key: ATLASIQ_CLOUD_DAILY_ATTEMPTS
+        value: "8"
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        sync: false

@@ -1,0 +1,49 @@
+name: AtlasIQ macOS cloud client
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'desktop-v*'
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Independent native URL boundary checks
+        run: python3 -m unittest discover -s tests -p test_desktop_release.py -v
+      - name: Build and verify native app and disk image
+        run: python3 desktop/build_macos.py --arch '${{ matrix.arch }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AtlasIQ-macOS-${{ matrix.arch }}
+          path: |
+            dist/macos/*.dmg
+            dist/macos/*.sha256
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/desktop-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Publish development preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$RELEASE_TAG" release-assets/*.dmg release-assets/*.sha256 --repo '${{ github.repository }}' --prerelease --title 'AtlasIQ macOS cloud client — development preview' --notes 'Native cloud client for AtlasIQ. Configure your HTTPS AtlasIQ backend on first launch. The backend must be deployed separately; GitHub distributes the source and installers. This preview is ad-hoc signed and is not Apple-notarized. No credentials are bundled. Do not disable system security protections. Apple Silicon and Intel disk images and SHA-256 checksums are attached.'

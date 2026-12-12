@@ -4,6 +4,12 @@ AtlasIQ connects global disruption evidence to operational decisions. It combine
 
 The application is a working, single-workspace demonstration under active development. Real external evidence and genuine model execution are kept separate from the explicitly synthetic mine, inventory, suppliers and financial assumptions. Customer production readiness and hosted deployment are not claimed.
 
+## macOS cloud app and GitHub downloads
+
+AtlasIQ has a native macOS cloud client for Apple Silicon and Intel Macs running macOS 13 or later. The app connects to a separately deployed HTTPS AtlasIQ server, so closing the app does not stop cloud monitoring. [GitHub Releases](https://github.com/pmoj1/atlasiq-corridor-lifeline/releases) distributes the DMGs and checksums; GitHub hosts the source and build pipeline. GitHub Pages is static hosting and does not run this Python backend.
+
+The current DMGs are **development previews, ad-hoc signed and not Apple-notarized**. No credentials or database are bundled. First launch asks for your cloud-server address and uses the server's normal login. Read [desktop build and connection instructions](desktop/macos/README.md), [cloud deployment configuration](deploy/render/README.md), and [independent review](docs/desktop-cloud-review.md). The cloud service is being provisioned under the founder-approved budget; a download alone does not establish a running cloud backend or verified cloud AI access.
+
 ## Agent command centre
 
 ![AtlasIQ native office command centre](docs/screenshots/chief-office.jpg)

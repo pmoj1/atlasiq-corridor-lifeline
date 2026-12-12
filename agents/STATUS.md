@@ -1,5 +1,11 @@
 # AtlasIQ session status
 
+## 12 December 2026 — Native macOS cloud packaging
+
+- Added native Swift/AppKit/WKWebView cloud client with bounded HTTPS health verification, normal server-cookie login, safe external evidence links, persistent server address, and no embedded credentials/backend/database. Built Apple Silicon and Intel macOS13+ DMGs; image and ad-hoc signature checks passed. Both are development previews, not Apple-notarized. Actual native setup UI and insecure-origin rejection were tested.
+- Added GitHub architecture-specific DMG release workflow and cloud single-instance Docker runtime with persistent disk, source/Chief services and supervised workflow scheduler. Local startup behavior is preserved. Cloud model auto-start defaults off and requires private configuration; restart/enable retains daily attempts. Independent source review completed. Final441backend/native tests passed;33 packaged native assertions passed; syntax, OpenAPI drift and corridor demo passed.
+- Founder selected cloud backend and approved approximatelyUS$7.25/month before tax for one Singapore Render instance plus1GB disk. Provider initially returnedneed_payment_info; founder added payment details, then Blueprint validation returnedvalid=true. Actual service creation, HTTPS/persistence/authenticated desktop/cloud checks, cloud model credentials and GitHub release publication remain in progress. No DNS changes or local-key transfer.
+
 ## 12 December 2026 — Chief of Staff supervision and native office controls
 
 - Implemented durable deterministic Chief of Staff supervision above Atlas Prime and eight specialist executors. Captured questions, tasks, dependencies, canonical evidence, review defects and targeted revisions persist in SQLite. Defaults: three cycles, 32 tasks, two attempts per task, five minutes; explicit waiting, human-input, budget, failure and cancellation outcomes. No unbounded paid loop or external operational action.
