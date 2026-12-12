@@ -178,3 +178,17 @@
 }
 .atlas-office.minimal-workspace .office-role .character-name:hover {background: rgba(26,45,62,.97); border-top-color: var(--role-color);}
 .atlas-office.minimal-workspace .office-role.role-chief-of-staff .character-name {border-color: #d0a65c; background: rgba(37,37,28,.95);}
+/* Keep artwork in its own paint layer in WebKit. The room is an image stage,
+   not a glass material; clipping/filter stacks can discard its lower tiles. */
+.atlas-office.minimal-workspace .office-view .scene-scroll,
+.atlas-office.minimal-workspace .office-view .room-container {
+ -webkit-backdrop-filter:none;backdrop-filter:none;filter:none;
+}
+.atlas-office.minimal-workspace .office-view .room-container {
+ isolation:isolate;overflow:hidden;transform:none;background:#0d1420;
+}
+.atlas-office.minimal-workspace .office-view .atlas-room-art {
+ position:relative;display:block;width:100%;height:auto;max-height:none;
+ aspect-ratio:1508/1126;object-fit:contain;transform:translateZ(0);
+ -webkit-backface-visibility:hidden;backface-visibility:hidden;
+}

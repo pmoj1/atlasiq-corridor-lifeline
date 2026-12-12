@@ -26,3 +26,6 @@ atlas-navigation{display:block;position:sticky;top:0;z-index:110;isolation:isola
 @media print{atlas-navigation{display:none}}
 
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+/* WebKit must not composite the large office artwork over a fixed body layer. */
+body.atlas-unified.atlas-office-page{background-attachment:scroll}

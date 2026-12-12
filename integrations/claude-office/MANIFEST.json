@@ -18,8 +18,8 @@
       "bytes": 12794
     },
     "index.html": {
-      "sha256": "70c87e1fd7f5161324f39167afdbd6c361907f98eb430b6c160cea16f161a68c",
-      "bytes": 450
+      "sha256": "8d3562d3d357a6be8c944d02776b737f1a49bccf12dafd2f0db971f3745431ff",
+      "bytes": 468
     },
     "package-lock.json": {
       "sha256": "20391b725bb770f920dc184a565db110547f7b3dd0d351d38d975f7222794fed",
@@ -422,8 +422,8 @@
       "bytes": 4369
     },
     "src/glass.css": {
-      "sha256": "f00d224e11245123da4c970582c0727c66d94d4b85c6c0afa29037fd7c021199",
-      "bytes": 11664
+      "sha256": "ccb41e0491b05eaa9a4b0f8bcb2278377ec8ef65dd3d49a12f3aab74406e90b1",
+      "bytes": 12416
     },
     "src/main.tsx": {
       "sha256": "f76327c87306fe6941aa71c9c3a10224c0936306cb4ce0f98e7a9250cf354073",
