@@ -50,3 +50,11 @@ test('completing a partial draft can resume without mistaking missing answers fo
  assert(draftResumeBlocked(saved,answerDraft(saved.questions)));
  assert(!canFollowup({...saved,questions:input.questions}));
 });
+
+test('workspace deep links retain case identity and choose only supported view names',async()=>{
+ const {workspaceRoute}=await import('../src/minimal-model.mjs');
+ assert.deepEqual(workspaceRoute('#investigations?case=case-one'),{view:'investigations',caseId:'case-one'});
+ assert.deepEqual(workspaceRoute('#office?case=case%20two'),{view:'office',caseId:'case two'});
+ assert.deepEqual(workspaceRoute('#overview'),{view:'overview',caseId:''});
+ assert.deepEqual(workspaceRoute('#unknown?case=original'),{view:'overview',caseId:'original'});
+});

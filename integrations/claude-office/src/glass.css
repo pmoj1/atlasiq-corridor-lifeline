@@ -1,0 +1,180 @@
+/* Office workspace content uses the same material tokens as every AtlasIQ page.
+   Navigation lives in the shared atlas-navigation element, outside these rules. */
+.atlas-office.minimal-workspace {
+  --surface: var(--atlas-surface, #132231);
+  --canvas: var(--atlas-canvas, #08131f);
+  --ink: var(--atlas-text, #eef3f8);
+  --muted: var(--atlas-muted, #afbfce);
+  --line: var(--atlas-line, rgba(221, 235, 249, .16));
+  --gold: var(--atlas-gold, #e5bc78);
+  color: var(--ink);
+  background: transparent;
+  font-family: var(--atlas-font, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100dvh;
+}
+.atlas-office.minimal-workspace .minimal-main {
+  max-width: var(--atlas-content-width, 1440px);
+  padding: 38px clamp(18px, 3vw, 44px) 64px;
+}
+.atlas-office.minimal-workspace .office-status {
+  padding: 12px clamp(18px, 3vw, 44px);
+  background: var(--atlas-glass, rgba(21, 36, 51, .86));
+  border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+  -webkit-backdrop-filter: blur(var(--atlas-blur, 22px)) saturate(135%);
+  backdrop-filter: blur(var(--atlas-blur, 22px)) saturate(135%);
+}
+.atlas-office.minimal-workspace h1,
+.atlas-office.minimal-workspace h2,
+.atlas-office.minimal-workspace h3,
+.atlas-office.minimal-workspace button,
+.atlas-office.minimal-workspace input,
+.atlas-office.minimal-workspace textarea,
+.atlas-office.minimal-workspace select {
+  font-family: var(--atlas-font, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+}
+.atlas-office.minimal-workspace h1 {font-size: 32px; font-weight: 650; letter-spacing: -.035em;}
+.atlas-office.minimal-workspace .page-heading {gap: 24px; margin-bottom: 30px;}
+.atlas-office.minimal-workspace .page-heading p {font-size: 15px; color: var(--muted);}
+.atlas-office.minimal-workspace button {
+  border-radius: var(--atlas-radius-control, 14px);
+  border: 1px solid var(--line);
+  background: var(--atlas-glass, rgba(27, 45, 62, .86));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 3px 10px rgba(0,0,0,.09);
+  color: var(--ink);
+  padding: 10px 16px;
+  min-height: 42px;
+  font-weight: 500;
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.atlas-office.minimal-workspace button:hover:not(:disabled) {background: rgba(48,72,93,.88); border-color: rgba(225,238,250,.29);}
+.atlas-office.minimal-workspace button:active:not(:disabled) {box-shadow: inset 0 2px 6px rgba(0,0,0,.2);}
+.atlas-office.minimal-workspace button.primary {background: var(--gold); color: #1e1a12; border-color: rgba(255,227,184,.48); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 4px 16px rgba(229,188,120,.1);}
+.atlas-office.minimal-workspace button.primary:hover:not(:disabled) {background: #f2cc8f; border-color: #f5d7aa;}
+.atlas-office.minimal-workspace button:disabled {opacity: .55; cursor: not-allowed;}
+.atlas-office.minimal-workspace :focus-visible {outline: 2px solid #b6d8ff; outline-offset: 3px;}
+.atlas-office.minimal-workspace input:not([type=checkbox]),
+.atlas-office.minimal-workspace textarea,
+.atlas-office.minimal-workspace select {
+  border-radius: var(--atlas-radius-control, 14px);
+  border: 1px solid rgba(220,235,249,.22);
+  background: rgba(9,23,36,.86);
+  color: var(--ink);
+  padding: 12px 14px;
+  box-shadow: inset 0 1px 4px rgba(0,0,0,.16);
+}
+.atlas-office.minimal-workspace select option {background: #132231; color: #eef3f8;}
+.atlas-office.minimal-workspace .overview-view>section,
+.atlas-office.minimal-workspace .case-tab-panel,
+.atlas-office.minimal-workspace .new-investigation {
+  border: 1px solid var(--line);
+  background: var(--atlas-surface, #132231);
+  border-radius: var(--atlas-radius-panel, 22px);
+  padding: 24px;
+  margin-bottom: 22px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 12px 32px rgba(0,0,0,.09);
+}
+.atlas-office.minimal-workspace .investigation-row {border-radius: 14px; box-shadow: none; background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 18px 10px;}
+.atlas-office.minimal-workspace .investigation-row:last-child {border-bottom-color: transparent;}
+.atlas-office.minimal-workspace .investigation-row:hover:not(:disabled) {background: rgba(164,193,218,.07); border-color: var(--line);}
+.atlas-office.minimal-workspace .investigation-row strong {font-size: 15px; font-weight: 550; line-height: 1.65;}
+.atlas-office.minimal-workspace .investigation-row small {font-size: 12px;}
+.atlas-office.minimal-workspace .status-pill {border-radius: 999px; padding: 5px 11px; font-size: 12px;}
+.atlas-office.minimal-workspace .case-selector {padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--atlas-radius-panel, 22px); background: var(--atlas-glass, rgba(21,36,51,.86));}
+.atlas-office.minimal-workspace .case-overview {padding: 8px 4px 28px;}
+.atlas-office.minimal-workspace .case-tabs {display: inline-flex; gap: 4px; padding: 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--atlas-glass, rgba(21,36,51,.86)); margin-bottom: 20px;}
+.atlas-office.minimal-workspace .case-tabs button {border: 0; border-radius: 999px; padding: 8px 18px; box-shadow: none; background: transparent; font-size: 14px; min-height: 38px;}
+.atlas-office.minimal-workspace .case-tabs [aria-selected=true] {background: rgba(229,188,120,.18); color: #f6d6a4; box-shadow: inset 0 1px 0 rgba(255,255,255,.09); border: 0;}
+.atlas-office.minimal-workspace .case-tab-panel details {border-color: var(--line);}
+.atlas-office.minimal-workspace .case-options {margin-left: 2px;}
+.atlas-office.minimal-workspace .source-record,
+.atlas-office.minimal-workspace .collector-grid a,
+.atlas-office.minimal-workspace .task-list button,
+.atlas-office.minimal-workspace .roster button,
+.atlas-office.minimal-workspace .run-history button {border: 1px solid var(--line); border-radius: 16px; background: rgba(22,40,56,.78); padding: 16px;}
+.atlas-office.minimal-workspace .system-gaps,
+.atlas-office.minimal-workspace .notice,
+.atlas-office.minimal-workspace .action-message,
+.atlas-office.minimal-workspace .evidence-recheck,
+.atlas-office.minimal-workspace .gap {border-radius: 14px;}
+.atlas-office.minimal-workspace .office-invite {margin: 0;}
+.atlas-office.minimal-workspace .office-view {display: block; flex: none; width: 100%; height: auto; min-height: 0; overflow: visible; background: transparent;}
+.atlas-office.minimal-workspace .office-view .scene-scroll {border: 1px solid var(--line); border-radius: 24px; overflow: auto; width: 100%; max-width: 100%; background: #0d1420;}
+.atlas-office.minimal-workspace .office-view .room-container {width: 100%; min-width: 740px; max-width: none; position: relative;}
+.atlas-office.minimal-workspace .office-view .motion-preference {margin-top: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--atlas-glass, rgba(21,36,51,.86));}
+.atlas-office.minimal-workspace .office-records {border: 1px solid var(--line); border-radius: 18px; background: var(--atlas-surface, #132231); padding: 18px 22px;}
+.atlas-office.minimal-workspace .office-records .roster {border: 0; gap: 8px; padding: 0;}
+.atlas-office.minimal-workspace .answer-dialog {
+  border-radius: 26px;
+  background: rgba(19,34,49,.96);
+  color: var(--ink);
+  border: 1px solid rgba(223,238,250,.24);
+  -webkit-backdrop-filter: blur(var(--atlas-blur, 22px));
+  backdrop-filter: blur(var(--atlas-blur, 22px));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 28px 90px rgba(0,0,0,.45);
+}
+.atlas-office.minimal-workspace .answer-dialog::backdrop {background: rgba(3,11,20,.67); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);}
+.atlas-office.minimal-workspace .answer-dialog .dialog-heading>button,
+.atlas-office.minimal-workspace .record-drawer .dialog-heading>button {border-radius: 50%; width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 5px;}
+.atlas-office.minimal-workspace .inspector-overlay {padding: 12px; align-items: stretch; background: rgba(3,11,20,.66); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); z-index: 1000;}
+.atlas-office.minimal-workspace .record-drawer {height: 100%; width: min(510px,100%); border: 1px solid var(--line); border-radius: 24px; background: rgba(19,34,49,.97); box-shadow: 0 24px 80px rgba(0,0,0,.4);}
+.atlas-office.minimal-workspace .record-drawer pre,
+.atlas-office.minimal-workspace .case-tab-panel pre {border-radius: 14px;}
+.atlas-office.minimal-workspace footer {background: transparent; color: var(--muted); padding: 24px clamp(18px,3vw,44px); border-top: 1px solid var(--line);}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .atlas-office.minimal-workspace .office-status,
+  .atlas-office.minimal-workspace .case-selector,
+  .atlas-office.minimal-workspace .answer-dialog,
+  .atlas-office.minimal-workspace .record-drawer {background: #132231;}
+}
+@media(prefers-reduced-transparency:reduce), (prefers-contrast:more) {
+  .atlas-office.minimal-workspace .office-status,
+  .atlas-office.minimal-workspace button,
+  .atlas-office.minimal-workspace .case-selector,
+  .atlas-office.minimal-workspace .answer-dialog,
+  .atlas-office.minimal-workspace .record-drawer {background: #132231; -webkit-backdrop-filter: none; backdrop-filter: none;}
+  .atlas-office.minimal-workspace button.primary {background: #e5bc78;}
+  .atlas-office.minimal-workspace .answer-dialog::backdrop,
+  .atlas-office.minimal-workspace .inspector-overlay {background: #030b14e8; -webkit-backdrop-filter: none; backdrop-filter: none;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .atlas-office.minimal-workspace button {transition: none;}
+}
+@media(max-width:768px) {
+  .atlas-office.minimal-workspace .minimal-main {padding: 28px 20px 44px;}
+  .atlas-office.minimal-workspace .page-heading h1 {font-size: 28px;}
+  .atlas-office.minimal-workspace .overview-view>section,
+  .atlas-office.minimal-workspace .case-tab-panel,
+  .atlas-office.minimal-workspace .new-investigation {padding: 20px;}
+}
+@media(max-width:560px) {
+  .atlas-office.minimal-workspace .minimal-main {padding: 24px 16px 40px;}
+  .atlas-office.minimal-workspace .overview-view>section,
+  .atlas-office.minimal-workspace .case-tab-panel,
+  .atlas-office.minimal-workspace .new-investigation {padding: 18px 16px; border-radius: 20px;}
+  .atlas-office.minimal-workspace .office-status {padding: 10px 16px;}
+  .atlas-office.minimal-workspace .case-selector {padding: 18px 16px; gap: 14px;}
+  .atlas-office.minimal-workspace .case-tabs {max-width: 100%;}
+  .atlas-office.minimal-workspace .case-tabs button {padding-inline: 14px;}
+  .atlas-office.minimal-workspace .answer-dialog {padding: 22px 18px; width: calc(100vw - 20px); max-height: calc(100dvh - 24px); border-radius: 22px;}
+  .atlas-office.minimal-workspace .record-drawer {padding: 22px 18px; border-radius: 20px;}
+  .atlas-office.minimal-workspace .scene-scroll {border-radius: 20px;}
+}
+/* Scene labels are anchored annotations, not full-size application controls. */
+.atlas-office.minimal-workspace .office-role .character-name {
+  padding: 4px 7px;
+  min-height: 0;
+  min-width: 45px;
+  max-width: 95px;
+  gap: 2px;
+  border: 1px solid rgba(215,231,246,.26);
+  border-top: 2px solid var(--role-color);
+  border-radius: 9px;
+  background: rgba(10,23,36,.94);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 3px 8px rgba(0,0,0,.24);
+  font-size: 9px;
+}
+.atlas-office.minimal-workspace .office-role .character-name:hover {background: rgba(26,45,62,.97); border-top-color: var(--role-color);}
+.atlas-office.minimal-workspace .office-role.role-chief-of-staff .character-name {border-color: #d0a65c; background: rgba(37,37,28,.95);}

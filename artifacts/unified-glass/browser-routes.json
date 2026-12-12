@@ -1,0 +1,289 @@
+{
+  "scope": "Temporary isolated synthetic UI fixture; no paid calls",
+  "desktop": [
+    {
+      "body": 1440,
+      "current": "Operations",
+      "headers": 1,
+      "heading": "Operations",
+      "url": "#operations?scope=mine&asset=mine&entity=a2457461-d027-5787-8b01-ae4315093c1b",
+      "width": 1440
+    },
+    {
+      "body": 1440,
+      "current": "Continuity",
+      "headers": 1,
+      "heading": "Continuity engine",
+      "url": "#continuity?scope=mine&asset=mine",
+      "width": 1440
+    },
+    {
+      "body": 1440,
+      "current": "Contingencies",
+      "headers": 1,
+      "heading": "Resolve",
+      "url": "#resolve?scope=mine&asset=mine",
+      "width": 1440
+    },
+    {
+      "body": 1440,
+      "current": "Reports",
+      "headers": 1,
+      "heading": "Executive briefing",
+      "url": "#executive?scope=mine&asset=mine",
+      "width": 1440
+    },
+    {
+      "body": 1440,
+      "current": "Sources",
+      "headers": 1,
+      "heading": "Global intelligence",
+      "url": "#intelligence?scope=global",
+      "width": 1440
+    },
+    {
+      "body": 1440,
+      "current": "Workflows",
+      "headers": 1,
+      "heading": "Workflow Studio",
+      "url": "#workflows?scope=global&asset=mine",
+      "width": 1440
+    },
+    {
+      "body": 1440,
+      "current": "Agent settings",
+      "headers": 1,
+      "heading": "Agent activity",
+      "url": "#agents?scope=global",
+      "width": 1440
+    },
+    {
+      "body": 1440,
+      "current": "Assessment tools",
+      "headers": 1,
+      "heading": "Investigations",
+      "url": "#investigations?scope=mine&asset=mine",
+      "width": 1440
+    }
+  ],
+  "responsive_tools": [
+    {
+      "body": 390,
+      "headerHeight": 109,
+      "route": "#intelligence?scope=global",
+      "width": 390
+    },
+    {
+      "body": 390,
+      "headerHeight": 109,
+      "route": "#continuity?scope=mine&asset=mine",
+      "width": 390
+    },
+    {
+      "body": 390,
+      "headerHeight": 109,
+      "route": "#resolve?scope=mine&asset=mine",
+      "width": 390
+    },
+    {
+      "body": 390,
+      "headerHeight": 109,
+      "route": "#executive?scope=mine&asset=mine",
+      "width": 390
+    },
+    {
+      "body": 390,
+      "headerHeight": 109,
+      "route": "#workflows?scope=global&asset=mine",
+      "width": 390
+    },
+    {
+      "body": 390,
+      "headerHeight": 109,
+      "route": "#agents?scope=global",
+      "width": 390
+    },
+    {
+      "body": 390,
+      "headerHeight": 109,
+      "route": "#investigations?scope=mine&asset=mine",
+      "width": 390
+    },
+    {
+      "body": 768,
+      "headerHeight": 125,
+      "route": "#intelligence?scope=global",
+      "width": 768
+    },
+    {
+      "body": 768,
+      "headerHeight": 125,
+      "route": "#continuity?scope=mine&asset=mine",
+      "width": 768
+    },
+    {
+      "body": 768,
+      "headerHeight": 125,
+      "route": "#resolve?scope=mine&asset=mine",
+      "width": 768
+    },
+    {
+      "body": 768,
+      "headerHeight": 125,
+      "route": "#executive?scope=mine&asset=mine",
+      "width": 768
+    },
+    {
+      "body": 768,
+      "headerHeight": 125,
+      "route": "#workflows?scope=global&asset=mine",
+      "width": 768
+    },
+    {
+      "body": 768,
+      "headerHeight": 125,
+      "route": "#agents?scope=global",
+      "width": 768
+    },
+    {
+      "body": 768,
+      "headerHeight": 125,
+      "route": "#investigations?scope=mine&asset=mine",
+      "width": 768
+    },
+    {
+      "body": 1280,
+      "headerHeight": 80,
+      "route": "#intelligence?scope=global",
+      "width": 1280
+    },
+    {
+      "body": 1280,
+      "headerHeight": 80,
+      "route": "#continuity?scope=mine&asset=mine",
+      "width": 1280
+    },
+    {
+      "body": 1280,
+      "headerHeight": 80,
+      "route": "#resolve?scope=mine&asset=mine",
+      "width": 1280
+    },
+    {
+      "body": 1280,
+      "headerHeight": 80,
+      "route": "#executive?scope=mine&asset=mine",
+      "width": 1280
+    },
+    {
+      "body": 1280,
+      "headerHeight": 80,
+      "route": "#workflows?scope=global&asset=mine",
+      "width": 1280
+    },
+    {
+      "body": 1280,
+      "headerHeight": 80,
+      "route": "#agents?scope=global",
+      "width": 1280
+    },
+    {
+      "body": 1280,
+      "headerHeight": 80,
+      "route": "#investigations?scope=mine&asset=mine",
+      "width": 1280
+    }
+  ],
+  "responsive_primary": [
+    {
+      "body": 390,
+      "headers": 1,
+      "route": "/#operations?scope=mine&asset=mine&entity=a2457461-d027-5787-8b01-ae4315093c1b",
+      "width": 390
+    },
+    {
+      "body": 390,
+      "headers": 1,
+      "route": "/office/#overview?case=282b10752673ec83527ab32f",
+      "width": 390
+    },
+    {
+      "body": 390,
+      "headers": 1,
+      "route": "/office/#investigations?case=282b10752673ec83527ab32f",
+      "width": 390
+    },
+    {
+      "body": 390,
+      "headers": 1,
+      "route": "/office/#office?case=282b10752673ec83527ab32f",
+      "width": 390
+    },
+    {
+      "body": 390,
+      "headers": 1,
+      "route": "/#command?scope=global",
+      "width": 390
+    },
+    {
+      "body": 768,
+      "headers": 1,
+      "route": "/#operations?scope=mine&asset=mine&entity=a2457461-d027-5787-8b01-ae4315093c1b",
+      "width": 768
+    },
+    {
+      "body": 768,
+      "headers": 1,
+      "route": "/office/#overview?case=282b10752673ec83527ab32f",
+      "width": 768
+    },
+    {
+      "body": 768,
+      "headers": 1,
+      "route": "/office/#investigations?case=282b10752673ec83527ab32f",
+      "width": 768
+    },
+    {
+      "body": 768,
+      "headers": 1,
+      "route": "/office/#office?case=282b10752673ec83527ab32f",
+      "width": 768
+    },
+    {
+      "body": 768,
+      "headers": 1,
+      "route": "/#command?scope=global",
+      "width": 768
+    },
+    {
+      "body": 1280,
+      "headers": 1,
+      "route": "/#operations?scope=mine&asset=mine&entity=a2457461-d027-5787-8b01-ae4315093c1b",
+      "width": 1280
+    },
+    {
+      "body": 1280,
+      "headers": 1,
+      "route": "/office/#overview?case=282b10752673ec83527ab32f",
+      "width": 1280
+    },
+    {
+      "body": 1280,
+      "headers": 1,
+      "route": "/office/#investigations?case=282b10752673ec83527ab32f",
+      "width": 1280
+    },
+    {
+      "body": 1280,
+      "headers": 1,
+      "route": "/office/#office?case=282b10752673ec83527ab32f",
+      "width": 1280
+    },
+    {
+      "body": 1280,
+      "headers": 1,
+      "route": "/#command?scope=global",
+      "width": 1280
+    }
+  ]
+}

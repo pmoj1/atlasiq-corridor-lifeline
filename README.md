@@ -6,6 +6,10 @@ The application is a working, cloud-hosted, single-workspace demonstration under
 
 ## macOS cloud app and GitHub downloads
 
+All main and secondary destinations now share the same glass navigation, system typography and rounded controls, including Map, Operations, Sources, Continuity, Contingencies, Reports, Workflows and agent settings. The virtual office remains available. See the [updated design directive](docs/AtlasIQ_Unified_Glass_UI_Directive.md) and [route-by-route verification](docs/unified-glass-ui-verification.md).
+
+![Operations with the same AtlasIQ glass shell](docs/screenshots/glass-operations.png)
+
 The [minimal workspace](https://atlasiq-cloud.onrender.com/office/#overview) brings investigations and the virtual office into a simpler navigation. Blocked cases now offer **Answer questions**, with durable **Save answers** and **Save and resume** controls. Findings, Sources and Activity are separate tabs; detailed logs open on demand. User statements remain distinct from verified external evidence. An exhausted case can explicitly start a bounded follow-up using saved answers, without resetting the original case or shared daily allowance. See [implementation and verified limits](docs/minimal-workspace-verification.md).
 
 ![Minimal AtlasIQ overview with an explicitly synthetic UI test case](docs/screenshots/minimal-overview.png)

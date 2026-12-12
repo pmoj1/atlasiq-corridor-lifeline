@@ -1,0 +1,287 @@
+/* AtlasIQ operational workspaces consume the same glass materials and controls
+   as the React workspace. Load after feature styles; never change tool state. */
+body.atlas-unified {
+  --ink:var(--atlas-canvas,#08131f);
+  --background:var(--atlas-canvas,#08131f);
+  --bg:var(--atlas-canvas,#08131f);
+  --panel:var(--atlas-surface,rgba(20,35,51,.82));
+  --shell:rgba(16,30,45,.95);
+  --elevated:rgba(31,48,67,.94);
+  --line:var(--atlas-border,rgba(200,220,242,.16));
+  --border:var(--atlas-border,rgba(200,220,242,.16));
+  --text:var(--atlas-text,#eef3f8);
+  --primary-text:var(--atlas-text,#eef3f8);
+  --muted:var(--atlas-muted,#afbfce);
+  --secondary-text:var(--atlas-muted,#afbfce);
+  --amber:var(--atlas-gold,#e5bc78);
+  --selection:#9bbbd7;
+  --information:#acd1ee;
+  --cyan:#acd1ee;
+  --focus:#b7d9f5;
+  --radius:var(--atlas-radius-control,14px);
+  --rail-width:0px;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;
+  font-size:14px;
+  line-height:1.6;
+  color:var(--atlas-text,#eef3f8);
+}
+body.atlas-unified main {max-width:1540px;padding:30px clamp(18px,3vw,42px) 40px;margin:auto;min-width:0}
+body.atlas-unified .shell {margin-left:0;min-width:0;background:transparent}
+body.atlas-unified :is(h1,h2,h3,h4,p,span,label,small,strong,em,time,dl,td,th,button,input,select,textarea) {font-family:inherit}
+body.atlas-unified h1 {font-size:clamp(25px,2.3vw,32px);line-height:1.25;letter-spacing:-.035em;font-weight:650;margin:0 0 8px}
+body.atlas-unified h2 {font-size:17px;line-height:1.35;font-weight:600;letter-spacing:-.015em}
+body.atlas-unified h3 {font-size:15px;line-height:1.45;font-weight:600}
+body.atlas-unified h4 {font-size:14px;line-height:1.45}
+body.atlas-unified :is(.page-heading p,.panel-meta,.status-line,.boundary-note,.subtle,.optional-label,.planning-note,.planning-status,.map-source-note,.map-data-status,.wf-boundary,.wf-inspector p,.wf-inspector label,.workflow-studio pre) {font-size:12px;line-height:1.65;color:var(--atlas-muted)}
+body.atlas-unified .page-heading {align-items:center;margin:0 0 26px;gap:22px}
+body.atlas-unified .heading-actions {gap:12px;flex-wrap:wrap}
+body.atlas-unified :is(.panel,.executive-report,.ad-dashboard,.planning-panel,.coverage-disclosure,.global-records) {
+  border:1px solid var(--atlas-border);border-radius:var(--atlas-radius-panel,22px);
+  background:var(--atlas-surface,rgba(20,35,51,.82));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 34px rgba(0,5,14,.12);
+}
+body.atlas-unified :is(.panel,.planning-panel,.ad-dashboard) {min-width:0}
+body.atlas-unified .panel-heading {padding:19px 20px;min-height:60px;height:auto;border-color:var(--atlas-border);gap:12px;flex-wrap:wrap}
+body.atlas-unified .panel-heading h2 {font-size:16px}
+body.atlas-unified .context-bar {padding:18px clamp(18px,3vw,42px);background:rgba(20,35,51,.4);border-block:1px solid var(--atlas-border);min-height:76px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+body.atlas-unified .context-bar :is(label,select,#scope-description) {font-size:12px;line-height:1.6}
+body.atlas-unified .context-bar label {gap:10px}
+body.atlas-unified .context-bar select {min-height:38px}
+body.atlas-unified :is(.scope-strip,.info-bar,.wf-boundary,.ad-notice,.planning-mode) {border:1px solid var(--atlas-border);border-radius:var(--atlas-radius-control,14px);background:rgba(30,49,67,.76);color:var(--atlas-muted);padding:12px 16px;line-height:1.65;font-size:12px}
+body.atlas-unified .scope-strip {gap:10px;flex-wrap:wrap;margin-bottom:12px}
+body.atlas-unified .scope-strip strong {color:var(--atlas-text);font-weight:500}
+body.atlas-unified .status-line {gap:10px;flex-wrap:wrap;margin:10px 0 20px}
+body.atlas-unified #status {font-size:12px;line-height:1.65}
+body.atlas-unified .metric-strip {border:1px solid var(--atlas-border);border-radius:var(--atlas-radius-panel,22px);background:rgba(21,36,52,.82);overflow:hidden;margin-bottom:24px;grid-template-columns:repeat(5,minmax(0,1fr))}
+body.atlas-unified .metric-strip>div {padding:18px 20px;border-color:var(--atlas-border);min-width:0}
+body.atlas-unified .metric-strip :is(span,small) {font-size:12px;color:var(--atlas-muted);white-space:normal}
+body.atlas-unified .metric-strip strong {font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1.5}
+body.atlas-unified .metric-strip .exposure strong {color:var(--atlas-gold)}
+body.atlas-unified :is(button,.quiet,.secondary,.text-action,.primary) {border-radius:var(--atlas-radius-control,14px);font-size:13px;min-height:40px;padding:9px 14px;line-height:1.4;white-space:normal;border-color:var(--atlas-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+body.atlas-unified :is(button,.quiet,.secondary) {color:var(--atlas-text);background:rgba(42,61,80,.58)}
+body.atlas-unified :is(button,.quiet,.secondary):hover {background:rgba(68,89,111,.68);border-color:rgba(209,225,246,.28)}
+body.atlas-unified .primary {background:var(--atlas-gold);border-color:var(--atlas-gold);color:#18212b;font-weight:650;box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 4px 14px rgba(0,0,0,.1)}
+body.atlas-unified .primary:hover {background:#efcc97;border-color:#efcc97}
+body.atlas-unified button:disabled {cursor:not-allowed;opacity:.5}
+body.atlas-unified .compact {font-size:12px;min-height:34px;padding:7px 11px}
+body.atlas-unified .text-action {background:transparent;box-shadow:none;border:0;color:var(--information);min-height:32px;padding:5px 7px}
+body.atlas-unified :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea) {background:rgba(7,20,33,.7);color:var(--atlas-text);border:1px solid var(--atlas-border);border-radius:var(--atlas-radius-control,14px);font-size:14px;line-height:1.5;padding:10px 12px;min-height:42px;max-width:100%;box-shadow:inset 0 1px 2px rgba(0,0,0,.1);color-scheme:dark}
+body.atlas-unified :is(input,textarea)::placeholder {color:#91a7b9;opacity:1}
+body.atlas-unified :is(input[type=checkbox],input[type=radio],input[type=range]) {accent-color:var(--atlas-gold)}
+body.atlas-unified label {font-size:13px;line-height:1.6;color:var(--atlas-muted)}
+body.atlas-unified select option {background:#142333;color:var(--atlas-text)}
+body.atlas-unified summary {cursor:pointer;font-size:13px;line-height:1.6;color:var(--atlas-muted)}
+body.atlas-unified :is(button,input,select,textarea,summary,a):focus-visible {outline:2px solid var(--focus);outline-offset:3px}
+body.atlas-unified :is(.segment-control,.weather-key,.map-header-actions,.view-toolbar,.monitor-controls) {gap:8px;flex-wrap:wrap}
+body.atlas-unified .segment-control {margin:0 16px 16px;padding:4px;border:1px solid var(--atlas-border);background:rgba(7,20,33,.34);border-radius:16px;display:flex}
+body.atlas-unified .segment-control button {border-radius:12px;min-height:34px;font-size:12px;border:0;box-shadow:none;background:transparent;flex:1}
+body.atlas-unified .segment-control button.selected {background:rgba(110,140,168,.23);color:var(--atlas-text);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+body.atlas-unified :is(.state,.tag,.count,.mode-badge,.connection,.monitor-state,.ad-status,.ad-state-tag) {border-radius:999px;font-size:11px;line-height:1.5;letter-spacing:0;text-transform:none}
+body.atlas-unified :is(.gap,.wf-approval,.ad-notice.warn,.map-control-error) {color:#efd2a0;background:rgba(83,64,32,.45);border-color:rgba(229,188,120,.28);border-radius:12px;font-size:12px;line-height:1.65}
+body.atlas-unified .gap {padding:12px 14px}
+body.atlas-unified :is(.fields,.option-editor,.planning-fixed-fields) {gap:16px}
+body.atlas-unified :is(.fields label,.option-editor label,.planning-fixed-fields label) {font-size:13px}
+body.atlas-unified :is(.fields input,.option-editor input,.planning-fixed-fields input) {width:100%;min-width:0}
+body.atlas-unified :is(.table-scroll,.planning-table-scroll,.sensitivity-results,.dependency-graph,.forecast-matrix) {max-width:100%;overflow:auto;border-radius:16px;scrollbar-width:thin;scrollbar-color:#647f95 transparent}
+body.atlas-unified table {width:100%;border-collapse:collapse;font-size:13px;line-height:1.6;background:rgba(11,25,40,.62)}
+body.atlas-unified :is(th,td) {padding:12px 14px;border-color:var(--atlas-border);font-size:12px;line-height:1.6;color:var(--atlas-text);overflow-wrap:anywhere}
+body.atlas-unified th {font-weight:500;color:var(--atlas-muted);background:rgba(35,53,73,.6);text-transform:none;letter-spacing:0}
+body.atlas-unified tbody tr:hover {background:rgba(82,112,141,.08)}
+body.atlas-unified :is(.detail-list,.detail-row,.evidence-record,.event,.finding,.provenance-source) {border-color:var(--atlas-border)}
+body.atlas-unified :is(.detail-row dt,.detail-row dd,.detail-list dt,.detail-list dd,.evidence-record,.event p,.event small,.finding p) {font-size:12px;line-height:1.65}
+body.atlas-unified .detail-row {grid-template-columns:minmax(90px,.4fr) minmax(0,1fr);gap:14px}
+body.atlas-unified pre {font:12px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(4,15,27,.7);border:1px solid var(--atlas-border);border-radius:14px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;overflow:auto;color:#bbd0df}
+body.atlas-unified :is(.queue-foot,.report-footer,.bottom-bar) {background:transparent;border-color:var(--atlas-border);color:var(--atlas-muted);font-size:12px}
+body.atlas-unified :is(.incident-card,.evidence-card,.operation-card,.option-card,.incident-item,.asset-row,.evidence-record,.planning-panel,.planning-mode,.ad-agent,.ad-stage,.ad-candidate-detail,.ad-legacy) {border-radius:16px;border-color:var(--atlas-border);background:rgba(24,42,60,.64)}
+body.atlas-unified .incident-panel :is(p,small),body.atlas-unified .activity-panel :is(p,small) {font-size:12px;line-height:1.6}
+body.atlas-unified .runway-summary {gap:12px;flex-wrap:wrap}
+body.atlas-unified .runway-summary strong {font-size:22px;font-family:inherit}
+body.atlas-unified .runway-summary span {font-size:12px;color:var(--atlas-muted)}
+body.atlas-unified :is(.runway,.weather-chart) {border-radius:16px;background:rgba(8,22,37,.55)}
+body.atlas-unified .planning-mode {margin-top:20px}
+body.atlas-unified .planning-panel {padding:18px}
+body.atlas-unified .planning-table :is(th,td) {padding:9px 8px;font-size:12px}
+body.atlas-unified .planning-heading button {font-size:12px;min-height:36px}
+body.atlas-unified .reserve-policy {font-size:13px;line-height:1.65}
+body.atlas-unified :is(.source-dialog,dialog) {border-radius:24px;background:rgba(19,36,54,.97);border:1px solid rgba(200,220,242,.22);padding:24px;color:var(--atlas-text);box-shadow:0 24px 80px rgba(0,0,0,.45)}
+body.atlas-unified .source-dialog {width:min(850px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto}
+body.atlas-unified dialog::backdrop {background:rgba(3,12,22,.62);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+body.atlas-unified .source-dialog .panel-heading {top:-24px;background:rgba(19,36,54,.98);border-radius:0;min-height:50px;padding:8px 0 14px}
+/* Maps retain their native scene/canvas dimensions and interaction behavior. */
+body.atlas-unified .command-grid {grid-template-columns:minmax(190px,228px) minmax(0,1fr) minmax(230px,272px);gap:18px;align-items:start}
+body.atlas-unified .map-panel {padding:0 18px 18px;height:clamp(530px,calc(100vh - 250px),790px);min-height:500px;max-height:none;border-radius:22px;overflow:hidden}
+body.atlas-unified .map-panel>.panel-heading {padding-inline:0;background:transparent}
+body.atlas-unified .map-shell {border-radius:16px;border:1px solid var(--atlas-border);overflow:hidden;background:#0b1825}
+body.atlas-unified :is(.map-region-bar,.map-control-bar) {gap:8px;margin-bottom:12px}
+body.atlas-unified :is(.map-region-bar button,.map-region-bar select,.map-record-search input) {font-size:12px;min-height:36px;height:auto;padding:8px 11px}
+body.atlas-unified .map-record-search {min-width:160px}
+body.atlas-unified .map-region-bar span {font-size:11px;line-height:1.6;color:var(--atlas-muted)}
+body.atlas-unified .map-region-bar select {max-width:210px}
+body.atlas-unified :is(.map-manager>summary,.map-bookmark-menu>summary,.workspace-options>summary) {border:1px solid var(--atlas-border);border-radius:12px;background:rgba(55,76,98,.55);padding:8px 12px;color:var(--atlas-text)}
+body.atlas-unified :is(.map-manager-body,.map-search-results,.search-results,.workspace-options .layout-controls) {background:rgba(21,38,56,.97);border:1px solid var(--atlas-border);border-radius:18px;box-shadow:0 16px 45px rgba(0,0,0,.32);padding:16px}
+body.atlas-unified #map-layers-drawer {top:calc(var(--atlas-header-height,80px) + 12px)!important;bottom:16px!important;right:16px!important;border-radius:22px!important;background:rgba(21,38,56,.96);padding:18px;border-color:var(--atlas-border)}
+body.atlas-unified #map-layers-drawer .map-manager-heading {top:-18px;padding:12px 0;background:rgba(21,38,56,.98)}
+body.atlas-unified :is(.map-manager-body label,.map-layer-row small,.map-layer-row summary,.map-layer-row dl,.map-source-note,.map-feature-section p,.map-connection-item p,.map-related-record small) {font-size:12px;line-height:1.65}
+body.atlas-unified .map-layer-row {padding:16px 0;border-color:var(--atlas-border)}
+body.atlas-unified .map-layer-row input[type=checkbox] {width:16px;height:16px}
+body.atlas-unified #map-selected-feature {border-radius:16px;background:rgba(20,38,55,.95);border:1px solid var(--atlas-border);margin-top:12px}
+body.atlas-unified .maplibregl-popup-content {font:13px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#172b3e;color:var(--atlas-text);border:1px solid var(--atlas-border);border-radius:16px;padding:16px;box-shadow:0 12px 34px #0005}
+body.atlas-unified .maplibregl-popup-tip {border-top-color:#172b3e!important}
+body.atlas-unified .maplibregl-ctrl-group {border-radius:12px;overflow:hidden;background:rgba(24,44,62,.94);box-shadow:0 6px 18px #0004}
+body.atlas-unified .maplibregl-ctrl-group button {border-radius:0;min-height:32px;padding:0;background:transparent}
+body.atlas-unified .map-panel.map-expanded {border-radius:24px!important;background:rgba(15,31,47,.98)!important}
+body.atlas-unified :is(.map-top-label,.map-legend,.map-mode) {border-radius:12px;background:rgba(14,30,45,.88);border-color:var(--atlas-border);color:var(--atlas-text)}
+body.atlas-unified .coverage-disclosure {padding:14px 18px;margin-bottom:24px}
+body.atlas-unified .coverage-metric {border-radius:14px;box-shadow:none;background:transparent;padding:14px}
+body.atlas-unified .coverage-metric :is(span,small) {font-size:12px}
+/* Settings and recorded agent execution share the same materials, without
+   inventing active statuses or changing the telemetry cards' semantics. */
+body.atlas-unified .ad-dashboard {--ad-bg:rgba(21,38,56,.85);--ad-edge:var(--atlas-border);--ad-dim:var(--atlas-muted)}
+body.atlas-unified .ad-header {padding:24px;background:transparent}
+body.atlas-unified .ad-header h2 {font:650 28px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.03em}
+body.atlas-unified :is(.ad-header p,.ad-notice,.ad-settings p,.ad-settings label,.ad-findings,.ad-findings>p,.ad-findings>article p,.ad-candidate-detail p,.ad-candidate-detail a,.ad-legacy>summary) {font-size:13px;line-height:1.7}
+body.atlas-unified :is(.ad-eyebrow,.ad-small-label,.ad-agent small,.ad-agent p,.ad-collector small,.ad-collector p,.ad-collector-line strong,.ad-footnote,.ad-run-select label,.ad-filter-label,.ad-candidate-meta,.ad-candidate>small,.ad-stage small,.ad-stage span,.ad-evidence-grid p,.ad-evidence-grid a,.ad-telemetry,.ad-timeline .event p,.ad-timeline .event p:first-of-type) {font-size:11px;line-height:1.6;letter-spacing:0;text-transform:none;color:var(--atlas-muted)}
+body.atlas-unified :is(.ad-agent h4,.ad-section-title h3,.ad-findings>h3,.ad-candidate strong,.ad-candidate-detail h4,.ad-evidence-grid summary) {font-size:13px;line-height:1.6}
+body.atlas-unified .ad-column {padding:22px;min-width:0}
+body.atlas-unified :is(.ad-telemetry,.ad-metrics,.ad-source-panel,.ad-settings) {background:rgba(10,26,42,.48);border-color:var(--atlas-border)}
+body.atlas-unified .ad-telemetry {padding:12px 24px;flex-wrap:wrap}
+body.atlas-unified .ad-metric {padding:18px 24px;border-color:var(--atlas-border)}
+body.atlas-unified .ad-metric :is(span,small) {font-size:12px;line-height:1.5;color:var(--atlas-muted)}
+body.atlas-unified .ad-metric strong {font:600 29px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.03em}
+body.atlas-unified .ad-agent {padding:16px;margin-bottom:14px}
+body.atlas-unified .ad-monogram {border-radius:10px;background:rgba(106,132,154,.14);border-color:var(--atlas-border);font-family:inherit}
+body.atlas-unified .ad-flow {gap:8px;margin:20px 0}
+body.atlas-unified .ad-stage {padding:10px 8px}
+body.atlas-unified .ad-status {padding:7px 12px}
+body.atlas-unified :is(.ad-timeline,.ad-evidence-grid>details,.ad-candidate-detail) {border-radius:16px;border-color:var(--atlas-border);background:rgba(13,29,44,.76)}
+body.atlas-unified .ad-timeline>summary {padding:14px 16px;font-size:13px;border-color:var(--atlas-border)}
+body.atlas-unified .ad-timeline .event-list {padding:18px 16px}
+body.atlas-unified .ad-evidence-grid {gap:12px}
+body.atlas-unified .ad-evidence-grid>details {padding:14px}
+body.atlas-unified .ad-candidate {padding:16px 4px;border-bottom:1px solid var(--atlas-border);border-radius:0;box-shadow:none;background:transparent}
+body.atlas-unified .ad-settings {padding:24px}
+body.atlas-unified .ad-settings input[type=number] {width:120px}
+/* Workflow geometry and controls remain real; only their presentation changes. */
+body.atlas-unified .wf-grid {gap:18px;grid-template-columns:210px minmax(0,1fr) 280px}
+body.atlas-unified .wf-grid>.panel {padding:18px}
+body.atlas-unified .wf-grid .panel-heading {padding:0 0 18px;min-height:48px}
+body.atlas-unified .wf-library-node {padding:14px;border-radius:14px;background:rgba(37,58,78,.5);margin-bottom:12px}
+body.atlas-unified .wf-library-node strong {font-size:13px}
+body.atlas-unified :is(.wf-library-node small,.wf-library-node span,.wf-node-select small,.wf-node-select span,.wf-drag,.wf-edge-row,.wf-event,.wf-connection-form label) {font-size:11px;line-height:1.6;letter-spacing:0;text-transform:none}
+body.atlas-unified .wf-canvas-scroll {border-radius:18px;border-color:var(--atlas-border);background-color:#0b1b2b;background-image:radial-gradient(circle,rgba(170,194,218,.2) 1px,transparent 1px);background-size:22px 22px;height:465px}
+body.atlas-unified .wf-node {border-radius:16px;border-color:rgba(200,220,242,.25);background:rgba(29,48,69,.97);box-shadow:0 8px 22px rgba(0,0,0,.2)}
+body.atlas-unified .wf-node.selected {outline-color:var(--atlas-gold)}
+body.atlas-unified .wf-node-select {padding:12px;border-radius:0;background:transparent;box-shadow:none}
+body.atlas-unified .wf-node-select strong {font-size:13px}
+body.atlas-unified .wf-drag {border-radius:0;min-height:28px;background:rgba(7,22,37,.44);border-color:var(--atlas-border)}
+body.atlas-unified .wf-inspector {padding:18px;max-height:760px}
+body.atlas-unified .wf-inspector :is(textarea,.wf-definition-editor textarea) {font:12px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace}
+body.atlas-unified .wf-event {padding:12px;border-color:var(--atlas-border)}
+body.atlas-unified .wf-approval {padding:18px;border-radius:16px}
+body.atlas-unified .wf-debug-grid {gap:20px}
+body.atlas-unified :is(.executive-report,.report-body) {color:var(--atlas-text)}
+body.atlas-unified .executive-report {padding:28px}
+body.atlas-unified .report-masthead {padding-bottom:20px;border-color:var(--atlas-border);font-size:13px;letter-spacing:0}
+body.atlas-unified .report-body {font-size:14px;line-height:1.8}
+body.atlas-unified .report-body h3 {font-family:inherit;font-size:17px}
+body.atlas-unified .report-body p {max-width:80ch}
+body.atlas-unified .report-footer {font-size:12px;line-height:1.7}
+body.atlas-unified .login {max-width:600px;margin:30px auto;padding:28px}
+body.atlas-unified .login h2 {margin-bottom:18px}
+body.atlas-unified .login label {display:grid;gap:10px}
+body.atlas-unified .login button {margin-top:16px}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))) {
+  body.atlas-unified :is(.context-bar,.map-manager-body,.map-search-results,.search-results,.workspace-options .layout-controls,.source-dialog,.map-top-label,.map-legend,.map-mode) {-webkit-backdrop-filter:blur(var(--atlas-blur,20px)) saturate(135%);backdrop-filter:blur(var(--atlas-blur,20px)) saturate(135%)}
+}
+@media(min-width:1700px) {body.atlas-unified .command-grid {grid-template-columns:245px minmax(0,1fr) 290px}}
+@media(max-width:1200px) {
+  body.atlas-unified .command-grid {grid-template-columns:210px minmax(0,1fr)}
+  body.atlas-unified .activity-panel {grid-column:1/-1;display:block;max-height:none}
+  body.atlas-unified .activity-panel>.event-list {max-height:240px}
+  body.atlas-unified .wf-grid {grid-template-columns:180px minmax(0,1fr)}
+  body.atlas-unified .wf-inspector {grid-column:1/-1;max-height:none}
+  body.atlas-unified .metric-strip>div {padding:16px}
+  body.atlas-unified .ad-workbench {grid-template-columns:210px minmax(0,1fr)}
+  body.atlas-unified .ad-intelligence {grid-column:1/-1}
+}
+@media(max-width:900px) {
+  body.atlas-unified main {padding:26px 22px 36px}
+  body.atlas-unified .context-bar {padding:16px 22px}
+  body.atlas-unified .page-heading {align-items:flex-start;flex-wrap:wrap}
+  body.atlas-unified .heading-actions {justify-content:flex-start}
+  body.atlas-unified :is(.two-column,.continuity-grid,.investigation-columns,.dependency-layout,.incident-lifecycle-grid,.sensitivity-layout) {grid-template-columns:minmax(0,1fr)}
+  body.atlas-unified .dependency-inspector {border-left:0;border-top:1px solid var(--atlas-border)}
+  body.atlas-unified .weather-console {grid-template-columns:180px minmax(0,1fr)}
+  body.atlas-unified .metric-strip {grid-template-columns:repeat(3,minmax(0,1fr))}
+  body.atlas-unified .metric-strip>div {border-bottom:1px solid var(--atlas-border)}
+  body.atlas-unified .ad-workbench {display:block}
+  body.atlas-unified .ad-column {width:100%;border-right:0;border-bottom:1px solid var(--atlas-border)}
+}
+@media(max-width:680px) {
+  body.atlas-unified main {padding:24px 16px 32px}
+  body.atlas-unified .context-bar {padding:14px 16px;gap:14px}
+  body.atlas-unified .context-bar label {flex-wrap:wrap;max-width:100%}
+  body.atlas-unified .context-bar select {max-width:100%}
+  body.atlas-unified .page-heading {gap:16px;margin-bottom:22px}
+  body.atlas-unified .page-heading p {font-size:13px}
+  body.atlas-unified .heading-actions {width:100%}
+  body.atlas-unified .scope-strip {padding:12px 14px}
+  body.atlas-unified .command-grid {display:flex;flex-direction:column;gap:16px}
+  body.atlas-unified .command-grid>.panel {width:100%;margin:0}
+  body.atlas-unified .incident-panel {max-height:300px;overflow:auto}
+  body.atlas-unified .map-panel {height:650px;min-height:570px;padding-inline:14px}
+  body.atlas-unified .map-panel>.panel-heading {min-height:56px}
+  body.atlas-unified .map-region-bar select {max-width:180px}
+  body.atlas-unified .map-region-bar span {flex-basis:100%}
+  body.atlas-unified #map-layers-drawer {left:8px!important;right:8px!important;width:calc(100vw - 16px)!important;top:calc(var(--atlas-header-height,80px) + 8px)!important;bottom:8px!important;padding:16px;border-radius:20px!important}
+  body.atlas-unified .metric-strip {grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.atlas-unified .metric-strip>div {min-width:0;padding:14px}
+  body.atlas-unified .metric-strip strong {font-size:23px}
+  body.atlas-unified .metric-strip :is(span,small) {font-size:11px}
+  body.atlas-unified .fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.atlas-unified .option-editor {grid-template-columns:minmax(0,1fr)}
+  body.atlas-unified .panel-heading {padding:16px}
+  body.atlas-unified .planning-panel {padding:14px}
+  body.atlas-unified .planning-heading {flex-wrap:wrap}
+  body.atlas-unified .planning-table :is(th,td) {font-size:11px;padding:8px 5px}
+  body.atlas-unified .planning-table input {font-size:12px;padding:8px 6px}
+  body.atlas-unified .weather-console {grid-template-columns:minmax(0,1fr)}
+  body.atlas-unified .weather-stations {max-height:200px;overflow:auto}
+  body.atlas-unified .wf-grid {display:flex;flex-direction:column;gap:16px}
+  body.atlas-unified .wf-library {max-height:260px}
+  body.atlas-unified .wf-library #wf-palette {grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.atlas-unified .wf-library-node {padding:12px;margin:0}
+  body.atlas-unified .wf-canvas-scroll {height:390px}
+  body.atlas-unified .wf-debug-grid {grid-template-columns:minmax(0,1fr)}
+  body.atlas-unified :is(.wf-toolbar label,.wf-run-toolbar label) {flex-basis:100%}
+  body.atlas-unified .ad-header {padding:20px}
+  body.atlas-unified .ad-header h2 {font-size:25px}
+  body.atlas-unified .ad-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.atlas-unified .ad-metric {padding:16px}
+  body.atlas-unified .ad-metric strong {font-size:24px}
+  body.atlas-unified .ad-column {padding:18px}
+  body.atlas-unified .ad-flow {gap:4px}
+  body.atlas-unified .ad-stage {padding:9px 5px}
+  body.atlas-unified .ad-stage :is(span,small) {font-size:10px}
+  body.atlas-unified .ad-evidence-grid {grid-template-columns:minmax(0,1fr)}
+  body.atlas-unified .ad-settings {padding:18px}
+  body.atlas-unified .ad-run-select {flex-wrap:wrap}
+  body.atlas-unified .ad-run-select .ad-run-search {max-width:none}
+  body.atlas-unified .source-dialog {padding:18px;width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
+  body.atlas-unified .source-dialog .panel-heading {top:-18px}
+  body.atlas-unified .executive-report {padding:20px}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  body.atlas-unified :is(.panel,.context-bar,.map-manager-body,.map-search-results,.search-results,.workspace-options .layout-controls,.source-dialog,.ad-dashboard,.metric-strip,.coverage-disclosure,.executive-report) {background:#152638;-webkit-backdrop-filter:none;backdrop-filter:none}
+  body.atlas-unified :is(button,input,select,textarea) {background-color:#223b51;border-color:#7c96ab}
+  body.atlas-unified .primary {background:var(--atlas-gold);color:#18212b}
+}
+@media(prefers-reduced-motion:reduce) {
+  body.atlas-unified,body.atlas-unified * {scroll-behavior:auto!important;transition:none!important}
+}
+@media print {
+  body.atlas-unified main {max-width:none;padding:0}
+  body.atlas-unified .executive-report {background:#fff;box-shadow:none;color:#172a39;border:0}
+  body.atlas-unified .report-body,body.atlas-unified .report-body h3 {color:#172a39}
+  body.atlas-unified .report-footer {color:#45576a}
+}

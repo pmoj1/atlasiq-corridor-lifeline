@@ -1,5 +1,9 @@
 # AtlasIQ decisions
 
+## 12 December 2026 — One shell across both frontend runtimes
+
+Use one shared navigation web component and token stylesheet rather than two visually similar headers. Shadow DOM isolates header layout from legacy and upstream office rules. Preserve the compatible React and operational runtimes, existing event hooks, backend calculations and routes. Restyle destination content using shared materials. New visible navigation delegates same-entrypoint actions to existing handlers and retains native cross-entrypoint links and browser history. Measure header height for floating mobile controls. This visual increment does not change database/model policy or require a new desktop binary.
+
 ## 12 December 2026 — Minimal presentation and attributed human answers
 
 Prioritize the question, state and next action. Keep the virtual office as a dedicated destination, with heavy traces and source details available on request. Preserve existing operational tools through shared navigation rather than replacing their domain logic.

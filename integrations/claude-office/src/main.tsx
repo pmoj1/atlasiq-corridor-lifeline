@@ -8,6 +8,8 @@ import '../vendor/src/styles/office.css';
 import './office.css';
 import Workspace from './Workspace';
 import './minimal.css';
+import './glass.css';
+import {workspaceRoute} from './minimal-model.mjs';
 
 const furniture=ROOMS['main-office'].furniture.filter(item=>item.type!=='hotspot').map(item=>({...item,interactive:false,state:item.type==='coffee-machine'?'off':item.state}));
 const when=(value:any)=>value?new Date(value).toLocaleString('en-AU',{timeZone:'Australia/Perth',hour12:false})+' AWST':'Unknown';
@@ -50,7 +52,7 @@ function App() {
  const [state,setState]=useState<any>(null),[error,setError]=useState('');
  const [selected,setSelected]=useState(''),[selectedRun,setSelectedRun]=useState('');
  const [provenance,setProvenance]=useState<any>(null),[provenanceError,setProvenanceError]=useState('');
- const [activeCaseId,setActiveCaseId]=useState(()=>new URLSearchParams(window.location.hash.split('?')[1]||'').get('case')||''),[detail,setDetail]=useState<any>(null),[taskId,setTaskId]=useState('');
+ const [activeCaseId,setActiveCaseId]=useState(()=>{const route=workspaceRoute(window.location.hash);if(route.caseId)return route.caseId;try{return sessionStorage.getItem('atlasiq.ui.selected-case')||'';}catch{return '';}}),[detail,setDetail]=useState<any>(null),[taskId,setTaskId]=useState('');
  const [brief,setBrief]=useState(''),[scope,setScope]=useState('global'),[allowPaid,setAllowPaid]=useState(false);
  const [busy,setBusy]=useState(false),[actionMessage,setActionMessage]=useState(''),[caseError,setCaseError]=useState('');
  const [handoffs,setHandoffs]=useState<Record<string,any>>({});
@@ -58,6 +60,8 @@ function App() {
  const [refreshVersion,setRefreshVersion]=useState(0);
  const submissionIntent=useRef<any>(null);
  const [assessmentInput,setAssessmentInput]=useState('');
+ useEffect(()=>{if(activeCaseId)try{sessionStorage.setItem('atlasiq.ui.selected-case',activeCaseId);}catch{}},[activeCaseId]);
+ useEffect(()=>{const sync=()=>{const route=workspaceRoute(window.location.hash);if(route.caseId&&route.caseId!==activeCaseId){setDetail(null);setTaskId('');setCaseError('');setActiveCaseId(route.caseId);}};window.addEventListener('hashchange',sync);window.addEventListener('popstate',sync);return()=>{window.removeEventListener('hashchange',sync);window.removeEventListener('popstate',sync);};},[activeCaseId]);
  useEffect(()=>{
   let closed=false,timer:ReturnType<typeof setTimeout>,snapshot:any=null;
   async function update(){

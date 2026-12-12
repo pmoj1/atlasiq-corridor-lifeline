@@ -1,5 +1,12 @@
 # AtlasIQ session status
 
+## 12 December 2026 — Unified glass interface across destinations
+
+- Founder reported old UI on linked destinations and requested a detailed Markdown directive first, then implementation with an Apple-inspired glass aesthetic. Created docs/AtlasIQ_Unified_Glass_UI_Directive.md and Downloads copy before edits.
+- Replaced split navigation with one shared Shadow DOM atlas-navigation component; root no longer displays the prior sidebar. Shared glass tokens/system typography, frosted header, rounded controls, backdrop blur, readable fallbacks, reduced-motion/transparency rules and consistent destination styling now cover all five primary and seven secondary tools. Office artwork, factual movement, answer flow and existing operational functionality are retained.
+- Actual browser matrix verified all12destinations, correctactive/currentroute, global/mine Back/Forward, cross-entrypoint case retention and directreload. Secondaryscreens at390/768/1280/1440 had no page overflow. Mobileheader measurement positions source drawer below its109pxheader; drawer117–836within844pxviewport. Synthetic recalculation confirmed; workflowvalidated/saved/published/requested,QUEUED only in isolated runtime withoutworker. No actual user case/model/provider mutation for QA.
+- Lead457backend/54frontend checksPASS; TypeScript/Vite,syntax,OpenAPIdrift,offlinecorridordemoPASS. Independentreview addressed route/scope/sign-in/active-state defects and passed49earlierfrontend/7service/TypeScript plus realstaticasset/authprobes. Updated screenshots and report docs/unified-glass-ui-verification.md. Publication/cloud/native acceptance follows the local checkpoint; production/notarization claims unchanged.
+
 ## 12 December 2026 — Minimal workspace and human answers
 
 - Implemented Overview/Investigations/Office with shared five-destination navigation, Findings/Sources/Activity tabs, collapsed technical detail, on-demand character/task inspector, and preserved branded office artwork and factual movement. Map/operations shell now has readable navigation and secondary tools, collapsed layout/coverage/activity controls; existing domain screens remain available.

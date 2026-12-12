@@ -37,3 +37,8 @@ export function caseTitle(value){
  const text=typeof value==='string'?value:'Untitled investigation';
  return text.startsWith('Automatic post-run review of recorded live-feed investigation ')?'Review of a recorded investigation':text;
 }
+
+export function workspaceRoute(hash){
+ const [route,query='']=String(hash||'').replace(/^#/,'').split('?');
+ return {view:['overview','investigations','office'].includes(route)?route:'overview',caseId:new URLSearchParams(query).get('case')||''};
+}

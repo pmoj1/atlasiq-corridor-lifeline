@@ -3,13 +3,12 @@ import FurnitureRenderer from '../vendor/src/components/FurnitureRenderer';
 import {ROOMS} from '../vendor/src/rooms';
 import OfficeCharacter from './OfficeCharacter';
 import {caseId,safeURL} from './adapter.mjs';
-import {statusLabel,humanInput,answerDraft,answerPayload,answerIntent,caseDirection,shortText,caseTitle,unansweredQuestions,draftResumeBlocked,canFollowup} from './minimal-model.mjs';
+import {statusLabel,humanInput,answerDraft,answerPayload,answerIntent,caseDirection,shortText,caseTitle,workspaceRoute,unansweredQuestions,draftResumeBlocked,canFollowup} from './minimal-model.mjs';
 
 const furniture=ROOMS['main-office'].furniture.filter(item=>item.type!=='hotspot').map(item=>({...item,interactive:false,state:item.type==='coffee-machine'?'off':item.state}));
 const when=(value:any)=>value?new Date(value).toLocaleString('en-AU',{timeZone:'Australia/Perth',hour12:false})+' AWST':'Time unavailable';
 const terminal=new Set(['completed','completed_with_limitations','cancelled','failed']);
-const views=new Set(['overview','investigations','office']);
-const initialView=()=>{const value=window.location.hash.slice(1).split('?')[0];return views.has(value)?value:'overview';};
+const initialView=()=>workspaceRoute(window.location.hash).view;
 
 function AnswerQuestions({detail,api,onSaved,onClose,disabled}:{detail:any,api:any,onSaved:any,onClose:()=>void,disabled:boolean}){
  const input=humanInput(detail),id=caseId(detail),key='atlasiq-answer-draft:'+id;
@@ -47,10 +46,10 @@ export default function Workspace(p:any){
  const caseState=detail?.state||detail?.status,input=humanInput(detail),running=agents.filter((a:any)=>a.state==='working').length;
  const followIntent=useRef<any>(null);
  const focusBefore=useRef<HTMLElement|null>(null),closeInspector=useRef<HTMLButtonElement>(null),drawer=useRef<HTMLElement>(null);
- function navigate(value:string){setView(value);history.replaceState(null,'','#'+value+(activeCaseId?'?case='+encodeURIComponent(activeCaseId):''));}
- useEffect(()=>{const change=()=>setView(initialView());window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change);},[]);
+ function navigate(value:string){setView(value);const destination='#'+value+(activeCaseId?'?case='+encodeURIComponent(activeCaseId):'');if(location.hash!==destination)history.pushState(null,'',destination);window.scrollTo({top:0,behavior:'auto'});}
+ useEffect(()=>{const change=()=>{setView(initialView());setAnswerOpen(false);setInspector(false);};window.addEventListener('hashchange',change);window.addEventListener('popstate',change);return()=>{window.removeEventListener('hashchange',change);window.removeEventListener('popstate',change);};},[]);
  useEffect(()=>{if(!inspector)return;focusBefore.current=document.activeElement as HTMLElement;closeInspector.current?.focus();return()=>focusBefore.current?.focus();},[inspector]);
- function pickCase(id:string){setActiveCaseId(id);setDetail(null);setTaskId('');setAnswerOpen(false);setNewOpen(false);setTab('findings');setView('investigations');history.replaceState(null,'','#investigations?case='+encodeURIComponent(id));}
+ function pickCase(id:string){setActiveCaseId(id);setDetail(null);setTaskId('');setAnswerOpen(false);setNewOpen(false);setTab('findings');setView('investigations');const destination='#investigations?case='+encodeURIComponent(id);if(location.hash!==destination)history.pushState(null,'',destination);window.scrollTo({top:0,behavior:'auto'});}
  function openAgent(id:string){chooseAgent(id);setInspector(true);}
  function openRun(id:string){setSelectedRun(id);setSelected('');setTaskId('');setInspector(true);}
  const attention=cases.filter((c:any)=>['needs_human_input','waiting_for_evidence','budget_blocked','failed','paused'].includes(c.state||c.status));
@@ -64,7 +63,7 @@ export default function Workspace(p:any){
  }
  function caseRow(c:any){return <button className={'investigation-row '+(activeCaseId===caseId(c)?'selected':'')} key={caseId(c)} onClick={()=>pickCase(caseId(c))}><span><strong>{caseTitle(c.brief)}</strong><small>{when(c.updated_at||c.created_at)}</small></span><span className={'status-pill state-'+(c.state||c.status)}>{statusLabel(c.state||c.status)}</span></button>;}
  return <div className={'atlas-office minimal-workspace '+(motionEnabled?'motion-enabled':'motion-paused')}>
-  <header><a href="#overview" className="logo" aria-label="AtlasIQ overview" onClick={event=>{event.preventDefault();navigate('overview');}}><img src="/assets/mining-brand.svg" alt="AtlasIQ"/></a><nav aria-label="Main navigation"><button aria-current={view==='overview'?'page':undefined} onClick={()=>navigate('overview')}>Overview</button><a href="/#command?scope=global">Map</a><button aria-current={view==='investigations'?'page':undefined} onClick={()=>navigate('investigations')}>Investigations</button><a href="/#operations?scope=mine">Operations</a><button aria-current={view==='office'?'page':undefined} onClick={()=>navigate('office')}>Office</button></nav><details className="more-navigation"><summary>More</summary><div><a href="/#workflows?scope=global">Workflows</a><a href="/#executive?scope=mine">Reports</a><a href="/#intelligence?scope=global">Sources</a><a href="/#agents?scope=global">Model settings & agent records</a><a href="/">Workspace sign-in</a></div></details></header>
+  {React.createElement('atlas-navigation',{active:view,'case-id':activeCaseId})}
   <div className={'office-status'+(error?' disconnected':'')} role="status"><strong>{error?'Connection interrupted':state?'Connected':'Connecting…'}</strong><span>{error?'Showing last recorded state':running?running+' roles working':state?'No active assignments':'Reading saved state'}</span><details><summary>System status</summary><p>{state?.connection?.configured?'OpenAI configured':'OpenAI not configured'} · {state?.model_state?.used_today??'Unknown'}/{state?.model_state?.max_runs_per_day??'Unknown'} paid attempts today · resets 08:00 AWST</p><p>Updated {when(state?.as_of)}</p><a href="/#agents?scope=global">View source and model settings</a></details></div>
   {error&&<p role="alert" className="notice page-notice">{error} <a href="/">Open workspace sign-in</a></p>}
   <main className="minimal-main">
