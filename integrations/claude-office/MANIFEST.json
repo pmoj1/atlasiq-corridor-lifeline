@@ -414,16 +414,16 @@
       "bytes": 2482
     },
     "src/Workspace.tsx": {
-      "sha256": "f1afdb3fe69d0cad816df96fdf08b45b3f35a684f70e4de4e0687eb6ea70a9ab",
-      "bytes": 25070
+      "sha256": "22cfdbd09b08ea1208aa9fb5582ac5ed3d7580c6501bf2fa10fcf93b9f61bb59",
+      "bytes": 25906
     },
     "src/adapter.mjs": {
       "sha256": "280576ac4547194da02c3c078d9adcc3692c5fe270235bd9f18fa3ffac4edad6",
       "bytes": 4369
     },
     "src/glass.css": {
-      "sha256": "b9169dcf7fa4c6eef80148bd4518690547e31664a9143440b06bfa1cac4c3366",
-      "bytes": 13073
+      "sha256": "45b15ad59fa64aead9f319fcc8e744b99e15b2485b20a2074c7009d0c6191560",
+      "bytes": 13010
     },
     "src/main.tsx": {
       "sha256": "f76327c87306fe6941aa71c9c3a10224c0936306cb4ce0f98e7a9250cf354073",

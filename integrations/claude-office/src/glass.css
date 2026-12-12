@@ -187,7 +187,7 @@
 .atlas-office.minimal-workspace .office-view .room-container {
  isolation:isolate;overflow:hidden;transform:none;
  height:auto!important;padding:0;aspect-ratio:auto;
- background:#0d1420 url("/office/rooms/office-day.jpg") center/100% 100% no-repeat;
+ background:#0d1420;
 }
 .atlas-office.minimal-workspace .office-view .atlas-room-art {
  position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;
