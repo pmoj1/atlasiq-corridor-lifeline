@@ -6,18 +6,8 @@ import OfficeViewport from './OfficeViewport';
 import {caseId,safeURL} from './adapter.mjs';
 import {statusLabel,humanInput,answerDraft,answerPayload,answerIntent,caseDirection,shortText,caseTitle,workspaceRoute,unansweredQuestions,draftResumeBlocked,canFollowup} from './minimal-model.mjs';
 
-// Decode the original room art once; keep an ordinary image as fallback.
-// The real image remains the fallback when 2D canvas is unavailable.
 function OfficeRoomArt(){
- const canvas=useRef<HTMLCanvasElement>(null);const [painted,setPainted]=useState(false);
- const paint=async(event:React.SyntheticEvent<HTMLImageElement>)=>{
-  const image=event.currentTarget;
-  try{await image.decode();}catch{return;}
-  const context=canvas.current?.getContext('2d');
-  if(!context||!image.complete||!image.naturalWidth)return;
-  try{context.drawImage(image,0,0,1508,1126);setPainted(true);}catch{setPainted(false);}
- };
- return <><img className="atlas-room-art" src="/office/rooms/office-day.jpg" alt="Isometric AtlasIQ intelligence office" onLoad={paint} style={{visibility:painted?'hidden':'visible'}}/><canvas ref={canvas} className="atlas-room-art" width={1508} height={1126} role="img" aria-label="Isometric AtlasIQ intelligence office" style={{display:painted?'block':'none'}}/></>;
+ return <img className="atlas-room-art" src="/office/rooms/office-day.jpg" width={1508} height={1126} decoding="sync" alt="Isometric AtlasIQ intelligence office"/>;
 }
 
 const furniture=ROOMS['main-office'].furniture.filter(item=>item.type!=='hotspot').map(item=>({...item,interactive:false,state:item.type==='coffee-machine'?'off':item.state}));
