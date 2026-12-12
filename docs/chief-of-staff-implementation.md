@@ -1,6 +1,6 @@
 # Chief of Staff implementation and acceptance status
 
-Checkpoint: 12 December 2026, Australia/Perth. This report describes the current local implementation. Final screenshots, publication and CI for this increment must be confirmed separately; the preceding published Office checkpoint does not establish those results.
+Checkpoint: 12 December 2026, Australia/Perth. This report describes the current local implementation. Current screenshots and code publication are verified in the release record; the preceding Office checkpoint remains historical.
 
 ## Implemented organisation
 
@@ -96,7 +96,7 @@ The final lead regression ran **426 backend tests successfully** with no skips. 
 | Ten-role branded Office and controls | Built; 16 native frontend tests pass |
 | Final integrated browser journey, layout and animation capture | Desktop and 390px mobile checked; no page overflow or broken images; actual recorded handoff positions changed |
 | Final screenshots for this increment | Captured in docs/screenshots/chief-*.jpg |
-| Current-branch GitHub publication and CI | Not yet confirmed |
+| Current-branch GitHub publication and CI | Published on main and Chief branch; both CI runs passed; see [release record](chief-of-staff-publication.md) |
 | Hosted/cloud deployment, customer identities and PostGIS | Not implemented by this increment |
 
 Browser checks exercised create, Pause, cached-evidence recheck (remaining paused), Resume and Cancel. The accepted road case and its recorded answer were inspected. An extension-owned QuillBot console rejection was observed; no application console error was returned. The temporary viewport override was reset. Screenshots show their actual captured active/idle states, not staged work. Existing global/Australian maps, feed provenance, synthetic continuity/financial calculations, human decisions and original corridor tools remain in scope for regression checks. Domain control, cloud hosting, source permissions and customer security remain separate release work; no DNS change or hosting purchase is implied.
