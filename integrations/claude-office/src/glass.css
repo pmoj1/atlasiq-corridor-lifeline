@@ -186,12 +186,16 @@
 }
 .atlas-office.minimal-workspace .office-view .room-container {
  isolation:isolate;overflow:hidden;transform:none;
+ height:auto!important;padding:0;aspect-ratio:auto;
  background:#0d1420 url("/office/rooms/office-day.jpg") center/100% 100% no-repeat;
 }
 .atlas-office.minimal-workspace .office-view .atlas-room-art {
- position:relative;display:block;width:100%;height:auto;max-height:none;
- aspect-ratio:1508/1126;object-fit:contain;transform:none;opacity:1;
- -webkit-backface-visibility:hidden;backface-visibility:hidden;
+ position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;
+ aspect-ratio:auto;object-fit:fill;transform:none;opacity:1;
+ -webkit-backface-visibility:visible;backface-visibility:visible;will-change:auto;contain:none;
 }
 
 .atlas-office.minimal-workspace .office-status {backdrop-filter:none;-webkit-backdrop-filter:none;}
+
+/* Ratio spacer resolves against the stage itself, including its mobile min-width. */
+.atlas-office.minimal-workspace .office-view .room-container::before {content:"";display:block;padding-top:74.668435%;pointer-events:none;}
