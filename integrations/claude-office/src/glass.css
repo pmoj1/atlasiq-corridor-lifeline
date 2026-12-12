@@ -230,3 +230,5 @@
 
 /* Operational characters stay selectable above furniture; preserve their depth order. */
 .atlas-office.minimal-workspace .office-world .office-role .character-name {z-index:300;}
+.atlas-office.minimal-workspace .office-viewport-shell {max-width:960px;margin-inline:auto;}
+.atlas-office.minimal-workspace .office-picker-label {white-space:nowrap;}

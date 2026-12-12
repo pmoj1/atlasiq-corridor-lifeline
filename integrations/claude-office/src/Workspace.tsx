@@ -1,16 +1,13 @@
 import React,{useEffect,useRef,useState} from 'react';
-import FurnitureRenderer from '../vendor/src/components/FurnitureRenderer';
-import {ROOMS} from '../vendor/src/rooms';
 import OfficeCharacter from './OfficeCharacter';
 import OfficeViewport from './OfficeViewport';
 import {caseId,safeURL} from './adapter.mjs';
 import {statusLabel,humanInput,answerDraft,answerPayload,answerIntent,caseDirection,shortText,caseTitle,workspaceRoute,unansweredQuestions,draftResumeBlocked,canFollowup} from './minimal-model.mjs';
 
 function OfficeRoomArt(){
- return <img className="atlas-room-art" src="/office/rooms/office-day.jpg" width={1508} height={1126} decoding="sync" alt="Isometric AtlasIQ intelligence office"/>;
+ return <img className="atlas-room-art" src="/office/rooms/office-scene.jpg" width={1508} height={1126} decoding="sync" alt="Isometric AtlasIQ intelligence office"/>;
 }
 
-const furniture=ROOMS['main-office'].furniture.filter(item=>item.type!=='hotspot').map(item=>({...item,interactive:false,state:item.type==='coffee-machine'?'off':item.state}));
 const when=(value:any)=>value?new Date(value).toLocaleString('en-AU',{timeZone:'Australia/Perth',hour12:false})+' AWST':'Time unavailable';
 const terminal=new Set(['completed','completed_with_limitations','cancelled','failed']);
 const initialView=()=>workspaceRoute(window.location.hash).view;
@@ -97,7 +94,7 @@ export default function Workspace(p:any){
     </section></>}
   </section>}
   {view==='office'&&<section className="office-view"><div className="page-heading"><div><h1>Your agent office</h1><p>{running?running+' roles are working.':'No active assignments right now.'} Select a character to inspect their recorded work.</p></div><button onClick={()=>navigate('investigations')}>{activeCaseId?'Open investigation':'Investigations'}</button></div>
-   <OfficeViewport agents={agents} onSelect={openAgent}><div className="scene-scroll"><div className={'room-container'+(error?' telemetry-halted':'')}><OfficeRoomArt/><div className="atlas-wall-sign" aria-label="AtlasIQ intelligence operations wall branding"><img src="/assets/mining-brand.svg" alt="AtlasIQ"/><span>Intelligence operations</span></div><div className="office-wall-board"><strong>Operational watch</strong><span>{error?'Connection interrupted':running+' active roles'}</span><small>{cases.length} investigations</small></div><div className="chief-office-sign">Chief of Staff<small>Review & assignment</small></div><FurnitureRenderer items={furniture}/>{agents.map((agent:any)=><OfficeCharacter key={agent.id} agent={agent} selected={p.selected===agent.id} halted={Boolean(error)} motionEnabled={motionEnabled} onSelect={openAgent}/>)}</div></div></OfficeViewport>
+   <OfficeViewport agents={agents} onSelect={openAgent}><div className="scene-scroll"><div className={'room-container'+(error?' telemetry-halted':'')}><OfficeRoomArt/><div className="atlas-wall-sign" aria-label="AtlasIQ intelligence operations wall branding"><img src="/assets/mining-brand.svg" alt="AtlasIQ"/><span>Intelligence operations</span></div><div className="office-wall-board"><strong>Operational watch</strong><span>{error?'Connection interrupted':running+' active roles'}</span><small>{cases.length} investigations</small></div><div className="chief-office-sign">Chief of Staff<small>Review & assignment</small></div>{agents.map((agent:any)=><OfficeCharacter key={agent.id} agent={agent} selected={p.selected===agent.id} halted={Boolean(error)} motionEnabled={motionEnabled} onSelect={openAgent}/>)}</div></div></OfficeViewport>
    <div className="motion-preference"><p>{systemReduced&&motionOverride!==true?'Device reduced motion is enabled.':'Movement follows actual work and recorded handoffs. Idle characters stay idle.'}</p><button type="button" aria-pressed={motionEnabled} onClick={()=>setMotionOverride(!motionEnabled)}>{motionEnabled?'Pause motion':'Enable motion'}</button></div>
    <details className="office-records"><summary>Agent and model records</summary><div className="roster">{(state?.agents||[]).filter((a:any)=>a.supported).map((a:any)=><button key={a.id} onClick={()=>openAgent(a.id)}><strong>{a.name}</strong><span>{statusLabel(a.status)}</span><small>{a.activity||a.detail}</small></button>)}</div><h2>Recorded model investigations</h2><div className="run-history">{(state?.runs||[]).map((run:any)=><button key={run.id} onClick={()=>openRun(run.id)}><strong>{statusLabel(run.status)}</strong><small>{when(run.started_at)} · {run.provider_receipt_count??'Unknown'} model receipts</small></button>)}</div></details>
   </section>}

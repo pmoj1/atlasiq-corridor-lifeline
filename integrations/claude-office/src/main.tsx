@@ -1,7 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import FurnitureRenderer from '../vendor/src/components/FurnitureRenderer';
-import {ROOMS} from '../vendor/src/rooms';
 import OfficeCharacter from './OfficeCharacter';
 import {officeAgents, snapshotDelay, safeURL, availableCases, caseId, progressCounts, roleId, nextSubmissionIntent, cachedInputPayload, recentHandoffs, officeMotionEnabled} from './adapter.mjs';
 import '../vendor/src/styles/office.css';
@@ -11,7 +9,6 @@ import './minimal.css';
 import './glass.css';
 import {workspaceRoute} from './minimal-model.mjs';
 
-const furniture=ROOMS['main-office'].furniture.filter(item=>item.type!=='hotspot').map(item=>({...item,interactive:false,state:item.type==='coffee-machine'?'off':item.state}));
 const when=(value:any)=>value?new Date(value).toLocaleString('en-AU',{timeZone:'Australia/Perth',hour12:false})+' AWST':'Unknown';
 const label=(value:any)=>String(value??'Unknown').replace(/_/g,' ');
 const terminal=new Set(['completed','completed_with_limitations','cancelled','failed']);
