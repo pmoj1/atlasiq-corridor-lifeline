@@ -6,7 +6,7 @@ The application is a working, cloud-hosted, single-workspace demonstration under
 
 ## macOS cloud app and GitHub downloads
 
-All main and secondary destinations now share the same glass navigation, system typography and rounded controls, including Map, Operations, Sources, Continuity, Contingencies, Reports, Workflows and agent settings. The virtual office remains available. See the [updated design directive](docs/AtlasIQ_Unified_Glass_UI_Directive.md) and [route-by-route verification](docs/unified-glass-ui-verification.md).
+All main and secondary destinations now share the same glass navigation, system typography and rounded controls, including Map, Operations, Sources, Continuity, Contingencies, Reports, Workflows and agent settings. The virtual office remains available. Its **Fit**, zoom and **Inspect agent** controls keep the complete scene accessible; [office rendering verification and native screenshot](docs/office-rendering-fix.md) document the latest repair. See the [updated design directive](docs/AtlasIQ_Unified_Glass_UI_Directive.md) and [route-by-route verification](docs/unified-glass-ui-verification.md).
 
 ![Operations with the same AtlasIQ glass shell](docs/screenshots/glass-operations.png)
 

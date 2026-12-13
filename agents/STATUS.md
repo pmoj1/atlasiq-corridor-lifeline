@@ -1,5 +1,12 @@
 # AtlasIQ session status
 
+## 13 December 2026 — Office rendering verified in the Mac app
+
+- Fixed proportional Fit/zoom viewport, definite scene sizing and character depth. Consolidated only passive room/furniture artwork into one checked-in image; live actors, boards, branding, inspection and backend state remain separate. Original assets and licences retained.
+- Source 561d76e1ca534b5fb0607dbdf1768708d59aa9ff deployed on the existing Render service; matching CI48982570353 passed. Authenticated bundle/artwork checksum verified; unauthenticated Office401.
+- Actual native app: full room/furniture and ten character bodies on initial load plus three settled reloads; zoom out/in, Fit and Chief inspector open/close passed. Screenshot and full report: docs/office-rendering-fix.md. Browser desktop/mobile checks and independent source review also passed. Repair-session checks:457backend,23Office,TypeScript/Vite.
+- Read-only cloud verification found20cases, no active assignments and enabled model monitoring blocked at8/8 daily attempts. No paid QA calls, actual answers, cap reset, DNS change or additional service. App left on fitted Office. Prior failed-native history below is preserved; tested native rendering issue now resolved.
+
 ## 12 December 2026 — Unified glass interface across destinations
 
 - Founder reported old UI on linked destinations and requested a detailed Markdown directive first, then implementation with an Apple-inspired glass aesthetic. Created docs/AtlasIQ_Unified_Glass_UI_Directive.md and Downloads copy before edits.

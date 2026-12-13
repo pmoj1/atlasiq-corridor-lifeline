@@ -1,5 +1,9 @@
 # AtlasIQ decisions
 
+## 13 December 2026 — Stable passive artwork with live operational actors
+
+Use one definite 1000 × 746.68435 logical office world with proportional Fit/zoom and contained scrolling. Compose noninteractive room/furniture into an ordinary JPEG to avoid intermittent native WebKit layered-image painting failures. Retain original source artwork/licences and a reproducible macOS generator. Keep characters, factual movement, wall branding, current boards and inspection in separate DOM components. No operational/model state is baked into the image. Native acceptance requires repeated settled reloads, not a single successful screenshot; the final candidate passed three reloads and inspector/zoom checks. Budgets and authorization remain unchanged.
+
 ## 12 December 2026 — One shell across both frontend runtimes
 
 Use one shared navigation web component and token stylesheet rather than two visually similar headers. Shadow DOM isolates header layout from legacy and upstream office rules. Preserve the compatible React and operational runtimes, existing event hooks, backend calculations and routes. Restyle destination content using shared materials. New visible navigation delegates same-entrypoint actions to existing handlers and retains native cross-entrypoint links and browser history. Measure header height for floating mobile controls. This visual increment does not change database/model policy or require a new desktop binary.

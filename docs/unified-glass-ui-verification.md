@@ -1,5 +1,7 @@
 # Unified glass interface verification
 
+**13 December follow-up:** the native Office rendering defect recorded below is resolved on the tested Mac by the [verified office repair](office-rendering-fix.md). The original observations remain below as history.
+
 12 December 2026, Australia/Perth. Implements [the updated founder directive](AtlasIQ_Unified_Glass_UI_Directive.md), written before product changes and copied to Downloads.
 
 ## What changed
