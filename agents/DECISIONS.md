@@ -1,5 +1,9 @@
 # AtlasIQ decisions
 
+## 13 December 2026 — Office fits the page naturally
+
+Follow the founder's revised preference: remove manual Fit/zoom controls, agent picker, fixed-width card and nested scene scrolling. Adapt the full scene proportionally to available window dimensions automatically. Keep definite internal coordinates and the stable passive artwork to preserve native rendering; direct keyboard/click character inspection and real task-driven actors remain. This supersedes only the earlier viewport presentation, not its rendering corrections.
+
 ## 13 December 2026 — Stable passive artwork with live operational actors
 
 Use one definite 1000 × 746.68435 logical office world with proportional Fit/zoom and contained scrolling. Compose noninteractive room/furniture into an ordinary JPEG to avoid intermittent native WebKit layered-image painting failures. Retain original source artwork/licences and a reproducible macOS generator. Keep characters, factual movement, wall branding, current boards and inspection in separate DOM components. No operational/model state is baked into the image. Native acceptance requires repeated settled reloads, not a single successful screenshot; the final candidate passed three reloads and inspector/zoom checks. Budgets and authorization remain unchanged.

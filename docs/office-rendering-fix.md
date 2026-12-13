@@ -2,7 +2,9 @@
 
 ## 13 December presentation update
 
-The founder requested a natural office layout instead of the Fit/zoom box. The current implementation removes that toolbar, agent picker and enclosing card. The scene automatically scales to the available window dimensions; click or keyboard-select a character to inspect its records. The stable passive illustration, live actor layer and real state remain unchanged. Historical Fit/zoom verification below describes the previous presentation. Current Office tests, TypeScript and build pass; post-deployment native acceptance is pending.
+The founder requested a natural office layout instead of the Fit/zoom box. The current implementation removes that toolbar, agent picker and enclosing card. The scene automatically scales to the available window dimensions; click or keyboard-select a character to inspect its records. The stable passive illustration, live actor layer and real state remain unchanged. Historical Fit/zoom verification below describes the previous presentation. Current validation:457backend tests (14.629s),23Office tests, TypeScript and Vite passed. All147manifest entries match source. Source1634b0b594186bdffd158ce1f471d81fd904a730 deployed to the existing Render service at13:32:28AWST on13December. Actual native app verified the complete room and ten characters, no Fit/zoom controls or card, automatic resize through window zoom/restore, and working Chief inspector open/close. App left on Office.
+
+![Natural office layout in the actual Mac app](screenshots/office-natural-native.png)
 
 Implementation: 12 December 2026. Final native verification: 13 December 2026, Australia/Perth.
 

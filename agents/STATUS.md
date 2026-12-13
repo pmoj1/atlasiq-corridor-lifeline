@@ -3,7 +3,7 @@
 ## 13 December 2026 — Natural office layout
 
 - Founder requested removal of the Fit/zoom sizing box. Removed the toolbar, fixed-width card, nested scrolling and manual sizing state. Office now scales proportionally to available window width/height with a transparent, borderless stage. Live actors, character inspection, branding, model state and rendering-safe passive artwork retained.
-- Backend457tests (14.629s), Office23tests, TypeScript and Vite passed. Deployment and native visual acceptance pending. No paid calls or user case changes for UI verification.
+- Backend457tests (14.629s), Office23tests, TypeScript and Vite passed. Published source1634b0b594186bdffd158ce1f471d81fd904a730, Render dep-dcf2rbnf3r2c73fhjqfg live13:32:28AWST. Actual Mac app verified complete room and ten actors without sizing controls/frame, automatic window zoom/restore and Chief inspector open/close. Screenshot:docs/screenshots/office-natural-native.png. Matching CI49072041803PASS; authenticated cloud bundle verified,20cases and8/8allowance retained. No paid calls or user case changes for UI verification.
 
 ## 13 December 2026 — Office rendering verified in the Mac app
 
