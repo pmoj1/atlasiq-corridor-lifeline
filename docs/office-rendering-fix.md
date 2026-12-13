@@ -1,5 +1,9 @@
 # Office rendering correction
 
+## 13 December presentation update
+
+The founder requested a natural office layout instead of the Fit/zoom box. The current implementation removes that toolbar, agent picker and enclosing card. The scene automatically scales to the available window dimensions; click or keyboard-select a character to inspect its records. The stable passive illustration, live actor layer and real state remain unchanged. Historical Fit/zoom verification below describes the previous presentation. Current Office tests, TypeScript and build pass; post-deployment native acceptance is pending.
+
 Implementation: 12 December 2026. Final native verification: 13 December 2026, Australia/Perth.
 
 The Office now uses a contained, proportional scene with Fit, zoom controls and an agent picker. The room and artwork have definite dimensions inside a 1000 × 746.68435 world. Zoom changes the whole scene together and keeps scrolling inside the office panel. Characters remain visible above furniture, with nameplates above the characters.

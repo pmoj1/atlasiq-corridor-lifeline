@@ -414,16 +414,16 @@
       "bytes": 2518
     },
     "src/Workspace.tsx": {
-      "sha256": "62db78d747039f0f726a9e538d415b902f4648be813f0fd6074dd995b1e5bec0",
-      "bytes": 24953
+      "sha256": "0fa87e0a6a460dcb5e04b7758a76fe7c1276418753abc71957891ae5ee44fb95",
+      "bytes": 24916
     },
     "src/adapter.mjs": {
       "sha256": "280576ac4547194da02c3c078d9adcc3692c5fe270235bd9f18fa3ffac4edad6",
       "bytes": 4369
     },
     "src/glass.css": {
-      "sha256": "4afb753726d4b9e40b98ef24493112bb493ce4161169225b4cf8b8923288f813",
-      "bytes": 16195
+      "sha256": "c8f502e4a36c56252840ffc508c77d8c44fef92bc5e35dfbefe6ed592e55266a",
+      "bytes": 14492
     },
     "src/main.tsx": {
       "sha256": "6e507d3326988c81965fb8464503e0364f5b0e14e126ae9c1e120835a22ed17d",
@@ -582,8 +582,8 @@
       "bytes": 413856
     },
     "src/OfficeViewport.tsx": {
-      "sha256": "6aa92a76768bf09129e31fa2f6aee6eb72f2fbc2f981e8ad05a7dd551b5e1148",
-      "bytes": 2526
+      "sha256": "f6d5a09bcd8e4d504a090a577141902c1be62734c0182262bcc59196041fac71",
+      "bytes": 1379
     },
     "public/rooms/office-scene.jpg": {
       "sha256": "2576189e594672096a8e7d4cf55583b6fc141cd532cf6087c312c0f2a8e64882",

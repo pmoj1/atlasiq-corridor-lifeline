@@ -1,5 +1,10 @@
 # AtlasIQ session status
 
+## 13 December 2026 — Natural office layout
+
+- Founder requested removal of the Fit/zoom sizing box. Removed the toolbar, fixed-width card, nested scrolling and manual sizing state. Office now scales proportionally to available window width/height with a transparent, borderless stage. Live actors, character inspection, branding, model state and rendering-safe passive artwork retained.
+- Backend457tests (14.629s), Office23tests, TypeScript and Vite passed. Deployment and native visual acceptance pending. No paid calls or user case changes for UI verification.
+
 ## 13 December 2026 — Office rendering verified in the Mac app
 
 - Fixed proportional Fit/zoom viewport, definite scene sizing and character depth. Consolidated only passive room/furniture artwork into one checked-in image; live actors, boards, branding, inspection and backend state remain separate. Original assets and licences retained.

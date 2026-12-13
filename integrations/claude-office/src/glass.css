@@ -203,24 +203,13 @@
 /* Avoid WebKit filter clipping on furniture PNGs; character role hues are separate. */
 .atlas-office.minimal-workspace .office-view .furniture-item img {filter:none!important;}
 
-/* Fit one stable world into the available window; zoom stays inside this viewport. */
+/* The office belongs to the page, without a card, toolbar or nested scrolling. */
 .atlas-office.minimal-workspace .office-view .page-heading {margin-bottom:18px;}
 .atlas-office.minimal-workspace .office-view .page-heading h1 {font-size:26px;}
-.atlas-office.minimal-workspace .office-viewport-shell {border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#0d1420;}
-.atlas-office.minimal-workspace .office-view-controls {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:#142332;}
-.atlas-office.minimal-workspace .office-view-controls [role=group] {display:flex;align-items:center;gap:6px;}
-.atlas-office.minimal-workspace .office-view-controls button {min-width:40px;min-height:38px;padding:6px 12px;font-size:14px;}
-.atlas-office.minimal-workspace .office-view-controls [aria-pressed=true] {background:#2b4054;color:#f4d5a1;}
-.atlas-office.minimal-workspace .office-view-controls [aria-live] {min-width:44px;text-align:center;color:var(--muted);font-size:12px;}
-.atlas-office.minimal-workspace .office-view-controls label {display:flex;align-items:center;gap:10px;}
-.atlas-office.minimal-workspace .office-view-controls select {min-height:38px;padding:6px 10px;max-width:235px;font-size:13px;}
-.atlas-office.minimal-workspace .office-picker-label {font-size:12px;color:var(--muted);}
-.atlas-office.minimal-workspace .office-viewport {width:100%;overflow:auto;overscroll-behavior:contain;background:#0d1420;position:relative;}
-.atlas-office.minimal-workspace .office-scaled-bounds {position:relative;}
+.atlas-office.minimal-workspace .office-viewport {width:100%;position:relative;overflow:hidden;border:0;border-radius:0;background:transparent;}
 .atlas-office.minimal-workspace .office-world {position:absolute;top:0;transform-origin:0 0;}
-.atlas-office.minimal-workspace .office-world .scene-scroll {border:0;border-radius:0;overflow:visible;width:100%;max-height:none;}
+.atlas-office.minimal-workspace .office-world .scene-scroll {border:0;border-radius:0;overflow:visible;width:100%;max-height:none;background:transparent;}
 .atlas-office.minimal-workspace .office-world .room-container {min-width:0;width:100%;border:0;border-radius:0;}
-@media(max-width:560px){.atlas-office.minimal-workspace .office-picker-label{display:none}.atlas-office.minimal-workspace .office-view-controls label{flex:1}.atlas-office.minimal-workspace .office-view-controls select{width:100%;max-width:none}.atlas-office.minimal-workspace .office-view-controls{padding:8px;gap:8px}}
 /* Role colours stay on nameplates. Unfiltered sprites avoid WebKit offscreen image masks. */
 .atlas-office.minimal-workspace .office-world .char-sprite {filter:none!important;}
 /* The fixed world gives WebKit definite image dimensions before any scaling. */
@@ -230,5 +219,3 @@
 
 /* Operational characters stay selectable above furniture; preserve their depth order. */
 .atlas-office.minimal-workspace .office-world .office-role .character-name {z-index:300;}
-.atlas-office.minimal-workspace .office-viewport-shell {max-width:960px;margin-inline:auto;}
-.atlas-office.minimal-workspace .office-picker-label {white-space:nowrap;}
