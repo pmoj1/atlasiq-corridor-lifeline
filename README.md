@@ -4,15 +4,19 @@ AtlasIQ connects global disruption evidence to operational decisions. It combine
 
 The application is a working, cloud-hosted, single-workspace demonstration under active development. Real external evidence and genuine model execution are kept separate from the explicitly synthetic mine, inventory, suppliers and financial assumptions. Customer production readiness is not claimed.
 
+## Updated interface and system guide
+
+The [12-page illustrated system guide](docs/guides/AtlasIQ_System_Guide.pdf) uses only fresh screenshots captured on **13 December 2026** from the updated app. See the [full screenshot gallery and capture notes](docs/screenshots/current-20261213/README.md). Recorded work, idle agents and synthetic operational figures are labelled; screenshots are not current worker-status indicators.
+
 ## macOS cloud app and GitHub downloads
 
 All main and secondary destinations now share the same glass navigation, system typography and rounded controls, including Map, Operations, Sources, Continuity, Contingencies, Reports, Workflows and agent settings. The virtual office remains available. It scales automatically to the window without a sizing toolbar or enclosing card; select a character to inspect their work. The [office rendering verification and native screenshot](docs/office-rendering-fix.md) document the latest repair. See the [updated design directive](docs/AtlasIQ_Unified_Glass_UI_Directive.md) and [route-by-route verification](docs/unified-glass-ui-verification.md).
 
-![Operations with the same AtlasIQ glass shell](docs/screenshots/glass-operations.png)
+![Operations with the same AtlasIQ glass shell](docs/screenshots/current-20261213/operations.png)
 
 The [minimal workspace](https://atlasiq-cloud.onrender.com/office/#overview) brings investigations and the virtual office into a simpler navigation. Blocked cases now offer **Answer questions**, with durable **Save answers** and **Save and resume** controls. Findings, Sources and Activity are separate tabs; detailed logs open on demand. User statements remain distinct from verified external evidence. An exhausted case can explicitly start a bounded follow-up using saved answers, without resetting the original case or shared daily allowance. See [implementation and verified limits](docs/minimal-workspace-verification.md).
 
-![Minimal AtlasIQ overview with an explicitly synthetic UI test case](docs/screenshots/minimal-overview.png)
+![Current AtlasIQ overview with saved cases](docs/screenshots/current-20261213/overview.png)
 
 AtlasIQ has a native macOS cloud client for Apple Silicon and Intel Macs running macOS 13 or later. The app connects to a separately deployed HTTPS AtlasIQ server, so closing the app does not stop cloud monitoring. [GitHub Releases](https://github.com/pmoj1/atlasiq-corridor-lifeline/releases) distributes the DMGs and checksums; GitHub hosts the source and build pipeline. GitHub Pages is static hosting and does not run this Python backend.
 
@@ -20,11 +24,11 @@ The [cloud workspace](https://atlasiq-cloud.onrender.com) runs on a paid Render 
 
 Three automatic cloud investigations completed with four recorded provider receipts each by 19:43 AWST on 12 December 2026. Automatic analysis is enabled with an eight-attempt UTC-day allowance. Cloud case persistence across redeployment and work with the Mac app closed were verified. See the [release verification and remaining limits](docs/desktop-cloud-release.md), [desktop connection instructions](desktop/macos/README.md), [cloud configuration](deploy/render/README.md), and [independent source review](docs/desktop-cloud-review.md).
 
-![Native Mac app connected to the live cloud Agent Office](docs/screenshots/desktop-cloud-office.png)
+![Native Mac app connected to the live cloud Agent Office](docs/screenshots/current-20261213/office.png)
 
 ## Agent command centre
 
-![AtlasIQ native office command centre](docs/screenshots/chief-office.jpg)
+![AtlasIQ native office command centre](docs/screenshots/current-20261213/office.png)
 
 The command centre adapts the native React office renderer and original pixel artwork from [W17ANT/Claude-Office](https://github.com/W17ant/Claude-Office), pinned to revision `54766ef46dc755bdcaf88cfb7e049920f61ac270`. The current build adds a Chief of Staff above Atlas Prime and eight specialist executors. Characters and role cards expose the execution type, task, evidence, review feedback and blockers. Working states come from current backend tasks. Short movements can also represent newly recorded handoffs, labelled as recorded activity; selecting historical work never makes a character work again.
 
@@ -44,7 +48,7 @@ Use the office control panel to submit a brief, inspect question coverage and re
 
 See [implementation, role roster and acceptance status](docs/chief-of-staff-implementation.md) and [independent review](docs/chief-of-staff-review.md). The current local checks pass 426 backend tests, 26 existing frontend checks and 16 native Office checks. Desktop/mobile controls and recorded handoff movement were inspected in the browser. See the report for dated model receipts and publication status.
 
-![Chief review controls and accepted source answer](docs/screenshots/chief-evidence-briefing.jpg)
+![Current source provenance view with separate retrieval time](docs/screenshots/current-20261213/source-provenance.png)
 
 ## What the system does
 
@@ -60,7 +64,7 @@ See [implementation, role roster and acceptance status](docs/chief-of-staff-impl
 | Workflow Studio | Backend node registry, saved definitions, immutable published versions, durable runs, event stream, cancellation and approval checkpoint | Local deterministic workflow foundation. The full React Flow/Temporal target architecture remains unfinished. |
 | Executive | Assessment, assumptions, source context and review/export | Scenario outputs are labelled; historical AI results remain historical. |
 
-![Global intelligence map and provenance](docs/screenshots/global-intelligence-map.jpg)
+![Current Australia map crop; source coverage varies](docs/screenshots/current-20261213/map.png)
 
 ## Real feeds and their coverage
 
@@ -74,7 +78,7 @@ Free public connections require no provider account for the implemented evaluati
 - **GDELT Events:** bounded machine-coded news/event metadata and locations. Event date, ingestion and retrieval may differ; locations do not verify operational incidents.
 - **OpenFreeMap:** global basemap detail, including Australian streets. Basemap roads/railways do not establish current operating status.
 
-![Australian intelligence map](docs/screenshots/australia-intelligence-map.jpg)
+![Australian intelligence map](docs/screenshots/current-20261213/map.png)
 
 Live vessel tracking, private fleets, mine inventories and verified rail operations are not connected. The map can navigate globally while individual overlays have narrower coverage. Source rights, attribution and gaps are documented in [free-feed verification](docs/free-feed-verification.md), [hazard verification](docs/hazard-source-verification.md) and [map integration](docs/map-stack-integration.md).
 
@@ -82,7 +86,7 @@ Live vessel tracking, private fleets, mine inventories and verified rail operati
 
 Sentinel examines a bounded snapshot of cached real-source records using read-only tools. Auditor checks findings against that recorded evidence. The backend validates evidence IDs and unsupported authority claims before accepting a result. The system stores actual tool events, provider response identifiers and reported token usage; it does not invent costs or successful runs.
 
-![Recorded agent investigation and evidence](docs/screenshots/agent-investigations.jpg)
+![Current Activity view of a recorded post-run review](docs/screenshots/current-20261213/investigation-activity.png)
 
 The verified history now includes five recent completed real investigations, each with four actual OpenAI receipts. Earlier failures remain recorded. This office integration does not require a new paid test or change the configured budget. Current state and daily use should be read in the app rather than inferred from a screenshot. See [live investigation repair evidence](docs/live-agents-repair-verification.md).
 

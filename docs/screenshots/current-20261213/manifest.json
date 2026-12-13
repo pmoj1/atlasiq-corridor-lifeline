@@ -1,0 +1,79 @@
+{
+  "captured": "2026-12-13",
+  "timezone": "Australia/Perth",
+  "cloud": "https://atlasiq-cloud.onrender.com",
+  "application_source": "1634b0b594186bdffd158ce1f471d81fd904a730",
+  "screenshots": [
+    {
+      "file": "answer-questions.png",
+      "sha256": "f7743a25352f39eda2189e1182fb6f138d1d19f077b0fc7659877c282e8d9d2d",
+      "width": 2640,
+      "height": 1606,
+      "description": "Saved Tanzania case; unanswered questions. No answers entered or saved."
+    },
+    {
+      "file": "dependencies.png",
+      "sha256": "7a0581b55f1831121e05e22801ae7b2b11ffa2204a23c4db1c6a9e0a242a6cd0",
+      "width": 2640,
+      "height": 1606,
+      "description": "Synthetic operational dependencies."
+    },
+    {
+      "file": "investigation-activity.png",
+      "sha256": "3837dc4785c8dc658ab5e83fbc51e2b66e94b3ca9e21ec853ad7e2c02c656f2a",
+      "width": 2640,
+      "height": 1606,
+      "description": "Historical automatic post-run review, not a fresh model execution."
+    },
+    {
+      "file": "investigation-findings.png",
+      "sha256": "5375b4df068c49f6c07156ad4e29d2f460475eafc7faf90e9dfb669ce47a8c58",
+      "width": 2640,
+      "height": 1606,
+      "description": "Saved investigation, labelled Incomplete."
+    },
+    {
+      "file": "map-full.png",
+      "sha256": "7ea1c91ae78b785ad22a6adce0ac901c5cdaeab534b682033180413ef66afd94",
+      "width": 687,
+      "height": 2581,
+      "description": "Full current authenticated web app map capture."
+    },
+    {
+      "file": "map.png",
+      "sha256": "bbcd02260fd366d3b13a121413d72d2692e3e6c660053abc463d5da7b58673b5",
+      "width": 420,
+      "height": 480,
+      "description": "Australia map crop of map-full.png: box (250,955,670,1435)."
+    },
+    {
+      "file": "office.png",
+      "sha256": "0436f3e2fe05c58893c4c9f783528d5fa7986a78fb06d7a487a7fb33224b9e3e",
+      "width": 2640,
+      "height": 1606,
+      "description": "Native Mac Office, automatically fitted; all ten roles idle."
+    },
+    {
+      "file": "operations.png",
+      "sha256": "cd6b68397eaf67d674c45dbcbd0c97b658c170cda0c9e69a91e3b67099dd9841",
+      "width": 2640,
+      "height": 1606,
+      "description": "Fictional mining scenario and calculated financial exposure."
+    },
+    {
+      "file": "overview.png",
+      "sha256": "3fa09fee7ac5bd4ae165a6422815677809e7cbb00b03eafcd5e460fec3eb81a2",
+      "width": 2640,
+      "height": 1606,
+      "description": "Current Overview and saved attention states."
+    },
+    {
+      "file": "source-provenance.png",
+      "sha256": "7ae34d0405707bf3d4bfb17ba78cc00a56f895d579eadac1c64fc3983068cb4b",
+      "width": 2640,
+      "height": 1606,
+      "description": "Cached Main Roads WA record; observation time unavailable, retrieval time separate."
+    }
+  ],
+  "boundary": "Read-only captures of existing records; no new paid run, answer submission or cap change."
+}

@@ -1,5 +1,17 @@
 # AtlasIQ session status
 
+## 13 December 2026 — Fresh current-app guide screenshots
+
+- Captured ten current UI images from the authenticated cloud application and native Mac client. Updated the 12-page system guide so every embedded UI image comes from this session; rebuilt the Downloads meeting-pack ZIP, preserving the other three PDFs.
+- Rendered and visually checked all 12 revised pages; verified PDF page count, text, image hashes and ZIP integrity. Added dated gallery/provenance manifest and refreshed README screenshots. Historical Activity, idle Office and synthetic Operations are labelled. The native map used fallback rendering; the authenticated web map rendered and supplies the labelled Australia crop, with full capture retained.
+- Documentation only: no paid model calls, new cases, answer submissions, cap changes or application changes. Publication uses the connected GitHub account; the remote tree is checked against the local documentation tree.
+
+## 13 December 2026 — Craig Jones meeting PDFs
+
+- Created four locally held AtlasIQ-branded PDFs: system guide12pages, founder profile3pages, private speaking guide6pages and closure-review brief8pages. Embedded real UI captures; current and historical interfaces/fixture data are labelled.
+- Read the separate mining-land-restoration GitHub README at dbe8e77 and verified three closure screenshot blobs against GitHub. Cited FY2026 Perseus annual-report note11(a)/audit disclosure and the historical2018Yaoure plan, distinguishing current reported provisions from the historical demonstration. Profile uses existing founder context and the founder's stated ambition, with no invented qualifications or customers.
+- Rendered and visually reviewed all29pages; checked text extraction, links, page counts, arithmetic and final ZIP/copy integrity. Saved output/pdf and Downloads/AtlasIQ_Craig_Jones_Meeting_Pack. No application changes, paid calls, outreach or publication.
+
 ## 13 December 2026 — Natural office layout
 
 - Founder requested removal of the Fit/zoom sizing box. Removed the toolbar, fixed-width card, nested scrolling and manual sizing state. Office now scales proportionally to available window width/height with a transparent, borderless stage. Live actors, character inspection, branding, model state and rendering-safe passive artwork retained.
