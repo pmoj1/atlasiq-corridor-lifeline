@@ -7,6 +7,7 @@
     ['operations','Operations','/#operations?scope=mine'], ['office','Office','/office/#office']
   ];
   const secondary = [
+    ['reroute-demo','Rerouting demo','/reroute-demo'],
     ['intelligence','Sources','/#intelligence?scope=global'],
     ['continuity','Continuity','/#continuity?scope=mine'],
     ['resolve','Contingencies','/#resolve?scope=mine'],
@@ -16,6 +17,7 @@
     ['assessment','Assessment tools','/#investigations?scope=mine']
   ];
   const routeKey = () => {
+    if (location.pathname === '/reroute-demo') return 'reroute-demo';
     const key = location.hash.slice(1).split('?')[0];
     if (location.pathname.startsWith('/office')) return ['overview','investigations','office'].includes(key) ? key : 'overview';
     return ({command:'map',investigations:'assessment'})[key] || key || 'map';

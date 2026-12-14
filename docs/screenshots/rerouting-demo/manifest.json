@@ -1,0 +1,19 @@
+{
+  "captured": "2026-12-14",
+  "source": "Actual local prototype, /reroute-demo",
+  "simulation": "All route, vehicle, weather, authority and notification data are fictional. Not AI execution or real dispatch.",
+  "images": [
+    {
+      "file": "draft-application.png",
+      "width": 559,
+      "height": 2334,
+      "sha256": "0c19a1e88e89be5a57e7c9a1f22d4084d1a54fe97d8f8fcfc053dcdd02f0ff9f"
+    },
+    {
+      "file": "mock-notification.png",
+      "width": 559,
+      "height": 2564,
+      "sha256": "ede0082534730f90f1d97c9b94172699c70f1acea23952575abc3eeaaff7cf3f"
+    }
+  ]
+}

@@ -361,6 +361,8 @@ class MiningService:
                     html = (ASSETS / 'mining.html').read_text().replace('__MINING_TOKEN__', service.csrf)
                     return self.reply(html.encode(), mime='text/html; charset=utf-8')
                 names = {'/assets/mining.js': 'text/javascript',
+                         '/assets/reroute-demo.js': 'text/javascript',
+                         '/assets/reroute-demo.css': 'text/css',
                          '/assets/workspace.js': 'application/javascript',
                          '/assets/formatters.js': 'application/javascript',
                          '/assets/planning.js': 'application/javascript',
@@ -390,6 +392,8 @@ class MiningService:
                     return self.reply((folder / Path(path).name).read_bytes(), mime=names[path])
                 if not self.authenticated():
                     return self.reply({'error': 'Enter the demo access token'}, 401)
+                if path == '/reroute-demo':
+                    return self.reply((ASSETS / 'reroute-demo.html').read_bytes(), mime='text/html; charset=utf-8')
                 if path == '/office' or path.startswith('/office/'):
                     root = (ASSETS / 'office').resolve()
                     relative = unquote(path.removeprefix('/office')).lstrip('/') or 'index.html'

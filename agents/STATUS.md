@@ -1,5 +1,26 @@
 # AtlasIQ session status
 
+## 14 December 2026 - Fictional rerouting workflow
+
+- Founder explicitly requested a fictional prototype. Implemented a working in-memory browser scenario: simulated blocked road, vehicle-compatible detour comparison, draft application, simulated authority approval/refusal, mock driver notification and downloadable text record. All roads, weights, timings, costs and approvals are labelled simulated. No provider/model/authority/driver request occurs.
+- Added authenticated /reroute-demo HTML route, static JS/CSS and shared More navigation. Existing live operational APIs/state unchanged. A load or route change invalidates downstream approvals; incompatible routes and premature notifications are blocked. Browser state resets on reload; no durable real case is created.
+- Independent reviewer passed2state-machine tests,5navigation checks,syntax and extra invalid-input/refusal/invalidation probes. Lead full project-interpreter suite460testsPASS13.902s; corridor demoPASS; syntax/diff checksPASS. Initial bundled-interpreter run lacked FastAPI and failed; corrected to the existing .venv and full suite passed without installation.
+- Actual browser verified blockage, incompatible bridge, compatible ridge, draft, simulated approval, mock notification,50t load invalidation, refusal blocking notification, and reset. Narrow559px rendered without visible clipping in reviewed viewport. Preview http://127.0.0.1:8795/reroute-demo is running locally without collectors or model workers; page left reset. Not published or deployed to Render; no real permits/messages.
+
+## 14 December 2026 - Documented-event application guide
+
+- Added separate8-page plain-English guide for real Rio Tinto, BHP and Fortescue weather impacts, plus Perseus disclosed risk/existing controls. Proposed AtlasIQ applications are explicitly counterfactual, not customer case studies, avoided-loss claims or backtests. Required private inputs/integration gaps and historical replay criteria stated. Linked six public sources.
+- Rendered and visually reviewed all8pages; checked page text, source links and updated pack ZIP entry integrity. Separate Downloads PDF and refreshed meeting ZIP delivered;29-page prior combined booklet unchanged. No application changes, external messages or publication.
+
+## 14 December 2026 - Plain-English meeting pack
+
+- Rewrote four PDFs in simple language, with sourced Rio Tinto/BHP/Perseus examples and an11-page private speaking guide aligned with the email exchange. Current screenshot set retained. No established superiority, customer use or endorsements claimed.
+- Combined29-page booklet, four individual PDFs, read-first instructions and quick meeting card packaged in Downloads/AtlasIQ_Craig_Jones_Meeting_Pack.zip. All29pages rendered and visually reviewed; page counts, four bookmarks, merged text correspondence and every ZIP entry verified. Old pack folder preserved. Removed only obsolete task rendering previews to resolve full disk. No email, publication or application changes.
+
+## 13 December 2026 - Compiled meeting booklet
+
+- Combined the four existing meeting PDFs into a private 29-page presenter booklet with four section bookmarks. Preserved the fresh system-guide screenshots and all original page content. Every merged page matched its source text and rendered pixels; rebuilt and verified the ZIP containing the booklet and individual files. Kept local because the booklet includes private speaking notes. No application changes or publication.
+
 ## 13 December 2026 — Fresh current-app guide screenshots
 
 - Captured ten current UI images from the authenticated cloud application and native Mac client. Updated the 12-page system guide so every embedded UI image comes from this session; rebuilt the Downloads meeting-pack ZIP, preserving the other three PDFs.
