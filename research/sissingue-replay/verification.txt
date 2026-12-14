@@ -1,0 +1,26 @@
+AtlasIQ Sissingué replay verification — 14 December 2026
+
+Implemented in checkout of pmoj1/atlasiq-corridor-lifeline, branch feature/sissingue-replay.
+
+python -m unittest discover -s tests -v
+465 tests run; OK, 1 skipped. Includes five replay tests for auth/assets, controls, missing inputs, no lookahead, reset, outcome separation and regional dataset fidelity.
+
+node --test tests/frontend-*.test.cjs
+31 passed, 0 failed.
+
+python -m corridor_lifeline demo --out /tmp/atlasiq-sissingue-cli
+LOW 0/100 and CRITICAL 100/100 reproduced.
+
+python research/sissingue-replay/verify.py
+Evidence contracts pass. All 122 original NASA JSON values independently matched CSV and bundled regional JavaScript. Three-day maximum 45.07 mm, below unchanged assumed 60 mm threshold.
+
+Normal entry point:
+python -m corridor_lifeline.mining_server --port 8876
+Started with temporary data directory and no monitor flag. HTTP200 verified for health, /, /sissingue-replay and all replay JS/CSS plus shared navigation. Authenticated route tests verified401 without a workspace token and successful response after login.
+
+Offline scope:
+Replay inputs, shell, CSS and scripts are local. Controls/reset verified in Node DOM harness with no external service. This is not a rendered browser offline test. Cloud browser could not reach this environment's loopback server; local Chromium executable was absent and official Playwright browser download failed403. No visual/viewport QA or native Mac launch is claimed.
+
+Independent read-only review found no blocking code issues. Integrated README and source register updated after review feedback.
+
+These checks were recorded before publication. See agents/GITHUB_PUBLICATION.md for the subsequent release status. No new native app installation or external notification was part of validation. Source evidence PDFs were accessed as web text but original PDF bytes could not be downloaded. Actual NASA JSON bytes retained with SHA256 receipt.

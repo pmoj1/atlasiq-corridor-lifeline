@@ -232,3 +232,11 @@ The founder explicitly selected a cloud backend so agents continue while the Mac
 ## 12 December 2026 — Office rendering compatibility boundary
 
 Keep the existing real telemetry/character renderer and percentage stage positions. Use a 1508:1126 ratio spacer and a decoded same-origin JPEG canvas with the original image fallback to avoid reliance on automatic replaced-image sizing. Preserve accessible image naming. Native WebKit repeat rendering still intermittently drops background/furniture layers; browser checks pass. Record this as unresolved rather than treating one successful native frame as acceptance. No OS security changes or backend/model-budget changes were made.
+
+## 14 December 2026 — Sissingué replay evidence boundaries
+- Report covers July–September2023; no exact September incident timestamp inferred.
+- Preserve Australia workspace defaults; expose an optional replay through shared More navigation.
+- Existing hourly forecast watch cannot be applied to daily reanalysis. Use a visibly assumed60mm/3step-or-day example without tuning.
+- Separate simulated decisions from NASA POWER regional historical reconstruction. Retrospective availability unknown, all source records ineligible for a contemporaneous-warning claim.
+- Retain disagreement between regional and company site totals, unknown asset geometry, unknown alternatives and null savings. No invented route.
+- Company results are terminal context, excluded from alert rules. Publication was initially deferred; the founder subsequently explicitly requested GitHub publication to show the replay in the app.

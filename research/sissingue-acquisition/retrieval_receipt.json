@@ -1,0 +1,19 @@
+{
+  "source_url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=PRECTOTCORR&community=AG&longitude=-6.2166667&latitude=10.3666667&start=20230601&end=20230930&format=JSON&time-standard=UTC",
+  "retrieved_at": "2026-12-14T11:36:57.800324+00:00",
+  "sha256": "3ee9be10fb732dde91cd5292ac122db1d0ca1adb5fc548d2f59130c9ae712c69",
+  "response_bytes": 2434,
+  "api_version": "v2.10.5",
+  "rows": 122,
+  "missing_rows": 0,
+  "monthly_totals_mm": {
+    "2023-06": 192.1,
+    "2023-07": 144.38,
+    "2023-08": 74.54,
+    "2023-09": 36.28
+  },
+  "q3_total_mm": 255.2,
+  "interpretation": "regional retrospective estimate, not mine or station observation; not historically available input",
+  "historical_available_at": null,
+  "coordinates_role": "researcher-chosen regional sample point, not verified plant/pit/station coordinates"
+}

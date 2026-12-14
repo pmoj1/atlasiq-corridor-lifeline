@@ -1,0 +1,41 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "plant",
+        "name": "Sissingu\u00e9 processing plant",
+        "coordinate_status": "unverified",
+        "source_datum": null,
+        "precision_m": null,
+        "replay_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "east",
+        "name": "Fimbiasso East pit",
+        "coordinate_status": "unverified",
+        "source_datum": null,
+        "precision_m": null,
+        "replay_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "west",
+        "name": "Fimbiasso West pit",
+        "coordinate_status": "unverified",
+        "source_datum": null,
+        "precision_m": null,
+        "replay_eligible": false
+      }
+    }
+  ]
+}

@@ -4,6 +4,10 @@ AtlasIQ connects global disruption evidence to operational decisions. It combine
 
 The application is a working, cloud-hosted, single-workspace demonstration under active development. Real external evidence and genuine model execution are kept separate from the explicitly synthetic mine, inventory, suppliers and financial assumptions. Customer production readiness is not claimed.
 
+## Sissingué evidence replay
+
+Open **More → Sissingué replay** at `/sissingue-replay` after starting the local mining server. The separate illustrative walkthrough uses simulated step rainfall; the regional historical reconstruction uses bundled NASA POWER/MERRA2 estimates for June–September 2023. Regional values differ from the company’s site totals and do not trigger the unchanged sample threshold. Neither mode establishes a historical alert time, lead time or savings. Plant/pit coordinates and exact interruption times remain unknown. See the [evidence, launch steps and Craig walkthrough](research/sissingue-replay/README.md) and [actual acquisition provenance](research/sissingue-acquisition/README.md). Hosted availability requires deployment of the revision containing this case.
+
 ## Fictional rerouting workflow
 
 The [rerouting prototype](docs/rerouting-fictional-demo.md) is available through **More → Rerouting demo** at `/reroute-demo`. Simulate a blocked road, compare fictional detours against vehicle limits, prepare an application, record simulated approval/refusal and create a mock driver notification. Every input and decision is simulated; no permit is issued and no message is sent. [Open the deployed demo](https://atlasiq-cloud.onrender.com/reroute-demo) after workspace sign-in. [Code checks and cloud verification](docs/rerouting-fictional-demo.md#cloud-deployment-verified---14-december-2026) cover this increment.
