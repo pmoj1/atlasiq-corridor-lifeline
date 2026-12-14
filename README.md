@@ -179,4 +179,7 @@ AtlasIQ is an independent project. Upstream names and attributions identify thei
 
 ## Historical evidence and savings checks
 
+Open **More → Historical replays** in the app for a simple three-step guide through Sissingué and BHP: documented facts, recorded test results and assumed value. The guide reads saved evidence through the backend, links original sources and keeps actual savings unknown. [Implementation and checks](docs/historical-replay-workspace.md).
+
+
 The [BHP Veronica historical test](research/historical-disruption-20261214/FINDINGS.md) and [Perseus Sissingué audit](research/sissingue-historical-audit-20261214/FINDINGS.md) include reproducible inputs, actual outputs and missing-data limits. Neither establishes historical avoided loss or warning lead time. The existing Sissingué financial view is a retrospective what-if; its US$149,479 base contribution depends on unverified operational and cost assumptions. [Compare both verdicts](research/HISTORICAL_REPLAY_INDEX.md).

@@ -1,0 +1,44 @@
+{
+  "decision_utc": "2023-07-01T00:00:00Z",
+  "decision_available_inputs": "No compatible timestamped local warning/forecast or operating data recovered; no later outcomes inserted. Seasonal March outlook is contextual and not an issued hourly forecast.",
+  "advance_warning": {
+    "level": "UNKNOWN",
+    "score": 0,
+    "issues": [
+      "Mine weather not recovered as of decision: empty observation series",
+      "Issued local warning archive not recovered: RSS channel publication time missing",
+      "Rail adapter is not an Ivorian haul-road status adapter: 'NoneType' object has no attribute 'replace'"
+    ],
+    "verdict": "insufficient evidence to test advance warning"
+  },
+  "failures": {
+    "continuity": "fuel_l must be a finite number",
+    "road_configuration": "Sampling point outside Australian mainland and Tasmania bounds."
+  },
+  "road_result": {
+    "status": "unknown",
+    "checked_at": "2023-07-01T00:00:00+00:00",
+    "sites": [],
+    "windows": [],
+    "draft": null,
+    "detail": "0 forecast exposure window(s) at 0 sampled point(s). Forecast coverage incomplete.",
+    "satellite_at": null,
+    "satellite_status": "unavailable",
+    "model": "ECMWF AIFS Single",
+    "source_url": "https://open-meteo.com/en/docs/ecmwf-api"
+  },
+  "regional_reconstruction": {
+    "rows": 122,
+    "august_total_mm": 74.54,
+    "q3_total_mm": 255.2,
+    "max_three_day_mm": 45.07,
+    "crossings_at_existing_illustrative_60mm_rule": 0,
+    "historical_alert_eligible": false,
+    "mine_measurement": false
+  },
+  "actual_savings_usd": null,
+  "financial_scenario_type": "Already-published retrospective editable what-if; NOT savings validation",
+  "product_code_unchanged": true,
+  "audited_remote_main": "a9d58b726da265051c900815530bc607ec20b9eb",
+  "paid_calls": 0
+}

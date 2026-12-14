@@ -7,6 +7,7 @@
     ['operations','Operations','/#operations?scope=mine'], ['office','Office','/office/#office']
   ];
   const secondary = [
+    ['evidence-replays','Historical replays','/evidence-replays'],
     ['sissingue-replay','Sissingué replay','/sissingue-replay'],
     ['reroute-demo','Rerouting demo','/reroute-demo'],
     ['intelligence','Sources','/#intelligence?scope=global'],
@@ -18,6 +19,7 @@
     ['assessment','Assessment tools','/#investigations?scope=mine']
   ];
   const routeKey = () => {
+    if (location.pathname === '/evidence-replays') return 'evidence-replays';
     if (location.pathname === '/sissingue-replay') return 'sissingue-replay';
     if (location.pathname === '/reroute-demo') return 'reroute-demo';
     const key = location.hash.slice(1).split('?')[0];

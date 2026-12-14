@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AtlasIQ · Historical replays</title>
+<link rel="stylesheet" href="/assets/atlas-glass.css">
+<link rel="stylesheet" href="/assets/evidence-replays.css">
+</head>
+<body class="atlas-unified">
+<a class="replay-skip" href="#replay-main">Skip to historical replays</a>
+<atlas-navigation active="evidence-replays"></atlas-navigation>
+<main id="replay-main" class="replay-main">
+<header class="replay-heading"><span class="replay-eyebrow">THE EVIDENCE, STEP BY STEP</span><h1>Real events.<br>Clear limits.</h1><p>See what happened, what AtlasIQ found and where the financial assumptions begin.</p></header>
+<div class="replay-legend" aria-label="Evidence types"><span><i class="real-dot" aria-hidden="true"></i>Documented facts</span><span><i class="test-dot" aria-hidden="true"></i>Recorded AtlasIQ test</span><span><i class="assumed-dot" aria-hidden="true"></i>Assumed financial scenario</span></div>
+<div id="replay-message" class="replay-message" role="status">Loading recorded research from AtlasIQ…</div>
+<div id="replay-error" class="replay-message replay-error" role="alert" hidden><h2 id="replay-error-title">Research could not be loaded</h2><p id="replay-error-copy"></p><div class="replay-actions"><button id="replay-retry" type="button">Try again</button><a href="/">Workspace sign-in</a></div></div>
+<div id="replay-workspace" hidden>
+<div id="replay-cases" class="replay-case-picker" role="group" aria-label="Choose a historical case"></div>
+<header class="replay-case-heading"><div><span class="replay-eyebrow">HISTORICAL CASE · NOT A LIVE INCIDENT</span><h2 id="replay-case-title"></h2><p id="replay-case-subtitle"></p></div><span class="replay-boundary">Actual savings remain unknown</span></header>
+<nav class="replay-steps" aria-label="Case walkthrough"><button type="button" data-step="0" aria-current="step"><span>01</span>What happened</button><button type="button" data-step="1"><span>02</span>What AtlasIQ found</button><button type="button" data-step="2"><span>03</span>Assumed value</button></nav>
+<section id="replay-content" class="replay-content" aria-labelledby="replay-step-title" tabindex="-1"></section>
+<div class="replay-step-footer"><button id="replay-back" type="button">Previous</button><p id="replay-step-count" aria-live="polite">Step 1 of 3</p><button id="replay-next" type="button" class="replay-primary">Next: AtlasIQ’s test</button></div>
+<details class="replay-sources"><summary>Original sources &amp; evidence limits</summary><div class="replay-sources-body"><p>These links open the original evidence. A company report published after an event is outcome evidence, not an input known beforehand.</p><ul id="replay-source-list"></ul><p class="replay-muted">A missing input stays unknown. A rule score is not a probability of closure. These cases do not prove avoided losses or predictive accuracy.</p></div></details>
+</div>
+<footer class="replay-footer"><a href="/office/#overview">Back to workspace</a><span>Recorded research · no model call or operational action starts when you view this page.</span></footer>
+</main>
+<script src="/assets/atlas-navigation.js"></script><script src="/assets/evidence-replays.js"></script>
+</body>
+</html>

@@ -255,3 +255,7 @@ Use the existing configurable corridor warning path for a narrow offline Veronic
 
 ## 14 December 2026 — Sissingué audit and savings claims
 Preserve current main’s existing Sissingué financial feature. Treat post-event company results and retrospective regional rainfall separately from as-of inputs. Keep actual savings null; scenario contribution is not proven avoided loss or lifetime savings. Do not repurpose Australian road/rail adapters as verified Ivorian routes. Publish research-only delta on current main, excluding third-party full snapshots and unrelated local work.
+
+
+## 14 December 2026 — Presentation boundary for historical cases
+Use one backend-fed guide with realfacts, recordedtest and assumedvalue in separate steps. Preserve originalcalculator, expose downside, keepunknowns visible. Bundle exactlyfourimmutable research summaries underapplication source so the existing cloud/mining image includes evidence without shippingresearchdatabases. No autonomous investigation or externalaction on viewing.

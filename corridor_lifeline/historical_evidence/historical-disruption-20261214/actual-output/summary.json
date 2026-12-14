@@ -1,0 +1,143 @@
+{
+  "executed_utc": "2026-12-14T12:18:55.528972+00:00",
+  "python": "3.12.16 (main, Dec  8 2026, 22:22:07) [Clang 23.1.3 ]",
+  "repo": "/Users/a111/.codex/worktrees/atlasiq-github/atlasiq-corridor-lifeline",
+  "code_commit": "942583d9d57fcea526a46a48b114c5dccd4a17f3",
+  "warning_normalization": "Manual paraphrase from local-government reproduction of BOM advice. NOT original RSS; issue time used as source time; publication clock unknown.",
+  "as_of_fetch_note": "run_once fetched_at uses supplied replay clock. Actual 2026 acquisition dates are in sources/manifest.json; simulated fetched_at is not proof of historical ingestion.",
+  "runs": [
+    {
+      "run": "conservative-date-only",
+      "clock_utc": "2019-03-22T16:00:00Z",
+      "limitation": "End of publication date in AWST; precise online time not assumed. Warning already stale.",
+      "level": "UNKNOWN",
+      "score": 0,
+      "components": {
+        "rainfall": 0,
+        "warnings": 0,
+        "rail": 0
+      },
+      "coverage": "incomplete",
+      "issues": [
+        "Historical rainfall NOT RECOVERED: empty observation series",
+        "BOM advice reproduced by Shire \u2014 manually normalized, NOT original RSS: source is 9.4 hours old",
+        "Historical operator status NOT RECOVERED: 'NoneType' object has no attribute 'replace'"
+      ],
+      "feeds": [
+        {
+          "name": "Historical rainfall NOT RECOVERED",
+          "health": "error",
+          "error": "empty observation series"
+        },
+        {
+          "name": "BOM advice reproduced by Shire \u2014 manually normalized, NOT original RSS",
+          "health": "stale",
+          "error": "source is 9.4 hours old"
+        },
+        {
+          "name": "Historical operator status NOT RECOVERED",
+          "health": "error",
+          "error": "'NoneType' object has no attribute 'replace'"
+        }
+      ]
+    },
+    {
+      "run": "conditional-availability",
+      "clock_utc": "2019-03-22T08:00:00Z",
+      "limitation": "16:00 AWST; CONDITIONAL on advice being online by this time. Not a proven historical lead time.",
+      "level": "WATCH",
+      "score": 30,
+      "components": {
+        "rainfall": 0,
+        "warnings": 30,
+        "rail": 0
+      },
+      "coverage": "incomplete",
+      "issues": [
+        "Historical rainfall NOT RECOVERED: empty observation series",
+        "Historical operator status NOT RECOVERED: 'NoneType' object has no attribute 'replace'"
+      ],
+      "feeds": [
+        {
+          "name": "Historical rainfall NOT RECOVERED",
+          "health": "error",
+          "error": "empty observation series"
+        },
+        {
+          "name": "BOM advice reproduced by Shire \u2014 manually normalized, NOT original RSS",
+          "health": "ok",
+          "error": null
+        },
+        {
+          "name": "Historical operator status NOT RECOVERED",
+          "health": "error",
+          "error": "'NoneType' object has no attribute 'replace'"
+        }
+      ]
+    },
+    {
+      "run": "later-stale-check",
+      "clock_utc": "2019-03-23T08:00:00Z",
+      "limitation": "16:00 AWST next day; old warning retained but not counted. Diagnostic, not a no-disruption control.",
+      "level": "UNKNOWN",
+      "score": 0,
+      "components": {
+        "rainfall": 0,
+        "warnings": 0,
+        "rail": 0
+      },
+      "coverage": "incomplete",
+      "issues": [
+        "Historical rainfall NOT RECOVERED: empty observation series",
+        "BOM advice reproduced by Shire \u2014 manually normalized, NOT original RSS: source is 25.4 hours old",
+        "Historical operator status NOT RECOVERED: 'NoneType' object has no attribute 'replace'"
+      ],
+      "feeds": [
+        {
+          "name": "Historical rainfall NOT RECOVERED",
+          "health": "error",
+          "error": "empty observation series"
+        },
+        {
+          "name": "BOM advice reproduced by Shire \u2014 manually normalized, NOT original RSS",
+          "health": "stale",
+          "error": "source is 25.4 hours old"
+        },
+        {
+          "name": "Historical operator status NOT RECOVERED",
+          "health": "error",
+          "error": "'NoneType' object has no attribute 'replace'"
+        }
+      ]
+    }
+  ],
+  "default_east_west_keywords": {
+    "level": "UNKNOWN",
+    "score": 10,
+    "components": {
+      "rainfall": 0,
+      "warnings": 10,
+      "rail": 0
+    }
+  },
+  "missing_customer_inputs": {
+    "status": "not assessable",
+    "exception": "ValueError",
+    "message": "fuel_l must be a finite number",
+    "hypothetical_values_inserted": false
+  },
+  "missing_hourly_forecast": {
+    "status": "unknown",
+    "checked_at": "2019-03-22T16:00:00+00:00",
+    "sites": [],
+    "windows": [],
+    "draft": null,
+    "detail": "0 forecast exposure window(s) at 0 sampled point(s). Forecast coverage incomplete.",
+    "satellite_at": null,
+    "satellite_status": "unavailable",
+    "model": "ECMWF AIFS Single",
+    "source_url": "https://open-meteo.com/en/docs/ecmwf-api"
+  },
+  "false_alarm_test": "Not performed: no paired timestamped warning AND reliable non-disruption outcome recovered. Stale run is not a false-alarm test.",
+  "product_code_unchanged": true
+}

@@ -360,7 +360,9 @@ class MiningService:
                 if path in ('/', '/mining'):
                     html = (ASSETS / 'mining.html').read_text().replace('__MINING_TOKEN__', service.csrf)
                     return self.reply(html.encode(), mime='text/html; charset=utf-8')
-                names = {'/assets/mining.js': 'text/javascript',
+                names = {'/assets/evidence-replays.js': 'text/javascript',
+                         '/assets/evidence-replays.css': 'text/css',
+                         '/assets/mining.js': 'text/javascript',
                          '/assets/reroute-demo.js': 'text/javascript',
                          '/assets/reroute-demo.css': 'text/css',
                          '/assets/sissingue-replay.js': 'text/javascript',
@@ -396,6 +398,14 @@ class MiningService:
                     return self.reply((folder / Path(path).name).read_bytes(), mime=names[path])
                 if not self.authenticated():
                     return self.reply({'error': 'Enter the demo access token'}, 401)
+                if path == '/evidence-replays':
+                    return self.reply((ASSETS / 'evidence-replays.html').read_bytes(), mime='text/html; charset=utf-8')
+                if path == '/api/historical-replays':
+                    from .historical_replays import replay_cases
+                    try:
+                        return self.reply(replay_cases())
+                    except (OSError, ValueError, KeyError, TypeError):
+                        return self.reply({'error': 'Historical evidence could not be loaded. No result is assumed.'}, 503)
                 if path == '/sissingue-replay':
                     return self.reply((ASSETS / 'sissingue-replay.html').read_bytes(), mime='text/html; charset=utf-8')
                 if path == '/reroute-demo':

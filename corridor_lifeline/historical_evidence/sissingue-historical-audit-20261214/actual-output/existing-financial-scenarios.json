@@ -1,0 +1,102 @@
+{
+  "downside": {
+    "input": {
+      "preparationCost": 25000,
+      "softwareCost": 10000,
+      "royaltyPct": 4,
+      "tonnes": 10000,
+      "grade": 1.1,
+      "unitCost": 5
+    },
+    "output": {
+      "requestedTonnes": 10000,
+      "tonnes": 10000,
+      "gradeUplift": 0.06000000000000005,
+      "protectedOunces": 17.457855386765008,
+      "tonnesCapped": false,
+      "ouncesCapped": false,
+      "grossRevenue": 34461.806533474126,
+      "royaltyCost": 1378.472261338965,
+      "variableCost": 50000,
+      "preparationCost": 25000,
+      "softwareCost": 10000,
+      "totalIncrementalCost": 86378.47226133896,
+      "netContribution": -51916.665727864834,
+      "unitNetContributionBeforeFixedCosts": -1.6916665727864841,
+      "breakevenTonnes": null,
+      "breakevenFeasible": false,
+      "breakevenReason": "The incremental value per tonne does not cover the incremental cost.",
+      "status": "cost",
+      "lifetimeSavings": null,
+      "actualHistoricalSavings": null,
+      "currency": "USD"
+    }
+  },
+  "base": {
+    "input": {
+      "preparationCost": 25000,
+      "softwareCost": 10000,
+      "royaltyPct": 4,
+      "tonnes": 35000,
+      "grade": 1.19,
+      "unitCost": 3
+    },
+    "output": {
+      "requestedTonnes": 35000,
+      "tonnes": 35000,
+      "gradeUplift": 0.1499999999999999,
+      "protectedOunces": 152.75623463419362,
+      "tonnesCapped": false,
+      "ouncesCapped": false,
+      "grossRevenue": 301540.8071678982,
+      "royaltyCost": 12061.632286715929,
+      "variableCost": 105000,
+      "preparationCost": 25000,
+      "softwareCost": 10000,
+      "totalIncrementalCost": 152061.63228671593,
+      "netContribution": 149479.1748811823,
+      "unitNetContributionBeforeFixedCosts": 5.27083356803378,
+      "breakevenTonnes": 6640.315909852628,
+      "breakevenFeasible": true,
+      "breakevenReason": "First break-even volume within the reported processing-volume and production-gap caps.",
+      "status": "benefit",
+      "lifetimeSavings": null,
+      "actualHistoricalSavings": null,
+      "currency": "USD"
+    }
+  },
+  "upside": {
+    "input": {
+      "preparationCost": 25000,
+      "softwareCost": 10000,
+      "royaltyPct": 4,
+      "tonnes": 75000,
+      "grade": 1.19,
+      "unitCost": 2.5
+    },
+    "output": {
+      "requestedTonnes": 75000,
+      "tonnes": 75000,
+      "gradeUplift": 0.1499999999999999,
+      "protectedOunces": 327.3347885018435,
+      "tonnesCapped": false,
+      "ouncesCapped": false,
+      "grossRevenue": 646158.8725026391,
+      "royaltyCost": 25846.35490010556,
+      "variableCost": 187500,
+      "preparationCost": 25000,
+      "softwareCost": 10000,
+      "totalIncrementalCost": 248346.35490010557,
+      "netContribution": 397812.5176025335,
+      "unitNetContributionBeforeFixedCosts": 5.77083356803378,
+      "breakevenTonnes": 6064.98170279499,
+      "breakevenFeasible": true,
+      "breakevenReason": "First break-even volume within the reported processing-volume and production-gap caps.",
+      "status": "benefit",
+      "lifetimeSavings": null,
+      "actualHistoricalSavings": null,
+      "currency": "USD"
+    }
+  },
+  "missingInputError": "tonnes must be a finite number; missing values stay unknown."
+}

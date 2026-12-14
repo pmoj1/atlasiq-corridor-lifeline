@@ -1,5 +1,11 @@
 # AtlasIQ session status
 
+## 14 December 2026 — Historical replay presentation workspace
+
+- Founder requested both replay cases inside the app, easy to present with realfacts/test/assumedvalue separate. Added authenticated /evidence-replays and /api/historical-replays, shared Morelink, three-step caseguide, expandable sources/gaps and link to preserved Sissingué calculator. BHP has no dollars; Sissingué scenario losses and assumedcontribution stay distinct from unknownactualsavings.
+- Packaged4exactJSONresearchsummaries with application source, no database/collector/model. Missing/corrupt evidence503, unauthorized401, UIerrorhidescontent. Corrected Dockerresearch-exclusion issue found in firstfulltest.
+- Final474PythonchecksPASS15.747s;5navigationchecksPASS;syntax/diff/offlineCLI PASS. Browserbothcases/steps/sources and390pxnooverflowchecked. Independentreviewandcloudreleaseverificationdocumented in docs/historical-replay-workspace.md. No newpaidmodelrun or operationalaction. Deploymentpendingverification.
+
 ## 14 December 2026 — Sissingué historical audit and both research packs
 
 - Founder authorised Sissingué evidence replay, savings scrutiny and GitHub publication of both packs. Fresh fetch found newer maina9d58b7 with existing Sissingué feature; preserved its code and deployment. Read primary Perseus June/September/December2023reports and official seasonaloutlook. SeptemberexcesswastestrippingUS$3m retained; no attribution of that or roundedcashflowswingtoavoidableweatherloss.
