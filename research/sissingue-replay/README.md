@@ -18,7 +18,11 @@ The company report describes July–September 2023 impacts, not an incident on a
 
 The 2018 comparator documents pit-access restrictions and feed-sequencing changes; keep it outside the 2023 replay.
 
-## Two separate modes
+## Financial decision view
+
+The page now opens with a financial scenario: suitable higher-grade feed is prepositioned to replace lower-grade feed while total ore processing stays fixed. Editable assumptions produce potential quarterly contribution after incremental costs, including losses in the downside example. Defaults yield approximately US$149,479 in contribution, not measured historical savings. Full formulas, source inputs and assumptions: `../../docs/sissingue-value-case.md`. Rainfall playback is supporting evidence, not the value calculation.
+
+## Two supporting rainfall modes
 
 - **Illustrative walkthrough:** seven simulated rainfall steps, with no historical dates. An assumed review rule uses a three-step total of at least 60 mm. Its first trigger is simulated step 5 (12 + 22 + 31 = 65 mm). This is an engineering example, not a calibrated site rule or a historical warning.
 - **Regional historical reconstruction:** actual downloaded NASA POWER/MERRA2 PRECTOTCORR daily estimates, 1 June–30 September 2023, sampled at a researcher-chosen regional reference (10.3666667, −6.2166667). It is not a surveyed station, processing-plant or pit point. The coarse meteorological grid is 0.5° latitude × 0.625° longitude. It cannot establish mine-level daily rainfall. Original availability timestamps were not verified, so none of these records is eligible to establish a 2023 alert. Under the same assumed 60 mm/three-day rule, this series produces **no crossing**. The threshold has not been lowered to force one.
@@ -59,10 +63,6 @@ Original Perseus PDFs were not downloaded: direct requests returned HTTP 403. Co
 
 Run `python3 research/sissingue-acquisition/retrieve_power.py` from the project root to repeat NASA retrieval; inspect its output and compare the receipt/checksum, because a later product revision can change values. Raw original bytes remain in `nasa_power_regional_utc_raw.json`. Run `python3 research/sissingue-replay/verify.py` to check local evidence contracts. See the source register for original report links. Current retrospective downloads do not prove those values were available in 2023.
 
-## 60-second Craig walkthrough
+## 60-second walkthrough
 
-“Perseus reported that heavy rain affected mining and ore deliveries to Sissingué. AtlasIQ connects a weather signal to the ore the plant depends on. This case lets us distinguish real public evidence from a simulated decision example. The regional weather dataset does not reproduce the mine's rainfall, and the sample threshold does not trigger on it. In the separate simulated walkthrough, the rule flags a review of alternative feed. The operator must check stockpile suitability, access and approvals. The reported company results appear separately at the end. We cannot yet say how early an alert would have arrived or what it would have saved. Your site logs would let us test that properly.”
-
-## Specific request for Craig
-
-Please provide the dated haulage interruption log; when the team first knew access was at risk; site rainfall observations and forecast issue/receipt times; stockpile quantities, grade, recovery and processing constraints; alternatives actually available at each decision time; access/approval constraints; and the cost of each alternative. These records allow a timestamped decision comparison rather than an assumed savings claim.
+“Perseus reported that wet conditions disrupted ore haulage and reduced the grade being processed. This case tests a concrete response: move suitable feed to the plant before access is lost. With the base assumptions, protecting about 153 ounces has approximately US$302,000 of metal value. After the additional costs, the model shows about US$149,000 of quarterly contribution. Change the quantity, grade or costs and the result updates; the downside case loses money. The comparison uses company operating figures, while feed availability and response costs are assumptions. This shows the decision economics. It does not prove what the mine could have done or establish permanent savings.”

@@ -133,8 +133,8 @@ class ReplayHTTPTests(unittest.TestCase):
                 cookie = response.headers['Set-Cookie'].split(';')[0]
                 request = Request(base + '/sissingue-replay', headers={'Cookie':cookie})
                 html = urlopen(request, timeout=5).read().decode()
-                self.assertIn('Sissingué ore supply review', html)
-                for name in ['sissingue-replay.js','sissingue-replay.css','sissingue-regional.js','atlas-navigation.js','atlas-glass.css','mining-brand.svg']:
+                self.assertIn('What earlier preparation', html)
+                for name in ['sissingue-replay.js','sissingue-replay.css','sissingue-value.js','sissingue-regional.js','atlas-navigation.js','atlas-glass.css','mining-brand.svg']:
                     raw = urlopen(base + '/assets/' + name, timeout=5).read()
                     self.assertEqual(raw, (ASSETS / name).read_bytes())
                 self.assertIn('/sissingue-replay', (ASSETS / 'atlas-navigation.js').read_text())

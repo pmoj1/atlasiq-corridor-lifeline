@@ -240,3 +240,10 @@ Keep the existing real telemetry/character renderer and percentage stage positio
 - Separate simulated decisions from NASA POWER regional historical reconstruction. Retrospective availability unknown, all source records ineligible for a contemporaneous-warning claim.
 - Retain disagreement between regional and company site totals, unknown asset geometry, unknown alternatives and null savings. No invented route.
 - Company results are terminal context, excluded from alert rules. Publication was initially deferred; the founder subsequently explicitly requested GitHub publication to show the replay in the app.
+
+## 14 December 2026 — Model the operating decision's monetary value
+- Lead with potential quarterly contribution from prepositioning suitable higher-grade feed, rather than a rainfall chart. Remove personal meeting/data-request copy from product.
+- Hold milled tonnes constant: substitute grade, not extra throughput. Use verified Q3 grade/recovery/price; prior-quarter blend grade is only a proxy. Cap comparison at actual milled tonnes and quarter-on-quarter production difference.
+- Deduct only incremental royalty, logistics, preparation and allocated software costs. No AISC-as-marginal-cost and no addition of the US$3m notional cashflow swing. Preserve negative cases.
+- Default costs/ore quantity/availability are explicit editable assumptions. Additional gold is assumed sold in-quarter; value brought forward is distinct from permanent savings. Historical benefit remains unproven.
+- Keep rainfall evidence separate and optional. Financial assumptions must never generate a historical weather alert.

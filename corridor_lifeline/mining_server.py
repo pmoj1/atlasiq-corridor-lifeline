@@ -365,6 +365,7 @@ class MiningService:
                          '/assets/reroute-demo.css': 'text/css',
                          '/assets/sissingue-replay.js': 'text/javascript',
                          '/assets/sissingue-regional.js': 'text/javascript',
+                         '/assets/sissingue-value.js': 'text/javascript',
                          '/assets/sissingue-replay.css': 'text/css',
                          '/assets/workspace.js': 'application/javascript',
                          '/assets/formatters.js': 'application/javascript',

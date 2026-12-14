@@ -4,9 +4,9 @@ AtlasIQ connects global disruption evidence to operational decisions. It combine
 
 The application is a working, cloud-hosted, single-workspace demonstration under active development. Real external evidence and genuine model execution are kept separate from the explicitly synthetic mine, inventory, suppliers and financial assumptions. Customer production readiness is not claimed.
 
-## Sissingué evidence replay
+## Sissingué financial value case
 
-Open **More → Sissingué replay** at `/sissingue-replay` after starting the local mining server. The separate illustrative walkthrough uses simulated step rainfall; the regional historical reconstruction uses bundled NASA POWER/MERRA2 estimates for June–September 2023. Regional values differ from the company’s site totals and do not trigger the unchanged sample threshold. Neither mode establishes a historical alert time, lead time or savings. Plant/pit coordinates and exact interruption times remain unknown. See the [evidence, launch steps and Craig walkthrough](research/sissingue-replay/README.md) and [actual acquisition provenance](research/sissingue-acquisition/README.md). Hosted availability requires deployment of the revision containing this case.
+Open **More → Sissingué replay** at `/sissingue-replay`. The main view compares the potential value of prepositioning suitable higher-grade feed before a haulage disruption with its incremental costs. Editable downside/base/upside examples produce modeled quarterly contributions of approximately **−US$52k / US$149k / US$398k**. These are assumption-based examples, not measured historical savings. The grade-only model holds processing volume constant, exposes costs and break-even, and leaves permanent savings unknown. Supporting company evidence and regional rainfall remain available separately. See the [financial method and assumptions](docs/sissingue-value-case.md), [source evidence](research/sissingue-replay/README.md) and [publication ledger](agents/GITHUB_PUBLICATION.md).
 
 ## Fictional rerouting workflow
 
