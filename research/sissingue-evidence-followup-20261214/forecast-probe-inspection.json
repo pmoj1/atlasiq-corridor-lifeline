@@ -1,0 +1,63 @@
+{
+  "raw_sha256": "7a27e15483b7843648e45292ceaa47f28b5445093e6fe22b40cb1b3ef6cb2a38",
+  "requested_reference": [
+    10.3666667,
+    -6.2166667
+  ],
+  "returned_grid": [
+    10.5,
+    -6.0
+  ],
+  "point_is_verified_mine": false,
+  "hourly_values": 216,
+  "nominal_reference_before_cutoff": 144,
+  "confirmed_available_before_cutoff": null,
+  "daily_totals": [
+    {
+      "lead_days": 1,
+      "valid_day": "2023-07-01",
+      "mm": 3.58
+    },
+    {
+      "lead_days": 1,
+      "valid_day": "2023-07-02",
+      "mm": 5.11
+    },
+    {
+      "lead_days": 1,
+      "valid_day": "2023-07-03",
+      "mm": 7.34
+    },
+    {
+      "lead_days": 2,
+      "valid_day": "2023-07-01",
+      "mm": 6.96
+    },
+    {
+      "lead_days": 2,
+      "valid_day": "2023-07-02",
+      "mm": 8.28
+    },
+    {
+      "lead_days": 2,
+      "valid_day": "2023-07-03",
+      "mm": 4.1
+    },
+    {
+      "lead_days": 3,
+      "valid_day": "2023-07-01",
+      "mm": 3.41
+    },
+    {
+      "lead_days": 3,
+      "valid_day": "2023-07-02",
+      "mm": 3.3
+    },
+    {
+      "lead_days": 3,
+      "valid_day": "2023-07-03",
+      "mm": 5.71
+    }
+  ],
+  "interpretation": "Fixed-lead archive values are not one frozen model run. Nominal time is derived from provider documentation, not a verified issue/receipt timestamp. No road outage timing or mine inventory establishes lead time or savings. Not passed to observation adapter."
+}

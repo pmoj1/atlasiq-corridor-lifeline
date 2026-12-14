@@ -17,6 +17,13 @@ class HistoricalReplayTests(unittest.TestCase):
         self.assertEqual(cases['sissingue']['scenario']['base_usd'],149479)
         self.assertEqual(cases['sissingue']['scenario']['downside_usd'],-51917)
         self.assertIn('not historical savings',cases['sissingue']['scenario']['summary'])
+        sis=cases['sissingue']
+        self.assertIn('165,000 t at 1.31', str(sis['real_metrics']))
+        self.assertIn('not been admitted', sis['test']['summary'])
+        self.assertIn('216 hourly', str(sis['test']['results']))
+        self.assertIn('after the 1 July cutoff', str(sis['test']['limits']))
+        self.assertIn('not incremental action costs', str(sis['scenario']['assumptions']))
+        self.assertEqual(sis['test']['verdict'], 'Early warning not demonstrated')
         self.assertFalse(cases['bhp']['scenario']['available'])
         self.assertIsNone(cases['bhp']['scenario']['base_usd'])
         self.assertIn('UNKNOWN',cases['bhp']['test']['results'][0]['value'])

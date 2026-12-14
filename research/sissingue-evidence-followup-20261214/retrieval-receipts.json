@@ -1,0 +1,35 @@
+[
+  {
+    "name": "jma-previous-rain-probe",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=10.3666667&longitude=-6.2166667&start_date=2023-07-01&end_date=2023-07-03&hourly=precipitation_previous_day1%2Cprecipitation_previous_day2%2Cprecipitation_previous_day3&models=jma_gsm&timezone=UTC",
+    "retrieved_at": "2026-12-14T13:01:42.907958+00:00",
+    "historical_available_at": null,
+    "replay_eligible": false,
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "sha256": "7a27e15483b7843648e45292ceaa47f28b5445093e6fe22b40cb1b3ef6cb2a38",
+    "bytes": 2864,
+    "non_null_counts": {
+      "precipitation_previous_day1": 72,
+      "precipitation_previous_day2": 72,
+      "precipitation_previous_day3": 72
+    }
+  },
+  {
+    "name": "acmad-june-outlook",
+    "url": "https://acmad.org/wp-content/uploads/2019/03/PRESASS_2023_UPDATE_STATEMENT-1.pdf",
+    "retrieved_at": "2026-12-14T13:01:42.908561+00:00",
+    "historical_available_at": null,
+    "replay_eligible": false,
+    "error": "HTTPError: HTTP Error 404: Not Found",
+    "response_body": "\n\n\n\n\n\n\n\n\n<!DOCTYPE html>\n<html lang=\"en\" \n      dir=\"ltr\">\n    <head>\n    <meta charset=\"utf-8\"/>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/>\n    <meta http-equiv=\"X-UA-Compatible\" content=\"ie=edge\"/>\n    \n    \n        \n            \n            \n            <title>404</title>\n        \n    \n\n    \n        \n        \n            \n            \n\n\n\n\n\n\n\n\n\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/media/images/WhatsApp_Image_2024-04-11_at_11.04..max-32x32.format-png.png\"/>\n<link rel=\"icon\" type=\"image/png\" sizes=\"192x192\" href=\"/media/images/WhatsApp_Image_2024-04-11_at_11.0.max-192x192.format-png.png\"/>\n<link rel=\"apple-touch-icon\" href=\"/media/images/WhatsApp_Image_2024-04-.2e16d0ba.fill-180x180.format-png.png\">\n<link rel=\"apple-touch-icon\" sizes=\"120x120\" href=\"/media/images/WhatsApp_Image_2024-04-.2e16d0ba.fill-120x120.format-png.png\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/media/images/WhatsApp_Image_2024-04-.2e16d0ba.fill-180x180.for"
+  },
+  {
+    "name": "sissingue-stockpile-release",
+    "url": "https://wcsecure.weblink.com.au/pdf/PRU/02701183.pdf",
+    "retrieved_at": "2026-12-14T13:01:42.908659+00:00",
+    "historical_available_at": null,
+    "replay_eligible": false,
+    "error": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)>"
+  }
+]
