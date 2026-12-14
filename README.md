@@ -6,7 +6,7 @@ The application is a working, cloud-hosted, single-workspace demonstration under
 
 ## Fictional rerouting workflow
 
-The [rerouting prototype](docs/rerouting-fictional-demo.md) is available through **More → Rerouting demo** at `/reroute-demo`. Simulate a blocked road, compare fictional detours against vehicle limits, prepare an application, record simulated approval/refusal and create a mock driver notification. Every input and decision is simulated; no permit is issued and no message is sent. Cloud deployment status is recorded in the workflow guide.
+The [rerouting prototype](docs/rerouting-fictional-demo.md) is available through **More → Rerouting demo** at `/reroute-demo`. Simulate a blocked road, compare fictional detours against vehicle limits, prepare an application, record simulated approval/refusal and create a mock driver notification. Every input and decision is simulated; no permit is issued and no message is sent. [Open the deployed demo](https://atlasiq-cloud.onrender.com/reroute-demo) after workspace sign-in. [Code checks and cloud verification](docs/rerouting-fictional-demo.md#cloud-deployment-verified---14-december-2026) cover this increment.
 
 [View the fictional workflow screenshots](docs/screenshots/rerouting-demo/README.md). The prototype uses browser memory and resets on reload; it does not create a real operational case.
 

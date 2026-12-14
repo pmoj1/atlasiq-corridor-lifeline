@@ -14,6 +14,13 @@
       "width": 559,
       "height": 2564,
       "sha256": "ede0082534730f90f1d97c9b94172699c70f1acea23952575abc3eeaaff7cf3f"
+    },
+    {
+      "file": "cloud-workflow.png",
+      "width": 1280,
+      "height": 1665,
+      "sha256": "78209f82f5df4f692e2052abb623d2bf43a5204e67c9612e359474cc6b9ba009",
+      "source": "Authenticated current Render app; actual browser end-to-end simulated workflow"
     }
   ]
 }

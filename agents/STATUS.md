@@ -1,5 +1,10 @@
 # AtlasIQ session status
 
+## 14 December 2026 - Rerouting demo published and deployed
+
+- Founder authorised GitHub publication, images and current-app deployment. Published exact tree47660b91547e00925cf079368455c828bbac3337 as2d80b8cc588360328b3097376f255b912773dba8. Existing Render dep-dcfoo3i9lscs739ltq50 reached live; matchingCI49226970836success.
+- Actual cloud browser verified shared More link, full simulated workflow, local text download and reset; left dedicated cloud tab open. Authenticated HTML/nav/JS/CSS hashes matched GitHub blobs and anonymous demo page401. Added actual local and cloud screenshots with hashes. No new service/DNS, model requests, permits or driver messages; temporary private sign-in transfer files removed. Cloud client needs reload/sign-in after deployment, not a new DMG.
+
 ## 14 December 2026 - Fictional rerouting workflow
 
 - Founder explicitly requested a fictional prototype. Implemented a working in-memory browser scenario: simulated blocked road, vehicle-compatible detour comparison, draft application, simulated authority approval/refusal, mock driver notification and downloadable text record. All roads, weights, timings, costs and approvals are labelled simulated. No provider/model/authority/driver request occurs.

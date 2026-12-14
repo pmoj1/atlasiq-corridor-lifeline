@@ -11,3 +11,9 @@ Captured from the actual interactive prototype on 14 December 2026. Every road, 
 ![Completed simulated workflow, notification not sent](mock-notification.png)
 
 [Capture hashes and dimensions](manifest.json) · [Workflow guide](../../rerouting-fictional-demo.md)
+
+## Verified current cloud app
+
+Captured from the deployed app on14December2026. The mock notification is not sent.
+
+![Current cloud app completing the fictional workflow](cloud-workflow.png)
