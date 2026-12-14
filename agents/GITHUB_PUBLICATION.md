@@ -43,3 +43,13 @@ Live browser loaded the workspace and rendered the new More-menu link to `/sissi
 The regional series does not cross the assumed threshold. Only the separately labelled simulated example triggers. Exact mine incident/first-awareness times, mine daily rainfall and plant/pit coordinates remain unverified; no historical warning lead time or savings demonstrated.
 
 Live HTTP verification returned200 for /api/health. The deployed atlas-navigation.js, sissingue-replay.js, sissingue-regional.js and sissingue-replay.css each returned200 and matched local bytes exactly.
+
+## 14 December 2026 — Finance-first Sissingué replacement deployed
+
+The founder requested monetary value in place of the rainfall-led view and rejected the personal Ask Craig section. Published source `faa38be3e286c5d0ab2f2fb73cdf9fc69e935c33`, parent `416afc60ea74159658808a1f88b934e4bf8badf2`, tree `496f8cbe81cf1ff5211ea7010477f9b6f3d4ff7a`. Git fetch matched the tested local index exactly. Thirteen changed paths include the financial model, customer page, tests, method and evidence documentation. No forced reference update.
+
+Base assumptions produce US$149,479 modeled quarterly contribution after incremental costs; downside is −US$51,917 and upside US$397,813. These are editable illustrations, not site-validated savings forecasts. The same-tonnes grade-only model does not restore lost throughput; assumed ore availability, grade proxy, incremental costs and quarter sales remain visible. No portion of the reported US$3m cashflow swing is automatically attributed to AtlasIQ. Permanent savings are unknown. Rainfall remains supporting evidence; Ask Craig is removed from the product.
+
+Validation: 471 Python tests passed (one skipped), 31 frontend checks, 11 targeted case tests, both JavaScript syntax checks, diff checks, normal server entry/asset fidelity and CLI LOW0/CRITICAL100. Independent model/source/UI review found no remaining blocking issues. Actual HTML IDs are used by the UI harness, covering a missing legacy reset control discovered and fixed during review. GitHub Actions run 49284231340 succeeded: https://github.com/pmoj1/atlasiq-corridor-lifeline/actions/runs/49284231340 .
+
+Existing Render service `srv-dceiqbt9fdbs73f92gj0` deployed that exact source in `dep-dcftsj5g1s2s73brh540`, live at 2026-12-14T12:18:01.807044Z. Live HTTP 200 verified health and byte-identical sissingue-value.js, sissingue-replay.js, sissingue-replay.css and sissingue-regional.js. No resource, secret, plan, DNS, monitoring policy or native installer change. The cloud Mac client can reload the same `/sissingue-replay` page. Full authenticated rendered/native-window QA was not performed; no login gate bypass or extra paid model execution used.
