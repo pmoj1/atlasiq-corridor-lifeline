@@ -1,0 +1,28 @@
+{
+  "corridor": "BHP WAIO Pilbara export rail to Port Hedland \u2014 regional exposure only",
+  "warning_keywords": [
+    "Pilbara",
+    "Port Hedland"
+  ],
+  "sources": [
+    {
+      "name": "Historical rainfall NOT RECOVERED",
+      "kind": "weather",
+      "source": "weather-missing.json",
+      "max_age_minutes": 180
+    },
+    {
+      "name": "BOM advice reproduced by Shire \u2014 manually normalized, NOT original RSS",
+      "kind": "warnings",
+      "source": "warning-normalized.xml",
+      "max_age_minutes": 180
+    },
+    {
+      "name": "Historical operator status NOT RECOVERED",
+      "kind": "rail",
+      "source": "rail-missing.json",
+      "max_age_minutes": 1440,
+      "corridor_id": "bhp-waio"
+    }
+  ]
+}

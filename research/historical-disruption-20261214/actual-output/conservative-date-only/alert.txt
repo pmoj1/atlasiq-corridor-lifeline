@@ -1,0 +1,25 @@
+Corridor Lifeline | UNKNOWN | BHP WAIO Pilbara export rail to Port Hedland — regional exposure only
+
+Corridor: BHP WAIO Pilbara export rail to Port Hedland — regional exposure only
+As of: 2019-03-22T16:00:00+00:00 (UTC)
+Risk indicator: UNKNOWN - 0/100.
+Data coverage: incomplete.
+Latest usable rail input: unknown.
+
+What this means:
+Verify the missing or outdated information with the source and your rail operator before dispatch. Continue routine checks with your rail operator; this score does not confirm the route is safe or open.
+
+Why this score:
+
+Information gaps - verify before acting:
+- Historical rainfall NOT RECOVERED: empty observation series
+- BOM advice reproduced by Shire — manually normalized, NOT original RSS: source is 9.4 hours old
+- Historical operator status NOT RECOVERED: 'NoneType' object has no attribute 'replace'
+
+The score adds rainfall, warning and rail points, capped at 100. It is a rule-based indicator, not a closure probability or an advance-warning guarantee.
+Rainfall is since local 9 am, not a rolling 24-hour total. Warning matches need manual geographic confirmation.
+
+Sources:
+- rail-missing.json
+- warning-normalized.xml
+- weather-missing.json

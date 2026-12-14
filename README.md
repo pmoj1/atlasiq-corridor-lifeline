@@ -176,3 +176,7 @@ A non-root Docker/Compose demonstration package is prepared under [deploy/mining
 - [Map dependency manifest and licences](docs/map-stack-dependencies.json)
 
 AtlasIQ is an independent project. Upstream names and attributions identify their source; no endorsement is implied.
+
+## Historical evidence and savings checks
+
+The [BHP Veronica historical test](research/historical-disruption-20261214/FINDINGS.md) and [Perseus Sissingué audit](research/sissingue-historical-audit-20261214/FINDINGS.md) include reproducible inputs, actual outputs and missing-data limits. Neither establishes historical avoided loss or warning lead time. The existing Sissingué financial view is a retrospective what-if; its US$149,479 base contribution depends on unverified operational and cost assumptions. [Compare both verdicts](research/HISTORICAL_REPLAY_INDEX.md).

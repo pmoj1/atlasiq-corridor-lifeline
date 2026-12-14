@@ -1,0 +1,9 @@
+test_break_even_and_independent_incremental_costs (test_sissingue_value.SissingueValueTests.test_break_even_and_independent_incremental_costs) ... ok
+test_caps_are_explicit_and_inapplicable_grade_has_no_gold_gain (test_sissingue_value.SissingueValueTests.test_caps_are_explicit_and_inapplicable_grade_has_no_gold_gain) ... ok
+test_invalid_unknown_inputs_are_not_zero_and_costs_cannot_be_negative (test_sissingue_value.SissingueValueTests.test_invalid_unknown_inputs_are_not_zero_and_costs_cannot_be_negative) ... ok
+test_presets_have_explicit_costs_and_preserve_losses (test_sissingue_value.SissingueValueTests.test_presets_have_explicit_costs_and_preserve_losses) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.279s
+
+OK

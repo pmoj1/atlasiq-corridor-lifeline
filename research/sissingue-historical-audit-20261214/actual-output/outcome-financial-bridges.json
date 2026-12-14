@@ -1,0 +1,12 @@
+{
+  "production_difference_oz": 3465,
+  "production_change_pct": -24.68827930174564,
+  "gross_value_of_difference_usd_NOT_loss_or_savings": 6839910,
+  "rounded_notional_cashflow_change_usd_m": -3,
+  "aisc_difference_usd_per_oz": 290,
+  "aisc_difference_times_current_production_NOT_weather_loss_usd": 3065300,
+  "reported_stripping_cost_usd_rounded": 3000000,
+  "arithmetic_aisc_excluding_rounded_stripping_NOT_restatement_usd_per_oz": 1811.177861873226,
+  "documented_weather_only_loss_usd": null,
+  "demonstrated_avoidable_savings_usd": null
+}

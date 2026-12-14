@@ -1,0 +1,7 @@
+2019-03-22T16:00:00+00:00 | UNKNOWN    0/100 | incomplete | /tmp/atlasiq-historical-replay-20261214-final/conservative-date-only
+2019-03-22T08:00:00+00:00 | WATCH     30/100 | incomplete | /tmp/atlasiq-historical-replay-20261214-final/conditional-availability
+2019-03-23T08:00:00+00:00 | UNKNOWN    0/100 | incomplete | /tmp/atlasiq-historical-replay-20261214-final/later-stale-check
+2019-03-22T08:00:00+00:00 | UNKNOWN   10/100 | incomplete | /tmp/atlasiq-historical-replay-20261214-final/conditional-default-east-west-keywords
+Default east-west keywords: UNKNOWN 10
+Missing customer inputs: {'status': 'not assessable', 'exception': 'ValueError', 'message': 'fuel_l must be a finite number', 'hypothetical_values_inserted': False}
+Hourly forecast path: {'status': 'unknown', 'checked_at': '2019-03-22T16:00:00+00:00', 'sites': [], 'windows': [], 'draft': None, 'detail': '0 forecast exposure window(s) at 0 sampled point(s). Forecast coverage incomplete.', 'satellite_at': None, 'satellite_status': 'unavailable', 'model': 'ECMWF AIFS Single', 'source_url': 'https://open-meteo.com/en/docs/ecmwf-api'}

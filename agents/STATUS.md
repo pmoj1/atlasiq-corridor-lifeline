@@ -1,5 +1,20 @@
 # AtlasIQ session status
 
+## 14 December 2026 — Sissingué historical audit and both research packs
+
+- Founder authorised Sissingué evidence replay, savings scrutiny and GitHub publication of both packs. Fresh fetch found newer maina9d58b7 with existing Sissingué feature; preserved its code and deployment. Read primary Perseus June/September/December2023reports and official seasonaloutlook. SeptemberexcesswastestrippingUS$3m retained; no attribution of that or roundedcashflowswingtoavoidableweatherloss.
+- Existing pipeline asof1July2023returnedUNKNOWN0/incomplete; missingfuel rejected; existing road-watchboundsrejectCôte d’Ivoire; noforecast/draft invented. Existingregional122rowsmatchrawNASAbytes but lowagreementwithsite and no60mm/3daycrossing. No historicalalerteligibledata.
+- Executed existingfinancialcalculator unchanged: downside−US$51,917/baseUS$149,479/upsideUS$397,813 are assumedquarterlycontribution only; actualsavingsnull. FourexistingfinancialtestsPASS;7artifactfilesreproducedbyte-identically, stdoutmatchesafteroutputpathnormalization; firstliteralstdoutcheckfailedonpathdifferenceandisdocumented. Nofullregression/browserQAclaimed.
+- Saved research/sissingue-historical-audit-20261214 and cross-packindex. Publication excludes fullthirdpartysources, acquisitionlocalscript andunrelatedscreenshot/tmp; originalURLs/receipts/hashesretained. Productcodeunchanged; nopaidAI, data purchase, contactorclouddeployment. GitHubpublicationverificationrecordseparate.
+
+## 14 December 2026 — Historical mining disruption research and replay
+
+- Founder requested an evidence-based historical test without product changes/publication. Read current source and compared older Desktop copy with GitHub-based checkout942583d. Opened primary company/government originals for BHPVeronica2019, RioZelia2025, GEMCOMegan2024 and OZProminentHill2022; recorded publication precision, outcomes, pre-event evidence and gaps.
+- Saved research/historical-disruption-20261214 with source snapshots/download failures/hashes, shortlist, plain-English findings, normalized inputs, offline replay harness and actual outputs. Existing corridor pipeline executed at conservative and conditional clocks with unchanged freshness/rules. Conservative UNKNOWN0/incomplete; conditional Pilbara WATCH30/incomplete; stale UNKNOWN0; default east–west keywords UNKNOWN10. Exact online publication time unresolved; no proven warning lead/closure prediction/savings.
+- Existing hourly forecast path returned unknown/no draft without recovered forecasts; missing mine data rejected with fuel_l validation error. No observed weather substituted for forecasts, no fictional inventory inserted, no AI call/cloud collection. Riley negative-control lead checked but original operator/mine non-disruption outcome insufficient; no false-alarm accuracy claimed.
+- Reproduced16JSON/text/email/SQLite artifacts byte-for-byte in separate temporary output; fourSQLite integrity checks PASS, source hashes unchanged, local links checked. Research-only assertions, not a full regression suite. Product code unchanged; unrelated screenshot/tmp preserved. Verdict partial evidence. No contact, publication, deployment or purchase.
+
+
 ## 14 December 2026 - Rerouting demo published and deployed
 
 - Founder authorised GitHub publication, images and current-app deployment. Published exact tree47660b91547e00925cf079368455c828bbac3337 as2d80b8cc588360328b3097376f255b912773dba8. Existing Render dep-dcfoo3i9lscs739ltq50 reached live; matchingCI49226970836success.

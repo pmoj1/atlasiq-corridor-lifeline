@@ -1,0 +1,30 @@
+{
+  "corridor": "Sissingu\u00e9/Fimbiasso ore-haul dependency \u2014 exact haul road unknown",
+  "warning_keywords": [
+    "Sissingu\u00e9",
+    "Sissingue",
+    "Fimbiasso",
+    "Tengrela"
+  ],
+  "sources": [
+    {
+      "name": "Mine weather not recovered as of decision",
+      "kind": "weather",
+      "source": "weather-missing.json",
+      "max_age_minutes": 180
+    },
+    {
+      "name": "Issued local warning archive not recovered",
+      "kind": "warnings",
+      "source": "warnings-missing.xml",
+      "max_age_minutes": 180
+    },
+    {
+      "name": "Rail adapter is not an Ivorian haul-road status adapter",
+      "kind": "rail",
+      "source": "transport-missing.json",
+      "max_age_minutes": 1440,
+      "corridor_id": "sissingue-not-rail"
+    }
+  ]
+}

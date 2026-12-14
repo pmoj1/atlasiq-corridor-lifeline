@@ -1,0 +1,51 @@
+{
+  "corridor": "Sissingu\u00e9/Fimbiasso ore-haul dependency \u2014 exact haul road unknown",
+  "as_of": "2023-07-01T00:00:00+00:00",
+  "rule_version": "1.0",
+  "score": 0,
+  "level": "UNKNOWN",
+  "components": {
+    "rainfall": 0,
+    "warnings": 0,
+    "rail": 0
+  },
+  "rail_status": "unknown",
+  "coverage": "incomplete",
+  "reasons": [],
+  "issues": [
+    "Mine weather not recovered as of decision: empty observation series",
+    "Issued local warning archive not recovered: RSS channel publication time missing",
+    "Rail adapter is not an Ivorian haul-road status adapter: 'NoneType' object has no attribute 'replace'"
+  ],
+  "sources": [
+    "transport-missing.json",
+    "warnings-missing.xml",
+    "weather-missing.json"
+  ],
+  "feeds": [
+    {
+      "name": "Mine weather not recovered as of decision",
+      "kind": "weather",
+      "source": "weather-missing.json",
+      "fetched_at": "2023-07-01T00:00:00+00:00",
+      "health": "error",
+      "error": "empty observation series"
+    },
+    {
+      "name": "Issued local warning archive not recovered",
+      "kind": "warnings",
+      "source": "warnings-missing.xml",
+      "fetched_at": "2023-07-01T00:00:00+00:00",
+      "health": "error",
+      "error": "RSS channel publication time missing"
+    },
+    {
+      "name": "Rail adapter is not an Ivorian haul-road status adapter",
+      "kind": "rail",
+      "source": "transport-missing.json",
+      "fetched_at": "2023-07-01T00:00:00+00:00",
+      "health": "error",
+      "error": "'NoneType' object has no attribute 'replace'"
+    }
+  ]
+}

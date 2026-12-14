@@ -1,0 +1,17 @@
+{
+  "reproduced_identical_files": [
+    "summary.json",
+    "outcome-financial-bridges.json",
+    "existing-financial-scenarios.json",
+    "as-of-20230701/latest.json",
+    "as-of-20230701/alert.txt",
+    "as-of-20230701/history.sqlite3",
+    "as-of-20230701/alert.eml"
+  ],
+  "stdout_comparison": "Equal after replacing output-directory paths. Initial byte-only comparison failed on those paths; no analytical difference.",
+  "existing_financial_tests": "4 passed",
+  "NASA_raw_sha256": "3ee9be10fb732dde91cd5292ac122db1d0ca1adb5fc548d2f59130c9ae712c69",
+  "NASA_CSV_rows_compared": 122,
+  "product_code_changed": false,
+  "scope": "Research and existing financial arithmetic checks; no full regression suite, browser or production QA claimed"
+}

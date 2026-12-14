@@ -247,3 +247,11 @@ Keep the existing real telemetry/character renderer and percentage stage positio
 - Deduct only incremental royalty, logistics, preparation and allocated software costs. No AISC-as-marginal-cost and no addition of the US$3m notional cashflow swing. Preserve negative cases.
 - Default costs/ore quantity/availability are explicit editable assumptions. Additional gold is assumed sold in-quarter; value brought forward is distinct from permanent savings. Historical benefit remains unproven.
 - Keep rainfall evidence separate and optional. Financial assumptions must never generate a historical weather alert.
+
+
+## 14 December 2026 — Historical test evidence boundary
+Use the existing configurable corridor warning path for a narrow offline Veronica replay. Preserve shipped age limits; distinguish source issue time from unproven online availability. The main conservative run remains UNKNOWN; the fresh WATCH is conditional. Never load later outcomes, observed rainfall or fictional mine data into historical inputs. Research artifacts only; no product or cloud change. See research/historical-disruption-20261214/FINDINGS.md.
+
+
+## 14 December 2026 — Sissingué audit and savings claims
+Preserve current main’s existing Sissingué financial feature. Treat post-event company results and retrospective regional rainfall separately from as-of inputs. Keep actual savings null; scenario contribution is not proven avoided loss or lifetime savings. Do not repurpose Australian road/rail adapters as verified Ivorian routes. Publish research-only delta on current main, excluding third-party full snapshots and unrelated local work.

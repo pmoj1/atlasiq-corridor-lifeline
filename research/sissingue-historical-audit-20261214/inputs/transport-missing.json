@@ -1,0 +1,7 @@
+{
+  "corridor_id": "sissingue-not-rail",
+  "observed_at": null,
+  "status": "unknown",
+  "source_url": null,
+  "summary": "No compatible verified road-status input; rail semantics cannot be repurposed."
+}

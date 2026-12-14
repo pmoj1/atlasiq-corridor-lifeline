@@ -1,0 +1,12 @@
+{
+  "period": "2023-Q3",
+  "available_date": "2023-10-24",
+  "production_oz": 10570,
+  "prior_quarter_oz": 14035,
+  "reported_decline_percent": 25,
+  "notional_cashflow_usd_m": -1,
+  "prior_notional_cashflow_usd_m": 2,
+  "weather_only_loss_usd": null,
+  "proven_savings_usd": null,
+  "source": "https://perseusmining.com/wp-content/uploads/2023/10/FY2023-24-September-Quarterly-Activities-Report.pdf"
+}

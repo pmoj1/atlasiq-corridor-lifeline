@@ -1,0 +1,3 @@
+2023-07-01T00:00:00+00:00 | UNKNOWN    0/100 | incomplete | /tmp/atlasiq-sissingue-audit-20261214/as-of-20230701
+Missing data / supported geography: {'continuity': 'fuel_l must be a finite number', 'road_configuration': 'Sampling point outside Australian mainland and Tasmania bounds.'}
+No hourly forecasts: {"status": "unknown", "checked_at": "2023-07-01T00:00:00+00:00", "sites": [], "windows": [], "draft": null, "detail": "0 forecast exposure window(s) at 0 sampled point(s). Forecast coverage incomplete.", "satellite_at": null, "satellite_status": "unavailable", "model": "ECMWF AIFS Single", "source_url": "https://open-meteo.com/en/docs/ecmwf-api"}

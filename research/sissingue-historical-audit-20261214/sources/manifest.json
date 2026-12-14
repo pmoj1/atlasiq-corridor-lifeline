@@ -1,0 +1,26 @@
+[
+  {
+    "id": "september2023",
+    "url": "https://perseusmining.com/wp-content/uploads/2023/10/FY2023-24-September-Quarterly-Activities-Report.pdf",
+    "retrieved_at_utc": "2026-12-14T12:31:41.317698+00:00",
+    "download_failure": "HTTP Error 403: Forbidden"
+  },
+  {
+    "id": "june2023",
+    "url": "https://perseusmining.com/wp-content/uploads/2023/07/20230726-ASX-Release_Quarterly-Report-June-2023_Final.pdf",
+    "retrieved_at_utc": "2026-12-14T12:31:41.893095+00:00",
+    "download_failure": "HTTP Error 403: Forbidden"
+  },
+  {
+    "id": "december2023",
+    "url": "https://perseusmining.com/wp-content/uploads/2024/02/02764967.pdf",
+    "retrieved_at_utc": "2026-12-14T12:31:41.935307+00:00",
+    "download_failure": "HTTP Error 403: Forbidden"
+  },
+  {
+    "id": "government-seasonal",
+    "url": "https://www.gouv.ci/doc/1679655658GOUV%20Revue%20de%20Presse%20-%2023%20mars%202023.pdf",
+    "retrieved_at_utc": "2026-12-14T12:31:41.978989+00:00",
+    "download_failure": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)>"
+  }
+]

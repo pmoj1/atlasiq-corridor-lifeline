@@ -1,0 +1,38 @@
+Subject: Corridor Lifeline | UNKNOWN | BHP WAIO Pilbara export rail to Port
+ Hedland =?utf-8?b?4oCU?= regional exposure only
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Corridor: BHP WAIO Pilbara export rail to Port Hedland =E2=80=94 regional exp=
+osure only
+As of: 2019-03-22T08:00:00+00:00 (UTC)
+Risk indicator: UNKNOWN - 10/100.
+Data coverage: incomplete.
+Latest usable rail input: unknown.
+
+What this means:
+Verify the missing or outdated information with the source and your rail oper=
+ator before dispatch. Continue routine checks with your rail operator; this s=
+core does not confirm the route is safe or open.
+
+Why this score:
+- Bureau of Meteorology: Flood warning: Pilbara coastal rivers / Cyclone Vero=
+nica (+10 warning points; state-wide relevance unconfirmed).
+
+Information gaps - verify before acting:
+- Historical rainfall NOT RECOVERED: empty observation series
+- Historical operator status NOT RECOVERED: 'NoneType' object has no attribut=
+e 'replace'
+
+The score adds rainfall, warning and rail points, capped at 100. It is a rule=
+-based indicator, not a closure probability or an advance-warning guarantee.
+Rainfall is since local 9 am, not a rolling 24-hour total. Warning matches ne=
+ed manual geographic confirmation.
+
+Sources:
+- https://www.ashburton.wa.gov.au/news/take-action-now-for-major-flooding-in-=
+parts-of-the-pilbara-districts/262
+- rail-missing.json
+- warning-normalized.xml
+- weather-missing.json

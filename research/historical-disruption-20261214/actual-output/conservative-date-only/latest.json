@@ -1,0 +1,61 @@
+{
+  "corridor": "BHP WAIO Pilbara export rail to Port Hedland \u2014 regional exposure only",
+  "as_of": "2019-03-22T16:00:00+00:00",
+  "rule_version": "1.0",
+  "score": 0,
+  "level": "UNKNOWN",
+  "components": {
+    "rainfall": 0,
+    "warnings": 0,
+    "rail": 0
+  },
+  "rail_status": "unknown",
+  "coverage": "incomplete",
+  "reasons": [],
+  "issues": [
+    "Historical rainfall NOT RECOVERED: empty observation series",
+    "BOM advice reproduced by Shire \u2014 manually normalized, NOT original RSS: source is 9.4 hours old",
+    "Historical operator status NOT RECOVERED: 'NoneType' object has no attribute 'replace'"
+  ],
+  "sources": [
+    "rail-missing.json",
+    "warning-normalized.xml",
+    "weather-missing.json"
+  ],
+  "feeds": [
+    {
+      "name": "Historical rainfall NOT RECOVERED",
+      "kind": "weather",
+      "source": "weather-missing.json",
+      "fetched_at": "2019-03-22T16:00:00+00:00",
+      "health": "error",
+      "error": "empty observation series"
+    },
+    {
+      "name": "BOM advice reproduced by Shire \u2014 manually normalized, NOT original RSS",
+      "kind": "warnings",
+      "source": "warning-normalized.xml",
+      "fetched_at": "2019-03-22T16:00:00+00:00",
+      "data": {
+        "observed_at": "2019-03-22T14:36:00+08:00",
+        "items": [
+          {
+            "title": "Flood warning: Pilbara coastal rivers / Cyclone Veronica",
+            "description": "Advice dated 22 March 2019 14:36 anticipates widespread flooding late Saturday into Sunday across the Pilbara coastal rivers, with transport access at risk. Regional warning only; no verified rail closure or mine inventory.",
+            "url": "https://www.ashburton.wa.gov.au/news/take-action-now-for-major-flooding-in-parts-of-the-pilbara-districts/262"
+          }
+        ]
+      },
+      "health": "stale",
+      "error": "source is 9.4 hours old"
+    },
+    {
+      "name": "Historical operator status NOT RECOVERED",
+      "kind": "rail",
+      "source": "rail-missing.json",
+      "fetched_at": "2019-03-22T16:00:00+00:00",
+      "health": "error",
+      "error": "'NoneType' object has no attribute 'replace'"
+    }
+  ]
+}

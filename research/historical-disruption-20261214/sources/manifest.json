@@ -1,0 +1,132 @@
+[
+  {
+    "id": "veronica-warning",
+    "url": "https://www.ashburton.wa.gov.au/news/take-action-now-for-major-flooding-in-parts-of-the-pilbara-districts/262",
+    "retrieval_utc": "2026-12-14T12:17:50.484579+00:00",
+    "http_status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "final_url": "https://www.ashburton.wa.gov.au/news/take-action-now-for-major-flooding-in-parts-of-the-pilbara-districts/262",
+    "file": "sources/veronica-warning.html",
+    "bytes": 127799,
+    "sha256": "6fc1e4fbc2bc46647fea5c4122f5c81d3edbad43b588c866a27a2632cc987912"
+  },
+  {
+    "id": "bhp-outcome",
+    "url": "https://www.sec.gov/Archives/edgar/data/811809/000119312519095045/d721667d6k.htm",
+    "retrieval_utc": "2026-12-14T12:17:50.962570+00:00",
+    "failure": "HTTP Error 403: Forbidden"
+  },
+  {
+    "id": "veronica-outcome",
+    "url": "https://www.bom.gov.au/cyclone/history/veronica.shtml",
+    "retrieval_utc": "2026-12-14T12:17:51.029593+00:00",
+    "http_status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "final_url": "https://www.bom.gov.au/cyclone/history/veronica.shtml",
+    "file": "sources/veronica-outcome.html",
+    "bytes": 32184,
+    "sha256": "cee8cee7f8748339a763a9ed8a16550aceea44d8f9210e799a6779117fc273a5"
+  },
+  {
+    "id": "rio-pre-zelia",
+    "url": "https://www.sec.gov/Archives/edgar/data/887028/000162828025009379/ex02d13mr_safety.htm",
+    "retrieval_utc": "2026-12-14T12:17:51.236328+00:00",
+    "failure": "HTTP Error 403: Forbidden"
+  },
+  {
+    "id": "rio-post-zelia",
+    "url": "https://www.riotinto.com/news/releases/2025/rio-tinto-provides-iron-ore-update-following-tropical-cyclone-zelia",
+    "retrieval_utc": "2026-12-14T12:17:51.289626+00:00",
+    "http_status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "final_url": "https://www.riotinto.com/news/releases/2025/rio-tinto-provides-iron-ore-update-following-tropical-cyclone-zelia",
+    "file": "sources/rio-post-zelia.html",
+    "bytes": 154878,
+    "sha256": "18d4b906ae1ac943f9868b9cae82ca99ad0ecf2f6349bee19bfdb7abc2819af8"
+  },
+  {
+    "id": "megan-outcome",
+    "url": "https://www.bom.gov.au/cyclone/history/megan2024.shtml",
+    "retrieval_utc": "2026-12-14T12:17:52.369201+00:00",
+    "http_status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "final_url": "https://www.bom.gov.au/cyclone/history/megan2024.shtml",
+    "file": "sources/megan-outcome.html",
+    "bytes": 32086,
+    "sha256": "53acd71dc2395376fafe6d583ac006913c813113d918310ff0376d613f53a05d"
+  },
+  {
+    "id": "south32-outcome",
+    "url": "https://company-announcements.afr.com/asx/s32/4ba888d3-e4a5-11ee-b126-ce5dce0e3aca.pdf",
+    "retrieval_utc": "2026-12-14T12:17:52.514209+00:00",
+    "http_status": 200,
+    "content_type": "application/pdf",
+    "final_url": "https://company-announcements.afr.com/asx/s32/4ba888d3-e4a5-11ee-b126-ce5dce0e3aca.pdf",
+    "file": "sources/south32-outcome.pdf",
+    "bytes": 69961,
+    "sha256": "0211ca05be900a9b0d2aca098ba1c7e57ef9d5c580aae5851e714ce35d71abc3"
+  },
+  {
+    "id": "oz-outcome",
+    "url": "https://hotcopper.com.au/data/announcements/ASX/2A1369749_OZL.pdf",
+    "retrieval_utc": "2026-12-14T12:17:53.294440+00:00",
+    "http_status": 200,
+    "content_type": "application/pdf",
+    "final_url": "https://hotcopper.com.au/data/announcements/ASX/2A1369749_OZL.pdf",
+    "file": "sources/oz-outcome.pdf",
+    "bytes": 2528674,
+    "sha256": "94bfcfc93f87035b8f9d66b597d8b4ce20c03a3857fa539b77264dee7fa0c9e7"
+  },
+  {
+    "id": "sa2022-outcome",
+    "url": "https://www.bom.gov.au/climate/current/month/sa/archive/202201.summary.shtml",
+    "retrieval_utc": "2026-12-14T12:17:53.946835+00:00",
+    "http_status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "final_url": "https://www.bom.gov.au/climate/current/month/sa/archive/202201.summary.shtml",
+    "file": "sources/sa2022-outcome.html",
+    "bytes": 136567,
+    "sha256": "117a253e266981444d23ce9af1fd2b3fabaff0cd6229aa2b097ab2e4ceac3dde"
+  },
+  {
+    "id": "artc2022-outcome",
+    "url": "https://www.artc.com.au/2022/02/15/south-australia-flooding-and-track-closure-update/",
+    "retrieval_utc": "2026-12-14T12:17:54.358833+00:00",
+    "http_status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "final_url": "https://www.artc.com.au/2022/02/15/south-australia-flooding-and-track-closure-update/",
+    "file": "sources/artc2022-outcome.html",
+    "bytes": 127666,
+    "sha256": "889132c0b586fb9f311e640467a4acf6907f36eade006b8bfbe8e8c361678b82"
+  },
+  {
+    "id": "oz-asx-original",
+    "url": "https://announcements.asx.com.au/asxpdf/20220422/pdf/4586sh8nph5y3t.pdf",
+    "retrieval_utc": "2026-12-14T12:18:55.584937+00:00",
+    "http_status": 200,
+    "file": "sources/oz-asx-original.pdf",
+    "sha256": "520f4195c8be64c925d718d89c083f6b1f0f4efed5595a7996b9791fb9ba6f84",
+    "bytes": 2532706
+  },
+  {
+    "id": "aidr-veronica-outcome",
+    "url": "https://www.aidr.org.au/media/7087/aidr_major-incidents-report_web_2019-08-22.pdf",
+    "retrieval_utc": "2026-12-14T12:22:52.311418+00:00",
+    "failure": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1011)>"
+  },
+  {
+    "id": "riley-before",
+    "url": "https://news.dfes.wa.gov.au/media-releases-feature-stories/prepare-now-as-cyclone-approaches-kimberley-and-pilbara-coast/",
+    "retrieval_utc": "2026-12-14T12:22:52.498270+00:00",
+    "http_status": 200,
+    "file": "sources/riley-before.html",
+    "bytes": 30530,
+    "sha256": "c134fba702edd5fda05a15377dd3b45d7da91e2506f3e55b4297357fbeaeba84"
+  },
+  {
+    "id": "riley-outcome",
+    "url": "https://www.bom.gov.au/cyclone/history/Riley.shtml",
+    "retrieval_utc": "2026-12-14T12:22:52.895355+00:00",
+    "failure": "HTTP Error 403: Forbidden"
+  }
+]

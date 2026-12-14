@@ -1,0 +1,24 @@
+{
+  "identical_reproduced_artifacts": [
+    "conditional-availability/alert.eml",
+    "conditional-availability/alert.txt",
+    "conditional-availability/history.sqlite3",
+    "conditional-availability/latest.json",
+    "conditional-default-east-west-keywords/alert.eml",
+    "conditional-default-east-west-keywords/alert.txt",
+    "conditional-default-east-west-keywords/history.sqlite3",
+    "conditional-default-east-west-keywords/latest.json",
+    "conservative-date-only/alert.eml",
+    "conservative-date-only/alert.txt",
+    "conservative-date-only/history.sqlite3",
+    "conservative-date-only/latest.json",
+    "later-stale-check/alert.eml",
+    "later-stale-check/alert.txt",
+    "later-stale-check/history.sqlite3",
+    "later-stale-check/latest.json"
+  ],
+  "sqlite_integrity": "4 databases ok; one assessment each",
+  "local_links_checked": 10,
+  "product_hashes_unchanged": true,
+  "checks": "Research replay assertions and artifact checks only; no claim of full product regression suite."
+}

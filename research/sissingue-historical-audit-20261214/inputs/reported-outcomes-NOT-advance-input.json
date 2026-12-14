@@ -1,0 +1,31 @@
+{
+  "currency": "USD",
+  "available_date": "2023-10-24",
+  "source_url": "https://perseusmining.com/wp-content/uploads/2023/10/FY2023-24-September-Quarterly-Activities-Report.pdf",
+  "source_pages": "6\u20138, Table8 page7",
+  "june": {
+    "produced_oz": 14035,
+    "sold_oz": 11888,
+    "price_usd_per_oz": 1985,
+    "ore_milled_t": 394727,
+    "head_grade_gpt": 1.19,
+    "recovery_pct": 93.0,
+    "aisc_usd_per_oz": 1805,
+    "notional_cashflow_usd_m_rounded": 2
+  },
+  "september": {
+    "produced_oz": 10570,
+    "sold_oz": 6548,
+    "price_usd_per_oz": 1974,
+    "ore_milled_t": 348373,
+    "head_grade_gpt": 1.04,
+    "recovery_pct": 90.5,
+    "aisc_usd_per_oz": 2095,
+    "notional_cashflow_usd_m_rounded": -1,
+    "excess_waste_stripping_usd_rounded": 3000000,
+    "quarter_rainfall_mm_lower_bound_exclusive": 766,
+    "august_rainfall_mm": 327
+  },
+  "documented_weather_only_loss_usd": null,
+  "proven_avoidable_savings_usd": null
+}

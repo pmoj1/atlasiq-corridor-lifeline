@@ -1,0 +1,14 @@
+{
+  "repo": "/Users/a111/.codex/worktrees/atlasiq-github/atlasiq-corridor-lifeline",
+  "commit": "942583d9d57fcea526a46a48b114c5dccd4a17f3",
+  "files": {
+    "corridor_lifeline/__main__.py": "1a1325fa4ef7c63678e67e40406d45dbf5b314220e9d85503d94dfacf4b50a1d",
+    "corridor_lifeline/adapters.py": "b9209097bfeb3b97bd60f4e9fd860c4a4480858944b4b74b2eb8b9d4898938c1",
+    "corridor_lifeline/engine.py": "09d36b32943ae582e8a6ae2fbf09f5bfb8775f1c419ec35d873005b0630d4316",
+    "corridor_lifeline/alerts.py": "3638ed46d8b18d111d95e72a6ea44f74a6b7881533e2f8b3afc0e842fc88f195",
+    "corridor_lifeline/history.py": "9670805656e03b37a63e386a6b4e6c72b7dbe8680cb8f94ebd1735d5c5ff638c",
+    "corridor_lifeline/roadwatch.py": "37496632b9b9286a59063f577a2902b7d1be94c724b00c9f820df5b55b9791de",
+    "corridor_lifeline/mining.py": "70014924439bba1b2591831b6c251c7b98c95188ea141c3adf0471d01e1a86ab"
+  },
+  "git_status_before": "?? docs/screenshots/desktop-cloud-connection.png\n?? research/historical-disruption-20261214/\n?? tmp/\n"
+}
