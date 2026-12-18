@@ -1,73 +1,126 @@
 # AtlasIQ operations and monitoring runbook
 
-**Status: operator checklist and procedure, not a report that monitoring exists.** As of 19 Dec 2026 the app has no uptime alerting, error tracking, status page or cost alerts configured; it writes no application access log (see [Gaps and honest status](#gaps-and-honest-status)). Nothing in this document deploys, signs up for a service, spends money, changes DNS or secrets, or contacts a customer. External accounts and live checks are founder actions. This runbook covers the hosted Render service (`atlasiq-cloud`, `srv-dceiqbt9fdbs73f92gj0`, Singapore, `0.5c-512mb`, one instance, 1 GB disk at `/var/data`, app data in `/var/data/atlasiq`) and the pilot-only mode described in [pilot-deployment-checklist.md](pilot-deployment-checklist.md).
+**Status: operator checklist and procedure, not a report that monitoring exists.** As of 19 Dec 2026 the app has no uptime alerting, error tracking, status page or cost alerts configured and writes no application access log (see [Gaps and honest status](#9-gaps-and-honest-status-audit-7)). Nothing in this document deploys, signs up for a service, spends money, changes DNS or secrets, runs a restore, or contacts a customer. External accounts and live checks are founder actions. Hosted service facts come from [deploy/render/README.md](../deploy/render/README.md): Render web service `atlasiq-cloud` (`srv-dceiqbt9fdbs73f92gj0`), Singapore, `0.5c-512mb`, one instance, 1 GB persistent disk at `/var/data`, app data in `/var/data/atlasiq`; last documented app deploy 14 Dec 2026 (`13aa631`), later commits not proven live. Pilot-only mode and checks are in [pilot-deployment-checklist.md](pilot-deployment-checklist.md).
 
-## 1. What "healthy" means
+## 1. Health and readiness checks — what each proves
 
-- `GET /api/health` returning `200` with `{"service":"AtlasIQ mining demo","status":"ok","mode":"synthetic"}` proves **only that the HTTP process answers**. It does not prove collectors, Chief, the workflow worker, the database, source freshness, disk headroom or that the running revision is the expected one. `mode: synthetic` is a static label, not a real-time mode or build report.
-- `/api/health` stays public in both modes and is safe to probe without a token. Do not put tokens, cookies or query strings in health-check URLs.
-- With `ATLASIQ_PILOT_ONLY=true`, `/office/`, `/api/mining/*`, `/api/v1/*`, shared `/api/login` and replay routes return `404 {"error":"Not found"}`. **404 on those paths is expected, not an outage.** Pilot routes live under `/api/pilot/*`; `/`, `/assets/*` and `/api/health` remain available.
-- Last external check recorded in the deployment docs: 18 Dec 2026, `GET https://atlasiq-cloud.onrender.com/api/health` → 200, protected routes → 401. The last documented application deployment is 14 Dec 2026 (`13aa631`); later commits are not proven live. Do not assume `ATLASIQ_PILOT_ONLY` is set on the live service until checked.
+| Check | Expected | What it proves — and does not prove |
+| --- | --- | --- |
+| `GET /api/health` | `200 {"service":"AtlasIQ mining demo","status":"ok","mode":"synthetic"}` | Only that the HTTP process answers and passes Host validation. It does not check SQLite, disk, collectors, Chief, workflow worker, source freshness, model spend or the running commit. `mode: synthetic` is a static label. Public in both modes; safe to probe without a token (never put tokens/cookies/query strings in the URL). |
+| `GET /api/v1/health/ready` | `200` with `status: ok` when `mining.sqlite3` ledger schema is ready, `503` `not_ready` otherwise | Legacy typed-API readiness for the **single-demonstration mining ledger** (`workspace: single-demonstration`, `tenant_isolation: false`). Requires the shared-token gateway when a token is configured, and returns **`404` when `ATLASIQ_PILOT_ONLY=true`** — it is not pilot readiness. It does not check `auth.sqlite3`, `pilot.sqlite3`, background workers or source collectors. |
+| `GET /api/pilot/session` | `401` without a pilot cookie; `200` with a valid pilot session | Pilot session validity only; not worker/source health. Use after login or restart to confirm pilot auth is up. |
+| Render platform state / logs | No crash loop; expected revision; disk/instance metrics normal | Process/deploy/disk events only; app suppresses access logs, so it is not a request log. |
+| Source / worker status | Only while in demo mode and authenticated: `/office/` or typed API views | Collector freshness, Chief worker and workflow scheduler state. In pilot-only mode those surfaces return `404`; check Render logs/platform events instead. `/api/health` alone never proves collection or worker health. |
+
+Last external check recorded in docs: 18 Dec 2026, `GET https://atlasiq-cloud.onrender.com/api/health` → 200, protected routes → 401. Treat that as a point-in-time observation, not live monitoring.
 
 ## 2. Alerting to set up (founder action; none configured yet)
 
-1. **Uptime:** in Render's notifications and/or an external uptime monitor, watch `https://<exact-production-origin>/api/health` from at least one region outside Render. Alert to the founder's phone/email on non-200, timeout or TLS failure; require two consecutive failures to avoid restart noise. Do not create a monitor that calls authenticated routes or includes credentials.
-2. **Errors and deploys:** enable Render deploy/instance failure notifications (build failed, service crashed, instance restarted, disk/usage warnings). Automatic deploys are off; deploy reviewed revisions explicitly.
-3. **Spend:** set Render billing alerts and an OpenAI project usage limit. Keep `ATLASIQ_CLOUD_AUTO_AI=false` unless explicitly approved. `ATLASIQ_CLOUD_DAILY_ATTEMPTS` is an attempt cap (1–24), not a monetary budget. The cap does not cover every legacy AI path; see section 7.
-4. **No silent third-party sign-up:** choosing Sentry/UptimeRobot or another provider is a founder decision. Until one is live, monitoring is manual.
+1. **Uptime:** in Render notifications and/or an external uptime monitor, probe `https://<exact-production-origin>/api/health` from at least one region outside Render. Alert the founder's phone/email on non-200, timeout or TLS failure; require two consecutive failures to avoid restart noise. Do not probe authenticated routes or include credentials.
+2. **Errors and deploys:** enable Render deploy/instance failure notices (build failed, service crashed, restarted, disk/usage warning). Automatic deploys are off; deploy reviewed revisions explicitly.
+3. **Spend:** set Render billing alerts and an OpenAI project usage limit. Keep `ATLASIQ_CLOUD_AUTO_AI=false` unless explicitly approved. `ATLASIQ_CLOUD_DAILY_ATTEMPTS` is an attempt cap (1–24), not a monetary budget, and does not cover every legacy AI path (section 7).
+4. **No silent sign-up:** choosing Sentry/UptimeRobot or another provider is a founder decision. Until one is live, monitoring is manual.
 
-## 3. Incident triage
+## 3. Pilot-only flag verification steps for a future deploy
 
-1. Check Render service state, recent deploys/restarts and disk/instance metrics; confirm whether the current revision is the expected reviewed one.
-2. Probe `/api/health` and the production origin with curl; confirm the TLS certificate and host. Note whether the failure is 5xx, timeout, TLS, or a 401/403 on an expected-auth route.
-3. Confirm the configured mode and environment in Render (secret values are never pasted into chat, tickets, logs or the repo). Startup fails closed on invalid `ATLASIQ_PILOT_ONLY`, invalid `ATLASIQ_CLOUD_AUTO_AI`, invalid `PORT`/`ATLASIQ_CLOUD_DAILY_ATTEMPTS`, an invalid/non-HTTPS origin, or a token shorter than 32 characters. A failed start after a config edit usually means one of these validations rejected.
-4. If pilot users report errors, confirm which route failed: `/api/pilot/*` (pilot login/session/readings/sites/runway/export/audit) versus a legacy route returning an expected 404 under pilot-only mode. Common non-outage responses: 401 no/expired session, 403 Host/origin/CSRF/lockout, 422 validation, 404 cross-tenant or not-found.
-5. For persistent data or deployment failures, stop before changing data. Follow section 5 (restore) and section 6 (rollback). Do not delete the disk, rotate secrets or scale instances as a first response.
-6. Record what happened, time (AWST), observed status, action taken and follow-up, without customer data or secrets.
+Run only as part of an approved future deployment; **no deployment or live verification was done here**. Render's current `ATLASIQ_PILOT_ONLY` value is unknown/unverified.
 
-## 4. Logs and privacy limits
+1. **Before deploy:** in Render's secret manager confirm `ATLASIQ_PILOT_ONLY=true` (strict literal `true`/`false`; any other value fails startup closed), `ATLASIQ_CLOUD_AUTO_AI=false` unless approved, a valid HTTPS origin, and `ATLASIQ_ACCESS_TOKEN` of 32–1024 printable characters. The Blueprint default is `false`; a real pilot must override it to `true`. Provision pilot accounts with `python -m corridor_lifeline.pilot_admin --data-dir <data-dir> create-tenant --name "..."` then `create-user --tenant-id ten_... --email ...` (hidden password prompt, minimum 12 characters).
+2. **After deploy, with `ORIGIN=https://<production-origin>` and a valid Host (curl sets it from the URL):**
 
-- `mining_server` suppresses HTTP access logs (`log_message` is a no-op) so query strings, tokens, bodies and upstream errors are not logged, but this also means there are **no application access or request-ID logs**. Render platform logs/events are the only runtime record today.
-- No error tracker (e.g. Sentry) is integrated. Do not paste `.env` contents, tokens, cookies, secrets, customer readings or personal data into logs, tickets, chat or commits.
-- If request-ID/structured logging is added later, log method, route and status only — never query strings, headers, cookies, bodies or credentials.
+   ```bash
+   curl -sS -o /dev/null -w '%{http_code}\n' "$ORIGIN/api/health"                  # expect 200
+   curl -sS -o /dev/null -w '%{http_code}\n' "$ORIGIN/"                            # expect 200 (pilot login UI)
+   curl -sS -o /dev/null -w '%{http_code}\n' "$ORIGIN/api/pilot/session"           # expect 401 without cookie
+   for p in /office/ /office/index.html /api/mining/demo /api/v1/sites \
+            /api/v1/health/ready /api/v1/workflows/registry \
+            /api/v1/workflows/executions/x/stream /evidence-replays \
+            /sissingue-replay /reroute-demo /api/historical-replays; do
+     curl -sS -o /dev/null -w "$p %{http_code}\n" "$ORIGIN$p"                      # expect 404
+   done
+   curl -sS -X POST -o /dev/null -w '%{http_code}\n' "$ORIGIN/api/login"           # expect 404
+   ```
 
-## 5. Backup and restore (not yet a verified cloud procedure)
+   Blocked GET/POST paths must return the same `404 {"error":"Not found"}` regardless of shared or pilot cookies; `/assets/mining.js` and `/assets/mining.css` remain 200 (replay-specific asset prefixes return 404).
+3. **Pilot flow through the browser or curl with the page CSRF token/origin:** login `POST /api/pilot/login` → 200 + `atlasiq_pilot_session` cookie (HttpOnly/SameSite Strict); `GET /api/pilot/session` → 200; `GET /api/pilot/sites`; `POST /api/pilot/readings` (manual) → 201; CSV `POST /api/pilot/readings/import`; `GET /api/pilot/sites/{site}/runway`, `/api/pilot/export.csv` / `/api/pilot/sites/{site}/export.csv`, `/api/pilot/audit`; logout → 200 and session → 401. Pilot cookies must never unlock legacy surfaces (404 when flag on; 401 when flag off).
+4. **Do not turn the flag off on a real pilot to "fix" 404s on legacy paths** — those 404s are the intended block. Keep a screenshot/record of the checks and record the deployed commit hash. If any blocked path returns 200/401 instead of 404, treat as a release blocker and roll back (section 8).
 
-- Local CLI (one SQLite file at a time; SQLite backup API, integrity check, refuses to overwrite an existing target, reports `"encrypted": false`):
+## 4. Auth and pilot audit data: where it lives and how to review it
+
+Data directory is `ATLASIQ_DATA_DIR` (cloud `/var/data/atlasiq`; local default `output/mining`). Three separate SQLite databases exist; pilot routes never read `mining.sqlite3`, and shared demo routes never read the pilot tables.
+
+| File | Tables | Contents |
+| --- | --- | --- |
+| `auth.sqlite3` | `tenants`, `users`, `sessions`, `auth_audit` | Pilot tenants; accounts (`email`, PBKDF2 `password_hash` — never reviewable as plaintext, never copy hashes into chat); hashed session tokens/expiry/revocation; `auth_audit(at, event, user_id, tenant_id, detail)` with events such as `tenant_created`, `user_created`, `login_succeeded`, `login_failed`, `login_locked`, `tenant_access_denied`. `at` is Unix epoch seconds (UTC). `detail` is bounded text (e.g. `unknown_email`), never passwords/tokens. |
+| `pilot.sqlite3` | `pilot_readings`, `pilot_audit` | Tenant-scoped readings (`tenant_id`, `site_id`, measured/imported timestamps, actor email, source, JSON payload) and `pilot_audit(id, at, tenant_id, actor, action, entity_id, detail)` where `at` is UTC ISO time, `actor` is the account email (PII), and actions include `reading_manual`, `reading_csv_import`, `data_export`, `data_export_all`. `detail` holds the audit record, which also includes the actor email. |
+| `mining.sqlite3` | demo/Chief/workflow/legacy tables | Shared synthetic demo state. Not tenant-scoped; not read by `/api/pilot/*`. |
+
+**Review options (read-only):**
+
+- **Through the product (tenant-scoped):** after pilot login, `GET /api/pilot/audit` returns the caller's tenant `items` (pilot audit, newest first) and `auth_entries` (recent auth audit for that tenant only); `GET /api/pilot/export.csv` or `/api/pilot/sites/{site_id}/export.csv` exports readings/audit columns and records a `data_export`/`data_export_all` audit event. Another tenant's IDs return `404`.
+- **Local / approved snapshot, stdlib-only, no network:**
 
   ```bash
-  python -m corridor_lifeline.mining_admin backup  --database output/mining/mining.sqlite3 --file /approved/encrypted-volume/mining-backup.sqlite3
-  python -m corridor_lifeline.mining_admin restore --database /tmp/restore-check.sqlite3 --file /approved/encrypted-volume/mining-backup.sqlite3
+  python scripts/ops_check.py --data-dir output/mining
   ```
 
-- On cloud data (`/var/data/atlasiq`), state spans **three** databases: `mining.sqlite3` (demo, Chief, workflow and legacy app state), `auth.sqlite3` (pilot accounts/sessions/audit) and `pilot.sqlite3` (pilot readings/audit). Back up all three consistently (stop the service first, or use SQLite online backup) into **encrypted** storage; `mining_admin` covers only the single file passed to it. Losing `auth.sqlite3`/`pilot.sqlite3` loses pilot accounts/readings.
-- Restore into an isolated location, run `PRAGMA integrity_check`, then start the app against the copy and verify sign-in plus saved data. A snapshot alone, or a copy that reports `"encrypted": false` left on an unencrypted disk, is not a tested encrypted restore. Automated cloud backup and an isolated restore rehearsal remain open (task 11/A4).
+  `scripts/ops_check.py` opens each database with SQLite `mode=ro` (never creates or migrates files, never calls the network), reports existence/size/integrity checks, tenant/user/active-session/reading/audit counts, safe env-flag state (`ATLASIQ_PILOT_ONLY`, `ATLASIQ_CLOUD_AUTO_AI` — states only, never secret values), and the latest auth/pilot audit events with actor emails replaced by an 8-character SHA-256 reference (detail JSON is not printed). It is a review aid, not a monitoring system.
+- **Privacy:** `pilot_audit.actor`, export CSVs and reading records are customer/pilot confidential data. Do not paste emails, customer readings, tokens, cookies or password hashes into chat, tickets, commits or docs. Audit rows never contain passwords or raw session tokens; still treat them as restricted.
 
-## 6. Rollback and restarts
+## 5. Backups — what exists and what is not backed up
 
-- Render keeps prior deploys: roll back by deploying the last reviewed good revision/image, keeping a compatible tested data backup. Stop the new runtime before restoring data; do not delete the disk to roll back code.
-- Run **one** HTTP process per data directory: horizontal scaling, a second instance or a second API process against the same SQLite files is unsupported. `cloud_lock` rejects a duplicate cloud owner.
-- `ATLASIQ_PILOT_ONLY=true` hides legacy API/UI surfaces; it does **not** stop background collectors, Chief, the workflow scheduler or the live-agent service from starting in the cloud runtime. Keep `ATLASIQ_CLOUD_AUTO_AI=false` unless approved, and restart with a reviewed environment.
-- Shared-token demo sessions do not survive process replacement; pilot users may need to sign in again. Verify `/api/pilot/session` after a restart.
-- A custom `atlasiqco.com` hostname requires verified domain control and approval; its certificate was failing per the 18 Dec audit. Use the provider HTTPS origin until fixed.
+- **What exists in the repo:** `python -m corridor_lifeline.mining_admin backup|restore` copies **one** SQLite file at a time via SQLite's backup API, checks `PRAGMA integrity_check`, refuses to overwrite an existing target, and reports the SHA-256 and `"encrypted": false`. Script source: `corridor_lifeline/mining_admin.py`. Example (local demo file):
 
-## 7. Spend, secrets and source checks
+  ```bash
+  python -m corridor_lifeline.mining_admin backup --database output/mining/mining.sqlite3 --file /approved/encrypted-volume/mining-backup.sqlite3
+  ```
 
-- **Spend:** `ATLASIQ_CLOUD_DAILY_ATTEMPTS` caps the cloud live-agent attempt count per day; it is an attempt cap, not a dollar budget. Legacy shared-token paths (for example `/api/mining/investigate` with `use_ai:true`, jobs and `/api/v1/investigations`) are reachable in demo mode and bypass the shared cap; `ATLASIQ_PILOT_ONLY=true` blocks them with 404 but does not remove the need for a monetary limit and `ATLASIQ_CLOUD_AUTO_AI=false` for pilot use.
-- **Secrets:** `ATLASIQ_ACCESS_TOKEN`, `OPENAI_API_KEY` and other secrets live only in Render's secret manager, never in the repo, DMG, chat or docs. To rotate `ATLASIQ_ACCESS_TOKEN`, generate a new 32–1024 character printable token in Render, redeploy/restart, and verify old shared sessions/access fail. Rotating a leaked token does not revoke pilot accounts; disable/rotate those separately with `pilot_admin`/auth procedures. `ATLASIQ_ACCESS_TOKEN` must be at least 32 characters; `OPENAI_API_KEY` is only required when automatic AI is `true`.
-- **Source permissions:** Open-Meteo's free endpoint and VicEmergency geometry are unresolved for commercial use; keep the pilot-only mode and licence review as gates before invoicing. Do not turn on new feeds without recording permission/attribution.
+- **What is not backed up by that command:** `auth.sqlite3` and `pilot.sqlite3` (all pilot accounts, sessions, readings and pilot/auth audit data). Cloud state spans all three files under `/var/data/atlasiq`: `mining.sqlite3`, `auth.sqlite3`, `pilot.sqlite3`. A single-file command does not cover the pilot data. The CLI output is unencrypted; never leave it on an unencrypted disk or commit it to the repo.
+- **Unknowns — do not invent a backup:** no automated cloud backup, encrypted backup procedure, retention policy or offsite copy is documented or verified for this app; whether Render's persistent disk has provider snapshots enabled is unknown and not a tested restore. No cloud restore has been rehearsed. Task 11/A4 (Bianca) remains the owner for backups/terms. Until a verified encrypted backup procedure exists, state honestly that pilot data is not backed up.
+- **What a real procedure must cover (not yet done):** a consistent copy of all three SQLite files (stop the service or use online backup), encryption at rest with key management, storage outside the service disk, tested restore steps and a recorded retention/deletion policy.
 
-## 8. Support and escalation
+## 6. Restore procedure outline (do not run as part of this task)
 
-- Support contact: **_founder to fill before any pilot onboarding_** (support email and response expectation are not yet published; do not invent one in customer-facing material).
-- Escalation: founder/operator on call → check Render status and `/api/health` → preserve logs and data → roll back or restore → record incident and notify pilot contact through the founder-approved channel. No buyer sending without Jaydeane's approval.
+1. Stop the cloud service or put it in maintenance so no writer is active; confirm no second process owns the data directory (`cloud_lock` and workflow lock).
+2. Restore the backup files into an **isolated** new directory first — never over the live database. For a single file: `python -m corridor_lifeline.mining_admin restore --database /isolated/restore-check.sqlite3 --file /approved/encrypted-volume/<backup>.sqlite3` (refuses to overwrite an existing target; checks integrity). For cloud state, do this for `mining.sqlite3`, `auth.sqlite3` and `pilot.sqlite3` from the same backup set.
+3. Start the app against the isolated copy and verify: `/api/health` 200, pilot login/session, sites/readings/runway/export/audit match expected data, and `PRAGMA integrity_check` returns `ok` for each DB.
+4. Only after verification and founder approval, plan the cutover to the live data directory with a rollback copy retained. A snapshot or copied file alone is not a tested restore. Record what was restored and when (AWST) without customer data.
+
+## 7. Common failure modes and first-response steps
+
+| Failure | Symptoms | First response |
+| --- | --- | --- |
+| **Flag / config misconfiguration** | Startup exits before serving; logs mention `ATLASIQ_PILOT_ONLY`, `ATLASIQ_CLOUD_AUTO_AI`, `PORT`, `ATLASIQ_CLOUD_DAILY_ATTEMPTS`, origin or access token. `cloud_server.load_config` raises `ValueError`; local `mining_server` prints a parser error. | Flags accept only literal `true`/`false` (no `yes`, `1`, `TRUE`, empty). Check the Render env values (never paste secrets), fix to literal `true`/`false` or the valid range, redeploy. Do not disable pilot-only mode on a real pilot to clear errors. Note startup failure is fail-closed, so data is not exposed by the bad config. |
+| **SQLite lock** | Requests return `503` (`Storage unavailable; no successful save confirmed` / pilot storage errors) or logs show `database is locked`; startup error that a cloud HTTP process already owns the data directory, or workflow lock contention. | Confirm only **one** Render instance and one HTTP process are running against `/var/data/atlasiq` (no horizontal scaling, no second service/worker on the same disk). Wait for any deploy/restart to finish; do not delete `-wal`/`-shm`/lock files or the DB. If a crash left the instance wedged, restart via Render and verify integrity on a copy if failures persist. |
+| **SQLite corruption / integrity failure** | `PRAGMA integrity_check` not `ok`, `mining_admin` reports `Database integrity check failed`, repeated `sqlite3.DatabaseError` (`malformed`/`not a database`). | Stop the service to prevent further writes; preserve the three DB files and logs; run read-only `scripts/ops_check.py` against a copy. Restore from a verified backup into an isolated directory (section 6); if no verified backup exists, do not improvise writes to the live file and escalate to the founder. |
+| **Disk full** | Writes fail (`503`/storage errors), deploys or backups fail, process restart issues, Render disk usage warning. | Check Render disk usage/metrics; stop non-essential growth (do not manually delete live SQLite/WAL files, `auth.sqlite3`, `pilot.sqlite3` or `mining.sqlite3`). Preserve/uploads a verified backup to approved storage, then expand disk or clean only non-data artifacts with founder approval; restart and verify `/api/health` plus pilot login. |
+| **Node runtime missing** | Local/CI Python tests skip Node-dependent replay/finance tests; `node --test tests/frontend-*.test.cjs` cannot run. Not a production HTTP dependency (checked-in office assets are served by Python). | Restore a Node runtime (v22) for dev/CI; re-run both the full Python suite (expect 0 skips when Node present) and `node --test tests/frontend-*.test.cjs`. Do not report skipped Node tests as passed. Current Mac state (18 Dec ~23:54 AWST): Node binary missing, full Python run was 514 tests with 9 Node-dependent skips; Node frontend last passed 58/58 at 23:47. |
+| **Expected pilot-only 404s** | `/office/`, `/api/mining/*`, `/api/v1/*`, shared `/api/login` or replays return `404 {"error":"Not found"}`. | Expected when `ATLASIQ_PILOT_ONLY=true`; use `/api/pilot/*` and `/`. Check `ATLASIQ_PILOT_ONLY` state and verify the pilot routes; this is not an outage. |
+| **TLS / custom domain** | `atlasiqco.com` certificate errors (audit 18 Dec). | Use the provider HTTPS origin (`atlasiq-cloud.onrender.com`) until the certificate/domain is fixed by the founder; do not claim the custom domain works. |
+
+## 8. Rollback and restart outline
+
+- Automatic deploys are off. Roll back by deploying the last reviewed good revision/image from Render, keeping a compatible tested data backup; stop the new runtime before restoring data. Do not delete the disk to roll back code.
+- Run one HTTP process per data directory; horizontal scaling and a second API process are unsupported (`cloud_lock` rejects a duplicate cloud owner).
+- **Pre-A6 rollback hazard:** `ATLASIQ_PILOT_ONLY` was added in A6 (`882beb4`). Rolling back to a revision before that does **not** understand the flag and would expose legacy `/office/`, `/api/mining/*`, `/api/v1/*` and replay surfaces. For any pilot carrying real data, do not roll back before A6 unless access to legacy surfaces is blocked at the proxy or the data is removed, and get founder approval.
+- `ATLASIQ_PILOT_ONLY=true` hides legacy API/UI surfaces but does **not** stop background collectors, Chief, the workflow scheduler or live-agent service from starting in the cloud runtime; keep `ATLASIQ_CLOUD_AUTO_AI=false` unless approved.
+- Pilot sessions live in `auth.sqlite3` and survive a process restart on the same data; shared-token demo sessions are process-local and require signing in again. Verify `/api/pilot/session` and `/api/health` after restart/rollback.
+- Backups/restore: see sections 5–6; neither cloud backup nor restore has been rehearsed. Custom `atlasiqco.com` hostname requires verified domain control and approval (certificate failing per 18 Dec audit).
 
 ## 9. Gaps and honest status (audit #7)
 
-Still open after this documentation task, unless separately implemented:
+Still open unless separately implemented:
 
 - No uptime/error/cost alerting configured; no status page; no Sentry/error tracker; no request IDs; no application access logs.
 - Missing security headers noted in the 18 Dec audit (HSTS, Permissions-Policy, COOP/COEP/CORP); `python:3.12-slim` base image tag is not pinned by digest.
 - No `pip-audit` dependency scan result recorded; no load test of the 512 MB instance with all workers; `/api/health` does not report build revision, real mode or last source check.
-- Cloud backup/encrypted restore and rollback steps have not been rehearsed against the hosted service; automated/encrypted cloud backup is still owned by task 11/A4.
+- Cloud backup/encrypted restore and rollback steps have not been rehearsed against the hosted service; automated/encrypted cloud backup remains open (task 11/A4).
 - Live Render configuration of `ATLASIQ_PILOT_ONLY` is unverified; no deployment, DNS or secret change was made by this runbook.
+- Support contact and escalation email are not yet published; founder to fill before any pilot onboarding (do not invent one in customer-facing material).
+- Spend: legacy shared-token AI paths bypass the cloud attempt cap in demo mode; `ATLASIQ_PILOT_ONLY=true` blocks them with 404, but keep `ATLASIQ_CLOUD_AUTO_AI=false` and a monetary limit for pilot use. Source permissions (Open-Meteo free endpoint, VicEmergency geometry) remain unresolved for commercial use.
+
+## 10. Verification (A7, 19 Dec 2026)
+
+- `tests/test_ops_check.py`: **7/7 pass** — stdlib-only/no-network import check, missing data dir reported without creating files, seeded counts/audit summary with actor emails and reading values redacted, read-only mode leaves DB SHA-256 hashes and directory listing unchanged, invalid env flag values never echoed, corrupt DB exits 1, CLI JSON output. Script makes no network calls and never calls production.
+- Full Python suite: `PYTHONDONTWRITEBYTECODE=1 OPENAI_API_KEY='' OPENAI_MODEL='' <python> -m unittest discover -s tests` → **521 tests OK (9 skipped)**; the 9 skips are Node-dependent replay/finance tests because the local Mac Node binary is missing (Node frontend last passed 58/58 at 23:47 before the runtime disappeared; no frontend changed).
+- Docs/script only: no deployment, Render config change, alert sign-up, spend, DNS, secret, restore run or buyer contact. Live Render value of `ATLASIQ_PILOT_ONLY` remains unverified.
