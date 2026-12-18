@@ -3,6 +3,10 @@
 Chief of Staff: Bianca. All agents report to Bianca; Bianca reports to Jaydeane.
 Agents: OpenCode (builder, deploys its own subagents), ChatGPT/Codex (reviewer),
 Antigravity (reviewer, when open), Bianca subagents (research, email mining, QA).
+Coordination is GitHub-based (Jaydeane, 2026-12-18 22:57 AWST): tasks and
+handoffs live in AGENT-COMMS.md + TASK-BOARD.md in this folder; agents claim,
+build, and report there with files/tests/commit SHA. Bianca does not control
+Jaydeane's screen/windows.
 
 ## Authority (Jaydeane, 2026-12-18 21:53 AWST)
 Full access to edit everything including UI. Push work to
