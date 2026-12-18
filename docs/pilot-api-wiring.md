@@ -1,8 +1,8 @@
 # Pilot API wiring (per-user sessions and fuel ingestion)
 
-**Status:** local P0 task 8/9 HTTP wiring increment (18 December 2026) plus bounded Wave 2 tenant-scoped deletion and response-header hardening; pending independent integration review; not deployed. See [Verification](#verification) and [Wave 2 deletion and response hardening](#wave-2-deletion-and-response-hardening).
-**Scope:** HTTP route contract, auth boundary, storage and provisioning notes.
-**Not yet done:** deployment, production encryption/residency/legal and release gates. The separate local `/pilot` portal is described in [pilot-portal.md](pilot-portal.md). Do not enter real customer operational data.
+**Status:** P0 task 8/9 HTTP wiring increment (18 December 2026), merged with upstream A6 `ATLASIQ_PILOT_ONLY` server-side gating and bounded Wave 2 tenant-scoped deletion and response-header hardening; verified locally; not deployed. See [Pilot-only server-side gating](#pilot-only-server-side-gating-a6), [Wave 2 deletion and response hardening](#wave-2-deletion-and-response-hardening) and [Verification](#verification).
+**Scope:** HTTP route contract, auth boundary, pilot-only gate, storage and provisioning notes.
+**Not yet done:** deployment and live verification of `ATLASIQ_PILOT_ONLY` on Render, production encryption/residency/legal and release gates. The separate local `/pilot` portal is described in [pilot-portal.md](pilot-portal.md); pre-deployment checks are in [pilot-deployment-checklist.md](pilot-deployment-checklist.md). Do not enter real customer operational data.
 
 ## Purpose and scope
 
@@ -17,15 +17,25 @@ The two auth paths are deliberately independent. Neither cookie is accepted in p
 | Surface | Auth today | Data boundary |
 | --- | --- | --- |
 | `POST /api/login` with `{token}` (sets `atlasiq_session`) | Shared workspace token | Unchanged. Gates the legacy demo routes. |
-| `/api/mining/*`, `/api/v1/*`, `/office/`, historical replays, workflow SSE | Shared token cookie (`atlasiq_session`) | Synthetic/demo-scoped. These routes do **not** read the new pilot tables. |
+| `/api/mining/*`, `/api/v1/*`, `/office/`, historical replays, workflow SSE | Shared token cookie (`atlasiq_session`) when pilot-only mode is off; `404` in pilot-only mode | Synthetic/demo-scoped. These routes do **not** read the new pilot tables. |
 | `/api/pilot/*` | Per-user session cookie (`atlasiq_pilot_session`) | Pilot readings in `pilot.sqlite3` and auth records in `auth.sqlite3`, filtered by session `tenant_id`. |
 | `/api/health`, `/`, static assets | Public | Unchanged. |
 | `/pilot`, `/pilot/`, `/assets/pilot.js`, `/assets/pilot.css` | Public login shell/assets; data requires pilot session | Explicit allowlist, CSRF substitution in HTML, no legacy demo bootstrap. |
 
 - Any pilot-cookie presence blocks `/api/mining/*`, `/api/v1/*`, `/office/`, replays and workflow SSE, including invalid/expired cookies, tokenless demo configuration and mixed pilot/shared cookies. This prevents identity downgrade within the pilot browser. The root page and public assets remain available.
 - The shared `atlasiq_session` cookie does **not** authorise `/api/pilot/*`.
-- Direct `/office/` remains gated by the shared workspace token; it is not a pilot-session admin separation, and there is no pilot admin console in this increment.
+- Direct `/office/` is never pilot-session or pilot-admin gated: with pilot-only mode off it remains gated by the shared workspace token, and with `ATLASIQ_PILOT_ONLY=true` it returns `404` (see below). There is no pilot admin console in this increment.
 - `mining.sqlite3` schema, contents and readiness gate are untouched. No pilot route reads or writes the shared demo ledger.
+
+## Pilot-only server-side gating (A6)
+
+The A6 increment adds a strict server-side flag, `ATLASIQ_PILOT_ONLY`, merged onto local Wave 2 hardening. Verification results are recorded below (see [Verification](#verification)); the flag is not deployed or live-verified on Render.
+
+- **Strict validation, fail closed.** Only literal `'true'` or `'false'` is accepted; default `'false'`. Any other value is rejected (cloud `cloud_server.load_config` raises `ValueError` and the cloud entrypoint exits; local `mining_server.main` errors out). There is no silent fallback to demo behaviour. `CloudConfig.pilot_only` defaults to `False`.
+- **`true` (pilot-only mode).** GET and POST to `/office` and `/office/*`, `/api/mining` and `/api/mining/*`, `/api/v1` and `/api/v1/*` (typed API, workflow API, workflow SSE at `/api/v1/workflows/executions/<id>/stream`, readiness), shared `POST /api/login`, and the replay surfaces `/evidence-replays`, `/sissingue-replay`, `/reroute-demo`, `/api/historical-replays` all return the same `404 {"error":"Not found"}` regardless of any shared or pilot cookie. `/`, `/api/health`, pilot UI static assets under `/assets/*` (replay-specific asset prefixes `/assets/evidence-replays*`, `/assets/sissingue-*`, `/assets/reroute-demo*` return 404), and `/api/pilot/*` (login/logout/session, manual/CSV readings, sites, runway, export, audit) keep working. Direct `/office/` is blocked in pilot-only mode, not merely pilot-session gated.
+- **Cookies never cross.** The shared `atlasiq_session` cookie does not authorise `/api/pilot/*`, and a pilot `atlasiq_pilot_session` cookie never unlocks `/office/`, `/api/mining/*`, `/api/v1/*`, replays or workflow SSE in either mode.
+- **`false` (default).** Existing shared-token demo behaviour, `/api/login` and the demo tests are unchanged.
+- **Not done here.** No deployment, DNS or secret change and no Render redeploy; the live service's configured value and behaviour are unknown/unverified. Operator steps and checks: [pilot-deployment-checklist.md](pilot-deployment-checklist.md).
 
 ## Files and storage
 
@@ -152,8 +162,8 @@ Auth events (`auth_entries`, newest first) come from `TenantAuthStore`'s `auth_a
 
 ## Limits, known gaps and next steps
 
-- **Shared-token demo remains shared-token.** `/api/mining/*`, `/api/v1/*`, `/office/`, replays and workflow SSE remain gated only by the workspace token and run on synthetic/demo data. This increment does not add server-side role separation inside the demo workspace, and direct `/office/` access is still shared-token gated, not pilot-admin gated.
-- **Two pilot frontends, one demo workspace.** `/pilot` and the `/?pilot=1` workspace connect per-user login and reading controls to `/api/pilot/*`. The shared-token demo workspace (`/` without `?pilot=1` or `#...pilot=1`) still uses synthetic demo routes and is not a tenant-data portal.
+- **Shared-token demo remains shared-token.** With pilot-only mode off (the default), `/api/mining/*`, `/api/v1/*`, `/office/`, replays and workflow SSE remain gated only by the workspace token and run on synthetic/demo data. Setting `ATLASIQ_PILOT_ONLY=true` blocks those legacy surfaces with `404` (see above), but there is still no role separation inside the demo workspace: direct `/office/` is never pilot-admin gated.
+- **Two pilot frontends, one demo workspace.** `/pilot` and the `/?pilot=1` workspace connect per-user login and reading controls to `/api/pilot/*` (see [pilot-portal.md](pilot-portal.md), [pilot-mode-ui.md](pilot-mode-ui.md) and [pilot-ui-integration.md](pilot-ui-integration.md)). The shared-token demo workspace (`/` without `?pilot=1` or `#...pilot=1`) still uses synthetic demo routes and is not a tenant-data portal.
 - **Not production-ready.** Server-side auth wiring is only part of P0. Backups/restore, encryption at rest and in transit beyond the existing reverse-proxy TLS, key management, data residency, retention/deletion, monitoring and legal/privacy review remain open. Do not enter real customer operational data until these are completed and reviewed.
 - **No customers or pilots.** Nothing here establishes a measured customer, a pilot deployment, a validated fuel saving or production readiness. Runway values are deterministic arithmetic on user-supplied readings.
 - **Rate limiting caveat.** Failed logins lock an account for 15 minutes after 5 failures, with generic `401` retained for locked accounts. An additional in-process IP limiter returns `429` after 20 login requests/minute. Per-account lockout can be abused to deny a known account and is not a substitute for edge/IP controls, alerting and service monitoring.
@@ -161,11 +171,11 @@ Auth events (`auth_entries`, newest first) come from `TenantAuthStore`'s `auth_a
 - **Staleness wording.** `stale` compares observation `measured_at` against server time on each response: negative age or age over 24 hours is non-fresh. This does not prove accuracy, and a fresh timestamp can still carry an erroneous manual value.
 - **No bulk, tenant or account deletion.** Only one site's readings within the authenticated tenant can be deleted. There is no bulk delete-all, tenant deletion, user deletion, account closure or auth/session record erasure; backups and exported CSV copies already taken are outside this route and require a separate operational retention/backup procedure. Audit rows are append-only by application convention, not cryptographically tamper-evident, and the deletion itself does not remove `auth.sqlite3` records.
 - **No deployment changes.** Host allowlist/HTTPS origin configuration, service restarts, database file permissions and `pilot_admin` runbook steps are deployment work outside this increment.
-- **Next steps:** independent integration review and release gates; operational backup/restore and security review; then a scoped pilot with real operational data only after approvals. Pilot-cookie requests already fail closed on `/office/` and legacy APIs.
+- **Next steps:** set and verify `ATLASIQ_PILOT_ONLY=true` per [pilot-deployment-checklist.md](pilot-deployment-checklist.md) only as part of an approved deployment; operational backup/restore and security review; then a scoped pilot with real operational data only after approvals.
 
 ## Wave 2 deletion and response hardening
 
-Added 18 December 2026 in `mining_server.py`, `pilot_data.py` and `test_pilot_http.py` (local only; independent review and publication pending).
+Added 18 December 2026 in `mining_server.py`, `pilot_data.py` and `test_pilot_http.py` (now merged with upstream A6 gating and publishing to `main`).
 
 ### Tenant-scoped reading deletion
 
@@ -183,65 +193,84 @@ Added 18 December 2026 in `mining_server.py`, `pilot_data.py` and `test_pilot_ht
 
 ## Verification
 
-HTTP lane check on 18 December 2026:
+All checks below are local, using disposable synthetic accounts/readings and
+temporary databases. No deployment, real customer data, paid model call,
+buyer contact or external message was involved.
+
+### HTTP lane regression
 
 ```sh
 env OPENAI_API_KEY='' OPENAI_MODEL='' PYTHONDONTWRITEBYTECODE=1 \
   "/Volumes/Jay's SSD/Mac Files/codex-data/runtime-envs/atlasiq-platform/bin/python" \
-  -m unittest discover -s tests -p 'test_pilot_http.py' -v
+  -m unittest tests.test_pilot_http tests.test_pilot_http_wiring tests.test_tenant_auth tests.test_fuel_ingestion -v
 ```
 
-**21 tests passed in 11.393s**, using real loopback HTTP and temporary synthetic databases. Coverage includes all pilot data routes rejecting missing/demo identity, two-tenant URL/body/query tampering, same-site tenant separation, CSV atomic validation/parser errors/export/audit, forced mid-import transaction rollback, Host/Origin/CSRF, account lockout, malformed/duplicate JSON, oversized declared bodies, concurrent writes, expiry, logout revocation/storage failure and fail-closed legacy API/office/SSE access with mixed cookies or tokenless demo configuration. Public portal route tests verify explicit allowlisting and CSRF substitution; actual UI HTML/JS/CSS are byte-compared with served content and checked for absence of the legacy demo bootstrap.
+**80 tests passed** across the local Wave 2 pilot HTTP/portal tests
+(`test_pilot_http.py`, 31 tests), the integrated remote wiring tests
+(`test_pilot_http_wiring.py`, 14 tests; reconciled with the intentional local
+behaviours: root-scoped cookie, generic `401` for locked accounts, future
+timestamp rejection, malformed-CSV wording, and generic tenant-denial audit
+detail), plus tenant auth and ingestion core regressions.
 
-- Full integration suite, frontend/regression checks and independent review remain lead-owned.
-- Not verified here: deployment, backups/encryption, rendered browser interaction, real customer data handling.
+The 14 route-level wiring tests cover login/session/logout cookie contract
+(`HttpOnly; SameSite=Strict; Path=/; Max-Age=43200`, `Secure` under HTTPS),
+generic invalid-credential response, lockout audit, IP rate limiter,
+CSRF/Origin/Host rejection, manual reading 201/422 with session-derived
+actor/tenant and spoofed fields ignored, atomic CSV import 201/422 (including
+oversized field bounded error), rejection of future readings and formula-like
+`site_id`s, latest-by-UTC ordering across mixed timezone offsets,
+stale/fresh/future-skew flags and confirmed-delivery runway, cross-tenant
+same/unique site isolation with indistinguishable `404`s and generic
+`tenant_scope_mismatch` audit detail, URL/body tenant tampering ignored,
+per-tenant exports CSV round-trip and sanitized filenames, audit actions/order
+with no password or token leakage, limit validation, and shared-token vs
+pilot-cookie boundaries.
 
-### Independent-review follow-up
+### Wave 2 deletion and response hardening
 
-The HTTP owner addressed the three P1 findings and malformed-header P2 in
-`docs/agent-team/reviews/http-independent-review.md`, without changing
-`tenant_auth.py` or `fuel_ingestion.py`. Regression tests compare foreign and
-missing ID response/audit effects; exercise offset-second and sub-millisecond
-ordering across lists/sites/runway/exports; reject future manual/CSV readings
-atomically and exclude previously stored future readings from latest selection;
-and send a Latin-1 non-ASCII CSRF header expecting controlled `403`.
+`test_pilot_http.py` (31 tests) covers tenant-scoped `DELETE
+/api/pilot/sites/{site_id}/readings` (session + Host/Origin/CSRF + exact JSON
+confirmation; transaction with `data_deletion` audit; rollback on forced audit
+failure returns `503`; indistinguishable missing/foreign/repeated `404`;
+list/sites/runway/export exclusion; prior reading audit snapshots remain
+visible), `Server: AtlasIQ` version suppression, `Permissions-Policy`,
+HTTPS-only HSTS, and preservation of CSP/office/replay behaviour.
+
+### A6 pilot-only server-side gating
+
+`tests/test_pilot_only_gating.py` (11 tests) covers strict
+`ATLASIQ_PILOT_ONLY` validation (`true`/`false` only; invalid values fail
+startup in both cloud `load_config` and local `mining_server.main`), cloud
+`run_cloud` forwarding of `pilot_only`, flag-on `404 {"error":"Not found"}`
+for GET/POST `/office*`, `/api/mining*`, `/api/v1*` (including workflow SSE
+and readiness), shared `/api/login` and replay surfaces regardless of
+shared/pilot cookies, invalid Host still `403`, allowed `/`, `/api/health`,
+assets and `/api/pilot/*` flows (login, session, manual/CSV reading, sites,
+runway, export, audit, logout), and flag-off preservation of shared demo
+behaviour with pilot cookies still denied (`401`) on shared surfaces.
+
+### Full integration and frontend suites
 
 ```sh
-env OPENAI_API_KEY='' OPENAI_MODEL='' PYTHONDONTWRITEBYTECODE=1 \
-  "/Volumes/Jay's SSD/Mac Files/codex-data/runtime-envs/atlasiq-platform/bin/python" \
-  -m unittest tests.test_pilot_http tests.test_api_v1 tests.test_api_workflows \
-  tests.test_workflow_stream_gateway -v
-```
-
-**30 tests passed in 15.895s** (25 pilot HTTP + five typed API/workflow gateway
-tests); existing Starlette/httpx deprecation warning only. `git diff --check`
-passed. Browser rerun, independent re-review and full integration suite remain
-lead-owned. These checks do not constitute production signoff.
-
-### Wave 2 bounded increment checks (18 December 2026)
-
-```sh
-env OPENAI_API_KEY='' OPENAI_MODEL='' PYTHONDONTWRITEBYTECODE=1 \
-  "/Volumes/Jay's SSD/Mac Files/codex-data/runtime-envs/atlasiq-platform/bin/python" \
-  -m unittest discover -s tests -p 'test_pilot_http.py' -v
-```
-
-**31 tests passed in 16.937s** (26 existing pilot HTTP/portal tests plus five new
-tests covering deletion success + audit retention + list/sites/runway/export
-exclusion + second-delete `404`, missing/mismatched confirmation `422`,
-session `401`, Host/Origin/CSRF `403`, malformed body `400`, foreign/missing
-site indistinguishable `404` with B's readings/audit/export intact, rollback
-on forced audit-insert failure with `503`, HSTS only for HTTPS public origin,
-`Permissions-Policy` on HTML/JSON plus office/replay CSP preservation, and no
-Python/`BaseHTTP` server-version leak including stdlib error responses).
-
-```sh
-env OPENAI_API_KEY='' OPENAI_MODEL='' PYTHONDONTWRITEBYTECODE=1 \
+PATH="<node-bin>:$PATH" env OPENAI_API_KEY='' OPENAI_MODEL='' PYTHONDONTWRITEBYTECODE=1 \
   "/Volumes/Jay's SSD/Mac Files/codex-data/runtime-envs/atlasiq-platform/bin/python" \
   -m unittest discover -s tests
+
+node --test tests/frontend-*.test.cjs
 ```
 
-**560 tests passed in 40.224s** (project Python 3.12.16, empty provider values;
-existing Starlette/httpx deprecation warning only). No deployment, real customer
-data, paid model calls or external messages were involved. Independent review
-of this increment and production release gates remain outstanding.
+**585 Python tests passed** (55.214s; project Python 3.12.16, empty provider
+values; no skips with a Node runtime on PATH; existing Starlette/httpx
+deprecation warning only). **88 frontend Node tests passed, 0 failed**
+(pre-existing + 27 integrated pilot-mode tests + 30 portal tests).
+
+- **Not verified here:** deployed Render/Render env or live
+  `ATLASIQ_PILOT_ONLY` value, real reverse-proxy/TLS behaviour, Safari/WebKit
+  or real-device rendering, automated axe/contrast audit, multi-process SQLite
+  contention, backups/encryption/residency, real customer data handling.
+- **Historical review notes:** independent Codex CLI review fixed three
+  blocking defects before the HTTP wiring commit (`measured_utc` normalization,
+  generic `tenant_scope_mismatch` audit detail, bounded CSV parse-error 422);
+  Wave 2 independent review and lead browser QA are recorded in
+  `docs/agent-team/reviews/` and `docs/pilot-portal-browser-qa.md`. Release
+  gates remain open; these checks are not production or compliance sign-off.

@@ -11,6 +11,7 @@ services:
       ATLASIQ_ACCESS_TOKEN: "${ATLASIQ_ACCESS_TOKEN:?Set a strong access token outside the repository}"
       ATLASIQ_DATA_DIR: /data
       ATLASIQ_PUBLIC_ORIGIN: "${ATLASIQ_PUBLIC_ORIGIN:?Set the confirmed HTTPS demo origin}"
+      ATLASIQ_PILOT_ONLY: "${ATLASIQ_PILOT_ONLY:-false}"
       OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
       OPENAI_MODEL: "${OPENAI_MODEL:-}"
     volumes:
