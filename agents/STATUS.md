@@ -560,3 +560,6 @@ Searched English/French public filings/local/authority leads for dated road rest
 
 ## 14 December 2026 — New evidence in Sissingué app walkthrough
 Updated backend-fed historical replay and existing editable Sissingué financial screen with later-published stockpile snapshot, secondary route-planning evidence, recovered regional JMA fixed-lead forecast probe and unresolved operational-record gaps. Original UNKNOWN replay remains unchanged; no claim of a rerun, warning lead time or proven savings. Operating averages are explicitly not incremental response costs; 165kt stock is not treated as additional protected feed. Full474Python tests passed16.020s;5navigation checks passed; diff check passed. Independent review and publication/deployment checks pending below. No model calls or policy changes.
+
+## 18 December 2026 — Chief-of-staff loop P0 cores
+Founder authorised commercial-grade loop 2026-12-18. Fuel ingestion core (57d8f8e) and per-user auth/tenant-isolation core added with tests (15/15 focused tests pass). Neither is wired to HTTP routes yet; shared-token gate unchanged. No buyer sending, spending, or deployment.
