@@ -123,6 +123,12 @@ Use `ATLASIQ_DATA_DIR` to select a private persistent directory outside the chec
 
 The original Australian corridor/weather/satellite workspace remains available separately through `Start Corridor.command` on port 8770. Its explainable rule score is not a calibrated probability of closure. See [historical setup and source contracts](BUILD_HISTORY.md#existing-corridor-prototype), [fixture provenance](fixtures/README.md) and [project file guide](PROJECT_FILES.md).
 
+## Pilot-mode UI
+
+Pilot mode is a runway-first frontend view for fuel managers. Activate it on the workspace root with `/?pilot=1` (or `/#continuity?scope=mine&pilot=1`); it persists per tab in `sessionStorage`, `?pilot=0` exits, and a future `<meta name="atlasiq-pilot-mode" content="on">` marker is recognised. Pilot landing is `/#continuity?scope=mine`, with a hero showing hours of fuel before minimum reserve, the estimated AWST date/time reserve is reached, tank level vs capacity with a reserve line, visible assumptions, a last-updated timestamp with a stale >24 h badge, and one-tap what-ifs (tanker +12/+24/+48 h, burn +20%, reset) computed by the existing deterministic `/api/v1/continuity/scenarios` endpoint. Navigation is reduced to Runway, Options (contingencies) and Briefing (reports); agent/office/workflow/investigation/source/operations/map/replay surfaces are hidden and blocked in the browser.
+
+Boundaries: this is a prototype using labelled synthetic demonstration data; scenarios are deterministic arithmetic, not predictions or closure forecasts, and no action is ordered or dispatched. No customers or pilots exist yet. Pilot mode is client-side only — server route gating for `/office/` and agent/workflow APIs, and HTTP wiring of per-user auth and fuel-data ingestion, come next; the shared workspace token still gates the server. Details, hidden surfaces and remaining limits: [docs/pilot-mode-ui.md](docs/pilot-mode-ui.md).
+
 ## Try the end-to-end mining demonstration
 
 1. Open the shared workspace and select the **fictional West African mine**.

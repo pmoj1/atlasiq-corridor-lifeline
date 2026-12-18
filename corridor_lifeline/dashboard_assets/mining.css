@@ -931,3 +931,68 @@ main{padding-top:28px}.page-heading{margin-bottom:20px}h1{font-size:29px;letter-
 @media(min-width:681px) and (max-width:1000px){:root{--rail-width:170px}.sidebar{width:170px}.shell{margin-left:170px}.sidebar .brand{padding-inline:16px}.sidebar .workspace-label{padding-inline:12px}.sidebar .nav-item{font-size:13px;padding-inline:8px}.workspace-label small{font-size:10px}}
 @media(max-width:680px){.sidebar{position:relative;overflow:visible}.shell{margin-left:0}.sidebar nav{display:flex}.primary-navigation{display:flex!important}.secondary-navigation{border:0;padding:0}.secondary-navigation[open] .nav-group{position:absolute;top:100%;left:12px;right:12px;display:grid;max-height:60vh;overflow:auto;z-index:30;background:var(--panel);border:1px solid var(--line);padding:12px}.secondary-navigation>summary{white-space:nowrap;min-height:40px}.sidebar .nav-item{font-size:12px;width:auto;min-height:40px}.sidebar .brand{width:100%}.sidebar .brand img{clip-path:none;transform:none}}
 .coverage-disclosure{display:none;margin-bottom:18px;padding:12px 16px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}body.scope-global .coverage-disclosure{display:block}.coverage-disclosure>summary,.execution-drawer>summary{font-size:13px;cursor:pointer;color:#b7cbd8}.coverage-disclosure .global-records{margin:14px 0 0;border:0}.execution-drawer{padding:14px 18px}.execution-drawer>summary{padding:2px}.coverage-disclosure:not([open])>.global-records{display:none!important}
+
+/* P0 task 10: pilot-mode runway-first UI. Activated by ?pilot=1 or the
+   atlasiq-pilot-mode meta flag; the normal demo workspace is unchanged. */
+html.pilot-mode .page-heading,
+html.pilot-mode .scope-strip,
+html.pilot-mode .metric-strip,
+html.pilot-mode #legacy-navigation-hooks,
+html.pilot-mode .topbar,
+html.pilot-mode .context-bar>label,
+html.pilot-mode .context-bar .workspace-options,
+html.pilot-mode .context-bar .legacy-link,
+html.pilot-mode #view-command,
+html.pilot-mode #view-intelligence,
+html.pilot-mode #view-operations,
+html.pilot-mode #view-investigations,
+html.pilot-mode #view-agents,
+html.pilot-mode #view-workflows,
+html.pilot-mode #legacy-navigation-hooks~.shell .sidebar,
+html.pilot-mode .workflow-studio,
+html.pilot-mode #live-agent-control {display:none!important}
+html.pilot-mode .context-bar{justify-content:flex-start;background:rgba(20,35,51,.4);border-bottom:1px solid var(--atlas-border)}
+html.pilot-mode .context-bar #scope-description{font-size:12px;color:var(--atlas-muted);flex:1 1 auto}
+html.pilot-mode main{padding-top:22px}
+html.pilot-mode .view-toolbar h2{font-size:18px}
+body.atlas-unified .pilot-hero.panel{display:grid;gap:18px;margin:0 0 18px;padding:26px clamp(18px,3vw,34px);border:1px solid var(--atlas-border);border-radius:var(--atlas-radius-panel,22px);background:linear-gradient(135deg,rgba(28,49,70,.94),rgba(16,31,46,.9));box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 16px 40px rgba(0,5,14,.2)}
+.pilot-hero-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.pilot-kicker{display:block;font:600 11px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.16em;color:var(--atlas-gold,#e5bc78)}
+body.atlas-unified .pilot-hero h1{margin:6px 0 2px;font-size:clamp(26px,3vw,36px);letter-spacing:-.03em;line-height:1.15}
+.pilot-sub{margin:0;font-size:12px;line-height:1.6;color:var(--atlas-muted,#afbfce);overflow-wrap:anywhere}
+.pilot-badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pilot-badge{display:inline-flex;align-items:center;min-height:28px;padding:4px 11px;border:1px solid var(--atlas-border,rgba(200,220,242,.18));border-radius:999px;font-size:11px;font-weight:600;line-height:1.35;color:var(--atlas-text,#eef3f8);background:rgba(212,233,255,.05)}
+.pilot-badge.warn{border-color:#e5bc7855;color:#f4d7a1;background:#e5bc7812}
+.pilot-badge.stale{border-color:#e48a8a66;color:#ffc4c4;background:#e45c6518}
+.pilot-runway-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.25fr);gap:26px;align-items:start}
+.pilot-label{margin:0;font:600 11px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--atlas-muted,#afbfce)}
+.pilot-big{display:flex;align-items:baseline;gap:10px;margin:4px 0 8px;flex-wrap:wrap}
+body.atlas-unified .pilot-big strong{font:600 clamp(52px,7vw,88px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.06em;color:#f7e2b8;font-variant-numeric:tabular-nums}
+body.atlas-unified .pilot-big strong.text-small{font-size:clamp(20px,2.4vw,30px);letter-spacing:-.03em;line-height:1.25}
+.pilot-big span{font-size:15px;color:var(--atlas-muted,#afbfce)}
+.pilot-when{margin:0 0 8px;font-size:13px;line-height:1.55;color:var(--atlas-text,#eef3f8);font-weight:500}
+.pilot-note{margin:0;font-size:11px;line-height:1.6;color:var(--atlas-muted,#afbfce);max-width:60ch}
+.pilot-tank-card{min-width:0;border-left:1px solid var(--atlas-border,rgba(200,220,242,.18));padding-left:26px}
+.pilot-tank-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--atlas-text,#eef3f8)}
+.pilot-tank-head>span:first-child{font-weight:600}
+#pilot-tank-figures{font-size:12px;color:var(--atlas-muted,#afbfce);font-variant-numeric:tabular-nums}
+.pilot-tank-bar{position:relative;height:24px;margin:9px 0 0;border:1px solid var(--atlas-border,rgba(200,220,242,.18));border-radius:8px;background:rgba(8,19,31,.65);overflow:hidden}
+.pilot-tank-fill{height:100%;width:0;background:linear-gradient(90deg,#2f7c80,#75d8d4);border-radius:8px 0 0 8px;transition:width .25s ease}
+.pilot-tank-reserve{position:absolute;top:0;bottom:0;width:3px;background:#e5bc78;box-shadow:0 0 0 1px #08131f,0 0 8px #e5bc7899;z-index:2}
+.pilot-tank-legend{display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;font-size:11px;color:var(--atlas-muted,#afbfce);margin:6px 0 10px;line-height:1.5}
+.pilot-assumptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 20px;margin:10px 0 12px}
+.pilot-assumption{min-width:0;padding:8px 0 0;border-top:1px solid rgba(200,220,242,.1)}
+.pilot-assumption dt{margin:0 0 2px;font:600 10px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--atlas-muted,#afbfce)}
+.pilot-assumption dd{margin:0;font-size:12px;line-height:1.55;color:var(--atlas-text,#eef3f8);overflow-wrap:anywhere}
+.pilot-timestamp{margin:0;font-size:11px;line-height:1.6;color:var(--atlas-muted,#afbfce)}
+.pilot-scenario-bar{display:grid;gap:8px;padding-top:14px;border-top:1px solid var(--atlas-border,rgba(200,220,242,.18))}
+.pilot-chips{display:flex;gap:8px;flex-wrap:wrap}
+body.atlas-unified .pilot-chips button{min-height:36px;padding:6px 12px;font-size:12px}
+.pilot-scenario-result{margin:0;font-size:12px;line-height:1.55;color:var(--atlas-muted,#afbfce);overflow-wrap:anywhere}
+.pilot-status-strip{display:flex;gap:8px 24px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--atlas-border,rgba(200,220,242,.18));font-size:11px;line-height:1.55;color:var(--atlas-muted,#afbfce)}
+.pilot-status-strip b{margin-right:4px;color:var(--atlas-text,#eef3f8);font-weight:600}
+.pilot-footnote{margin:0;font-size:11px;line-height:1.6;color:var(--atlas-muted,#afbfce)}
+.pilot-footnote a{color:var(--atlas-gold,#e5bc78)}
+@media(max-width:900px){.pilot-runway-grid{grid-template-columns:1fr;gap:16px}.pilot-tank-card{border-left:0;border-top:1px solid var(--atlas-border,rgba(200,220,242,.18));padding-left:0;padding-top:16px}}
+@media(max-width:600px){body.atlas-unified .pilot-hero.panel{padding:18px 16px;gap:14px}.pilot-assumptions{grid-template-columns:1fr}body.atlas-unified .pilot-big strong{font-size:58px}body.atlas-unified .pilot-big strong.text-small{font-size:20px}.pilot-status-strip{display:grid;gap:6px}}
+@media(prefers-reduced-motion:reduce){.pilot-tank-fill{transition:none}}

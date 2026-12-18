@@ -1,6 +1,7 @@
 /* AtlasIQ Workflow Studio: all authoritative definitions and executions come from the API. */
 (() => {
   'use strict';
+  const pilotView=(()=>{try{if(window.AtlasIQPilotMode===true||document.documentElement?.classList?.contains('pilot-mode'))return true;const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.split('?')[1]||'');if(q.get('pilot')==='0'||h.get('pilot')==='0')return false;if(q.get('pilot')==='1'||h.get('pilot')==='1')return true;const m=document.querySelector('meta[name="atlasiq-pilot-mode"]');return !!(m&&/^(on|1|true)$/i.test((m.content||'').trim()))||sessionStorage.getItem('atlasiq.pilotMode')==='1';}catch{return false;}})();if(pilotView)return;
   const $ = id => document.getElementById(id), base = '/api/v1/workflows';
   const W = {registry:[],templates:[],definitions:[],executions:[],definition:null,execution:null,selected:null,busy:false,open:false,zoom:1,undo:[],redo:[],dirty:false};
   let stream=null,streamId=null;

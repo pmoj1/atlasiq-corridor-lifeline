@@ -1,6 +1,23 @@
 'use strict';
 /* Shared across the React workspace and operational tools. No API requests. */
 (() => {
+  const isPilot = () => {
+    try {
+      if (window.AtlasIQPilotMode === true || document.documentElement.classList.contains('pilot-mode')) return true;
+      const search = new URLSearchParams(location.search);
+      const hash = new URLSearchParams(location.hash.split('?')[1] || '');
+      if (search.get('pilot') === '0' || hash.get('pilot') === '0') return false;
+      const meta = document.querySelector('meta[name="atlasiq-pilot-mode"]');
+      return search.get('pilot') === '1' || hash.get('pilot') === '1' ||
+        !!(meta && /^(on|1|true)$/i.test((meta.content || '').trim())) ||
+        sessionStorage.getItem('atlasiq.pilotMode') === '1';
+    } catch { return false; }
+  };
+  const pilot = [
+    ['continuity','Runway','/?pilot=1#continuity?scope=mine'],
+    ['resolve','Options','/?pilot=1#resolve?scope=mine'],
+    ['executive','Briefing','/?pilot=1#executive?scope=mine']
+  ];
   const primary = [
     ['overview','Overview','/office/#overview'], ['map','Map','/#command?scope=global'],
     ['investigations','Investigations','/office/#investigations'],
@@ -19,6 +36,7 @@
     ['assessment','Assessment tools','/#investigations?scope=mine']
   ];
   const routeKey = () => {
+    if (isPilot()) { const key = location.hash.slice(1).split('?')[0]; return ['continuity','resolve','executive'].includes(key) ? key : 'continuity'; }
     if (location.pathname === '/evidence-replays') return 'evidence-replays';
     if (location.pathname === '/sissingue-replay') return 'sissingue-replay';
     if (location.pathname === '/reroute-demo') return 'reroute-demo';
@@ -32,7 +50,11 @@
     connectedCallback() {
       if (this.shadowRoot.childNodes.length) return;
       const rows = entries => entries.map(([key,title,href]) => `<a class="atlas-nav-link" data-key="${key}" href="${href}">${title}</a>`).join('');
-      this.shadowRoot.innerHTML = `<link rel="stylesheet" href="/assets/atlas-glass.css"><header class="atlas-nav-frame"><a class="atlas-nav-brand" href="/office/#overview" aria-label="AtlasIQ overview"><img src="/assets/mining-brand.svg" alt="AtlasIQ" width="120" height="32"></a><nav class="atlas-primary" aria-label="Main navigation">${rows(primary)}</nav><details class="atlas-more"><summary>More<span aria-hidden="true">⌄</span></summary><nav aria-label="More tools">${rows(secondary)}<a class="atlas-nav-link" href="/">Workspace sign-in</a></nav></details><span class="atlas-current-location" aria-live="polite"></span></header>`;
+      if (isPilot()) {
+        this.shadowRoot.innerHTML = `<link rel="stylesheet" href="/assets/atlas-glass.css"><header class="atlas-nav-frame pilot-nav-frame"><a class="atlas-nav-brand" href="/?pilot=1#continuity?scope=mine" aria-label="AtlasIQ pilot runway"><img src="/assets/mining-brand.svg" alt="AtlasIQ" width="120" height="32"></a><nav class="atlas-primary" aria-label="Pilot navigation">${rows(pilot)}</nav><span class="atlas-pilot-tag">Pilot view · prototype · synthetic demo</span><a class="atlas-nav-link atlas-exit-pilot" href="/?pilot=0#continuity?scope=mine">Exit pilot view</a></header>`;
+      } else {
+        this.shadowRoot.innerHTML = `<link rel="stylesheet" href="/assets/atlas-glass.css"><header class="atlas-nav-frame"><a class="atlas-nav-brand" href="/office/#overview" aria-label="AtlasIQ overview"><img src="/assets/mining-brand.svg" alt="AtlasIQ" width="120" height="32"></a><nav class="atlas-primary" aria-label="Main navigation">${rows(primary)}</nav><details class="atlas-more"><summary>More<span aria-hidden="true">⌄</span></summary><nav aria-label="More tools">${rows(secondary)}<a class="atlas-nav-link" href="/">Workspace sign-in</a></nav></details><span class="atlas-current-location" aria-live="polite"></span></header>`;
+      }
       this.shadowRoot.addEventListener('click', event => this.activate(event));
       this.addEventListener('keydown', event => { if (event.key === 'Escape') this.closeMenu(true); });
       this.outside = event => { if (!event.composedPath().includes(this)) this.closeMenu(false); };
@@ -64,20 +86,24 @@
     }
     sync() {
       if (!this.shadowRoot.querySelector('header')) return;
+      const pilotView = isPilot();
       const key = this.getAttribute('active') || routeKey();
       let savedCase = this.getAttribute('case-id');
       if (!savedCase) try { savedCase = sessionStorage.getItem('atlasiq.ui.selected-case'); } catch {}
       const validCase = typeof savedCase === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(savedCase);
+      const entries = pilotView ? pilot : [...primary,...secondary];
       for (const link of this.shadowRoot.querySelectorAll('[data-key]')) {
         const current = link.dataset.key === key;
         if (current) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
-        link.toggleAttribute('data-parent-current', ['continuity','resolve'].includes(key) && link.dataset.key === 'operations');
-        const entry = [...primary,...secondary].find(row => row[0] === link.dataset.key);
-        if (entry && entry[2].startsWith('/office/')) link.href = entry[2] + (validCase ? '?case=' + encodeURIComponent(savedCase) : '');
+        link.toggleAttribute('data-parent-current', !pilotView && ['continuity','resolve'].includes(key) && link.dataset.key === 'operations');
+        const entry = entries.find(row => row[0] === link.dataset.key);
+        if (!pilotView && entry && entry[2].startsWith('/office/')) link.href = entry[2] + (validCase ? '?case=' + encodeURIComponent(savedCase) : '');
       }
-      const extra = secondary.find(row => row[0] === key);
-      this.shadowRoot.querySelector('.atlas-current-location').textContent = extra ? extra[1] : '';
-      this.shadowRoot.querySelector('.atlas-more').toggleAttribute('data-current', Boolean(extra));
+      const extra = entries.find(row => row[0] === key);
+      const locationLabel = this.shadowRoot.querySelector('.atlas-current-location');
+      if (locationLabel) locationLabel.textContent = extra ? extra[1] : '';
+      const more = this.shadowRoot.querySelector('.atlas-more');
+      if (more) more.toggleAttribute('data-current', Boolean(extra && !pilotView));
     }
     activate(event) {
       const link = event.target.closest('a');
