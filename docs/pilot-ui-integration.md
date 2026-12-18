@@ -1,6 +1,6 @@
 # Pilot UI ↔ `/api/pilot/*` integration (browser flow)
 
-**Status:** implemented in the working tree (A3, 18 December 2026); lead records verification. See [pilot-mode-ui.md](pilot-mode-ui.md) for UI detail and [pilot-api-wiring.md](pilot-api-wiring.md) for the server contract.
+**Status:** implemented and merged to `main` (A3, 18 December 2026), verified locally; not deployed. See [pilot-mode-ui.md](pilot-mode-ui.md) for UI detail and [pilot-api-wiring.md](pilot-api-wiring.md) for the server contract.
 
 ```mermaid
 flowchart TD
