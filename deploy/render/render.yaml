@@ -1,4 +1,5 @@
-# Prepared configuration. Creating this paid service requires founder approval.
+# Render Blueprint for the existing AtlasIQ cloud service (founder-approved 12 Dec 2026).
+# Changing plan, secrets or DNS requires founder approval; auto-deploy is off.
 services:
   - type: web
     name: atlasiq-cloud

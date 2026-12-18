@@ -1,6 +1,6 @@
 # Mining demonstration deployment package
 
-This package runs the isolated mining demo, preserving the existing local dashboard. It does not deploy the weather desk, install scheduled collectors, publish a website or change DNS. No cloud environment has been provisioned. Container execution is unverified on this Mac because Docker is unavailable.
+This package runs the isolated mining demo, preserving the existing local dashboard. It is a local/portable deployment definition: it does not itself provision cloud resources, deploy the weather desk, install scheduled collectors, publish a website or change DNS. A separate paid Render service (`atlasiq-cloud`) is live and documented in [deploy/render/README.md](../render/README.md); container execution of this local package is unverified on this Mac because Docker is unavailable.
 
 ## Run locally before a cloud release
 
