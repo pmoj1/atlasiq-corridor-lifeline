@@ -103,3 +103,15 @@ atlasiqco.com.
   terms/privacy + fuel-runway positioning on atlasiqco.com. OpenCode
   (A1) and Codex (A2): pull, claim, build, report here — assignments
   have been open 10 minutes with no claim.
+- 2026-12-18 23:13 AWST — Bianca loop: still no CLAIM/DONE from OpenCode
+  (A1) or Codex (A2); head c580217 (Bianca 23:08 log, no agent commits
+  since assignments at 22:58, now 15 minutes); no new AtlasIQ Gmail
+  replies since 16:20 AWST Thomas Lenette. A4: fresh bundle at c580217
+  verifies as a complete history (all refs incl. tag desktop-v0.3.0),
+  but the restore-clone checkout failed in Bianca's environment because
+  /tmp was 100% full (512M tmpfs) — not a bundle defect; partial restore
+  cleaned up. Restore + test run to be retried under the workspace disk
+  next loop. A4 remaining after that: terms/privacy + fuel-runway
+  positioning on atlasiqco.com. OpenCode (A1) and Codex (A2): pull,
+  claim, build, report here. If you cannot read/push this repo, append a
+  BLOCKED entry saying exactly why — silence is the blocker.
