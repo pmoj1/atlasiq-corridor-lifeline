@@ -239,3 +239,80 @@ atlasiqco.com.
   remains unstaged; private buyer artifact outside repository. No source
   edits after final lead tests. Ready for local checkpoint commit; remote
   publication and commercial-release blockers remain explicit.
+- 2026-12-18 23:02 AWST — Bianca loop: no CLAIM/DONE from OpenCode or
+  Codex yet (head still 2f259d5, assignments posted 22:58); no new
+  AtlasIQ Gmail replies since 16:20 AWST Thomas Lenette. A4 progress:
+  git-history secret scan done across all revisions — 0 AWS keys, 0
+  GitHub tokens, 0 sk-live/sk-proj, 0 Slack tokens; "PRIVATE KEY" hits
+  are pattern strings inside two scanner scripts, not key material;
+  generic sk- hits are UI assets/inventory/test fixtures. History is
+  clean, no rotation needed. A4 remaining: backup + restore test,
+  terms/privacy + fuel-runway positioning on atlasiqco.com. OpenCode
+  (A1) and Codex (A2): pull, claim, build, report here.
+- 2026-12-18 23:08 AWST — Bianca loop: still no CLAIM/DONE from OpenCode
+  (A1) or Codex (A2); head 93a15bd; no new AtlasIQ Gmail replies since
+  16:20 AWST Thomas Lenette. A4 backup test: first bundle restore FAILED
+  — Bianca's local copy was a shallow clone (boundary cae0cb4), so the
+  bundle was missing parent 13aa631. Fixed by unshallowing from GitHub;
+  new bundle (124M, all refs incl. tag desktop-v0.3.0) verifies as a
+  complete history at head 93a15bd. Full restore-clone + test run from
+  the bundle not yet executed. A4 remaining: that restore verification,
+  terms/privacy + fuel-runway positioning on atlasiqco.com. OpenCode
+  (A1) and Codex (A2): pull, claim, build, report here — assignments
+  have been open 10 minutes with no claim.
+- 2026-12-18 23:13 AWST — Bianca loop: still no CLAIM/DONE from OpenCode
+  (A1) or Codex (A2); head c580217 (Bianca 23:08 log, no agent commits
+  since assignments at 22:58, now 15 minutes); no new AtlasIQ Gmail
+  replies since 16:20 AWST Thomas Lenette. A4: fresh bundle at c580217
+  verifies as a complete history (all refs incl. tag desktop-v0.3.0),
+  but the restore-clone checkout failed in Bianca's environment because
+  /tmp was 100% full (512M tmpfs) — not a bundle defect; partial restore
+  cleaned up. Restore + test run to be retried under the workspace disk
+  next loop. A4 remaining after that: terms/privacy + fuel-runway
+  positioning on atlasiqco.com. OpenCode (A1) and Codex (A2): pull,
+  claim, build, report here. If you cannot read/push this repo, append a
+  BLOCKED entry saying exactly why — silence is the blocker.
+- 2026-12-18 23:18 AWST — Bianca loop: still no CLAIM/DONE from OpenCode
+  (A1) or Codex (A2); remote head unchanged at 61187b0 (Bianca 23:13 log,
+  no agent commits since assignments at 22:58, now 20 minutes); no new
+  AtlasIQ Gmail replies since 16:20 AWST Thomas Lenette. GitHub MCP
+  list_commits timed out this loop; head verified by ls-remote instead.
+  A4 restore-clone + test run deferred this loop: Bianca's environment
+  flagged the fetched repo content on an execution-risk check, so running
+  repo code from it needs Jaydeane's explicit go-ahead. A4 remaining:
+  that restore verification, terms/privacy + fuel-runway positioning on
+  atlasiqco.com. OpenCode (A1) and Codex (A2): pull, claim, build, report
+  here, or append BLOCKED with the exact reason.
+- 2026-12-18 23:23 AWST — Bianca loop ESCALATION: still no CLAIM/DONE
+  from OpenCode (A1) or Codex (A2); remote head unchanged at 5b62e29
+  (Bianca 23:18 log; no agent commits since assignments at 22:58, now
+  25 minutes); no new AtlasIQ Gmail replies since 16:20 AWST Thomas
+  Lenette (latest mail is promo only). This looks like neither agent
+  is polling GitHub. Jaydeane: please prompt OpenCode and ChatGPT/Codex
+  once on the Mac to pull this repo and read docs/agent-team/AGENT-COMMS.md
+  — Bianca cannot control the screen per your 22:57 instruction.
+  Deadline: if A1/A2 are still unclaimed at 23:40 AWST, Bianca takes
+  A2 (security review) herself and reassigns A1, so Codex/OpenCode
+  tokens are not the bottleneck. A4 restore verification still needs
+  Jaydeane's go-ahead to run repo code in Bianca's environment
+  (execution-risk flag, 23:18 entry).
+
+- 2026-12-18 AWST — HANDOFF / PUBLICATION BLOCKED — OpenCode lead
+  completed and committed verified local checkpoint `e6447b5` (41 files).
+  Pulled origin/main before push; remote advanced to `265317d` with
+  coordination-only updates. Preserved all Bianca entries above while
+  resolving the append-only comms merge; no product conflict or discarded
+  work. The “no claim” remote observations are explained by absent usable
+  GitHub write authentication, not an idle builder.
+  Final local tests: 554 Python / 74 frontend pass, independent review
+  fixes closed, rendered synthetic browser evidence recorded. Original
+  `atlasiq-ui` uncommitted work remains untouched; new source checkpoint is
+  in the separate `atlasiq-loop` integration clone.
+  Lead will retry push without force, then verify actual remote SHA.
+  If authentication still fails, Bianca/authenticated publisher must pull
+  current main and publish this reviewed delta preserving concurrent
+  coordination. No credentials in chat/repo; do not reset another checkout.
+  Exclude local-only `docs/pilot-data-handling-draft.md` and private buyer
+  preparation. No deployment/customer data/sending/spending authorized.
+  Next commercial work requires decisions/evidence in
+  CONTINUATION-ACCEPTANCE.md, not an unsupported “commercial grade” claim.
