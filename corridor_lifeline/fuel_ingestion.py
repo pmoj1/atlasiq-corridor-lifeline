@@ -73,6 +73,11 @@ def validate_reading(row):
     site_id = (row.get("site_id") or "").strip() if isinstance(row.get("site_id"), str) else ""
     if not site_id:
         errors.append("site_id is missing")
+    else:
+        if len(site_id) > 128 or any(ord(c) < 32 or ord(c) == 127 for c in site_id):
+            errors.append("site_id must be 128 characters or fewer without control characters")
+        if site_id[0] in ("=", "+", "-", "@"):
+            errors.append("site_id cannot start with = + - or @ (spreadsheet formula safety)")
     measured_at = _timestamp(row, "measured_at", errors)
     capacity = _num(row, "tank_capacity_l", errors, positive=True)
     level = _num(row, "fuel_level_l", errors)

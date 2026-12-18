@@ -259,7 +259,10 @@ def create_app(service):
         schema = ledger_schema_status(service.store.path)
         payload = {'status': 'ok' if schema['ready'] else 'not_ready',
                    'workspace': 'single-demonstration', 'database': 'sqlite',
-                   'tenant_isolation': False, 'ledger_schema': schema}
+                   'tenant_isolation': False, 'ledger_schema': schema,
+                   'pilot_namespace': {'path': '/api/pilot', 'per_user_auth': True,
+                                       'tenant_isolation': True,
+                                       'notice': 'Demo ledger remains shared-token; pilot readings/auth live in auth.sqlite3 and pilot.sqlite3.'}}
         return JSONResponse(payload, status_code=200 if schema['ready'] else 503)
 
     @app.get('/api/v1/sources/health')

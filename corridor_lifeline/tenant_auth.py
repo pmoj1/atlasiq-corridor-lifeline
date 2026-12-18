@@ -16,9 +16,20 @@ import hmac
 import re
 import secrets
 import sqlite3
+import threading
 import time
 
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _synchronized(method):
+    """Serialize access: the HTTP server handles requests on multiple threads."""
+    def wrapper(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+    wrapper.__name__ = method.__name__
+    wrapper.__doc__ = method.__doc__
+    return wrapper
 _DEFAULT_ITERATIONS = 600_000
 _SESSION_TTL = 12 * 3600
 _MAX_FAILURES = 5
@@ -47,14 +58,15 @@ def _verify_password(password, stored):
     return hmac.compare_digest(candidate.hex(), digest_hex)
 
 
-_DUMMY_HASH = _hash_password("dummy-password-for-timing", 1000)
+_DUMMY_HASH = _hash_password("dummy-password-for-timing", _DEFAULT_ITERATIONS)
 
 
 class TenantAuthStore:
     def __init__(self, db_path, *, iterations=_DEFAULT_ITERATIONS, now=time.time):
         self._iterations = iterations
         self._now = now
-        self._db = sqlite3.connect(db_path)
+        self._lock = threading.RLock()
+        self._db = sqlite3.connect(db_path, check_same_thread=False)
         self._db.row_factory = sqlite3.Row
         self._db.executescript("""
             CREATE TABLE IF NOT EXISTS tenants(
@@ -74,12 +86,14 @@ class TenantAuthStore:
         """)
         self._db.commit()
 
+    @_synchronized
     def _audit(self, event, user_id=None, tenant_id=None, detail=""):
         self._db.execute(
             "INSERT INTO auth_audit(at,event,user_id,tenant_id,detail) VALUES(?,?,?,?,?)",
             (self._now(), event, user_id, tenant_id, detail[:200]))
         self._db.commit()
 
+    @_synchronized
     def create_tenant(self, name):
         if not name or not name.strip():
             raise AuthError("Tenant name is required")
@@ -90,6 +104,7 @@ class TenantAuthStore:
         self._audit("tenant_created", tenant_id=tenant_id)
         return tenant_id
 
+    @_synchronized
     def create_user(self, tenant_id, email, password, role="member"):
         email = (email or "").strip().lower()
         if not _EMAIL.match(email):
@@ -113,6 +128,7 @@ class TenantAuthStore:
         self._audit("user_created", user_id, tenant_id)
         return user_id
 
+    @_synchronized
     def authenticate(self, email, password):
         """Return (session_token, principal) or raise AuthError generically."""
         email = (email or "").strip().lower()
@@ -149,6 +165,7 @@ class TenantAuthStore:
         return {"user_id": row["id"], "tenant_id": row["tenant_id"],
                 "email": row["email"], "role": row["role"]}
 
+    @_synchronized
     def resolve_session(self, token):
         if not token:
             raise AuthError("Not signed in")
@@ -160,18 +177,35 @@ class TenantAuthStore:
             raise AuthError("Session expired or revoked")
         return self._principal(row)
 
+    @_synchronized
     def revoke_session(self, token):
         self._db.execute(
             "UPDATE sessions SET revoked=1 WHERE token_hash=?",
             (hashlib.sha256((token or "").encode()).hexdigest(),))
         self._db.commit()
 
+    @_synchronized
     def require_tenant(self, principal, tenant_id):
         """The isolation guard: call before touching any tenant-scoped record."""
         if not principal or principal.get("tenant_id") != tenant_id:
+            # Never log the foreign tenant identifier: the requesting tenant
+            # can read its own auth audit and must not learn other tenant IDs.
             self._audit("tenant_access_denied",
                         (principal or {}).get("user_id"),
                         (principal or {}).get("tenant_id"),
-                        detail=f"requested={tenant_id}")
+                        detail="tenant_scope_mismatch")
             raise AuthError("Not found")  # never confirm another tenant exists
         return principal
+
+    @_synchronized
+    def audit_for_tenant(self, tenant_id, limit=100):
+        """Auth audit rows for one tenant only (newest first, bounded)."""
+        limit = max(1, min(int(limit), 500))
+        rows = self._db.execute(
+            "SELECT at,event,user_id,tenant_id,detail FROM auth_audit"
+            " WHERE tenant_id=? ORDER BY id DESC LIMIT ?", (tenant_id, limit)).fetchall()
+        return [dict(row) for row in rows]
+
+    @_synchronized
+    def close(self):
+        self._db.close()

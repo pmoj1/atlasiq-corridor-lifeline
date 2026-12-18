@@ -129,6 +129,16 @@ Pilot mode is a runway-first frontend view for fuel managers. Activate it on the
 
 Boundaries: this is a prototype using labelled synthetic demonstration data; scenarios are deterministic arithmetic, not predictions or closure forecasts, and no action is ordered or dispatched. No customers or pilots exist yet. Pilot mode is client-side only — server route gating for `/office/` and agent/workflow APIs, and HTTP wiring of per-user auth and fuel-data ingestion, come next; the shared workspace token still gates the server. Details, hidden surfaces and remaining limits: [docs/pilot-mode-ui.md](docs/pilot-mode-ui.md).
 
+## Pilot API wiring
+
+The P0 task 8/9 backend increment adds a separate `/api/pilot/*` namespace for per-user pilot accounts and fuel readings; the full contract is in [docs/pilot-api-wiring.md](docs/pilot-api-wiring.md). Accounts are provisioned with `python -m corridor_lifeline.pilot_admin` through a hidden password prompt (minimum 12 characters, never a CLI argument). Sessions use the `atlasiq_pilot_session` cookie, and pilot data is stored in `pilot.sqlite3` beside the auth database in `ATLASIQ_DATA_DIR`.
+
+This is a new namespace, not a replacement for existing auth. `POST /api/login` with the shared workspace token still gates `/api/mining/*`, `/api/v1/*`, `/office/`, replays and workflow SSE, and those surfaces remain synthetic demo routes that do not read pilot tables. A pilot session does not authorise them, and the shared-token cookie does not authorise `/api/pilot/*`. Direct `/office/` remains shared-token gated, with no pilot-session admin separation.
+
+Every pilot query is scoped by the session's `tenant_id`, and another tenant's identifiers return `404`; CSV imports are rejected atomically if any row fails validation. Pilot audit events (`reading_manual`, `reading_csv_import`, `data_export`, `data_export_all`) are recorded alongside auth audit entries.
+
+Boundaries: server-side auth wiring is only part of P0. There is no frontend login or CSV upload UI yet, no deployment change, and no customers or pilots exist. Do not enter real customer operational data: backups, encryption, residency and legal review remain open. Routes, cookie/CSRF/Host rules, the CSV template and error examples, known gaps and verification results are documented in [docs/pilot-api-wiring.md](docs/pilot-api-wiring.md#verification-18-december-2026).
+
 ## Try the end-to-end mining demonstration
 
 1. Open the shared workspace and select the **fictional West African mine**.
