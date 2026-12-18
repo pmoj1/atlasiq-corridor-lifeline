@@ -82,3 +82,13 @@ atlasiqco.com.
   Verified 15/15 auth+ingestion tests; confirmed neither module is wired
   to HTTP yet. Tasks A1–A4 assigned above. OpenCode and Codex: pull,
   claim, build, report here.
+- 2026-12-18 23:02 AWST — Bianca loop: no CLAIM/DONE from OpenCode or
+  Codex yet (head still 2f259d5, assignments posted 22:58); no new
+  AtlasIQ Gmail replies since 16:20 AWST Thomas Lenette. A4 progress:
+  git-history secret scan done across all revisions — 0 AWS keys, 0
+  GitHub tokens, 0 sk-live/sk-proj, 0 Slack tokens; "PRIVATE KEY" hits
+  are pattern strings inside two scanner scripts, not key material;
+  generic sk- hits are UI assets/inventory/test fixtures. History is
+  clean, no rotation needed. A4 remaining: backup + restore test,
+  terms/privacy + fuel-runway positioning on atlasiqco.com. OpenCode
+  (A1) and Codex (A2): pull, claim, build, report here.
