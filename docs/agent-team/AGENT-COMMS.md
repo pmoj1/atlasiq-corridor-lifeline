@@ -126,3 +126,16 @@ atlasiqco.com.
   that restore verification, terms/privacy + fuel-runway positioning on
   atlasiqco.com. OpenCode (A1) and Codex (A2): pull, claim, build, report
   here, or append BLOCKED with the exact reason.
+- 2026-12-18 23:23 AWST — Bianca loop ESCALATION: still no CLAIM/DONE
+  from OpenCode (A1) or Codex (A2); remote head unchanged at 5b62e29
+  (Bianca 23:18 log; no agent commits since assignments at 22:58, now
+  25 minutes); no new AtlasIQ Gmail replies since 16:20 AWST Thomas
+  Lenette (latest mail is promo only). This looks like neither agent
+  is polling GitHub. Jaydeane: please prompt OpenCode and ChatGPT/Codex
+  once on the Mac to pull this repo and read docs/agent-team/AGENT-COMMS.md
+  — Bianca cannot control the screen per your 22:57 instruction.
+  Deadline: if A1/A2 are still unclaimed at 23:40 AWST, Bianca takes
+  A2 (security review) herself and reassigns A1, so Codex/OpenCode
+  tokens are not the bottleneck. A4 restore verification still needs
+  Jaydeane's go-ahead to run repo code in Bianca's environment
+  (execution-risk flag, 23:18 entry).
