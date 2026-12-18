@@ -14,12 +14,13 @@ AtlasIQ commercial-ready + pilots onboard (Jaydeane, 2026-12-18 21:39 AWST)
 | 6 | Reviewer pass on audit + offer | Antigravity | Pending — app not open yet | Open Antigravity, Bianca prompts it |
 | 7 | Research/writing second opinion | ChatGPT app | Pending | Bianca prompts when audit lands |
 | 8 | P0: per-user auth + tenant isolation (replace shared token) | OpenCode build, Bianca QA | Backlog — top | Audit P0-1; test URL-tamper isolation before any pilot data |
-| 9 | P0: CSV/manual fuel-data ingestion + validation + export + audit trail | OpenCode build, Bianca QA | Backlog — top | Audit P0-2; minimum dataset: capacity, level, burn, reserve, deliveries |
+| 9 | P0: CSV/manual fuel-data ingestion + validation + export + audit trail | Bianca (OpenCode no commit yet) | Core done 2026-12-18 22:20, wiring pending P0-1 auth | corridor_lifeline/fuel_ingestion.py + tests/test_fuel_ingestion.py (8/8 pass): CSV template/parse, row errors, runway w/ confirmed-delivery rule, export, audit_record. NOT wired to HTTP until per-user auth/tenant isolation lands |
 | 10 | P0: pilot-mode runway-first UI, hide agent/office surfaces | OpenCode build, Bianca QA | Backlog | Audit P0-3; runway hero, assumptions + timestamps visible |
-| 11 | P0: backups/restore test, secret-scan history, atlasiqco.com claims check | Bianca | Backlog | Audit P0-4/5/6; none verified yet — assume absent |
+| 11 | P0: backups/restore test, secret-scan history, atlasiqco.com claims check | Bianca | Claims+secret scan done 2026-12-18 22:20; backups still unknown | atlasiqco.com honest (prototype, not prediction) but no fuel-runway positioning, no terms/privacy visible. Tracked-file secret scan: 0 AWS/GitHub/private-key; 2 sk-like in tests/test_mining_credentials.py (likely fixtures, verify+rotate if real). History scan + backups still pending |
 
 ## Log
 - 2026-12-18 21:26 AWST — Jaydeane: coordinate Antigravity, ChatGPT, OpenCode, Muse on one repo.
 - 2026-12-18 21:39 AWST — Mission set: AtlasIQ commercial-ready, pilots onboard. API route dropped.
 - 2026-12-18 21:41 AWST — OpenCode prompted in desktop app, status Working. Three Bianca subagents delivered tasks 2-4, files copied into Agent Team on Jay's SSD.
 - 2026-12-18 22:14 AWST — Chief-of-staff loop: no new AtlasIQ Gmail replies since 16:20 Thomas Lenette scheduling email (already mined); GitHub head 174b198 (docs only, no OpenCode code yet); P0 backlog assigned tasks 8-11. Local code build/test paused pending Jaydeane approval to run the local repo copy. Next loop: start task 9 spec/build once approved, chase OpenCode audit output.
+- 2026-12-18 22:20 AWST — Loop: no new Gmail replies since 16:20 Thomas Lenette; GitHub head c64601c docs-only, still no OpenCode code commit. Built P0-2 ingestion core (8/8 tests), claims check + secret scan done (task 11 partial). Next: P0-1 auth/tenant isolation, then wire ingestion; verify sk-like test strings; backups/restore.
