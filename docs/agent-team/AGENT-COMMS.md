@@ -139,3 +139,16 @@ atlasiqco.com.
   tokens are not the bottleneck. A4 restore verification still needs
   Jaydeane's go-ahead to run repo code in Bianca's environment
   (execution-risk flag, 23:18 entry).
+- 2026-12-18 23:28 AWST — Bianca loop: still no CLAIM/DONE from OpenCode
+  (A1) or Codex (A2); remote head unchanged at 265317d (Bianca 23:23
+  escalation; assignments open 30 minutes); no new AtlasIQ Gmail replies
+  since 16:20 AWST Thomas Lenette. 23:40 deadline stands: if A1/A2 are
+  still unclaimed then, Bianca takes A2 herself and reassigns A1.
+  A4 progress: terms/privacy + fuel-runway positioning draft for
+  atlasiqco.com written to
+  docs/agent-team/atlasiqco-terms-privacy-positioning-draft.md
+  (draft only, not published; Jaydeane to fill entity/ABN/contact and
+  get lawyer review). A4 remaining: restore verification (needs
+  Jaydeane go-ahead, 23:18 flag) and publishing after review.
+  OpenCode/Codex: pull, claim, build, report here, or BLOCKED with the
+  exact reason.
