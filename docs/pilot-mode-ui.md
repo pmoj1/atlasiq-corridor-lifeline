@@ -1,109 +1,111 @@
 # Pilot-mode UI (runway-first workspace)
 
-**Status:** frontend increment implemented and tested (P0 task 10, chief-of-staff loop, 18 December 2026); Codex CLI review findings addressed; awaiting Bianca QA and rendered browser check.
-**Scope owner:** OpenCode (lead build), Bianca QA. **Docs:** this file + a short README section.
-**Not yet done:** HTTP wiring of per-user auth and fuel-data ingestion; server-side route gating — see "Not in this increment" below.
+**Status:** pilot-mode UI integrated with the `/api/pilot/*` routes (A3, task 10, 18 December 2026) in the working tree. The lead records test, browser/DOM and smoke verification separately; this document does not claim test results. Not deployed; server deployment and production hardening remain open.
+**Scope owner:** OpenCode (lead build). **Docs:** this file, [pilot-api-wiring.md](pilot-api-wiring.md), [pilot-ui-integration.md](pilot-ui-integration.md) and a short README section.
 
 ## Purpose
 
-A pilot fuel manager should land on the number that matters — **hours of fuel left before the minimum reserve** — with the assumptions that produce it visible beside the outputs. The existing workspace is a command-centre prototype with agents, workflows, office, investigations, replays and maps in the navigation. Pilot mode hides that sprawl for the pilot user without deleting it: the surfaces stay in the codebase behind the founder/admin default until a paid pilot justifies more.
-
-This is a UI increment only. It changes no backend routes, no auth model and no stored data.
+A pilot fuel manager should land on the number that matters — **hours of fuel left before the minimum reserve** — with the assumptions that produce it visible beside the outputs. Pilot mode signs in against a per-user pilot account, loads only that tenant's sites and readings from `/api/pilot/*`, and accepts manual or CSV-entered readings. The legacy demo workspace (agents, workflows, office, investigations, replays, maps) stays in the codebase but is hidden and initialisation-guarded in pilot mode.
 
 ## Activation and exit
 
-Pilot mode is opt-in via the workspace root `/`:
+Pilot mode is opt-in on the workspace root `/`:
 
-- `/?pilot=1` turns pilot mode on. The same state is reachable at `/#continuity?scope=mine&pilot=1`.
-- The flag is persisted per browser tab in `sessionStorage`, so a reload or in-tab navigation keeps pilot mode; a new tab starts in the default workspace.
-- `?pilot=0` exits pilot mode for that tab.
-- The frontend also recognises a future server-rendered marker, `<meta name="atlasiq-pilot-mode" content="on">`. Today nothing renders that meta tag; it is a hook for Bianca's server/auth wiring task, not an active server feature.
-- No server-side enforcement exists in this increment: pilot mode is a client-side presentation and navigation guard. A user who knows the URLs can still reach other workspace pages and call existing APIs.
+- `/?pilot=1` turns pilot mode on; the hash form (`#continuity?scope=mine&pilot=1`) is also recognised.
+- The flag persists per browser tab in `sessionStorage` (`atlasiq.pilotMode`), so a reload or in-tab navigation keeps pilot mode; a new tab starts in the default workspace.
+- `?pilot=0` (query or hash) exits pilot mode for that tab and removes the stored flag.
+- The frontend also recognises a server-rendered marker `<meta name="atlasiq-pilot-mode" content="on">`. Nothing emits that tag yet; it is a hook, not an active server feature.
+- Explicit `?pilot=1`/`?pilot=0` wins even if `sessionStorage` throws.
+- Pilot mode is still a client-side presentation and navigation guard, not an authorisation boundary. Hidden surfaces are blocked from initialising in the browser, but direct API/URL enforcement is server-side work (see "Not in this increment").
 
-## What the pilot user sees
+## Sign-in, session and sign-out
 
-Pilot landing is `/#continuity?scope=mine`, scoped to the single fictional demonstration mine (no real site or customer data is loaded in this increment), with a **runway hero** at the top:
+On load in pilot mode the page calls `GET /api/pilot/session` instead of loading the synthetic demo assessment.
 
-- Large **hours of fuel before minimum reserve**.
-- Estimated **date and time (AWST)** when the tank reaches reserve, derived from the current stock and burn rate.
-- **Tank level vs capacity bar** with a reserve line. If capacity is not supplied, the bar is scaled to current stock and labelled so.
-- **Assumptions visible beside the outputs:** current stock, burn L/h, reserve, capacity, next planned delivery, and illustrative exposure.
-- **Scenario timestamp / "last updated"** with a stale badge when the timestamp is older than 24 hours.
-- **Synthetic demonstration data** is labelled on the hero itself.
+- **Unauthenticated visitors** see only `#pilot-login-panel`: an email + password form (`#pilot-login-form`, `#pilot-email`, `#pilot-password`, minimum 12 characters). There is no public sign-up; accounts are provisioned with the `pilot_admin` CLI (see [pilot-api-wiring.md](pilot-api-wiring.md)). The runway hero and workspace are hidden until a session exists.
+- **Sign in** posts JSON to `POST /api/pilot/login` with the same-origin CSRF header (`X-AtlasIQ-Token` from the page's `atlasiq-token` meta). The server sets the `atlasiq_pilot_session` cookie: `HttpOnly; SameSite=Strict; Path=/api/pilot; Max-Age=43200` (12 h), with `Secure` added on HTTPS. The cookie is not sent to demo routes.
+- **Errors** are generic: `401` (and other non-429 failures) shows "Invalid email or password."; `429` shows the server's lockout/rate-limit message (or "Too many attempts or account locked. Try again later."). Timeouts show "Request timed out. Retry when the service is available." in the page status line. The login status line is `role="status" aria-live="polite"`.
+- **Sign out** is `#pilot-logout` → `POST /api/pilot/logout`; client state is cleared and the login panel is shown again ("Signed out.").
+- A `401` from any later pilot request returns the user to the login panel with "Your session has ended. Sign in again."
 
-The page heading is replaced by the runway hero ("Fuel runway"). No 0–100 risk score is shown in this workspace; the hero carries the boundary text "Not a prediction, closure forecast or operational instruction."
+## Authenticated pilot dashboard
 
-## What is hidden or frozen in pilot mode
+After sign-in the page loads tenant-scoped data from:
 
-Navigation is rendered pilot-only with three destinations:
+- `GET /api/pilot/sites` — sites for the session tenant (defaults to the site with the latest `measured_at`),
+- `GET /api/pilot/sites/{site_id}/runway` — latest reading's deterministic runway result,
+- `GET /api/pilot/readings?site_id=...&limit=50` — recent readings for the selected site,
+- `GET /api/pilot/audit` — pilot audit rows and recent account (auth) events.
 
-| Pilot destination | Route | What it covers |
-| --- | --- | --- |
-| Runway | `continuity` | Fuel runway hero, assumptions, what-if scenarios |
-| Options | `resolve` | Contingency comparison and recorded reviewer decisions (no orders sent) |
-| Briefing | `executive` | Assessment, assumptions and review/export (no agent or external-feed panels) |
+Pilot mode makes **no `/api/mining/*` or `/api/v1/*` requests**. When the tenant has no readings, no synthetic demo values are substituted: the hero shows "No pilot readings yet", "Add a manual reading or upload a CSV to calculate the first runway", and an explicit note that no synthetic demo values are substituted for the pilot workspace. The site list shows "No pilot sites yet. Add a reading or upload a CSV to create one."
 
-Hidden from pilot navigation and blocked from initialising / issuing API calls in pilot mode:
+### Runway hero (`#pilot-hero`)
 
-- agent activity and the virtual office (`office/`),
-- Workflow Studio,
-- investigations,
-- source intelligence,
-- mining operations & dependencies,
-- command map / map controls,
-- historical replays.
+Shown only after sign-in and only from the loaded pilot runway response:
 
-The guards live in `live-agents.js`, `workflows.js`, `workspace.js`, `map-controls.js`, `mining-map.mjs`, with pilot-only navigation rendered by `atlas-navigation.js`. This is a frontend guard, not an authorisation boundary. **Direct `/office/` URL gating and blocking agent/workflow APIs server-side remain server/auth wiring for Bianca's next task.**
+- **Hours of fuel before minimum reserve** from the latest ingested reading (`hours_to_reserve`). A null result reads "Not reached in horizon"; an unusable value reads "Unavailable". If `already_below_reserve` is true the page says the reading is already at or below minimum reserve.
+- **Modelled reserve time** computed from `measured_at` + `hours_to_reserve`, displayed in AWST and labelled as this model's clock, not operational advice.
+- **Tank level vs capacity bar** with a reserve line. Capacity comes from the reading's `tank_capacity_l`; if capacity is not available the bar is scaled to current stock and labelled so. The bar carries an `aria-label` with the fuel, capacity and reserve values.
+- **Visible assumptions**: current stock (with measured timestamp and `measured_by`), burn rate, minimum reserve, tank capacity, next planned delivery with confirmation status ("confirmed in reading (unverified)" or "unconfirmed — not counted"), physical empty (`hours_to_empty`), data source and reading id, and — when the server returns `hours_to_reserve_with_confirmed_delivery` — the runway including the stated confirmed delivery.
+- **Timestamps and provenance**: reading measured time, imported time, `measured_by` and `source` are shown beside the hero.
+- **Stale badge** (`#pilot-stale-badge`): shown when the server marks `stale` (measurement older than 24 h) — "Reading older than 24 h — add a current reading".
+- **Honest labels**: the data badge reads "Prototype · pilot-entered reading (unverified)"; the hero states the reading is user-entered, not independently verified; deterministic arithmetic, not operational advice; "Not a prediction, closure forecast or operational instruction."; the corridor status strip says "not connected in this prototype — no closure forecast"; and the footnote says nothing is ordered, paid or dispatched.
+- The old synthetic what-if buttons (`Tanker +12 h`, burn +20%, reset) were removed from the pilot hero. The hero is not shown before sign-in.
 
-## What-if scenarios and calculation source
+### Workspace (`#pilot-workspace`)
 
-One-tap buttons on the hero compute the same deterministic scenarios:
+Visible only after sign-in. Header shows the signed-in email, tenant id and role, plus export, refresh and sign-out controls.
 
-- tanker **+12 h**, **+24 h**, **+48 h**,
-- burn **+20%**,
-- **reset to demo baseline**.
+- **Manual reading form** (`#pilot-manual-form`) posts JSON to `POST /api/pilot/readings` with `site_id`, `measured_at` (ISO with timezone), `tank_capacity_l`, `fuel_level_l`, `burn_lph`, `reserve_l`, optional `next_delivery_at` / `next_delivery_l`, and a `delivery_confirmed` checkbox (labelled as a planning assumption; supplier not verified). Validation errors (`422`) are listed in `#pilot-row-errors`, and the reading is not saved.
+- **CSV upload** (`#pilot-csv-form`) reads the selected file as text and sends it as raw `text/csv` to `POST /api/pilot/readings/import` (template header, UTF-8, max 500 data rows / 1 MB, atomic reject). Row errors are shown in `#pilot-row-errors` as "Row N: …" and no rows are stored.
+- **Sites**: a button per site (`reading_count`) switches the selected site (`aria-pressed`) and reloads the hero, readings and exports for it.
+- **Readings table**: up to 50 recent readings for the selected site — measured (AWST), stock, burn, reserve, runway, source, entered-by.
+- **Audit trail**: recent pilot actions (`reading_manual`, `reading_csv_import`, `data_export`, `data_export_all`) and recent account events (logins, lockouts, provisioning, tenant-access denials) from `GET /api/pilot/audit`.
+- **Exports**: `#pilot-export` links to `/api/pilot/sites/{site_id}/export.csv`; `#pilot-export-all` links to `/api/pilot/export.csv`. Both are hidden when there is nothing to export; the server appends an audit row per export.
+- **Refresh** (`#pilot-refresh`) reloads sites, runway, readings and audit.
+- All server-derived text is rendered with `textContent` / DOM construction (`createElement`), not HTML injection.
 
-Each button calls the existing deterministic `POST /api/v1/continuity/scenarios` endpoint (`corridor_lifeline/api_v1.py`) — no new calculation engine is introduced, and no scenario is a prediction or closure forecast. Results replace the hero outputs and keep assumptions visible; resetting restores the labelled synthetic baseline.
+## Navigation and hidden surfaces
+
+`atlas-navigation.js` renders a pilot-only header: **Runway · Readings · Audit** plus **Exit pilot view**. Pilot links point at `/?pilot=1#continuity?scope=mine`, `#readings?scope=mine` and `#audit?scope=mine`. Clicking Readings or Audit calls `window.AtlasIQ.pilotSection(...)`, which scrolls to the readings or audit section in the workspace (and focuses it); Runway scrolls to the top. On load, `#readings` / `#audit` hashes are handled the same way after sign-in.
+
+Hidden from pilot navigation and blocked from initialising in pilot mode: command centre/map, source intelligence, operations, continuity demo engine, investigations, contingencies/resolve, executive reports, agent activity, Workflow Studio and historical replays. Guards live in `live-agents.js`, `workflows.js`, `workspace.js`, `map-controls.js` and `mining-map.mjs`; `mining.css` also hides legacy pilot-mode views.
+
+The shared-token demo workspace (`/` without a pilot flag) is unchanged: it still loads the synthetic demo assessment through `/api/mining/demo` behind the shared workspace token.
 
 ## Honest claims boundaries
 
-This is a **solo-built prototype** using **synthetic demonstration data**. The scenario figures are deterministic arithmetic on stated assumptions, not a forecast, a closure probability, a measured saving or validated warning lead time.
+This is a **solo-built prototype**. Pilot readings are entered by the pilot account (manual form or CSV) and are **not independently verified**. Runway values are deterministic arithmetic on the stated reading assumptions — not a prediction, closure probability, forecast, measured saving or validated warning lead time. A confirmed-delivery runway assumes the stated delivery arrives as confirmed.
 
-- No customers, no pilots, no revenue, no backers yet.
-- No action is ordered, dispatched, purchased or messaged from this UI; Contingencies records human decisions only.
-- No real customer data is loaded or present in this increment.
-- Do not claim real customer data, measured savings, validated lead time or production readiness from this screen.
-- Pilot mode does not make the shared-token development deployment safe for customer operational data. Do not enter real site data until per-user auth, tenant isolation, HTTP wiring and backup/restore are complete.
+- No deployment and no real customer data on the live service yet; no customers, pilots, revenue or measured savings; no validated lead time.
+- No action is ordered, paid, dispatched or messaged from this UI.
+- Do not claim production readiness, real customer data, measured savings or validated lead time from this screen.
+- Backups/restore, encryption at rest and in transit beyond reverse-proxy TLS, key management, data residency, retention/deletion and legal/privacy review remain open. Do not enter real site operational data until these are completed and reviewed.
+- Account provisioning is via `pilot_admin`; the `member`/`admin` role does not change pilot route permissions yet.
+- `/office/` remains gated by the shared workspace token, not by a pilot session.
 
 ## Accessibility and responsive notes
 
-- The stylesheet targets a single-column layout that works down to **390 px** width (phone) with the hero number and assumptions stacked in reading order.
-- Scenario controls are real buttons with text labels (not icon-only), tab-reachable, and keep visible focus styling.
-- Status and stale badges are text, not colour alone; the runway hero and assumption values are plain text with units.
-- Meaningful date/time values include AWST and an explicit "last updated" label.
-- Automated accessibility/axe and real-device testing have not been run in this increment; treat the notes above as the design intent, not a certified audit.
+- Layout is single-column below ~950 px (workspace) and ~900 px (hero); the manual form collapses to one column below 600 px. Hero numbers and assumptions stack in reading order.
+- Login, entry status and row-error containers use text; status lines use `role="status" aria-live="polite"`. Site buttons use `aria-pressed`; the tank bar has a text `aria-label`.
+- Badges (prototype, stale) are text, not colour alone; timestamps include AWST, and reading provenance is plain text.
+- Form fields use visible `<label for>` associations; controls are real buttons/links. `prefers-reduced-motion` disables the tank-fill transition.
+- No automated axe/contrast audit or real-device/browser testing has been recorded for this increment; treat the above as design intent, not a certified audit.
 
-## Not in this increment / next wiring
+## Not in this increment
 
-1. **HTTP auth + ingestion wiring** — `corridor_lifeline/tenant_auth.py` and `corridor_lifeline/fuel_ingestion.py` exist as tested stdlib cores only; neither is wired to `MiningService` HTTP routes. Bianca's next task wires them behind the existing Host/Origin/CSRF checks; the shared workspace token still gates the server today.
-2. **Server-side route and API gating** for `/office/`, agent/workflow APIs and other hidden surfaces. The client-side pilot guard is bypassable by URL; real enforcement needs server/auth wiring.
-3. **Real measured readings vs scenario assumptions.** The pilot hero still displays the labelled synthetic demonstration baseline unless a scenario is applied; there is no live tank reading, telemetry or customer feed. Real readings will arrive only through the wired manual/CSV ingestion path.
-4. **CSV upload UI, editable assumptions, audit trail and export controls.** `fuel_ingestion.py` provides template parsing, row errors, runway and audit-record helpers, but no upload form or route is exposed in the UI yet.
-5. **A server-rendered pilot marker.** The `<meta name="atlasiq-pilot-mode" content="on">` hook is recognised but not emitted by any template yet.
+1. **Server-side route/API gating** for `/office/`, agent/workflow APIs and other hidden surfaces. Direct URL/API access is still governed by the shared-token demo boundary; `/office/` is not pilot-session or pilot-admin gated.
+2. **Tokenless public access.** No new public routes; the existing demo workspace still requires the shared token.
+3. **Real-world data protection and operations.** Backups/restore testing, application-level encryption at rest, key management, data residency, retention/deletion, monitoring and legal/privacy review.
+4. **Deployment changes / live verification.** No deploy config, service restart, HTTPS origin, database permissions or `pilot_admin` runbook steps are changed here. Frontend login, CSV, runway and export now consume `/api/pilot/*`, but the deployed backend was not verified live in this increment.
+5. **Editable/resettable readings, duplicate detection, unit conversion or telemetry.** Readings are append-only; re-uploading a CSV creates new records. No background ingestion or live tank feed exists.
+6. **Server-rendered pilot marker.** The `atlasiq-pilot-mode` meta hook is recognised but not emitted.
+7. **Role-based differences in the pilot UI.** Both roles see the same tenant-scoped view.
 
-## Why the backend cores are not used yet
+## Verification (18 December 2026)
 
-`tenant_auth.py` provides PBKDF2-HMAC-SHA256 password hashing, hashed session tokens, lockout, `require_tenant` isolation and auth audit. `fuel_ingestion.py` provides CSV template/parse, row-level plain-English validation, deterministic runway with the confirmed-delivery rule, export and audit-record helpers. Both modules are deliberately unwired: pilot data must not touch a server until per-user sessions and tenant isolation gate the routes. This UI increment therefore ships the runway-first presentation against existing endpoints and synthetic data only.
-
-## Verification notes (18 December 2026)
-
-Run from the repo root in the implementation clone on top of `21d7a2e`:
-
-- **Backend regression:** `PYTHONDONTWRITEBYTECODE=1 OPENAI_API_KEY='' OPENAI_MODEL='' <venv>/bin/python -m unittest discover -s tests` → **489 tests OK** (no backend files changed).
-- **Frontend regression:** `node --test tests/frontend-*.test.cjs` → **31 existing tests + 15 new pilot-mode tests = 46 pass, 0 fail** (see `tests/frontend-pilot-mode.test.cjs`).
-- **Syntax:** `node --check` passed for `mining.js`, `atlas-navigation.js`, `workspace.js`, `workflows.js`, `map-controls.js`, `live-agents.js`, `mining-map.mjs`.
-- **Local server smoke:** `mining_server` served `/` (HTTP 200, 46,659 bytes) with `#pilot-hero` and the five scenario buttons present; all nine affected JS/CSS assets returned 200. With the page token + Origin/CSRF headers, `POST /api/v1/continuity/scenarios` returned 201 for +12 h tanker delay (38.4 h runway, 21.6 h modelled interruption, A$540,000 illustrative exposure) and burn +20% (32 h runway, 16 h interruption, A$400,000 exposure). No live paid model call was made.
-- **Codex CLI reviewer:** reviewed the uncommitted diff read-only; three blocking defects fixed before this record — explicit `?pilot=1` now works when `sessionStorage` throws; Reset to demo baseline now works while assumptions are dirty; one-tap what-ifs now apply to the saved baseline scenario rather than being cumulative. Reviewer wording concerns ("Act before…", "entered [timestamp]", unavailable-vs-not-reached) were also fixed.
-- **Not verified here:** rendered browser/WebKit interaction, contrast/axe accessibility audit, mobile device check, deployed cloud behaviour, server-side route gating, wired per-user auth/ingestion. Bianca QA and the next HTTP wiring task cover those.
-
-The increment covers: pilot-mode detection and tab persistence (including storage-exception handling), pilot-only navigation and blocked initialisation of hidden surfaces, hero fields/labels/assumptions/timestamp/stale badge, non-cumulative what-if flows, dirty-state and unavailable-result wording, honest-claim strings and synthetic-data labelling, and default demo-mode preservation.
+- **Frontend tests:** `node --test tests/frontend-*.test.cjs` → **58 pass, 0 fail** (31 pre-existing + 27 pilot tests in `tests/frontend-pilot-mode.test.cjs`: pilot nav/click interception, detection/storage exceptions, module guards, extracted `pilotRequest`/`loadPilotData`/`checkPilotSession`/`renderPilotHero`/`renderPilotWorkspace`/`pilotLogin`/manual/CSV submits/logout/pilotSection, HTML/CSS and honest-copy checks).
+- **Backend regression:** `PYTHONDONTWRITEBYTECODE=1 OPENAI_API_KEY='' OPENAI_MODEL='' <venv>/bin/python -m unittest discover -s tests` → **503 tests OK** (the 14 `/api/pilot/*` route tests including cross-tenant denial remain green).
+- **DOM-level integration harness (Node vm + fake DOM, not a real browser):** in pilot mode unauthenticated load called only `GET /api/pilot/session` and showed the login panel with hero/workspace hidden; authenticated load called exactly session → sites → site runway → readings?site_id&limit=50 → audit (no `/api/mining/*` or `/api/v1/*`), populated `#pilot-hours` (32.14), site label, unverified badge, stale badge, assumptions and readings table, and set export link `/api/pilot/sites/site-a/export.csv`; invalid login POST sent JSON + `X-AtlasIQ-Token` and showed "Invalid email or password."; manual 422 showed row-error strings; CSV 422 showed `Row 3: fuel_level_l cannot be more than tank_capacity_l` and sent `Content-Type: text/csv`; no synthetic demo endpoints were requested.
+- **Local server smoke:** `mining_server` served `/` HTTP 200 (50,418 bytes) containing the pilot login/workspace/form IDs; `mining.js`, `mining.css`, `atlas-navigation.js` returned 200.
+- **Not verified here:** a real rendered browser/cross-browser/cross-device check (a separate browser QA subagent was dispatched; no browser driver was available in this environment), axe/contrast audit, deployed cloud behaviour, server-side `/office/` gating, backups/encryption/legal.

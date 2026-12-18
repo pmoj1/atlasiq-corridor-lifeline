@@ -2,13 +2,13 @@
 
 **Status:** implemented and verified for the P0 task 8/9 HTTP wiring increment (18 December 2026); awaiting independent/Bianca review and push. Test and smoke results are recorded in [Verification](#verification).
 **Scope:** HTTP route contract, auth boundary, storage and provisioning notes for `docs/pilot-api-wiring.md` + a short README section.
-**Not yet done:** deployment, frontend login/CSV UI wiring, backup/encryption/residency/legal work. Do not enter real customer operational data.
+**Not yet done:** deployment, server-side gating for `/office/` and agent/workflow APIs, backup/encryption/residency/legal work. Do not enter real customer operational data.
 
 ## Purpose and scope
 
 The existing AtlasIQ gateway protects a shared-token synthetic demo. Pilot fuel managers need per-account login and tenant-isolated fuel readings, so this increment adds a **separate `/api/pilot/*` namespace** on top of the existing Host allowlist, Origin and CSRF checks. It reuses the tested stdlib cores `corridor_lifeline/tenant_auth.py` (per-user auth and tenant guard) and `corridor_lifeline/fuel_ingestion.py` (reading validation, runway, CSV parse/export and audit records) and persists them in their own SQLite files. The legacy demo ledger and its readiness gate are not changed.
 
-No customers or pilots exist yet. This is server-side wiring only: the pilot UI, CSV upload form and login screen are not wired to these routes, and no deployment is changed.
+No customers or pilots exist yet. These backend routes were added first; the pilot-mode UI now consumes them via `/api/pilot/login|logout|session`, sites/readings/runway/export/audit, manual reading and CSV upload (see `docs/pilot-mode-ui.md` and `docs/pilot-ui-integration.md`). No deployment is changed.
 
 ## Shared-token surfaces vs per-user pilot sessions
 
@@ -46,7 +46,7 @@ All `/api/pilot/*` routes first pass the existing Host allowlist. `POST` routes 
 
 | Method and path | Behaviour and success response | Errors and notes |
 | --- | --- | --- |
-| `POST /api/pilot/login` | JSON `{email,password}`. `200` `{"status":"authenticated","principal":{user_id,tenant_id,email,role}}` plus `Set-Cookie` for `atlasiq_pilot_session`. CSRF-protected. | `401` generic invalid credentials (same message for unknown email/wrong password; unknown accounts still run the same PBKDF2 work factor); `429` lockout/rate-limit. |
+| `POST /api/pilot/login` | JSON `{email,password}`. `200` `{"status":"authenticated","principal":{user_id,tenant_id,email,role}}` plus `Set-Cookie` for `atlasiq_pilot_session`. CSRF-protected. | `401` generic invalid credentials (same message for unknown email/wrong password; unknown accounts still run the same PBKDF2 work factor). `429` on lockout/rate-limit; note a locked existing account returns `429` while an unknown email returns `401`, so lockout status can reveal that an account exists — do not claim strict non-enumeration. |
 | `POST /api/pilot/logout` | `200`, revokes the server-side session and clears the cookie; idempotent. CSRF-protected. | Requires CSRF headers. |
 | `GET /api/pilot/session` | `200` `{principal}` for the current session. | `401` when missing, expired or revoked. |
 | `GET /api/pilot/sites` | Own-tenant sites: `{"items":[{site_id,reading_count,latest_measured_at,latest_imported_at}]}`. | Never includes other tenants' sites. |
@@ -146,14 +146,14 @@ Auth events (`auth_entries`, newest first) come from `TenantAuthStore`'s `auth_a
 ## Limits, known gaps and next steps
 
 - **Shared-token demo remains shared-token.** `/api/mining/*`, `/api/v1/*`, `/office/`, replays and workflow SSE remain gated only by the workspace token and run on synthetic/demo data. This increment does not add server-side role separation inside the demo workspace, and direct `/office/` access is still shared-token gated, not pilot-admin gated.
-- **Not wired in the frontend.** The pilot-mode UI still reads synthetic demonstration data from `/api/v1/continuity/scenarios`; login, logout, site/reading lists, CSV upload, runway and export controls are not connected to `/api/pilot/*` yet.
+- **Frontend integration added separately (task 10/A3).** The pilot-mode UI now signs in through `/api/pilot/login`, loads tenant-scoped sites/readings/runway/audit, submits manual readings and CSV uploads with row-error display, and links to CSV exports; see `docs/pilot-mode-ui.md` and `docs/pilot-ui-integration.md`. The shared-token demo workspace remains unchanged in default mode.
 - **Not production-ready.** Server-side auth wiring is only part of P0. Backups/restore, encryption at rest and in transit beyond the existing reverse-proxy TLS, key management, data residency, retention/deletion, monitoring and legal/privacy review remain open. Do not enter real customer operational data until these are completed and reviewed.
 - **No customers or pilots.** Nothing here establishes a measured customer, a pilot deployment, a validated fuel saving or production readiness. Runway values are deterministic arithmetic on user-supplied readings.
 - **Rate limiting caveat.** Failed logins lock an account for 15 minutes after 5 failures, and login can return `429` for lockout/rate-limit. Per-account lockout can be abused to deny a known account and is not a substitute for edge/IP rate limiting, alerting and service monitoring; confirm any additional request limiter in the deployment environment.
 - **CSV and duplicate limits.** CSV rejection is atomic, capped at 500 data rows and 1,000,000 bytes; there is no duplicate detection, unit conversion, background ingestion, editable-reading UI or telemetry feed. Re-uploading a file creates new readings.
 - **Staleness wording.** `stale` compares ingestion-time `measured_at` against 24 hours; it does not prove the reading is accurate, and a fresh timestamp can still carry an erroneous manual value.
 - **No deployment changes.** Host allowlist/HTTPS origin configuration, service restarts, database file permissions and `pilot_admin` runbook steps are deployment work outside this increment.
-- **Next steps:** lead verification and test record; frontend login and ingestion wiring; server-side gating decisions for `/office/` and agent/workflow APIs; backup/restore and security review; then a scoped pilot with real operational data only after approvals.
+- **Next steps:** push and verify deployed build; server-side gating decisions for `/office/` and agent/workflow APIs; backup/restore and security review; then a scoped pilot with real operational data only after approvals.
 
 ## Verification (18 December 2026)
 
@@ -161,7 +161,7 @@ Run from the repo root in the implementation clone rebased on top of current `or
 
 - **Backend tests:** `PYTHONDONTWRITEBYTECODE=1 OPENAI_API_KEY='' OPENAI_MODEL='' <venv>/bin/python -m unittest discover -s tests` → **503 tests OK** (489 pre-existing + 14 new route-level tests in `tests/test_pilot_http_wiring.py`). Compile checks passed for all changed Python modules.
 - **New route tests:** `tests.test_pilot_http_wiring` → **14/14 pass**: login/session/logout cookie contract (HttpOnly/SameSite/Path/Max-Age; Secure under HTTPS origin), wrong-password prefix/timing path, five-failure lockout 429, CSRF/Origin/Host rejection, manual reading 201/422 with session-derived actor/tenant and spoofed `actor`/`tenant_id` ignored, CSV import 201/422 atomic no-store plus 400/401/403/content-type/UTF-8 handling, oversized CSV field bounded 422, formula-leading `site_id` rejection, latest-by-UTC ordering across mixed timezone offsets, stale/fresh flags and confirmed-delivery runway, cross-tenant same/unique site isolation, foreign reading id 404 + generic `tenant_access_denied` without foreign tenant id, URL/body tenant tampering ignored, per-tenant exports CSV round-trip and sanitized filenames, audit actions/order/details with no password/token leakage, limit validation, and shared-token vs pilot-cookie boundaries.
-- **Frontend regression:** `node --test tests/frontend-*.test.cjs` → **46 pass, 0 fail** (unchanged #10 UI tests).
+- **Frontend regression (after A3 UI integration):** `node --test tests/frontend-*.test.cjs` → **58 pass, 0 fail** (31 pre-existing + 27 pilot integration tests; backend routes unchanged).
 - **Local HTTP smoke:** two tenants/users created through `TenantAuthStore`; pilot login → CSV import 201 → runway 32.14 h (60.71 h with confirmed delivery) → tenant B gets 404 on A's reading id and A-only site → B same-site reading returns B's own 40.0 h runway → A/B exports contain only own rows → audit shows `data_export`, `reading_csv_import`, and B `tenant_access_denied` → pilot cookie on `/api/mining/history` 401 → logout 200 then session 401. `pilot_admin create-tenant` CLI smoke returned a tenant id and created `auth.sqlite3`.
 - **Independent Codex CLI review:** reviewed the uncommitted diff read-only. Three blocking defects were fixed before commit: (1) timestamp ordering now uses a normalized UTC column (`measured_utc`) so mixed timezone offsets cannot make an older reading appear latest; (2) `require_tenant` audit detail is generic `tenant_scope_mismatch` and no longer exposes a foreign tenant id; (3) CSV parser errors (including oversized fields) return a bounded 422 with no writes. Non-blocking fixes applied: unknown-account dummy PBKDF2 uses the default work factor; `site_id` validation blocks spreadsheet formula prefixes/control characters and >128 chars; logout propagates storage failure instead of claiming success; docs corrected for export audit writes and CSV record numbering.
-- **Not verified here:** deployed Render/Render env, real proxy/TLS behaviour, multi-process SQLite contention, backups/encryption/residency, rendered browser login/CSV UI (not wired yet), real customer data handling.
+- **Not verified here:** deployed Render/Render env, real proxy/TLS behaviour, multi-process SQLite contention, backups/encryption/residency, rendered cross-browser QA of the pilot frontend integration (Node vm + fake-DOM harness recorded in `docs/pilot-mode-ui.md`; no real browser driver available), real customer data handling.
