@@ -27,3 +27,15 @@ AtlasIQ commercial-ready + pilots onboard (Jaydeane, 2026-12-18 21:39 AWST)
 - 2026-12-18 22:26 AWST — Loop: no new Gmail replies since 16:20 Thomas Lenette; GitHub head 57d8f8e (ingestion core, prior loop). OpenCode + ChatGPT running on Mac but window-control approval card timed out, so neither could be checked/prompted this run — needs Jaydeane to approve the card or next loop retries. Built P0-1 auth/tenant core (7/7 tests, 15/15 with ingestion). Next: wire tenant_auth + fuel_ingestion into HTTP routes behind existing Host/CSRF checks; runway-first pilot UI (task 10); verify sk-like test strings + backups (task 11).
 - 2026-12-18 22:27 AWST — Loop: re-verified 15/15 auth+ingestion tests, sk-like strings confirmed fixtures, committing/pushing tenant_auth core. Mac window control still approval-gated; OpenCode/Codex not prompted. Next: HTTP wiring of auth+ingestion, runway-first UI.
 - 2026-12-18 22:50 AWST — Task 10 built by OpenCode (runway-first pilot-mode UI): `?pilot=1` runway hero with assumptions/timestamps/stale badge and one-tap non-cumulative what-ifs; agent/office/workflow/investigation/source/operations/map/replay surfaces hidden and initialisation-guarded; honest prototype/synthetic labels; docs + 15 new frontend tests. Verified: Python 489 OK, Node 46 pass, JS syntax OK, local server smoke + scenario API 201; Codex CLI review blockers fixed. HTTP auth/ingestion wiring and server-side `/office/`/API gating remain Bianca's next task; rendered browser QA pending.
+- 2026-12-18 22:58 AWST — Loop (GitHub-based per Jaydeane 22:57, no screen control): no new commits since 21d7a2e (22:26), no new Gmail replies since 16:20 Thomas Lenette. Re-verified 15/15 tests; auth+ingestion confirmed still unwired to HTTP. Created AGENT-COMMS.md protocol + assignments: A1 OpenCode HTTP wiring, A2 Codex security review, A3 OpenCode runway UI after A1, A4 Bianca backups/history scan. Agents must pull, claim, report in AGENT-COMMS.md.
+
+## Founder-authorized continuation wave — 18 December 2026
+One owner per lane; lead alone owns this board, comms, integration commits and publication.
+| Lane | Owner | State | Scope |
+|---|---|---|---|
+| HTTP wiring (#8/#9, A1) | OpenCode HTTP specialist | Claimed | Recover existing uncommitted wiring by copy; HTTP tenant/security tests |
+| Runway UI (#10, A3) | OpenCode UI specialist | Claimed | Verify prior UI checkpoint and add isolated evidence/tests; lead publishes |
+| Security fixes (A2) | OpenCode security specialist | Claimed | tenant_auth.py + fuel_ingestion.py and their unit tests only |
+| Backup/history (#11, A4) | OpenCode backup specialist | Claimed by founder reassignment | Synthetic restore drill, redacted history scan; no production database |
+| Buyer top20 | OpenCode buyer specialist | Claimed | Private preparation only, no sending; no PII in Git |
+| Claims | OpenCode claims specialist | Claimed | Evidence-based claims/privacy/readiness review; no website deployment |
