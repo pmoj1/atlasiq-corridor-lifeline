@@ -260,9 +260,11 @@ PATH="<node-bin>:$PATH" env OPENAI_API_KEY='' OPENAI_MODEL='' PYTHONDONTWRITEBYT
 node --test tests/frontend-*.test.cjs
 ```
 
-**585 Python tests passed** (55.214s; project Python 3.12.16, empty provider
-values; no skips with a Node runtime on PATH; existing Starlette/httpx
-deprecation warning only). **88 frontend Node tests passed, 0 failed**
+**592 Python tests passed on pushed tree `50c74c7`** (with Node on PATH,
+empty provider values, no skips; existing Starlette/httpx deprecation warning
+only). After A8: local merged tree **598 tests OK (9 Node-dependent skipped
+because local Node is absent)** — +6 A8 tests. **88 frontend Node tests
+passed, 0 failed**
 (pre-existing + 27 integrated pilot-mode tests + 30 portal tests).
 
 - **Not verified here:** deployed Render/Render env or live
