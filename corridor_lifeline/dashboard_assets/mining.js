@@ -209,6 +209,7 @@
     const hero = $('pilot-hero'), workspace = $('pilot-workspace'), panel = $('pilot-login-panel');
     if (hero) hero.hidden = true;
     if (workspace) workspace.hidden = true;
+    const sessionLabel = $('pilot-session-label'); if (sessionLabel) sessionLabel.textContent = '—';
     if (panel) panel.hidden = false;
     const note = $('pilot-login-status');
     if (note) { note.textContent = message || ''; note.classList.toggle('error', !!isError); }
@@ -406,8 +407,10 @@
           auditRoot.append(div);
         });
         if (auths.length) {
+          const authStamp = value => typeof value === 'number' && Number.isFinite(value)
+            ? stamp(new Date(value * 1000).toISOString()) : stamp(value);
           const div = el('div','','pilot-audit-item');
-          div.append(el('strong','Recent account events'), el('span', ` — ${auths.map(entry => `${entry.event} (${stamp(entry.at)})`).join('; ')}`));
+          div.append(el('strong','Recent account events'), el('span', ` — ${auths.map(entry => `${entry.event} (${authStamp(entry.at)})`).join('; ')}`));
           auditRoot.append(div);
         }
       }

@@ -1038,4 +1038,4 @@ body.atlas-unified .pilot-site-list button.selected{border-color:var(--atlas-gol
 .pilot-row-errors li{margin:2px 0}
 .pilot-empty{margin:4px 0;font-size:12px;line-height:1.6;color:var(--atlas-muted)}
 @media(max-width:950px){.pilot-ws-grid{grid-template-columns:1fr;gap:20px}}
-@media(max-width:600px){.pilot-form .fields{grid-template-columns:1fr}body.atlas-unified .pilot-workspace.panel{padding:18px 14px}.pilot-ws-actions{width:100%}}
+@media(max-width:600px){body.atlas-unified .pilot-form .fields{grid-template-columns:1fr}body.atlas-unified .pilot-workspace.panel{padding:18px 14px}.pilot-ws-actions{width:100%}}

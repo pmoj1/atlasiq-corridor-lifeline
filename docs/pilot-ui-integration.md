@@ -52,4 +52,4 @@ flowchart TD
 ## Boundaries
 
 - Client-side UI integration only. `/office/` and agent/workflow APIs remain shared-token gated server-side; deployment, backups/encryption/residency/legal review and real customer data remain open.
-- Verification is recorded in `docs/pilot-mode-ui.md`: Node frontend tests 58 pass (27 pilot tests), Python 503 tests OK, and a Node vm + fake-DOM integration harness exercised the login/dashboard/manual/CSV flows without any demo endpoints. A real rendered-browser pass remains unverified in this environment.
+- Verification is recorded in `docs/pilot-mode-ui.md`: Node frontend tests 58 pass (27 pilot tests), Python 503 tests OK, a Node vm + fake-DOM harness exercised login/dashboard/manual/CSV flows, and a HeadlessChrome 148 CDP browser QA pass passed 39/39 HTTP checks and 31/31 browser checks with 10 screenshots (login, hero, manual/CSV 422/201, export, audit, logout, demo mode unaffected). Two minor bugs found in that pass (mobile form grid cascade, account-event Unix-seconds rendering) were fixed; Safari/WebKit and axe/contrast remain unverified.
