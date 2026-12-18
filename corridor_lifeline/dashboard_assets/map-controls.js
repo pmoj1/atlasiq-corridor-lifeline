@@ -1,6 +1,7 @@
 /* Presentation controls for backend-supplied geospatial records. No tracking synthesis. */
 (() => {
   'use strict';
+  const pilotView=(()=>{try{if(window.AtlasIQPilotMode===true||document.documentElement?.classList?.contains('pilot-mode'))return true;const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.split('?')[1]||'');if(q.get('pilot')==='0'||h.get('pilot')==='0')return false;if(q.get('pilot')==='1'||h.get('pilot')==='1')return true;const m=document.querySelector('meta[name="atlasiq-pilot-mode"]');return !!(m&&/^(on|1|true)$/i.test((m.content||'').trim()))||sessionStorage.getItem('atlasiq.pilotMode')==='1';}catch{return false;}})();if(pilotView)return;
   const $=id=>document.getElementById(id), storage='atlasiq.map.preferences.v1';
   let data=null,bounds={west:-180,east:180,south:-85,north:85},request=null,timer=null,selected=null,generation=0,hasViewport=false;
   let preferences={layers:{},bookmarks:[]};try{const saved=JSON.parse(localStorage.getItem(storage)||'null');if(saved&&typeof saved==='object'){for(const [id,pref]of Object.entries(saved.layers||{})){if(pref&&typeof pref==='object')preferences.layers[id]={visible:typeof pref.visible==='boolean'?pref.visible:true,opacity:typeof pref.opacity==='number'&&Number.isFinite(pref.opacity)?Math.max(0,Math.min(1,pref.opacity)):1};}preferences.region=typeof saved.region==='string'?saved.region:'world';preferences.bookmarks=Array.isArray(saved.bookmarks)?saved.bookmarks.filter(b=>b&&typeof b.name==='string'&&validBounds(b.bounds)).slice(0,12):[];}}catch{}

@@ -1,4 +1,6 @@
 import * as maplibre from './vendor/maplibre-gl.mjs';
+const __pilotView=(()=>{try{if(window.AtlasIQPilotMode===true||document.documentElement?.classList?.contains('pilot-mode'))return true;const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.split('?')[1]||'');if(q.get('pilot')==='0'||h.get('pilot')==='0')return false;if(q.get('pilot')==='1'||h.get('pilot')==='1')return true;const m=document.querySelector('meta[name="atlasiq-pilot-mode"]');return !!(m&&/^(on|1|true)$/i.test((m.content||'').trim()))||sessionStorage.getItem('atlasiq.pilotMode')==='1';}catch{return false;}})();
+if (!__pilotView) {
 
 // One self-hosted GPU renderer; the original SVG remains the no-WebGL fallback.
 maplibre.setWorkerUrl('/assets/vendor/maplibre-gl-worker.mjs');
@@ -294,3 +296,4 @@ document.getElementById('map-projection')?.addEventListener('click',()=>{if(!loa
 document.getElementById('map-fallback')?.addEventListener('click',()=>{if(fallback)useVector();else showFallback('2D accessible reference / keyboard and asset list available');});
 window.addEventListener('atlasiq:state',update);
 init();
+}
