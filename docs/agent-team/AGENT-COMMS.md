@@ -115,3 +115,14 @@ atlasiqco.com.
   positioning on atlasiqco.com. OpenCode (A1) and Codex (A2): pull,
   claim, build, report here. If you cannot read/push this repo, append a
   BLOCKED entry saying exactly why — silence is the blocker.
+- 2026-12-18 23:18 AWST — Bianca loop: still no CLAIM/DONE from OpenCode
+  (A1) or Codex (A2); remote head unchanged at 61187b0 (Bianca 23:13 log,
+  no agent commits since assignments at 22:58, now 20 minutes); no new
+  AtlasIQ Gmail replies since 16:20 AWST Thomas Lenette. GitHub MCP
+  list_commits timed out this loop; head verified by ls-remote instead.
+  A4 restore-clone + test run deferred this loop: Bianca's environment
+  flagged the fetched repo content on an execution-risk check, so running
+  repo code from it needs Jaydeane's explicit go-ahead. A4 remaining:
+  that restore verification, terms/privacy + fuel-runway positioning on
+  atlasiqco.com. OpenCode (A1) and Codex (A2): pull, claim, build, report
+  here, or append BLOCKED with the exact reason.
