@@ -76,3 +76,62 @@ After the final status/Blob-cleanup polish, reloaded assets without cache:
 session restore, explicit site selection and **32.14 h** rendering passed;
 logout completed and removed the previous site's name and runway. Again zero
 legacy API requests. The disposable fixture service was stopped afterward.
+
+## Wave 2 accessibility, mobile and header browser rerun (18 December 2026)
+
+Rerun in real headless Chromium via the DevTools protocol against a fresh
+disposable fixture at `http://127.0.0.1:8896/pilot` (synthetic reserved-domain
+accounts, temporary SQLite stores; no customer data, provider calls, model
+calls or deployment). The QA runner and screenshot remain local temporary
+artifacts and are not committed. **32 checks passed, 0 failed.**
+
+Observed in the rendered page:
+
+- Correct landmarks (`header`, focusable `main#main`, `footer`), one `h1`,
+  explicit `label[for]` for all 13 tested controls, four `fieldset`/`legend`
+  groups, login `autocomplete=email`/`current-password`, polite atomic status
+  and assertive focusable error summary.
+- Skip link became visible at `top: 0` on focus (48 px high) and Enter moved
+  focus to `main`; Tab moved email -> password -> Sign in; Enter signed in
+  with the password cleared and focus placed on the main heading.
+- Invalid manual reading (`burn_lph=0`) returned the atomic error, marked only
+  `field-burn_lph` with `aria-invalid="true"` and
+  `aria-describedby="portal-errors"`, focused that field, and showed a solid
+  focus outline. Corrected submission rendered **32.14 hours** from
+  measurement (not remaining time now), placed focus on `runway-title`, cleared
+  field errors and left `stale-badge` hidden for the one-hour-old reading.
+- The screen-reader summary was present in `.sr-only`, described `#runway-hours`,
+  contained the normalised raw `measured_at` (UTC), displayed measurement time
+  and “This is not remaining now”, and also stated no elapsed-time decrement.
+- At a 390 CSS px mobile viewport: document and body scroll width were both
+  390 (no overflowing element), all 18 visible controls/links/disclosure/label
+  touch targets were at least 44 px high, and the form grid collapsed to one
+  `358px` track with all cards inside the viewport. Under
+  `prefers-reduced-motion: reduce`, transition duration was `0s` and animation
+  name `none`.
+- Invalid CSV (row 2, burn 0) was rejected atomically, the rejected site was
+  absent, and focus moved to the error summary with a solid outline. Valid CSV
+  imported one reading, reset the file input and listed both synthetic sites.
+  Selecting the stored site re-rendered 32.14 h and focused the runway heading;
+  the export control confirmed a tenant-scoped CSV download.
+- Logout via keyboard returned focus to the main heading and removed prior
+  tenant/site/runway text, options, form values and the hidden screen-reader
+  summary from the DOM. Signing in as the second synthetic tenant showed only
+  its empty state and none of the prior tenant's sites/readings.
+- Only `/api/pilot/*` was requested (zero `/api/mining/*` or `/api/v1/*`).
+  No runtime exceptions or console errors occurred; expected 401/422 responses
+  for the signed-out/session and negative-test probes were logged by Chromium
+  as resource errors. `/pilot` document headers included `Server: AtlasIQ`,
+  `Permissions-Policy: camera=(), microphone=(), geolocation=()` and the
+  existing CSP/no-store/nosniff controls, with **no** HSTS over plain loopback.
+
+Limits: this is Chromium-only local evidence. It is not a screen-reader
+announcement test (VoiceOver/NVDA not run), not an exhaustive pointer/touch
+gesture test, not an axe/WCAG conformance audit, and not production TLS/proxy
+evidence. Independent review and release gates remain separate.
+
+A lead review found one gap after the lane handoff: the newly added
+`runway-sr-summary` was not cleared by `clearReading()` on logout. That was
+fixed (`pilot.js` now clears it), a DOM-double assertion was added, and this
+browser run confirmed the hidden summary is empty after logout before the
+tenant switch.

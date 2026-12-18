@@ -17,12 +17,16 @@ function reading(site='site-a',tenant='tenant-a',extra={}){
 }
 function dom(){
   class Node{
-    constructor(){this.textContent='';this.value='';this.hidden=false;this.disabled=false;this.children=[];this.handlers={};this.files=[];this.checked=false;}
+    constructor(){this.textContent='';this.value='';this.hidden=false;this.disabled=false;this.children=[];this.handlers={};this.files=[];this.checked=false;this.attributes={};}
     set innerHTML(value){throw new Error('innerHTML is prohibited');}
     append(...nodes){this.children.push(...nodes);}
     replaceChildren(...nodes){this.children=nodes;}
     addEventListener(event,handler){this.handlers[event]=handler;}
     reset(){this.resets=(this.resets||0)+1;this.value='';}
+    setAttribute(name,value){this.attributes[name]=String(value);}
+    getAttribute(name){return Object.prototype.hasOwnProperty.call(this.attributes,name)?this.attributes[name]:null;}
+    removeAttribute(name){delete this.attributes[name];}
+    focus(){document.activeElement=this;}
   }
   const nodes=new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Node()]));
   for(const [form,ids] of [
@@ -31,7 +35,7 @@ function dom(){
     ['csv-form',['csv-file']],
   ])nodes.get(form).reset=function(){this.resets=(this.resets||0)+1;ids.forEach(id=>{nodes.get(id).value='';nodes.get(id).checked=false;nodes.get(id).files=[];});};
   const document={getElementById:id=>{assert.ok(nodes.has(id),`unknown DOM id ${id}`);return nodes.get(id);},
-    createElement:()=>new Node(),querySelector:()=>({content:'test-csrf-not-auth'})};
+    createElement:()=>new Node(),querySelector:()=>({content:'test-csrf-not-auth'}),activeElement:null};
   return {document,$:id=>nodes.get(id)};
 }
 function harness(handler){
@@ -389,4 +393,147 @@ test('portal assets are isolated, use safe text rendering, and disclose the meas
   assert.match(html,/__MINING_TOKEN__/);
   assert.match(html,/no cross-upload duplicate protection/);
   assert.equal(html.includes('Existing duplicate readings are rejected'),false);
+});
+
+const css=fs.readFileSync('corridor_lifeline/dashboard_assets/pilot.css','utf8');
+const manualInputIds=['field-site_id','field-measured_at','field-tank_capacity_l','field-fuel_level_l','field-burn_lph','field-reserve_l','field-next_delivery_at','field-next_delivery_l','field-delivery_confirmed'];
+
+test('portal markup exposes landmarks, heading targets, labels, fieldsets and live regions',()=>{
+  assert.match(html,/<a class="skip" href="#main">Skip to main content<\/a>/);
+  assert.match(html,/<main id="main" tabindex="-1">/);
+  assert.match(html,/<header class="site-header">/);
+  assert.ok(html.indexOf('</main>')<html.indexOf('<footer>'),'footer landmark is outside main');
+  assert.equal((html.match(/<h1\b/g)||[]).length,1);
+  assert.match(html,/<h1 id="main-title" tabindex="-1">Fuel reading runway<\/h1>/);
+  assert.match(html,/<h2 id="runway-title" tabindex="-1">Reading-based calculation<\/h2>/);
+  for(const id of ['login-email','login-password','site-select','csv-file',...manualInputIds]){
+    assert.ok(html.includes(`for="${id}"`),`label for ${id}`);
+  }
+  for(const input of html.matchAll(/<(?:input|select)\b[^>]*\bid="([^"]+)"/g)){
+    assert.ok(html.includes(`for="${input[1]}"`),`control ${input[1]} has a label association`);
+  }
+  assert.match(html,/<label for="login-email">Email<input id="login-email"[^>]*autocomplete="email"/);
+  assert.match(html,/<label for="login-password">Password<input id="login-password"[^>]*autocomplete="current-password"/);
+  assert.ok((html.match(/<fieldset>/g)||[]).length>=4,'forms group controls with fieldsets');
+  for(const legend of ['Pilot account credentials','Reading details','Optional next delivery','CSV file'])assert.ok(html.includes(`<legend>${legend}</legend>`));
+  assert.match(html,/<p id="portal-status" role="status" aria-live="polite" aria-atomic="true">/);
+  assert.match(html,/<ul id="portal-errors" role="alert" aria-live="assertive" aria-atomic="true" tabindex="-1" hidden><\/ul>/);
+  assert.match(html,/<p id="runway-sr-summary" class="sr-only"><\/p>/);
+  assert.match(html,/<p class="runway-number" id="runway-hours" aria-describedby="runway-sr-summary"><\/p>/);
+  assert.match(html,/<section id="login-panel" class="card" hidden aria-labelledby="login-title">/);
+  assert.match(html,/<section id="runway-panel" class="card hero" hidden aria-labelledby="runway-title">/);
+});
+
+test('login and logout place focus on main heading; site load places focus on runway heading',async()=>{
+  const h=harness(signedHandler(url=>url.endsWith('/logout')?response(200,{}):response(200,reading())));
+  await h.portal.start();
+  assert.equal(h.document.activeElement,h.$('main-title'),'session restore moves focus to main heading');
+  await h.portal.login('test@example.invalid','test-only-password');
+  assert.equal(h.document.activeElement,h.$('main-title'),'login moves focus to main heading');
+  await h.portal.selectSite('site-a');
+  assert.equal(h.document.activeElement,h.$('runway-title'),'site load moves focus to result heading');
+  assert.match(h.$('runway-sr-summary').textContent,/10 hours/);
+  assert.match(h.$('runway-sr-summary').textContent,/measured_at 2026-12-18T00:00:00\+08:00/);
+  assert.match(h.$('runway-sr-summary').textContent,/not remaining now/);
+  assert.match(h.$('runway-hours').textContent,/10 hours/);
+  await h.portal.logout();
+  assert.equal(h.document.activeElement,h.$('main-title'),'logout moves focus to main heading');
+  assert.equal(h.$('runway-sr-summary').textContent,'','logout clears the screen-reader runway summary from the DOM');
+});
+
+test('submit failure focuses error summary or first invalid field and associates errors to inputs',async()=>{
+  let fail=true;
+  const h=harness(signedHandler(url=>{
+    if(url.endsWith('/readings'))return fail?response(422,{error:'Reading validation failed',errors:['burn_lph must be positive','reserve_l must be less than tank_capacity_l']}):response(201,{reading:{id:'r'}});
+    return response(200,reading());
+  }));
+  await h.portal.start();
+  await h.portal.saveManual({site_id:'site-a',burn_lph:'0'});
+  assert.equal(h.$('portal-errors').hidden,false);
+  assert.equal(h.document.activeElement,h.$('field-burn_lph'),'first invalid field receives focus');
+  for(const id of ['field-burn_lph','field-reserve_l']){
+    assert.equal(h.$(id).getAttribute('aria-invalid'),'true');
+    assert.equal(h.$(id).getAttribute('aria-describedby'),'portal-errors');
+  }
+  assert.equal(h.$('field-site_id').getAttribute('aria-invalid'),null);
+  assert.equal(h.$('field-tank_capacity_l').getAttribute('aria-invalid'),null,'fields only mentioned as limits are not marked invalid');
+  assert.match(errorText(h.$),/burn_lph must be positive/);
+  fail=false;
+  await h.portal.saveManual({site_id:'site-a',burn_lph:'100'});
+  for(const id of ['field-burn_lph','field-reserve_l']){
+    assert.equal(h.$(id).getAttribute('aria-invalid'),null,'successful submit clears invalid state');
+    assert.equal(h.$(id).getAttribute('aria-describedby'),null);
+  }
+  assert.equal(h.$('portal-errors').hidden,true);
+  assert.equal(h.document.activeElement,h.$('runway-title'));
+});
+
+test('combined delivery error associates both fields; non-field and login errors focus the summary',async()=>{
+  const loginFail=harness(()=>response(429,{error:'Try again later'}));
+  loginFail.$('login-password').value='must clear';
+  await loginFail.portal.login('test@example.invalid','test-only-password');
+  assert.equal(loginFail.$('login-password').value,'');
+  assert.equal(loginFail.$('portal-errors').hidden,false);
+  assert.equal(loginFail.document.activeElement,loginFail.$('portal-errors'));
+  assert.match(errorText(loginFail.$),/Try again later/);
+
+  const h=harness(signedHandler(url=>url.endsWith('/readings')
+    ?response(422,{error:'Reading validation failed',errors:['next_delivery_at and next_delivery_l must be given together']})
+    :response(200,reading())));
+  await h.portal.start();
+  await h.portal.saveManual({site_id:'site-a',next_delivery_at:'2026-12-19T06:00:00+08:00',next_delivery_l:''});
+  assert.equal(h.document.activeElement,h.$('field-next_delivery_at'));
+  for(const id of ['field-next_delivery_at','field-next_delivery_l']){
+    assert.equal(h.$(id).getAttribute('aria-invalid'),'true');
+    assert.equal(h.$(id).getAttribute('aria-describedby'),'portal-errors');
+  }
+});
+
+test('CSV row failure and server logout failure focus the assertive error summary',async()=>{
+  const csv=harness(signedHandler(()=>response(422,{error:'CSV contains row errors; no rows imported',row_errors:[{row:2,errors:['burn_lph must be positive']}]})));
+  await csv.portal.start();
+  const bytes=new TextEncoder().encode('test,csv\n');
+  await csv.portal.importFile({size:bytes.length,arrayBuffer:async()=>bytes.buffer});
+  assert.equal(csv.document.activeElement,csv.$('portal-errors'));
+  assert.match(errorText(csv.$),/Row 2: burn_lph must be positive/);
+  assert.equal(csv.$('field-burn_lph').getAttribute('aria-invalid'),null,'CSV rows are not tied to a manual field');
+
+  const logout=harness(signedHandler(url=>{
+    if(url.endsWith('/logout'))throw new Error('offline');
+    return response(200,reading());
+  }));
+  await logout.portal.start();
+  await logout.portal.logout();
+  assert.equal(logout.$('tenant-panel').hidden,true);
+  assert.equal(logout.$('retry-logout').hidden,false);
+  assert.equal(logout.document.activeElement,logout.$('portal-errors'));
+  assert.match(errorText(logout.$),/offline/);
+});
+
+test('portal CSS keeps responsive wrapping, 44px targets, reduced motion and AA contrast tokens',()=>{
+  assert.match(css,/@media\(max-width:700px\)\{[\s\S]*?\.input-grid\{grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(css,/\.input-grid\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/);
+  assert.match(css,/min-height:44px/);
+  assert.match(css,/overflow-wrap:anywhere/);
+  assert.match(css,/\.sr-only\{/);
+  assert.equal(css.includes('min-width:160px'),false,'site picker has no rigid minimum width');
+  assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{[\s\S]*?animation:none!important;transition:none!important/);
+  const token=name=>{
+    const match=css.match(new RegExp(`--${name}:#([0-9a-f]{6})`));
+    assert.ok(match,`CSS token --${name}`);
+    return match[1];
+  };
+  const luminance=hex=>{
+    const channels=hex.match(/../g).map(part=>parseInt(part,16)/255).map(value=>value<=0.03928?value/12.92:((value+0.055)/1.055)**2.4);
+    return 0.2126*channels[0]+0.7152*channels[1]+0.0722*channels[2];
+  };
+  const contrast=(a,b)=>{
+    const first=luminance(token(a)),second=luminance(token(b));
+    return (Math.max(first,second)+0.05)/(Math.min(first,second)+0.05);
+  };
+  for(const [foreground,background,minimum] of [
+    ['ink','bg',7],['ink','surface',7],['surface','brand',7],['surface','brand-strong',4.5],
+    ['ink','notice-bg',7],['error-ink','error-bg',4.5],['muted','bg',4.5],['muted','surface',4.5],
+    ['placeholder','surface',4.5],['disabled-ink','disabled-bg',4.5],['line','surface',3],['focus','surface',3],['focus','bg',3],
+  ])assert.ok(contrast(foreground,background)>=minimum,`${foreground} on ${background} meets ${minimum}:1`);
 });

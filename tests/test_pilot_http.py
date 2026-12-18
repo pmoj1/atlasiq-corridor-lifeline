@@ -51,7 +51,7 @@ class PilotHTTPTests(unittest.TestCase):
         self.tmp.cleanup()
 
     # ---- helpers ----
-    def request(self, path, body=None, extra=None, cookie=None, raw=None):
+    def request(self, path, body=None, extra=None, cookie=None, raw=None, method=None):
         headers = {'Origin': self.base, 'X-AtlasIQ-Token': self.service.csrf}
         if cookie is None:
             cookie = self.cookie
@@ -65,7 +65,7 @@ class PilotHTTPTests(unittest.TestCase):
             headers['Content-Type'] = 'application/json'
         headers.update(extra or {})
         req = Request(self.base + path, data=data, headers=headers,
-                      method='POST' if data is not None else 'GET')
+                      method=method or ('POST' if data is not None else 'GET'))
         try:
             resp = urlopen(req, timeout=5)
         except HTTPError as exc:
@@ -75,6 +75,13 @@ class PilotHTTPTests(unittest.TestCase):
         if 'json' in ctype:
             return resp.status, json.loads(raw_resp), resp.headers
         return resp.status, raw_resp, resp.headers
+
+    def delete_site(self, site_id, body=None, extra=None, cookie=None, raw=None):
+        path = '/api/pilot/sites/' + quote(site_id, safe='') + '/readings'
+        if body is None and raw is None:
+            body = {'confirm': site_id}
+        return self.request(path, body=body, extra=extra, cookie=cookie,
+                            raw=raw, method='DELETE')
 
     def pilot_login(self, email, password):
         status, payload, headers = self.request(
@@ -909,6 +916,289 @@ class PilotHTTPTests(unittest.TestCase):
         self.assertEqual(self.request('/api/login', {'token': 'wrong'}, cookie='')[0], 401)
         # pilot cookie alone still works on pilot routes while shared cookie does not
         self.assertEqual(self.request('/api/pilot/sites', cookie=pilot_cookie)[0], 200)
+
+    # ---- tenant-scoped pilot data deletion ----
+    def test_delete_site_readings_cascades_lists_runway_export_and_keeps_audit(self):
+        self.login_a()
+        ids = {}
+        for site, at in [('site-a', '2026-12-18T06:00:00+08:00'),
+                         ('site-a', '2026-12-18T07:00:00+08:00'),
+                         ('site-b', '2026-12-18T08:00:00+08:00')]:
+            status, payload, _ = self.request(
+                '/api/pilot/readings',
+                self.reading_body(site_id=site, measured_at=at))
+            self.assertEqual(status, 201)
+            ids.setdefault(site, []).append(payload['reading']['id'])
+        self.assertEqual(self.request('/api/pilot/sites')[1]['count'], 2)
+        # Body actor/tenant tampering is ignored; session identity wins.
+        status, payload, _ = self.delete_site('site-a', body={
+            'confirm': 'site-a', 'actor': 'spoofed@evil.test',
+            'tenant_id': self.tenant_b})
+        self.assertEqual(status, 200)
+        self.assertEqual(payload, {'status': 'deleted', 'site_id': 'site-a',
+                                   'deleted_count': 2})
+        # Lists, sites, runway and exports no longer include the deleted site.
+        status, readings, _ = self.request('/api/pilot/readings')
+        self.assertEqual(status, 200)
+        self.assertEqual([r['id'] for r in readings['items']], ids['site-b'])
+        self.assertEqual(self.request('/api/pilot/readings?site_id=site-a')[1]['count'], 0)
+        self.assertEqual([s['site_id'] for s in self.request('/api/pilot/sites')[1]['items']],
+                         ['site-b'])
+        self.assertEqual(self.request('/api/pilot/sites/site-a/runway')[0], 404)
+        self.assertEqual(self.request('/api/pilot/sites/site-a/export.csv')[0], 404)
+        status, csv_raw, _ = self.request('/api/pilot/export.csv')
+        self.assertEqual(status, 200)
+        exported, errors = fuel_ingestion.parse_csv(csv_raw.decode())
+        self.assertEqual(errors, [])
+        self.assertEqual([r['site_id'] for r in exported], ['site-b'])
+        # Append-only audit keeps prior reading history and adds the deletion.
+        status, audit, _ = self.request('/api/pilot/audit')
+        self.assertEqual(status, 200)
+        items = audit['items']
+        self.assertIn(ids['site-a'][0], json.dumps(items))
+        deletion = [i for i in items if i['action'] == 'data_deletion']
+        self.assertEqual(len(deletion), 1)
+        entry = deletion[0]
+        self.assertEqual(entry['tenant_id'], self.tenant_a)
+        self.assertEqual(entry['actor'], 'a@example.com')
+        self.assertEqual(entry['entity_id'], 'site-a')
+        self.assertEqual(entry['detail']['site_id'], 'site-a')
+        self.assertEqual(entry['detail']['deleted_count'], 2)
+        self.assertEqual(datetime.fromisoformat(entry['detail']['deleted_at']),
+                         datetime.fromisoformat(entry['at']))
+        self.assertEqual(
+            len([i for i in items if i['action'] == 'reading_manual'
+                 and i['entity_id'] == ids['site-b'][0]]), 1)
+        # Second delete returns 404 (no false success) and adds no audit row.
+        status, payload, _ = self.delete_site('site-a')
+        self.assertEqual(status, 404)
+        self.assertEqual(payload, {'error': 'No ingested readings for this site'})
+        after = self.request('/api/pilot/audit')[1]['items']
+        self.assertEqual(after, items)
+
+    def test_delete_requires_session_confirmation_and_same_origin(self):
+        self.login_a()
+        status, _, _ = self.request('/api/pilot/readings',
+                                    self.reading_body(site_id='site-a'))
+        self.assertEqual(status, 201)
+        shared = self.shared_login()
+        for cookie in ('', 'atlasiq_pilot_session=invalid', shared):
+            status, _, _ = self.delete_site('site-a', cookie=cookie)
+            self.assertEqual(status, 401, cookie)
+        # Missing/mismatched confirmation -> 422 actionable error, no deletion.
+        for body in ({}, {'confirm': ''}, {'confirm': 'site-b'},
+                     {'confirm': 'site-a '}, {'confirm': 1},
+                     {'confirm': ['site-a']}, {'site_id': 'site-a'}):
+            status, payload, _ = self.delete_site('site-a', body=body)
+            self.assertEqual(status, 422, body)
+            self.assertEqual(payload['error'], 'Deletion confirmation required')
+            self.assertIn('confirm', payload['detail'])
+        status, payload, _ = self.delete_site(
+            'site-a', raw=b'', extra={'Content-Type': 'application/json'})
+        self.assertEqual(status, 422)
+        # Malformed body / wrong content type -> 400, no deletion.
+        for extra, raw in (
+            ({'Content-Type': 'application/json'}, b'{'),
+            ({'Content-Type': 'application/json'},
+             b'{"confirm":"site-a","confirm":"site-a"}'),
+            ({'Content-Type': 'application/json'}, b'[]'),
+            ({'Content-Type': 'text/plain'}, b'{"confirm":"site-a"}'),
+        ):
+            status, _, _ = self.request('/api/pilot/sites/site-a/readings', raw=raw,
+                                        extra=extra, method='DELETE')
+            self.assertEqual(status, 400, raw)
+        self.assertEqual(self.request('/api/pilot/readings')[1]['count'], 1)
+        # Host / Origin / CSRF checks still gate DELETE.
+        for extra in ({'Host': 'evil.test'}, {'Origin': 'https://evil.test'},
+                      {'Origin': ''}, {'X-AtlasIQ-Token': ''},
+                      {'X-AtlasIQ-Token': 'wrong'}):
+            status, payload, _ = self.delete_site('site-a', extra=extra)
+            self.assertEqual(status, 403, extra)
+            self.assertEqual(
+                payload['error'],
+                'Same-origin authorization required. Reload the page.')
+        self.assertEqual(self.request('/api/pilot/readings')[1]['count'], 1)
+        actions = [i['action'] for i in self.request('/api/pilot/audit')[1]['items']]
+        self.assertNotIn('data_deletion', actions)
+        # Exact confirmation still succeeds afterwards.
+        status, payload, _ = self.delete_site('site-a')
+        self.assertEqual(status, 200)
+        self.assertEqual(payload['deleted_count'], 1)
+
+    def test_delete_never_crosses_tenant_and_foreign_missing_are_indistinguishable(self):
+        self.login_b()
+        status, b_shared, _ = self.request(
+            '/api/pilot/readings', self.reading_body(site_id='site-a', fuel_level_l=220000))
+        self.assertEqual(status, 201)
+        status, b_other, _ = self.request(
+            '/api/pilot/readings',
+            self.reading_body(site_id='site-b-only', fuel_level_l=210000))
+        self.assertEqual(status, 201)
+        cookie_b = self.cookie
+        b_export_before = self.request('/api/pilot/export.csv', cookie=cookie_b)[1]
+        b_audit_before = self.request('/api/pilot/audit', cookie=cookie_b)[1]
+
+        self.login_a()
+        status, _, _ = self.request(
+            '/api/pilot/readings', self.reading_body(site_id='site-a', fuel_level_l=150000))
+        self.assertEqual(status, 201)
+
+        # A cannot delete B's site: identical 404 to a never-existing site.
+        audit_before = self.request('/api/pilot/audit')[1]['items']
+        status_foreign, payload_foreign, _ = self.delete_site('site-b-only')
+        status_missing, payload_missing, _ = self.delete_site('never-seen-site')
+        self.assertEqual(status_foreign, 404)
+        self.assertEqual(status_missing, 404)
+        self.assertEqual(payload_foreign, payload_missing)
+        self.assertEqual(self.request('/api/pilot/audit')[1]['items'], audit_before)
+        self.assertEqual(
+            {r['id'] for r in self.request('/api/pilot/readings', cookie=cookie_b)[1]['items']},
+            {b_shared['reading']['id'], b_other['reading']['id']})
+        self.assertEqual(self.request('/api/pilot/audit', cookie=cookie_b)[1],
+                         b_audit_before)
+        self.assertEqual(self.request('/api/pilot/export.csv', cookie=cookie_b)[1],
+                         b_export_before)
+
+        # A deletes only its own same-named site; B's reading is intact.
+        status, payload, _ = self.delete_site('site-a')
+        self.assertEqual(status, 200)
+        self.assertEqual(payload['deleted_count'], 1)
+        self.assertEqual(self.request('/api/pilot/readings')[1]['count'], 0)
+        status, b_runway, _ = self.request('/api/pilot/sites/site-a/runway',
+                                           cookie=cookie_b)
+        self.assertEqual(status, 200)
+        self.assertEqual(b_runway['reading_id'], b_shared['reading']['id'])
+        self.assertEqual(b_runway['tenant_id'], self.tenant_b)
+        self.assertEqual(self.request('/api/pilot/export.csv', cookie=cookie_b)[1],
+                         b_export_before)
+        b_actions = [i['action'] for i in
+                     self.request('/api/pilot/audit', cookie=cookie_b)[1]['items']]
+        self.assertNotIn('data_deletion', b_actions)
+        a_deletions = [i for i in self.request('/api/pilot/audit')[1]['items']
+                       if i['action'] == 'data_deletion']
+        self.assertEqual(len(a_deletions), 1)
+        self.assertEqual(a_deletions[0]['tenant_id'], self.tenant_a)
+        self.assertEqual(a_deletions[0]['actor'], 'a@example.com')
+        # B can still delete its own same-named site; audit actor is B.
+        status, payload, _ = self.delete_site('site-a', cookie=cookie_b)
+        self.assertEqual(status, 200)
+        self.assertEqual(payload['deleted_count'], 1)
+        b_deletion = next(i for i in self.request('/api/pilot/audit', cookie=cookie_b)[1]['items']
+                          if i['action'] == 'data_deletion')
+        self.assertEqual(b_deletion['tenant_id'], self.tenant_b)
+        self.assertEqual(b_deletion['actor'], 'b@example.com')
+        self.assertEqual(b_deletion['detail']['deleted_count'], 1)
+
+    def test_delete_transaction_rolls_back_on_audit_failure(self):
+        self.login_a()
+        status, _, _ = self.request('/api/pilot/readings',
+                                    self.reading_body(site_id='site-a'))
+        self.assertEqual(status, 201)
+        audit_before = self.request('/api/pilot/audit')[1]['items']
+        with self.service.pilot_store._lock:
+            self.service.pilot_store._db.executescript(
+                "CREATE TRIGGER synthetic_delete_audit_failure "
+                "BEFORE INSERT ON pilot_audit WHEN NEW.action='data_deletion' "
+                "BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END;")
+        status, payload, _ = self.delete_site('site-a')
+        self.assertEqual(status, 503)
+        self.assertEqual(payload, {'error': 'Storage unavailable; deletion was not confirmed'})
+        self.assertEqual(self.request('/api/pilot/readings')[1]['count'], 1)
+        self.assertEqual(self.request('/api/pilot/sites/site-a/runway')[0], 200)
+        self.assertEqual(self.request('/api/pilot/audit')[1]['items'], audit_before)
+        self.assertEqual(self.request('/api/pilot/sites/site-a/export.csv')[0], 200)
+        with self.service.pilot_store._lock:
+            self.service.pilot_store._db.execute(
+                'DROP TRIGGER synthetic_delete_audit_failure')
+            self.service.pilot_store._db.commit()
+        status, payload, _ = self.delete_site('site-a')
+        self.assertEqual(status, 200)
+        self.assertEqual(payload['deleted_count'], 1)
+
+    # ---- response security hardening ----
+    def test_security_headers_hsts_permissions_policy_and_office_replays(self):
+        def assert_common(headers):
+            self.assertEqual(headers['Cache-Control'], 'no-store')
+            self.assertEqual(headers['X-Content-Type-Options'], 'nosniff')
+            self.assertEqual(headers['Referrer-Policy'], 'no-referrer')
+            self.assertEqual(headers['X-Frame-Options'], 'DENY')
+            self.assertIn("default-src 'self'", headers['Content-Security-Policy'])
+            self.assertIn("frame-ancestors 'none'", headers['Content-Security-Policy'])
+            self.assertIn('camera=()', headers['Permissions-Policy'])
+            self.assertIn('microphone=()', headers['Permissions-Policy'])
+            self.assertIn('geolocation=()', headers['Permissions-Policy'])
+            self.assertNotIn('Strict-Transport-Security', headers)
+
+        for path in ('/pilot', '/api/health'):
+            status, _, headers = self.request(path, cookie='')
+            self.assertEqual(status, 200)
+            assert_common(headers)
+        status, _, headers = self.request('/api/pilot/sites', cookie='')
+        self.assertEqual(status, 401)
+        assert_common(headers)
+
+        shared = self.shared_login()
+        self.cookie = shared
+        status, body, headers = self.request('/evidence-replays')
+        self.assertEqual(status, 200)
+        self.assertIn(b'<html', body.lower())
+        assert_common(headers)
+        status, body, headers = self.request('/office/')
+        self.assertEqual(status, 200)
+        self.assertEqual(headers['X-Frame-Options'], 'SAMEORIGIN')
+        self.assertIn("frame-ancestors 'self'", headers['Content-Security-Policy'])
+        self.assertIn("style-src 'self' 'unsafe-inline'",
+                      headers['Content-Security-Policy'])
+        self.assertIn('camera=()', headers['Permissions-Policy'])
+        self.assertIn('geolocation=()', headers['Permissions-Policy'])
+        self.assertNotIn('Strict-Transport-Security', headers)
+
+        # HTTPS public origin adds HSTS on HTML and JSON.
+        self.service.public_origin = 'https://pilot.example.test'
+        for path in ('/pilot', '/api/health', '/api/pilot/sites'):
+            status, _, headers = self.request(path, cookie='')
+            self.assertIn(status, (200, 401))
+            hsts = headers['Strict-Transport-Security']
+            parts = [part.strip() for part in hsts.split(';')]
+            self.assertIn('includeSubDomains', parts)
+            max_age = next(int(part.split('=', 1)[1])
+                           for part in parts if part.startswith('max-age='))
+            self.assertGreaterEqual(max_age, 15552000)
+            self.assertIn('camera=()', headers['Permissions-Policy'])
+
+        # Plain-HTTP configured origin never sends HSTS.
+        self.service.public_origin = 'http://pilot.example.test'
+        for path in ('/pilot', '/api/health'):
+            status, _, headers = self.request(path, cookie='')
+            self.assertEqual(status, 200)
+            self.assertNotIn('Strict-Transport-Security', headers)
+
+    def test_server_and_python_version_not_leaked(self):
+        cases = (('/pilot', '', None), ('/api/health', '', None),
+                 ('/api/pilot/sites', '', None), ('/pilot', '', {'Host': 'evil.test'}),
+                 ('/pilot', '', {'Origin': 'https://evil.test'}))
+        for path, cookie, extra in cases:
+            status, _, headers = self.request(path, cookie=cookie, extra=extra)
+            self.assertIn(status, (200, 401, 403))
+            server = headers.get('Server', '')
+            self.assertEqual(server, 'AtlasIQ')
+            self.assertNotIn('Python', server)
+            self.assertNotIn('BaseHTTP', server)
+        self.login_a()
+        status, _, headers = self.request('/api/pilot/readings',
+                                          self.reading_body(site_id='site-a'))
+        self.assertEqual(status, 201)
+        self.assertEqual(headers.get('Server'), 'AtlasIQ')
+        # BaseHTTPRequestHandler-generated errors use the same version string.
+        status, _, headers = self.request('/api/health', method='PUT')
+        self.assertEqual(status, 501)
+        server = headers.get('Server', '')
+        self.assertEqual(server, 'AtlasIQ')
+        self.assertNotIn('Python', server)
+        self.assertNotIn('BaseHTTP', server)
+        handler_cls = self.service.handler()
+        self.assertEqual(handler_cls.server_version, 'AtlasIQ')
+        self.assertEqual(handler_cls.sys_version, '')
 
 
 if __name__ == '__main__':

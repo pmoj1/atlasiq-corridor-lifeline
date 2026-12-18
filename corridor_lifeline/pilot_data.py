@@ -123,6 +123,42 @@ class PilotStore:
             entry["id"] = cursor.lastrowid
         return entry
 
+    def delete_site_readings(self, tenant_id, site_id, *, actor):
+        """Delete one tenant's readings for one site, with an append-only audit row.
+
+        The lookup, deletion and audit insert share one immediate transaction so
+        a failure leaves readings and audit untouched. A site with no readings
+        for this tenant (including a site another tenant owns) returns 0 with no
+        audit side effect, keeping foreign and nonexistent sites indistinguishable.
+        """
+        if not tenant_id or not actor:
+            raise ValueError("Tenant and authenticated actor are required")
+        now = _stamp()
+        with self._lock:
+            try:
+                self._db.execute("BEGIN IMMEDIATE")
+                row = self._db.execute(
+                    "SELECT COUNT(*) FROM pilot_readings WHERE tenant_id=? AND site_id=?",
+                    (tenant_id, site_id)).fetchone()
+                count = row[0] if row else 0
+                if count == 0:
+                    self._db.rollback()
+                    return 0
+                self._db.execute(
+                    "DELETE FROM pilot_readings WHERE tenant_id=? AND site_id=?",
+                    (tenant_id, site_id))
+                detail = {"site_id": site_id, "deleted_count": count, "deleted_at": now}
+                self._db.execute(
+                    "INSERT INTO pilot_audit(at,tenant_id,actor,action,entity_id,detail)"
+                    " VALUES(?,?,?,?,?,?)",
+                    (now, tenant_id, actor, "data_deletion", site_id,
+                     json.dumps(detail, sort_keys=True, allow_nan=False)))
+                self._db.commit()
+                return count
+            except Exception:
+                self._db.rollback()
+                raise
+
     def get_reading(self, record_id):
         with self._lock:
             row = self._db.execute("SELECT * FROM pilot_readings WHERE id=?", (record_id,)).fetchone()

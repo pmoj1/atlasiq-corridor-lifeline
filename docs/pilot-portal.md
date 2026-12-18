@@ -68,7 +68,8 @@ operation; there is no account creation or secret configuration form.
    assumptions and source. Download that site's tenant-scoped CSV through
    authenticated fetch, then a local Blob attachment.
 6. Sign out clears all local tenant forms, file selection, site options,
-   account label and reading immediately. Server revocation failure is
+   account label, visually hidden runway summary and reading from the DOM
+   immediately. Server revocation failure is
    explicitly unconfirmed and has a retry control.
 
 ## Clock semantics and honest output
@@ -111,12 +112,42 @@ independent security review remain mandatory. Browser request cancellation
 cannot roll back a server-accepted mutation; after an uncertain timeout,
 refresh stored sites before retrying an import.
 
+## Accessibility and narrow-screen hardening
+
+The portal markup and assets include bounded accessibility safeguards; they
+are not a WCAG conformance claim or a substitute for assistive-technology
+testing.
+
+- Landmarks are top-level `header`, `main#main` (focus target for the skip
+  link) and `footer`, with one `h1` followed by section `h2` headings.
+- Every input/select has an explicit `for`/`id` label; groups use
+  `fieldset`/`legend`. Login email uses `autocomplete="email"` and password
+  `autocomplete="current-password"`.
+- `#portal-status` is a polite atomic status region. `#portal-errors` is an
+  assertive alert region and focusable error summary.
+- Manual server field errors mark matching inputs with `aria-invalid="true"`
+  and `aria-describedby="portal-errors"`, and focus the first invalid field.
+  Errors without a single owning field (login, CSV rows, logout/export or
+  load failures) focus the error summary. Errors never render as HTML.
+- Focus moves to the main heading after session restore/login and successful
+  logout, to the runway heading after a site reading loads, and to the error
+  summary/field on failures. There are no custom focus traps; all controls
+  are native inputs, buttons, selects, links or disclosure widgets.
+- The runway heading is a programmatic focus target and `#runway-hours` is
+  described by a visually hidden summary containing the `measured_at` value
+  and the statement that this is not remaining time now.
+- Portal CSS uses spacing/colour tokens, keeps form layouts single-column on
+  narrow screens, removes rigid minimum widths, wraps long values, gives
+  controls at least a 44 px touch target, disables animation/transition under
+  `prefers-reduced-motion: reduce`, and keeps text/control colours above the
+  tested AA contrast thresholds (including disabled controls).
+
 ## Local verification and remaining gates
 
 UI-lane verification:
 
-- `node --test tests/frontend-pilot-portal.test.cjs`: 24 tests passed.
-- `node --test --test-reporter=dot tests/frontend-*.test.cjs`: 74 tests passed.
+- `node --test tests/frontend-pilot-portal.test.cjs`: 30 tests passed.
+- `node --test --test-reporter=dot tests/frontend-*.test.cjs`: 80 tests passed.
 - `node --check corridor_lifeline/dashboard_assets/pilot.js`: passed.
 - Scoped `git diff --check`: passed.
 
@@ -125,7 +156,14 @@ browser. They cover signed-out bootstrap, network/session/login failure,
 empty sites, clock semantics, invalid/stale/future timestamps, validation and
 CSV row errors, bounded UTF-8 uploads, text-safe rendering, successful manual
 save/export, cross-tenant response rejection, account clearing, out-of-order
-site/401/network responses, file/export races and logout operation ordering.
+site/401/network responses, file/export races, logout operation ordering, and
+the accessibility contract (landmark/label/fieldset/live-region markup, focus
+after login/logout/site load, error focus and `aria-describedby` association,
+hidden runway summary text, reduced-motion and contrast tokens). DOM doubles
+verify intended attributes and focus calls only; they do not establish real
+browser layout, screen-reader announcements, keyboard traversal, focus
+visibility or 390 px overflow. The lead's rendered-browser checks remain
+required for those claims.
 
 Independent review P2 follow-ups are covered by three additional regressions:
 an accepted manual write followed by a sites/runway `503` or `401` reports

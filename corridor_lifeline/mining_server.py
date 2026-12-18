@@ -444,6 +444,15 @@ class MiningService:
         safe = re.sub(r'[^A-Za-z0-9._-]+', '-', site_id).strip('-')[:60] if site_id else 'all-sites'
         return {'csv': csv_text, 'filename': f'atlasiq-{safe}-readings.csv'}, 200
 
+    def pilot_delete_site_readings(self, principal, site_id):
+        self.auth.require_tenant(principal, principal.get('tenant_id'))
+        deleted = self.pilot_store.delete_site_readings(
+            principal['tenant_id'], site_id, actor=principal['email'])
+        if not deleted:
+            return {'error': 'No ingested readings for this site'}, 404
+        return {'status': 'deleted', 'site_id': site_id,
+                'deleted_count': deleted}, 200
+
     def pilot_audit(self, principal, limit=200):
         self.auth.require_tenant(principal, principal.get('tenant_id'))
         tenant_id = principal['tenant_id']
@@ -454,6 +463,13 @@ class MiningService:
         service = self
 
         class Handler(BaseHTTPRequestHandler):
+            # Never advertise the interpreter or stdlib handler version.
+            server_version = 'AtlasIQ'
+            sys_version = ''
+
+            def version_string(self):
+                return self.server_version
+
             def setup(self):
                 super().setup()
                 self.connection.settimeout(15)
@@ -470,10 +486,15 @@ class MiningService:
                     # Native room/sprite positioning uses React style attributes.
                     # Keep this exception inside the passive, self-hosted office.
                     policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'self'; form-action 'none'; object-src 'none'"
-                for key, val in {'Content-Type': mime, 'Content-Length': str(len(raw)),
-                                 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
-                                 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'SAMEORIGIN' if office else 'DENY',
-                                 'Content-Security-Policy': policy}.items():
+                response_headers = {
+                    'Content-Type': mime, 'Content-Length': str(len(raw)),
+                    'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+                    'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'SAMEORIGIN' if office else 'DENY',
+                    'Content-Security-Policy': policy,
+                    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'}
+                if service.public_origin.startswith('https://'):
+                    response_headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
+                for key, val in response_headers.items():
                     self.send_header(key, val)
                 for key, val in (headers or {}).items():
                     self.send_header(key, val)
@@ -537,6 +558,9 @@ class MiningService:
                 self.send_header('Cache-Control', 'no-store')
                 self.send_header('X-Accel-Buffering', 'no')
                 self.send_header('X-Content-Type-Options', 'nosniff')
+                self.send_header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+                if service.public_origin.startswith('https://'):
+                    self.send_header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
                 self.end_headers()
                 deadline = time.monotonic() + 25
                 try:
@@ -900,6 +924,70 @@ class MiningService:
                     return self.reply({'error': 'Invalid request. Check numeric inputs, required fields and assessment selection.'}, 400)
                 except (OSError, sqlite3.Error):
                     return self.reply({'error': 'Storage unavailable; no successful save confirmed'}, 503)
+
+            def do_DELETE(self):
+                origins = {f'http://127.0.0.1:{self.server.server_port}', f'http://localhost:{self.server.server_port}'}
+                if service.public_origin:
+                    origins.add(service.public_origin)
+                csrf = self.headers.get('X-AtlasIQ-Token', '')
+                if (not self.valid_host() or self.headers.get('Origin') not in origins
+                        or not csrf.isascii() or len(csrf) != len(service.csrf)
+                        or not secrets.compare_digest(csrf, service.csrf)):
+                    return self.reply({'error': 'Same-origin authorization required. Reload the page.'}, 403)
+                path = urlsplit(self.path).path
+                if not path.startswith('/api/pilot/'):
+                    return self.reply({'error': 'Not found'}, 404)
+                principal = service.pilot_principal(self.headers.get('Cookie', ''))
+                if not principal:
+                    return self.reply({'error': 'Sign in with a pilot account to continue.'}, 401)
+                parts = (path[len('/api/pilot/sites/'):].split('/')
+                         if path.startswith('/api/pilot/sites/') else [])
+                if len(parts) != 2 or not parts[0] or parts[1] != 'readings':
+                    return self.reply({'error': 'Not found'}, 404)
+                site_id = unquote(parts[0])
+                if not site_id or len(site_id) > 128 or any(ord(c) < 32 for c in site_id):
+                    return self.reply({'error': 'No ingested readings for this site'}, 404)
+                if self.headers.get('Transfer-Encoding'):
+                    return self.reply({'error': 'Send a bounded JSON body'}, 400)
+                try:
+                    size = int(self.headers.get('Content-Length', '0'))
+                    if size < 0 or size > MAX_BODY:
+                        raise ValueError('Request must be 1–32768 bytes')
+                    raw = self.rfile.read(size) if size else b''
+                    if len(raw) != size:
+                        raise ValueError('Incomplete body')
+                    if raw and self.headers.get_content_type() != 'application/json':
+                        return self.reply({'error': 'Send a bounded JSON body'}, 400)
+                    if not raw:
+                        body = {}
+                    else:
+                        def unique_object(pairs):
+                            result = {}
+                            for key, value in pairs:
+                                if key in result:
+                                    raise ValueError('Duplicate JSON field')
+                                result[key] = value
+                            return result
+                        body = json.loads(raw, object_pairs_hook=unique_object,
+                                          parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Non-finite JSON')))
+                    if not isinstance(body, dict):
+                        raise ValueError('Expected an object')
+                except (ValueError, KeyError, TypeError, AttributeError, OverflowError):
+                    return self.reply({'error': 'Invalid request'}, 400)
+                confirm = body.get('confirm')
+                if not isinstance(confirm, str) or confirm != site_id:
+                    return self.reply({
+                        'error': 'Deletion confirmation required',
+                        'detail': 'Send JSON {"confirm":"<site_id>"} with the exact site id from the URL; nothing was deleted.'}, 422)
+                try:
+                    result, status = service.pilot_delete_site_readings(principal, site_id)
+                    return self.reply(result, status)
+                except AuthError:
+                    return self.reply({'error': 'Not authorised'}, 403)
+                except (ValueError, KeyError, TypeError, AttributeError, OverflowError):
+                    return self.reply({'error': 'Invalid request'}, 400)
+                except (OSError, sqlite3.Error):
+                    return self.reply({'error': 'Storage unavailable; deletion was not confirmed'}, 503)
         return Handler
 
 

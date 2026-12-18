@@ -1,6 +1,6 @@
 # Pilot API wiring (per-user sessions and fuel ingestion)
 
-**Status:** local P0 task 8/9 HTTP wiring increment (18 December 2026), pending independent integration review; not deployed. See [Verification](#verification).
+**Status:** local P0 task 8/9 HTTP wiring increment (18 December 2026) plus bounded Wave 2 tenant-scoped deletion and response-header hardening; pending independent integration review; not deployed. See [Verification](#verification) and [Wave 2 deletion and response hardening](#wave-2-deletion-and-response-hardening).
 **Scope:** HTTP route contract, auth boundary, storage and provisioning notes.
 **Not yet done:** deployment, production encryption/residency/legal and release gates. The separate local `/pilot` portal is described in [pilot-portal.md](pilot-portal.md). Do not enter real customer operational data.
 
@@ -43,7 +43,7 @@ The two auth paths are deliberately independent. Neither cookie is accepted in p
 
 ## Route reference
 
-All `/api/pilot/*` routes first pass the existing Host allowlist. `POST` routes also require the same-origin `Origin` header and `X-AtlasIQ-Token` CSRF header. GET does not modify fuel readings, but CSV exports append export audit events. Every data/session route requires a valid `atlasiq_pilot_session` cookie (`401` otherwise); the exceptions are `POST /api/pilot/login` (creates a session) and `POST /api/pilot/logout` (idempotent, CSRF-protected cookie clear + revocation when a session token is present). Storage failure during revocation returns `503`, not a false logout success.
+All `/api/pilot/*` routes first pass the existing Host allowlist. `POST` and `DELETE` routes also require the same-origin `Origin` header and `X-AtlasIQ-Token` CSRF header. GET does not modify fuel readings, but CSV exports append export audit events and `DELETE` removes readings only after explicit confirmation. Every data/session route requires a valid `atlasiq_pilot_session` cookie (`401` otherwise); the exceptions are `POST /api/pilot/login` (creates a session) and `POST /api/pilot/logout` (idempotent, CSRF-protected cookie clear + revocation when a session token is present). Storage failure during revocation returns `503`, not a false logout success.
 
 | Method and path | Behaviour and success response | Errors and notes |
 | --- | --- | --- |
@@ -59,6 +59,7 @@ All `/api/pilot/*` routes first pass the existing Host allowlist. `POST` routes 
 | `GET /api/pilot/sites/{site_id}/export.csv` | Tenant + site readings CSV from `fuel_ingestion.export_csv`; `Content-Disposition: attachment; filename="atlasiq-<safe-site>-readings.csv"`. Writes audit event `data_export`. | `404` if no readings or another tenant's site. |
 | `GET /api/pilot/export.csv` | All own-tenant readings as CSV. Writes audit event `data_export_all`. | `404` if the tenant has no readings. |
 | `GET /api/pilot/audit` | `200 {"items":[pilot audit rows newest first],"auth_entries":[tenant auth audit rows newest first]}`. | Scoped to the session tenant. |
+| `DELETE /api/pilot/sites/{site_id}/readings` | JSON body `{"confirm":"<site_id>"}` matching the URL site id exactly. Deletes **all** readings for that site in the authenticated session tenant only in one SQLite transaction with a `data_deletion` audit row. `200 {"status":"deleted","site_id":...,"deleted_count":n}`. | `401` without pilot session; `403` Host/Origin/CSRF; `400` malformed/oversized/wrong-type body; `422 {"error":"Deletion confirmation required","detail":...}` for missing, non-string or mismatched confirmation (nothing deleted); `404 {"error":"No ingested readings for this site"}` for missing, foreign-tenant or already-deleted sites (indistinguishable, including audit effects); `503` storage failure (rolled back). |
 
 Runway output is deterministic arithmetic from the stored reading's stated assumptions, not a prediction, closure forecast or dispatch instruction. Latest-reading selection, listings and exports order by canonical UTC measurement time at full Python datetime microsecond precision, including accepted offsets with seconds. A connection-local SQLite function canonicalizes both existing and new stored timestamps during queries; original timestamp strings remain unchanged for provenance. No lossy SQLite date conversion or history rewrite is used.
 
@@ -70,7 +71,7 @@ Hours are relative to `measured_at`, not a fresh current-level estimate; `as_of`
 
 - Cookie name `atlasiq_pilot_session`; flags `HttpOnly; SameSite=Strict; Path=/; Max-Age=43200` (12 h), with `Secure` added when the public origin is HTTPS. Root scope intentionally sends the pilot identity to legacy routes so they can deny access even when the demo token is disabled. Pilot authentication is still accepted only in `/api/pilot/*`.
 - Server-side sessions store only the SHA-256 hash of the random token in `auth.sqlite3`; logout sets `revoked=1`. Raw session tokens and passwords are never written to audit rows.
-- `POST` routes under `/api/pilot/*` (including login, logout, single-reading creation and CSV import) require the existing Host allowlist plus `Origin` and `X-AtlasIQ-Token` CSRF checks. A cross-origin or missing-CSRF request is rejected with `403` and creates/revokes nothing.
+- `POST` and `DELETE` routes under `/api/pilot/*` (including login, logout, single-reading creation, CSV import and site-reading deletion) require the existing Host allowlist plus `Origin` and `X-AtlasIQ-Token` CSRF checks. A cross-origin or missing-CSRF request is rejected with `403` and creates/revokes/deletes nothing.
 - Login accepts JSON only and applies the existing bounded-request discipline; do not put credentials in URLs, query strings, logs or shell history.
 - The `X-AtlasIQ-Token` CSRF value is a same-origin request token, not the shared workspace access token; obtaining it does not grant pilot or shared-token access.
 
@@ -143,6 +144,7 @@ Pilot audit rows (`GET /api/pilot/audit` → `items`, newest first) use these ac
 | `reading_csv_import` | A CSV import is accepted; all rows were valid. Rejected imports are not recorded as accepted imports. |
 | `data_export` | A tenant + site CSV export is produced. |
 | `data_export_all` | A tenant-wide CSV export is produced. |
+| `data_deletion` | `DELETE /api/pilot/sites/{site_id}/readings` removes all readings for one site in the session tenant. Detail is `{site_id, deleted_count, deleted_at}`; `at` and `deleted_at` share the same UTC timestamp, `actor` comes from the session, and `entity_id` is the site id. Inserted in the same transaction as the deletion; prior reading audit rows and this deletion row remain after readings are removed. |
 
 Each reading audit detail includes the `fuel_ingestion.audit_record` fields — `actor` (from session), `source`, `imported_at`, `measured_at`, `fuel_level_l`, `burn_lph`, `reserve_l`, and `site_id` — plus `reading_id`, full input snapshot and SHA-256 input hash. Single manual readings use source `manual`; CSV reading records use source `csv_import` while their core audit snapshots use source `csv`. Each accepted reading gets one audit row in the same transaction. Export audit detail is `{format:"csv", row_count, site_id}`; tenant scope and actor are separate columns.
 
@@ -157,8 +159,27 @@ Auth events (`auth_entries`, newest first) come from `TenantAuthStore`'s `auth_a
 - **Rate limiting caveat.** Failed logins lock an account for 15 minutes after 5 failures, with generic `401` retained for locked accounts. An additional in-process IP limiter returns `429` after 20 login requests/minute. Per-account lockout can be abused to deny a known account and is not a substitute for edge/IP controls, alerting and service monitoring.
 - **CSV and duplicate limits.** CSV rejection is atomic, capped at 500 data rows and 1,000,000 bytes; within-file duplicate site/timestamps are rejected. There is no cross-upload duplicate detection, unit conversion, background ingestion, editable-reading UI or telemetry feed. Re-uploading a file creates new readings.
 - **Staleness wording.** `stale` compares observation `measured_at` against server time on each response: negative age or age over 24 hours is non-fresh. This does not prove accuracy, and a fresh timestamp can still carry an erroneous manual value.
+- **No bulk, tenant or account deletion.** Only one site's readings within the authenticated tenant can be deleted. There is no bulk delete-all, tenant deletion, user deletion, account closure or auth/session record erasure; backups and exported CSV copies already taken are outside this route and require a separate operational retention/backup procedure. Audit rows are append-only by application convention, not cryptographically tamper-evident, and the deletion itself does not remove `auth.sqlite3` records.
 - **No deployment changes.** Host allowlist/HTTPS origin configuration, service restarts, database file permissions and `pilot_admin` runbook steps are deployment work outside this increment.
 - **Next steps:** independent integration review and release gates; operational backup/restore and security review; then a scoped pilot with real operational data only after approvals. Pilot-cookie requests already fail closed on `/office/` and legacy APIs.
+
+## Wave 2 deletion and response hardening
+
+Added 18 December 2026 in `mining_server.py`, `pilot_data.py` and `test_pilot_http.py` (local only; independent review and publication pending).
+
+### Tenant-scoped reading deletion
+
+- `DELETE /api/pilot/sites/{site_id}/readings` requires a valid `atlasiq_pilot_session`, the existing Host/Origin/`X-AtlasIQ-Token` checks, and an explicit JSON confirmation `{"confirm":"<site_id>"}` whose string value equals the URL site id exactly. Missing, non-string or mismatched confirmation returns `422 {"error":"Deletion confirmation required","detail":...}` and deletes nothing. A body-less request is treated as missing confirmation; malformed JSON, duplicate keys, non-object JSON, wrong content type or oversized body returns `400`.
+- The delete and the `data_deletion` audit insert run in one `BEGIN IMMEDIATE` SQLite transaction (`PilotStore.delete_site_readings`). A failure rolls both back; the route returns `503` without claiming deletion. The actor and tenant come only from the session; body-supplied `actor` or `tenant_id` fields are ignored.
+- Deletion filters `tenant_id` from the session and `site_id`. A foreign tenant's site, a nonexistent site and an already-deleted site all return the same `404 {"error":"No ingested readings for this site"}` and create no audit side effect; no cross-tenant lookup or deletion occurs. A repeated delete returns `404` (no false success). Deleting a site removes its current list, site summary, runway and CSV export rows because those read `pilot_readings`; `data_deletion` audit detail records `site_id`, `deleted_count` and `deleted_at`. Prior reading audit rows are retained and remain visible through `GET /api/pilot/audit`; their snapshots include the deleted reading values (`fuel_level_l`, `burn_lph`, `reserve_l`, `measured_at`, etc.). Site-reading deletion is therefore **not** erasure of historical audit content; disclose that to a requester or obtain a separate approved redaction decision. There is no dedicated per-route rate limiter on `DELETE` beyond session validation and Host/Origin/CSRF checks, and no guided deletion control in `/pilot`; only operator-run/API use is documented.
+- This is deliberately **not** a bulk/tenant/user/account deletion or backup erasure mechanism. CSV copies already exported and SQLite backups remain.
+
+### Response security headers
+
+- `Server` is `AtlasIQ` for app replies and stdlib-generated errors; `Handler.server_version`, `sys_version` and `version_string()` no longer advertise Python or `BaseHTTPRequestHandler` versions.
+- `Permissions-Policy: camera=(), microphone=(), geolocation=()` is sent on HTML/JSON replies (and the other `reply()` responses and workflow SSE headers). Existing CSP (including the office-specific `style-src 'self' 'unsafe-inline'` / `frame-ancestors 'self'` exception), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options` and `Cache-Control: no-store` are preserved. `/pilot`, `/evidence-replays`, `/office/` and legacy routes keep serving.
+- `Strict-Transport-Security: max-age=31536000; includeSubDomains` is added only when `service.public_origin` is configured with an `https://` scheme (also applied to workflow SSE). Plain HTTP and loopback configurations never receive HSTS.
+- Residual limits: these headers are defense-in-depth controls on this Python server only; reverse-proxy/CDN TLS termination, header passthrough, HSTS preload/domain policy and any other servers (for example the separate local dashboard process) are deployment work outside this lane. The local HTTP server itself still speaks plain HTTP and must sit behind the documented HTTPS reverse proxy for public use.
 
 ## Verification
 
@@ -196,3 +217,31 @@ env OPENAI_API_KEY='' OPENAI_MODEL='' PYTHONDONTWRITEBYTECODE=1 \
 tests); existing Starlette/httpx deprecation warning only. `git diff --check`
 passed. Browser rerun, independent re-review and full integration suite remain
 lead-owned. These checks do not constitute production signoff.
+
+### Wave 2 bounded increment checks (18 December 2026)
+
+```sh
+env OPENAI_API_KEY='' OPENAI_MODEL='' PYTHONDONTWRITEBYTECODE=1 \
+  "/Volumes/Jay's SSD/Mac Files/codex-data/runtime-envs/atlasiq-platform/bin/python" \
+  -m unittest discover -s tests -p 'test_pilot_http.py' -v
+```
+
+**31 tests passed in 16.937s** (26 existing pilot HTTP/portal tests plus five new
+tests covering deletion success + audit retention + list/sites/runway/export
+exclusion + second-delete `404`, missing/mismatched confirmation `422`,
+session `401`, Host/Origin/CSRF `403`, malformed body `400`, foreign/missing
+site indistinguishable `404` with B's readings/audit/export intact, rollback
+on forced audit-insert failure with `503`, HSTS only for HTTPS public origin,
+`Permissions-Policy` on HTML/JSON plus office/replay CSP preservation, and no
+Python/`BaseHTTP` server-version leak including stdlib error responses).
+
+```sh
+env OPENAI_API_KEY='' OPENAI_MODEL='' PYTHONDONTWRITEBYTECODE=1 \
+  "/Volumes/Jay's SSD/Mac Files/codex-data/runtime-envs/atlasiq-platform/bin/python" \
+  -m unittest discover -s tests
+```
+
+**560 tests passed in 40.224s** (project Python 3.12.16, empty provider values;
+existing Starlette/httpx deprecation warning only). No deployment, real customer
+data, paid model calls or external messages were involved. Independent review
+of this increment and production release gates remain outstanding.

@@ -316,3 +316,140 @@ atlasiqco.com.
   preparation. No deployment/customer data/sending/spending authorized.
   Next commercial work requires decisions/evidence in
   CONTINUATION-ACCEPTANCE.md, not an unsupported “commercial grade” claim.
+
+- 2026-12-18 AWST — BLOCKED (confirmed push result) — After pulling and
+  preserving current main, attempted `git push origin HEAD:main` at local
+  `753cfe8` (source checkpoint `e6447b5`). Failed:
+  `fatal: could not read Username for 'https://github.com': Device not configured`.
+  `git ls-remote origin refs/heads/main` independently confirmed remote is
+  still `265317de738ed63e6021192784c4735c172f14a8`; no remote update
+  happened. No force push or credential entry attempted. Tracked worktree
+  clean before this result entry; only excluded private legal draft untracked.
+  Handoff: authenticated publisher can use the reviewed integration clone,
+  pull/merge latest main before push, exclude the private draft, push normally
+  and verify remote SHA/tree. GitHub credentials must be configured privately,
+  never supplied in chat, repo or coordination docs. Commercial release,
+  buyer sending, spending and deployment remain unauthorized/blocked.
+
+- 2026-12-18 AWST — CLAIM — Wave 2 (founder: continue loop). Remote push
+  still blocked; `ls-remote` remains 265317d. Four single-owner lanes:
+  W2-A pilot data deletion/retention + response security headers (mining_server,
+  pilot_data, HTTP tests/docs); W2-B portal accessibility/keyboard/mobile
+  (pilot assets, portal tests/docs); W2-C production operations runbook
+  (docs only, no deployment); W2-D commercial feed rights + website/claims
+  read-only verification (docs only, no bypass/deploy). Lead owns integration,
+  independent review assignment, commits and publication retry. No customer
+  data, sending, spending or deployment. Destructive lifecycle work must be
+  tenant-scoped, CSRF-protected, explicit-confirmation and audited.
+
+- 2026-12-18 AWST — W2-B DELIVERED + LEAD REVIEW — Portal accessibility/mobile
+  owner changed only pilot.html/css/js, frontend-pilot-portal tests and
+  docs/pilot-portal.md. Added landmarks, single h1 with focus targets, skip
+  link, explicit labels/fieldsets, email/current-password autocomplete,
+  polite status + assertive error summary, field-level aria-invalid/
+  describedby and first-invalid focus, focus moves after login/logout/site
+  load, screen-reader runway summary stating measured_at and “not remaining
+  now”, 44px targets, single-column <700px, reduced-motion and AA colour
+  tokens. Lead re-ran: `node --test tests/frontend-*.test.cjs` → 80 pass,
+  0 fail; `node --check pilot.js` → pass. No blocking review finding. Limits:
+  DOM doubles are not accessibility certification; real browser 390px,
+  keyboard and screen-reader checks still required. No commit yet.
+
+- 2026-12-18 AWST — W2-A DELIVERED + LEAD REVIEW — Added
+  `DELETE /api/pilot/sites/{site_id}/readings` requiring pilot session,
+  Host/Origin/CSRF and exact JSON `{"confirm":"<site_id>"}` (missing/mismatch
+  422, malformed/oversized/wrong-type 400, unauth 401). Deletion + `data_deletion`
+  audit row share one `BEGIN IMMEDIATE` transaction; rollback on forced audit
+  failure returns 503 with readings intact. Actor/tenant only from session;
+  foreign/nonexistent/repeat all identical 404 with no audit side effect; B’s
+  readings, runway, export and audit intact when A deletes same-named site.
+  Also suppressed Python/BaseHTTP version (`Server: AtlasIQ`), added
+  `Permissions-Policy` on HTML/JSON/SSE and HTTPS-only HSTS
+  (`max-age=31536000; includeSubDomains`), preserving CSP/office/replay
+  headers. Lead re-ran `test_pilot_http.py`: **31 tests pass** in 16.837s.
+  Reviewed route parsing, body caps, transaction and headers: no blocker.
+  Limits recorded in docs/pilot-api-wiring.md: site-readings only (no tenant/
+  account/bulk deletion; exports/backups/auth DB not erased), audit is
+  append-only by convention not tamper-evident, headers cover only this
+  Python server, no production TLS/proxy verification. Full suite and real
+  browser rerun pending other lanes. No commit yet.
+
+- 2026-12-18 AWST — W2-C DELIVERED + LEAD CHECK — Created
+  `docs/operations-runbook.md` and `docs/agent-team/operations-continuation.md`
+  (docs only; no deployment/backup/restore executed). Runbook records actual
+  topology (Render single 0.5c-512mb instance, 1 GB disk `/var/data`,
+  autoDeployTrigger off, UID 10001 drop, three SQLite stores, singleton/workflow
+  locks), SHA/version checks, health/protected-route proofs and limits,
+  deployment/rollback sequences, per-DB backup/restore helper commands,
+  quiescing caveat for cross-DB consistency, proposed encrypted offsite
+  schedule/retention/RPO/RTO requiring founder approval, restore rehearsal to
+  a new path, monitoring/incident/lifecycle procedures and 12 owned gates.
+  Explicitly states repo bundle is not a data backup, synthetic drill is not
+  production recovery, no secret belongs in docs, and Wave 2-A deletion is not
+  bulk/tenant/account deletion. Lead spot-checked runbook claims against
+  `mining_admin.py`, `mining_server.py`, `render.yaml`, `Dockerfile`,
+  `cloud_server.py`: health payload, CLI backup/restore flags, plan/disk/UID
+  match. Local markdown relative links across all Wave 2 docs: 15 checked,
+  0 missing. No blockers found; deployment gates remain open.
+
+- 2026-12-18 AWST — W2-D DELIVERED + LEAD CHECK — Created
+  `docs/agent-team/provider-rights-register.md` and appended Wave 2 to
+  `docs/agent-team/claims-continuation.md` (docs/read-only, no provider or
+  customer calls). Register covers USGS, GDACS, NASA EONET, Open-Meteo, Main
+  Roads WA, ADSB.lol, GDELT, OpenFreeMap/OpenMapTiles/OSM, VicEmergency,
+  OpenAI path, vendored/font/artwork/Natural Earth, plus preserved-desk
+  BOM/JMA/ARTC addendum. External feeds are **Blocked** (Open-Meteo free
+  endpoint, VicEmergency active fetch, BOM if legacy desk enabled) or **Needs
+  review**; only permissive vendored licences are marked cleared subject to
+  notices/founder sign-off. Key gaps: collectors start unconditionally;
+  VicEmergency fetched even when display-filtered; USGS/Open-Meteo/GDELT
+  attribution only in per-record fields; exports lack consolidated credits.
+  Fresh read-only HTTPS checks reproduced by lead: `atlasiqco.com` curl exit
+  35 TLS internal error; `www.atlasiqco.com` exit 60 hostname mismatch
+  (`*.netlify.app`); no insecure bypass. Register marks unresolved items as
+  blocked/needs review, no permission invented. Lead fixed one doc reference
+  to link-check results; 0 unresolved links/secrets found.
+
+- 2026-12-18 AWST — LEAD VERIFICATION (Wave 2 integrated) — Full Python suite:
+  **560 tests pass** in 37.945s (empty provider env, disposable DBs); frontend:
+  **80 tests pass**; OpenAPI contract check pass; JS/Python syntax pass;
+  `git diff --check` pass; 15 relative markdown links resolved; no secret
+  patterns in tracked diff or new docs. Real Chromium headless run on fresh
+  synthetic fixture (`/pilot`, 127.0.0.1:8896): **32/32 checks pass** —
+  landmarks/labels/fieldsets/live regions, skip link focus+Enter, keyboard
+  Tab login and Enter logout, invalid manual focuses only burn_lph with
+  aria-invalid/describedby, valid manual renders 32.14h measured-time output
+  and focuses runway-title, SR summary has raw UTC measured_at + “not
+  remaining now”, 390px scrollWidth=390 with all 18 visible targets >=44px
+  and one-column 358px grid, reduced-motion none/0s, invalid CSV error-summary
+  focus without rejected site, valid CSV import, select reload + export path,
+  logout clears hidden SR summary and tenant switch shows no prior data,
+  zero legacy API calls, no runtime exceptions/console errors, document
+  headers `Server: AtlasIQ` + Permissions-Policy + no HSTS on HTTP loopback.
+  Lead found and fixed one post-lane gap: `runway-sr-summary` was not cleared
+  by `clearReading()` on logout; added clear + DOM assertion + docs; browser
+  rerun confirms clear. Browser QA recorded in
+  `docs/pilot-portal-browser-qa.md`. Limits: headless Chromium only, not
+  screen-reader/WCAG certification, no production TLS/proxy, no deployment.
+  Independent read-only review requested next; commit/push pending.
+
+- 2026-12-18 AWST — WAVE 2 INDEPENDENT REVIEW + FIXES — Read-only reviewer
+  verdict: **approve code for commit**, no blocker in W2-A/W2-B. Reviewer
+  independently ran test_pilot_http.py 31/31, portal frontend 30/30,
+  `node --check`, `git diff --check`. Findings resolved by lead before commit:
+  (1 major) runbook backup/restore loops piped to `tee` masked helper failures
+  — added `set -euo pipefail` and empty-receipt failure note; (2 major
+  disclosure) deletion removes `pilot_readings` but prior `pilot_audit` rows
+  keep reading snapshots and remain visible via `/api/pilot/audit` — documented
+  explicitly in runbook operator procedure and `pilot-api-wiring.md` with
+  disclosure/redaction decision required; (3 minor) nonexistent `--timeout`
+  CLI flag rephrased; (4 minor) gates cross-reference fixed to section 10;
+  (5 minor) `table_count` removed from backup-receipt requirements;
+  (6 minor) ADSB.lol cap corrected to 1,000 in register; (7 minor) recorded no
+  dedicated DELETE rate limiter and no guided `/pilot` deletion control.
+  Reviewer verified tenant scoping/404 parity, transaction rollback,
+  Host/Origin/CSRF ordering, body validation, CSP/office preservation,
+  HTTPS-only HSTS, Server header on 501, SR summary clear, and register/
+  runbook anchors. Residual limits remain: Chromium-only local QA, no
+  production TLS/proxy or live recovery, audit retention/redaction and all
+  commercial gates open. Ready to commit locally; push retry next.

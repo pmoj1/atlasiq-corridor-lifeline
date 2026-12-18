@@ -24,10 +24,40 @@
     const pending=new Set();
     let staleTimer,operation=0;
     const text=(id,value)=>{$(id).textContent=String(value);};
-    function errors(items=[]){
-      const list=$('portal-errors');list.replaceChildren();
+    const FIELD_INPUTS={site_id:'field-site_id',measured_at:'field-measured_at',tank_capacity_l:'field-tank_capacity_l',fuel_level_l:'field-fuel_level_l',burn_lph:'field-burn_lph',reserve_l:'field-reserve_l',next_delivery_at:'field-next_delivery_at',next_delivery_l:'field-next_delivery_l',delivery_confirmed:'field-delivery_confirmed'};
+    const FIELD_IDS=Object.values(FIELD_INPUTS);
+    function setAttr(id,name,value){
+      const el=$(id);if(!el)return;
+      if(value===null){if(typeof el.removeAttribute==='function')el.removeAttribute(name);}
+      else if(typeof el.setAttribute==='function')el.setAttribute(name,String(value));
+    }
+    function focusOn(el){
+      if(!el||typeof el.focus!=='function')return;
+      try{el.focus({preventScroll:false});}catch{el.focus();}
+    }
+    function focusMain(){focusOn($('main-title')||$('main'));}
+    function focusRunway(){focusOn($('runway-title'));}
+    function clearFieldErrors(){FIELD_IDS.forEach(id=>{setAttr(id,'aria-invalid',null);setAttr(id,'aria-describedby',null);});}
+    function fieldsForError(message){
+      // Server field errors name their subject first, e.g. "burn_lph must be positive"
+      // or "next_delivery_at and next_delivery_l must be given together". Do not mark
+      // other fields merely referenced later in the sentence (such as tank_capacity_l).
+      const lead=String(message).split(/\s+(?:must|is|cannot|can)\b/i)[0];
+      return Object.keys(FIELD_INPUTS).filter(field=>new RegExp(`(^|[^a-z_])${field}(?![a-z_])`).test(lead)).map(field=>FIELD_INPUTS[field]);
+    }
+    function errors(items=[],{focus=false,fieldErrors=false}={}){
+      const list=$('portal-errors');clearFieldErrors();list.replaceChildren();
       items.slice(0,100).forEach(value=>{const li=document.createElement('li');li.textContent=String(value);list.append(li);});
       list.hidden=!items.length;
+      if(!items.length)return;
+      let invalid=[];
+      if(fieldErrors){
+        const found=new Set();
+        items.forEach(item=>fieldsForError(item).forEach(id=>found.add(id)));
+        invalid=FIELD_IDS.filter(id=>found.has(id));
+        invalid.forEach(id=>{setAttr(id,'aria-invalid','true');setAttr(id,'aria-describedby','portal-errors');});
+      }
+      if(focus)focusOn(invalid.length?$(invalid[0]):list);
     }
     function controls(){
       const signed=!!state.principal;
@@ -41,7 +71,7 @@
       state.reading=null;
       clearTimeout(staleTimer);
       $('runway-panel').hidden=true;
-      ['runway-site','measured-at','stale-badge','runway-hours','reserve-at','delivery-extension','reading-source','imported-at'].forEach(id=>text(id,''));
+      ['runway-site','measured-at','runway-sr-summary','stale-badge','runway-hours','reserve-at','delivery-extension','reading-source','imported-at'].forEach(id=>text(id,''));
       $('runway-assumptions').replaceChildren();
       $('export-site').disabled=true;
     }
@@ -105,12 +135,12 @@
         throw error;
       }finally{clearTimeout(timer);pending.delete(controller);}
     }
-    async function action(work){
+    async function action(work,{focusFailure=false,fieldErrors=false}={}){
       if(state.busy)return;
       const currentOperation=++operation;
       state.busy=true;controls();errors();
       try{await work();}
-      catch(error){if(!(error instanceof Obsolete)){errors([error.message,...(error.details||[])]);text('portal-status',error.saved
+      catch(error){if(!(error instanceof Obsolete)){errors([error.message,...(error.details||[])],{focus:focusFailure,fieldErrors});text('portal-status',error.saved
         ?'Test reading saved, but loading failed. Sign in if needed and reload stored sites; do not resubmit the saved reading.'
         :'Request not completed. Review the error before retrying.');}}
       finally{if(currentOperation===operation){state.busy=false;controls();}}
@@ -127,8 +157,12 @@
       text('runway-site',data.site_id);
       text('measured-at',`${stamp(data.measured_at)} · ${data.measured_at||'timestamp unavailable'}`);
       const runway=data.runway||{},value=runway.hours_to_reserve,absolute=reserveTime(data.measured_at,value);
-      text('runway-hours',Number.isFinite(value)&&value>=0?`${number(value)} hours`:'Unavailable');
-      text('reserve-at',absolute?`Modelled reserve threshold: ${stamp(absolute)} (${absolute}), from measured_at — not the current clock.`:'Reserve time unavailable: missing or invalid reading timestamp/result.');
+      const hoursText=Number.isFinite(value)&&value>=0?`${number(value)} hours`:'Unavailable';
+      text('runway-hours',hoursText);
+      const reserveText=absolute?`Modelled reserve threshold: ${stamp(absolute)} (${absolute}), from measured_at — not the current clock.`:'Reserve time unavailable: missing or invalid reading timestamp/result.';
+      text('reserve-at',reserveText);
+      const measuredForSr=typeof data.measured_at==='string'&&data.measured_at.trim()?data.measured_at:'unavailable';
+      text('runway-sr-summary',`${hoursText} from the measured reading (measured_at ${measuredForSr}, displayed as ${stamp(data.measured_at)}). ${reserveText} This is not remaining now; no elapsed-time decrement is applied.`);
       $('below-reserve').hidden=runway.already_below_reserve!==true;
       const assumptions=runway.assumptions||{};
       const dl=$('runway-assumptions');dl.replaceChildren();
@@ -164,11 +198,11 @@
         const data=await request(`sites/${encodeURIComponent(site)}/runway`,{generation,selection});
         guard(generation,selection);
         if(data.tenant_id!==state.principal?.tenant_id||data.site_id!==site)throw new Error('Reading scope mismatch. No reading displayed.');
-        renderReading(data);text('portal-status','Stored reading loaded. Calculation is as of measurement, not remaining time now.');
+        renderReading(data);text('portal-status','Stored reading loaded. Calculation is as of measurement, not remaining time now.');focusRunway();
         return {loaded:true};
       }catch(error){
         if(error instanceof Obsolete)return;
-        clearReading();errors([error.message]);text('portal-status','Reading unavailable. No substitute or demo data shown.');
+        clearReading();errors([error.message],{focus:true});text('portal-status','Reading unavailable. No substitute or demo data shown.');
         return {loaded:false,sessionLost:error.sessionLost===true};
       }
     }
@@ -194,22 +228,24 @@
         const data=await request('session',{signedOutOK:true});
         if(!data){text('portal-status','Sign in with your pilot account to review stored readings.');return;}
         acceptPrincipal(data);await loadSites();
+        if(state.principal)focusMain();
       });
     }
     async function login(email,password){
       await action(async()=>{
         clearTenant();text('portal-status','Signing in…');
-        try{const data=await request('login',{body:{email,password}});acceptPrincipal(data);await loadSites();}
+        try{const data=await request('login',{body:{email,password}});acceptPrincipal(data);await loadSites();focusMain();}
         finally{$('login-password').value='';}
-      });
+      },{focusFailure:true});
     }
     async function logout(){
       // Invalidate immediately, including any pending site, file or export response.
       const currentOperation=++operation;
       clearTenant();state.busy=true;controls();text('portal-status','Signing out…');
+      let failed=false;
       try{await request('logout',{body:{}});text('portal-status','Signed out. Tenant data cleared.');}
-      catch(error){errors([error.message]);$('retry-logout').hidden=false;text('portal-status','Local data cleared. Server sign-out could not be confirmed; retry sign-out or close this browser session.');}
-      finally{if(currentOperation===operation){state.busy=false;controls();}}
+      catch(error){failed=true;errors([error.message]);$('retry-logout').hidden=false;text('portal-status','Local data cleared. Server sign-out could not be confirmed; retry sign-out or close this browser session.');}
+      finally{if(currentOperation===operation){state.busy=false;controls();focusOn(failed?$('portal-errors'):($('main-title')||$('main')));}}
     }
     async function saveManual(body){
       if(!state.principal)return;
@@ -228,7 +264,7 @@
         text('portal-status',result?.loaded
           ?'Test reading saved. Review the measured-time calculation.'
           :'Test reading saved, but loading failed. Sign in if needed and reload stored sites before reviewing the calculation; do not resubmit the saved reading.');
-      });
+      },{focusFailure:true,fieldErrors:true});
     }
     async function importFile(file){
       if(!state.principal)return;
@@ -243,7 +279,7 @@
         const result=await request('readings/import',{body:csv,csv:true,generation});
         $('csv-form').reset();await loadSites();
         text('portal-status',`Imported ${number(result.imported)} test reading(s). Select a site to review. No operational action taken.`);
-      });
+      },{focusFailure:true});
     }
     async function exportSite(){
       if(!state.principal||!state.reading||!state.site)return;
@@ -252,12 +288,12 @@
         const blob=await request(`sites/${encodeURIComponent(site)}/export.csv`,{blob:true,generation,selection});
         guard(generation,selection);download(blob);
         text('portal-status','Site readings CSV downloaded. Export is scoped to the signed-in tenant.');
-      });
+      },{focusFailure:true});
     }
     $('login-form').addEventListener('submit',event=>{event.preventDefault();const email=$('login-email').value.trim(),password=$('login-password').value;$('login-password').value='';void login(email,password);});
     $('logout').addEventListener('click',()=>void logout());
     $('retry-logout').addEventListener('click',()=>void logout());
-    $('refresh-sites').addEventListener('click',()=>void action(()=>loadSites()));
+    $('refresh-sites').addEventListener('click',()=>void action(()=>loadSites(),{focusFailure:true}));
     $('site-select').addEventListener('change',()=>void selectSite($('site-select').value));
     $('manual-form').addEventListener('submit',event=>{
       event.preventDefault();const body={};FIELDS.forEach(field=>{body[field]=$(`field-${field}`).value.trim();});
