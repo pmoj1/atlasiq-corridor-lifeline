@@ -149,10 +149,12 @@
   $('map-fit').addEventListener('click',()=>{camera={x:471,y:221,w:31,h:22};drawCamera();});$('map-world').addEventListener('click',()=>{camera={x:0,y:0,w:1000,h:500};drawCamera();});
   const map=$('operations-map');map.addEventListener('pointerdown',event=>{if(event.target.closest('.asset-marker'))return;drag={x:event.clientX,y:event.clientY,camera:{...camera},id:event.pointerId};map.setPointerCapture(event.pointerId);});map.addEventListener('pointermove',event=>{if(!drag)return;const bounds=map.getBoundingClientRect(),scale=Math.max(drag.camera.w/bounds.width,drag.camera.h/bounds.height);camera={...drag.camera,x:drag.camera.x-(event.clientX-drag.x)*scale,y:drag.camera.y-(event.clientY-drag.y)*scale};map.setAttribute('viewBox',`${camera.x} ${camera.y} ${camera.w} ${camera.h}`);});const stopDrag=()=>{if(drag){drag=null;renderMap();}};map.addEventListener('pointerup',stopDrag);map.addEventListener('pointercancel',stopDrag);map.addEventListener('wheel',event=>{if(!event.ctrlKey)return;event.preventDefault();mapZoom(event.deltaY>0?1.12:.89);},{passive:false});map.addEventListener('keydown',event=>{const delta=camera.w*.1;if(event.key==='+'||event.key==='=')mapZoom(.8);else if(event.key==='-')mapZoom(1.25);else if(event.key==='ArrowLeft')camera.x-=delta;else if(event.key==='ArrowRight')camera.x+=delta;else if(event.key==='ArrowUp')camera.y-=delta;else if(event.key==='ArrowDown')camera.y+=delta;else return;event.preventDefault();drawCamera();});
   function addHoursStamp(base, value){
-    if (!Number.isFinite(value)) return null;
+    if (typeof base !== 'string' || !base.trim() || !Number.isFinite(value)) return null;
     const start = new Date(base);
     if (Number.isNaN(start.getTime())) return null;
-    return new Date(start.getTime() + value * 3600000).toLocaleString('en-AU', {timeZone:'Australia/Perth', weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', hour12:false}) + ' AWST';
+    const end = new Date(start.getTime() + value * 3600000);
+    if (Number.isNaN(end.getTime())) return null;
+    return end.toLocaleString('en-AU', {timeZone:'Australia/Perth', weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', hour12:false}) + ' AWST';
   }
   function deliverySummary(inputs){
     const planned = Number.isFinite(inputs?.delivery_hours) && Number.isFinite(inputs?.delivery_l)
@@ -163,7 +165,7 @@
       const next = rows.slice().sort((a,b) => a.hours - b.hours)[0];
       return {text:`${fmt(next.hours)} h · ${fmt(next.quantity_l)} L · ${next.confirmed ? 'confirmed in scenario' : 'unconfirmed in scenario'}${rows.length > 1 ? ` (+${rows.length - 1} more arrival${rows.length > 2 ? 's' : ''})` : ''}`, hours:next.hours, quantity:next.quantity_l};
     }
-    if (planned) return {text:`${fmt(planned.hours)} h · ${fmt(planned.quantity_l)} L · planning assumption (supplier confirmation unverified)`, hours:planned.hours, quantity:planned.quantity_l};
+    if (!Array.isArray(inputs?.deliveries) && planned) return {text:`${fmt(planned.hours)} h · ${fmt(planned.quantity_l)} L · planning assumption (supplier confirmation unverified)`, hours:planned.hours, quantity:planned.quantity_l};
     return {text:'No delivery in this scenario', hours:null, quantity:null};
   }
   function renderPilotHero(){
@@ -188,7 +190,7 @@
     else { hoursNode.textContent='Unavailable'; hoursNode.classList.add('text-small'); }
     const when=addHoursStamp(data.as_of, reserveHours);
     set('pilot-when', when ? `Minimum reserve reached about ${when} on this model's clock` : (reserveHours === null ? 'Reserve threshold not reached within the modelled horizon' : (Number.isFinite(reserveHours) ? 'Reserve time unavailable: scenario timestamp missing or invalid' : 'Runway unavailable: scenario result incomplete or invalid')));
-    const asOf=new Date(data.as_of);
+    const asOf=new Date(typeof data.as_of==='string'&&data.as_of.trim()?data.as_of:NaN);
     const stale=Number.isNaN(asOf.getTime()) || (Date.now()-asOf.getTime())>24*3600000;
     const staleBadge=$('pilot-stale-badge');
     if (staleBadge) {
@@ -196,20 +198,20 @@
       else { staleBadge.hidden=!stale; staleBadge.textContent=Number.isNaN(asOf.getTime()) ? 'Scenario timestamp unavailable' : 'Scenario older than 24 h — recalculate'; }
     }
     set('pilot-asof', stamp(data.as_of));
-    const fuel=Number.isFinite(inputs.fuel_l)?inputs.fuel_l:0;
-    const reserve=Number.isFinite(inputs.reserve_l)?inputs.reserve_l:0;
+    const fuel=Number.isFinite(inputs.fuel_l)?inputs.fuel_l:NaN;
+    const reserve=Number.isFinite(inputs.reserve_l)?inputs.reserve_l:NaN;
     const capacityKnown=Number.isFinite(inputs.capacity_l)&&inputs.capacity_l>0;
-    const scale=capacityKnown?inputs.capacity_l:Math.max(fuel,reserve,1);
-    const fillPct=Math.max(0,Math.min(100,(fuel/scale)*100));
-    const reservePct=Math.max(0,Math.min(100,(reserve/scale)*100));
+    const scale=capacityKnown?inputs.capacity_l:Math.max(Number.isFinite(fuel)?fuel:0,Number.isFinite(reserve)?reserve:0,1);
+    const fillPct=Number.isFinite(fuel)?Math.max(0,Math.min(100,(fuel/scale)*100)):0;
+    const reservePct=Number.isFinite(reserve)?Math.max(0,Math.min(100,(reserve/scale)*100)):0;
     const fill=$('pilot-tank-fill'), marker=$('pilot-tank-reserve');
-    if (fill) fill.style.width=`${fillPct}%`;
-    if (marker) { marker.style.left=`${reservePct}%`; marker.hidden=reserve<=0; }
+    if (fill) { fill.style.width=`${fillPct}%`; fill.hidden=!Number.isFinite(fuel); }
+    if (marker) { marker.style.left=`${reservePct}%`; marker.hidden=!Number.isFinite(reserve)||reserve<=0; }
     const bar=$('pilot-tank-bar');
     if (bar) bar.setAttribute('aria-label',`Fuel level ${fmt(fuel)} litres against ${capacityKnown ? 'capacity '+fmt(inputs.capacity_l)+' litres' : 'a bar scaled to current stock'}; reserve line ${fmt(reserve)} litres`);
     set('pilot-tank-figures', `${fmt(fuel)} L stock · reserve ${fmt(reserve)} L`);
     set('pilot-reserve-legend', `Reserve line: ${fmt(reserve)} L${reserve<=0?' (no reserve buffer set)':''}`);
-    set('pilot-capacity-legend', capacityKnown ? `Tank capacity: ${fmt(inputs.capacity_l)} L` : 'Tank capacity: not specified — bar scaled to current stock');
+    set('pilot-capacity-legend', capacityKnown ? `Tank capacity: ${fmt(inputs.capacity_l)} L` : (Number.isFinite(fuel) ? 'Tank capacity: not specified — bar scaled to current stock' : 'Tank capacity and stock unavailable — bar unavailable'));
     const row=(label,value)=>{const wrap=el('div','','pilot-assumption');wrap.append(el('dt',label),el('dd',value));return wrap;};
     const rows=[
       ['Current stock', `${fmt(inputs.fuel_l)} L — scenario assumption, not a measured tank reading (assessment prepared ${stamp(data.as_of)})`],
@@ -240,7 +242,8 @@
     const deliveryMatch=/^delivery\+(12|24|48)$/.exec(String(kind));
     if (deliveryMatch) {
       const delta=Number(deliveryMatch[1]); label=`Tanker +${delta} h from baseline`;
-      if (Array.isArray(inputs.deliveries) && inputs.deliveries.length) {
+      if (Array.isArray(inputs.deliveries)) {
+        if (!inputs.deliveries.length) throw new Error('This scenario has no delivery timing to delay.');
         inputs.deliveries.forEach(row=>{if(Number.isFinite(row.hours))row.hours=Math.round((row.hours+delta)*100)/100;});
         if (Number.isFinite(inputs.horizon_hours)) inputs.horizon_hours=Math.max(inputs.horizon_hours,...inputs.deliveries.map(row=>row.hours).filter(Number.isFinite));
       } else if (Number.isFinite(inputs.delivery_hours)) {

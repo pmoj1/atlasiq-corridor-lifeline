@@ -6,22 +6,15 @@ from pathlib import Path
 import sqlite3
 from .mining_server import Store
 from .mining_domain import Domain
+from .sqlite_backup import BackupError, backup_database
 
 
 def copy_database(source, target):
-    source, target = Path(source).resolve(), Path(target).resolve()
-    if not source.is_file() or target.exists():
+    source, target = Path(source).absolute(), Path(target).absolute()
+    if not source.is_file() or target.exists() or target.is_symlink():
         raise ValueError('Source must exist and destination must not exist')
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.touch(mode=0o600, exist_ok=False)
-    try:
-        with sqlite3.connect(source.as_uri() + '?mode=ro', uri=True) as src, sqlite3.connect(target) as dst:
-            src.backup(dst)
-            if dst.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
-                raise ValueError('Database integrity check failed')
-    except Exception:
-        target.unlink(missing_ok=True)
-        raise
+    backup_database(source, target)
     return {'path': str(target), 'sha256': hashlib.sha256(target.read_bytes()).hexdigest(),
             'integrity': 'ok', 'encrypted': False}
 
@@ -41,7 +34,7 @@ def main():
         else:
             source, target = (args.database, args.file) if args.command == 'backup' else (args.file, args.database)
             print(json.dumps(copy_database(source, target)))
-    except (ValueError, OSError, sqlite3.Error) as exc:
+    except (ValueError, OSError, sqlite3.Error, BackupError) as exc:
         parser.exit(1, 'Database operation failed: ' + str(exc) + '\n')
 
 

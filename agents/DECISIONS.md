@@ -1,5 +1,27 @@
 # AtlasIQ decisions
 
+## 18 December 2026 — Isolated tenant reading prototype
+
+Keep legacy synthetic demo and tenant fuel readings separate: `/pilot` calls
+only `/api/pilot/*`, with per-user sessions and session-derived tenant filters
+in separate auth/pilot SQLite stores. Neither authentication path upgrades to
+the other. Preserve existing Host/Origin/CSRF controls; no demo fallback on an
+expired pilot session. The legacy `?pilot=1` view remains explicitly synthetic.
+
+Reading runway is from measured_at, not the current clock. Preserve original
+timestamps while ordering observations by exact UTC instants, including unusual
+accepted offsets. Reject observations over five minutes future; tolerated
+clock skew is not fresh evidence. Missing and foreign record denials must have
+equivalent tenant-visible audit effects. CSV rejection is atomic; repeat-import
+idempotency is not offered.
+
+Local synthetic backup/restore and scoped history scans are evidence, not
+production disaster recovery or unrestricted secret clearance. Commercial
+release remains blocked on privacy/contracts, rights, production security,
+monitoring and encrypted offsite recovery. Founder prohibits deployment,
+spending and buyer sending in this continuation. Private buyer preparation and
+local-only legal drafts are excluded from Git publication.
+
 ## 13 December 2026 — Office fits the page naturally
 
 Follow the founder's revised preference: remove manual Fit/zoom controls, agent picker, fixed-width card and nested scene scrolling. Adapt the full scene proportionally to available window dimensions automatically. Keep definite internal coordinates and the stable passive artwork to preserve native rendering; direct keyboard/click character inspection and real task-driven actors remain. This supersedes only the earlier viewport presentation, not its rendering corrections.

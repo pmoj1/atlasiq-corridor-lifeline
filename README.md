@@ -127,7 +127,17 @@ The original Australian corridor/weather/satellite workspace remains available s
 
 Pilot mode is a runway-first frontend view for fuel managers. Activate it on the workspace root with `/?pilot=1` (or `/#continuity?scope=mine&pilot=1`); it persists per tab in `sessionStorage`, `?pilot=0` exits, and a future `<meta name="atlasiq-pilot-mode" content="on">` marker is recognised. Pilot landing is `/#continuity?scope=mine`, with a hero showing hours of fuel before minimum reserve, the estimated AWST date/time reserve is reached, tank level vs capacity with a reserve line, visible assumptions, a last-updated timestamp with a stale >24 h badge, and one-tap what-ifs (tanker +12/+24/+48 h, burn +20%, reset) computed by the existing deterministic `/api/v1/continuity/scenarios` endpoint. Navigation is reduced to Runway, Options (contingencies) and Briefing (reports); agent/office/workflow/investigation/source/operations/map/replay surfaces are hidden and blocked in the browser.
 
-Boundaries: this is a prototype using labelled synthetic demonstration data; scenarios are deterministic arithmetic, not predictions or closure forecasts, and no action is ordered or dispatched. No customers or pilots exist yet. Pilot mode is client-side only — server route gating for `/office/` and agent/workflow APIs, and HTTP wiring of per-user auth and fuel-data ingestion, come next; the shared workspace token still gates the server. Details, hidden surfaces and remaining limits: [docs/pilot-mode-ui.md](docs/pilot-mode-ui.md).
+Boundaries: this is a prototype using labelled synthetic demonstration data; scenarios are deterministic arithmetic, not predictions or closure forecasts, and no action is ordered or dispatched. No customers or pilots exist yet. This `?pilot=1` view still uses the shared-token demo APIs, not tenant fuel readings. Its browser-only hiding is not an authorization boundary. Details: [docs/pilot-mode-ui.md](docs/pilot-mode-ui.md).
+
+### Tenant fuel API — local continuation
+
+The separate `/api/pilot/*` namespace adds per-user sessions, tenant-scoped manual/CSV fuel readings, calculated runway, exports and audit records. It uses separate `auth.sqlite3` and `pilot.sqlite3` stores; shared demo cookies do not authorize it, and pilot cookies do not authorize the legacy demo APIs. See [the route/provisioning contract](docs/pilot-api-wiring.md). Local source and tests do not establish deployment, production security or an approved customer-data intake channel.
+
+Open **`/pilot`** for the [separate tenant reading portal](docs/pilot-portal.md): per-user sign-in, manual readings, atomic CSV validation/import, site runway and CSV export. It never falls back to demo data or starts legacy APIs. [Rendered local QA](docs/pilot-portal-browser-qa.md) uses disposable synthetic accounts/readings only; this portal remains gated against real customer-data use.
+
+Runway is calculated **from the reading's `measured_at`**, using stated constant burn and delivery assumptions—not a guarantee of remaining fuel now. Missing/stale readings must remain visible. The [claims register](docs/pilot-claims-register.md) records evidence boundaries and unresolved commercial gates.
+
+Local backup helpers and a synthetic WAL/restore drill are documented in [backup/history continuation](docs/agent-team/backup-history-continuation.md). They are not scheduled encrypted offsite backups or proof of production recovery. No deployment, operational sending or customer-data processing is authorized by this increment.
 
 ## Try the end-to-end mining demonstration
 

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="atlasiq-token" content="__MINING_TOKEN__">
+  <title>AtlasIQ | Pilot fuel readings</title>
+  <link rel="stylesheet" href="/assets/pilot.css">
+  <script src="/assets/pilot.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to readings</a>
+  <header><strong>AtlasIQ</strong><span>Prototype · tenant reading portal</span></header>
+  <main id="main">
+    <h1>Fuel reading runway</h1>
+    <p class="notice">Prototype for synthetic test accounts and readings only. Do not enter real customer data until security, privacy, backup and release gates are approved. No prediction, supply guarantee or operational instruction. Nothing is ordered, paid or dispatched.</p>
+    <p id="portal-status" role="status" aria-live="polite">Checking pilot session…</p>
+    <ul id="portal-errors" role="alert" hidden></ul>
+    <button id="retry-logout" type="button" hidden>Retry server sign-out</button>
+    <section id="login-panel" class="card" hidden aria-labelledby="login-title">
+      <h2 id="login-title">Pilot account sign-in</h2>
+      <p>This portal uses a provisioned per-user account, not the shared demo workspace token.</p>
+      <form id="login-form">
+        <label>Email<input id="login-email" type="email" autocomplete="username" required maxlength="254"></label>
+        <label>Password<input id="login-password" type="password" autocomplete="current-password" required></label>
+        <button id="login-submit" type="submit" disabled>Sign in</button>
+      </form>
+    </section>
+    <div id="tenant-panel" hidden>
+      <section class="card account" aria-label="Current pilot account">
+        <p id="principal-label"></p><button id="logout" type="button">Sign out</button>
+      </section>
+      <section class="card" aria-labelledby="sites-title">
+        <h2 id="sites-title">Stored sites</h2>
+        <div class="site-controls"><label>Site<select id="site-select" disabled><option value="">Choose a site</option></select></label><button id="refresh-sites" type="button">Refresh sites</button></div>
+        <p id="sites-empty">No readings imported. Add a manual test reading or upload a test CSV below.</p>
+      </section>
+      <section id="runway-panel" class="card hero" hidden aria-labelledby="runway-title">
+        <h2 id="runway-title">Reading-based calculation</h2>
+        <p id="runway-site"></p>
+        <p class="measurement">Measured at: <strong id="measured-at"></strong></p>
+        <p id="stale-badge" class="notice" hidden></p>
+        <p class="runway-number" id="runway-hours"></p>
+        <p>Hours from measured reading to minimum reserve at supplied constant burn, without delivery.</p>
+        <p id="reserve-at"></p>
+        <p id="below-reserve" class="notice" hidden>Reading is at or below the minimum reserve.</p>
+        <p class="notice">Not remaining fuel time now. No elapsed-time decrement is applied. Stock errors and changed burn can change the result; verify the reading and assumptions with the site team.</p>
+        <dl id="runway-assumptions"></dl>
+        <p id="delivery-extension"></p>
+        <p id="reading-source"></p>
+        <p id="imported-at"></p>
+        <button id="export-site" type="button" disabled>Download site readings CSV</button>
+      </section>
+      <div class="input-grid">
+        <section class="card" aria-labelledby="manual-title">
+          <h2 id="manual-title">Add a manual test reading</h2>
+          <p>Litres and litres/hour only. Timestamps must include a timezone, for example <code>2026-12-19T06:00:00+08:00</code>. No unit conversion. Leave both delivery fields blank for no delivery.</p>
+          <form id="manual-form">
+            <label>Site ID<input id="field-site_id" required maxlength="128" autocomplete="off"></label>
+            <label>Measured at (with timezone)<input id="field-measured_at" type="text" required placeholder="YYYY-MM-DDTHH:MM:SS+08:00"></label>
+            <label>Tank capacity / L<input id="field-tank_capacity_l" type="number" required min="0" step="any"></label>
+            <label>Fuel level / L<input id="field-fuel_level_l" type="number" required min="0" step="any"></label>
+            <label>Burn / L per hour<input id="field-burn_lph" type="number" required min="0" step="any"></label>
+            <label>Minimum reserve / L<input id="field-reserve_l" type="number" required min="0" step="any"></label>
+            <label>Next delivery at (with timezone, optional)<input id="field-next_delivery_at" type="text" placeholder="YYYY-MM-DDTHH:MM:SS+08:00"></label>
+            <label>Next delivery / L (optional)<input id="field-next_delivery_l" type="number" min="0" step="any"></label>
+            <label class="check"><input id="field-delivery_confirmed" type="checkbox">Delivery confirmed by the supplied input (not independently verified)</label>
+            <button id="manual-submit" type="submit">Save test reading</button>
+          </form>
+        </section>
+        <section class="card" aria-labelledby="csv-title">
+          <h2 id="csv-title">Import a test CSV</h2>
+          <p>UTF-8 CSV, maximum 1,000,000 bytes and 500 rows. All rows must validate or no rows are imported. Re-importing a previously accepted file creates new records; there is no cross-upload duplicate protection.</p>
+          <details><summary>CSV header and units</summary><p>Use this exact template header; first six fields are required. Optional delivery columns can be blank. <code>delivery_confirmed</code>: yes/no.</p><pre>site_id,measured_at,tank_capacity_l,fuel_level_l,burn_lph,reserve_l,next_delivery_at,next_delivery_l,delivery_confirmed</pre></details>
+          <form id="csv-form">
+            <label>Test CSV file<input id="csv-file" type="file" accept=".csv,text/csv" required></label>
+            <button id="csv-submit" type="submit">Validate and import CSV</button>
+          </form>
+          <p>No sample stock, dates or calculations are generated automatically. Only stored readings returned for your account are displayed.</p>
+        </section>
+      </div>
+    </div>
+    <footer>Isolated pilot prototype · deterministic arithmetic, not a forecast · no demo fallback</footer>
+  </main>
+</body>
+</html>

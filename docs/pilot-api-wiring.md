@@ -1,0 +1,198 @@
+# Pilot API wiring (per-user sessions and fuel ingestion)
+
+**Status:** local P0 task 8/9 HTTP wiring increment (18 December 2026), pending independent integration review; not deployed. See [Verification](#verification).
+**Scope:** HTTP route contract, auth boundary, storage and provisioning notes.
+**Not yet done:** deployment, production encryption/residency/legal and release gates. The separate local `/pilot` portal is described in [pilot-portal.md](pilot-portal.md). Do not enter real customer operational data.
+
+## Purpose and scope
+
+The existing AtlasIQ gateway protects a shared-token synthetic demo. Pilot fuel managers need per-account login and tenant-isolated fuel readings, so this increment adds a **separate `/api/pilot/*` namespace** on top of the existing Host allowlist, Origin and CSRF checks. It reuses the tested stdlib cores `corridor_lifeline/tenant_auth.py` (per-user auth and tenant guard) and `corridor_lifeline/fuel_ingestion.py` (reading validation, runway, CSV parse/export and audit records) and persists them in their own SQLite files. The legacy demo ledger and its readiness gate are not changed.
+
+No customers or pilots exist yet. The separate `/pilot` portal uses these routes; the earlier `?pilot=1` demo remains synthetic. No deployment is changed.
+
+## Shared-token surfaces vs per-user pilot sessions
+
+The two auth paths are deliberately independent. Neither cookie is accepted in place of the other.
+
+| Surface | Auth today | Data boundary |
+| --- | --- | --- |
+| `POST /api/login` with `{token}` (sets `atlasiq_session`) | Shared workspace token | Unchanged. Gates the legacy demo routes. |
+| `/api/mining/*`, `/api/v1/*`, `/office/`, historical replays, workflow SSE | Shared token cookie (`atlasiq_session`) | Synthetic/demo-scoped. These routes do **not** read the new pilot tables. |
+| `/api/pilot/*` | Per-user session cookie (`atlasiq_pilot_session`) | Pilot readings in `pilot.sqlite3` and auth records in `auth.sqlite3`, filtered by session `tenant_id`. |
+| `/api/health`, `/`, static assets | Public | Unchanged. |
+| `/pilot`, `/pilot/`, `/assets/pilot.js`, `/assets/pilot.css` | Public login shell/assets; data requires pilot session | Explicit allowlist, CSRF substitution in HTML, no legacy demo bootstrap. |
+
+- Any pilot-cookie presence blocks `/api/mining/*`, `/api/v1/*`, `/office/`, replays and workflow SSE, including invalid/expired cookies, tokenless demo configuration and mixed pilot/shared cookies. This prevents identity downgrade within the pilot browser. The root page and public assets remain available.
+- The shared `atlasiq_session` cookie does **not** authorise `/api/pilot/*`.
+- Direct `/office/` remains gated by the shared workspace token; it is not a pilot-session admin separation, and there is no pilot admin console in this increment.
+- `mining.sqlite3` schema, contents and readiness gate are untouched. No pilot route reads or writes the shared demo ledger.
+
+## Files and storage
+
+| Path / location | Role |
+| --- | --- |
+| `corridor_lifeline/tenant_auth.py` | PBKDF2-HMAC-SHA256 password hashes (600,000 iterations), SHA-256-hashed session tokens, 12 h session TTL, 5-failure/15-minute lockout, `require_tenant`, auth audit. |
+| `corridor_lifeline/fuel_ingestion.py` | CSV template/parse/validation, deterministic runway, CSV export, `audit_record` helper. |
+| `corridor_lifeline/pilot_admin.py` | CLI account provisioning (hidden password prompt). |
+| `corridor_lifeline/mining_server.py` | Existing gateway and new `/api/pilot/*` wiring behind Host/Origin/CSRF checks. |
+| `$ATLASIQ_DATA_DIR/auth.sqlite3` | `tenants`, `users`, `sessions`, `auth_audit` tables. |
+| `$ATLASIQ_DATA_DIR/pilot.sqlite3` | Pilot readings and pilot audit records. |
+| `$ATLASIQ_DATA_DIR/mining.sqlite3` | Existing synthetic demo ledger — **unchanged**. |
+
+`ATLASIQ_DATA_DIR` selects the private persistent data directory; the CLI also accepts `--data-dir`. The demo default is `output/mining/`. Storage files must be excluded from source control, backed up together and protected at the OS/filesystem level; application-level encryption and managed backups are not implemented by this increment.
+
+## Route reference
+
+All `/api/pilot/*` routes first pass the existing Host allowlist. `POST` routes also require the same-origin `Origin` header and `X-AtlasIQ-Token` CSRF header. GET does not modify fuel readings, but CSV exports append export audit events. Every data/session route requires a valid `atlasiq_pilot_session` cookie (`401` otherwise); the exceptions are `POST /api/pilot/login` (creates a session) and `POST /api/pilot/logout` (idempotent, CSRF-protected cookie clear + revocation when a session token is present). Storage failure during revocation returns `503`, not a false logout success.
+
+| Method and path | Behaviour and success response | Errors and notes |
+| --- | --- | --- |
+| `POST /api/pilot/login` | JSON `{email,password}`. `200` `{"status":"authenticated","principal":{user_id,tenant_id,email,role}}` plus `Set-Cookie` for `atlasiq_pilot_session`. CSRF-protected. | `401` generic invalid credentials including locked accounts (no lockout enumeration); `429` IP request limiter (20 attempts/minute). |
+| `POST /api/pilot/logout` | `200`, revokes the server-side session and clears the cookie; idempotent. CSRF-protected. | Requires CSRF headers. |
+| `GET /api/pilot/session` | `200` `{principal}` for the current session. | `401` when missing, expired or revoked. |
+| `GET /api/pilot/sites` | Own-tenant sites: `{"items":[{site_id,reading_count,latest_measured_at,latest_imported_at}]}`. | Never includes other tenants' sites. |
+| `GET /api/pilot/readings?site_id=&limit=` | Own-tenant readings `{"items":[...]}`. `limit` defaults to 100, capped at 500. | `site_id` filters within the session tenant only. |
+| `GET /api/pilot/readings/{id}` | Own-tenant reading record. | Missing or another tenant's id → `404 {"error":"Reading not found"}`. `require_tenant` runs and logs `tenant_access_denied` when a valid principal asks for another tenant's record. |
+| `POST /api/pilot/readings` | JSON single reading using the CSV template field names (values as strings/numbers per template). Actor comes only from the session. `201 {reading, audit}`. | `422 {"error":"Reading validation failed","errors":[...]}`. |
+| `POST /api/pilot/readings/import` | Raw UTF-8 body, `Content-Type: text/csv` or `application/csv`, body ≤ 1,000,000 bytes, same template header. Source is `csv_import`, actor from session. All rows valid → `201 {imported, sites, readings, row_errors:[]}`. | Any row error → `422 {"error":"CSV contains row errors; no rows imported","row_errors":[{row,errors}],"imported":0}`. Atomic reject: nothing is stored. Row numbers start at 2; header errors are row 1. |
+| `GET /api/pilot/sites/{site_id}/runway` | Latest ingested reading for the principal's tenant + site, computed with `fuel_ingestion.runway`. `200 {site_id,tenant_id,reading_id,measured_at,imported_at,measured_by,source,stale,runway:{hours_to_reserve,hours_to_empty,already_below_reserve,assumptions, optional hours_to_reserve_with_confirmed_delivery}}`. | `404` if no reading exists for that site, including another tenant's site. `stale` is true when `measured_at` is more than 24 h old. |
+| `GET /api/pilot/sites/{site_id}/export.csv` | Tenant + site readings CSV from `fuel_ingestion.export_csv`; `Content-Disposition: attachment; filename="atlasiq-<safe-site>-readings.csv"`. Writes audit event `data_export`. | `404` if no readings or another tenant's site. |
+| `GET /api/pilot/export.csv` | All own-tenant readings as CSV. Writes audit event `data_export_all`. | `404` if the tenant has no readings. |
+| `GET /api/pilot/audit` | `200 {"items":[pilot audit rows newest first],"auth_entries":[tenant auth audit rows newest first]}`. | Scoped to the session tenant. |
+
+Runway output is deterministic arithmetic from the stored reading's stated assumptions, not a prediction, closure forecast or dispatch instruction. Latest-reading selection, listings and exports order by canonical UTC measurement time at full Python datetime microsecond precision, including accepted offsets with seconds. A connection-local SQLite function canonicalizes both existing and new stored timestamps during queries; original timestamp strings remain unchanged for provenance. No lossy SQLite date conversion or history rewrite is used.
+
+Manual and CSV observations more than **five minutes ahead of the server clock** are rejected with `422`; any future row rejects the entire CSV. Existing out-of-policy future history stays available in historical listings/exports, but is excluded from runway/latest-site selection. A site containing only such records has `latest_measured_at:null` and runway `404`, not an all-clear. Within the five-minute tolerance, a future observation returns `future_clock_skew:true` and `stale:true`, never fresh. Past observations older than 24 hours also have `stale:true`.
+
+Hours are relative to `measured_at`, not a fresh current-level estimate; `as_of` is response generation time only. A delivery is counted only when `delivery_confirmed` is true and the projected level at delivery is still above reserve; `hours_to_reserve_with_confirmed_delivery` is omitted otherwise.
+
+## Cookie, CSRF and Host rules
+
+- Cookie name `atlasiq_pilot_session`; flags `HttpOnly; SameSite=Strict; Path=/; Max-Age=43200` (12 h), with `Secure` added when the public origin is HTTPS. Root scope intentionally sends the pilot identity to legacy routes so they can deny access even when the demo token is disabled. Pilot authentication is still accepted only in `/api/pilot/*`.
+- Server-side sessions store only the SHA-256 hash of the random token in `auth.sqlite3`; logout sets `revoked=1`. Raw session tokens and passwords are never written to audit rows.
+- `POST` routes under `/api/pilot/*` (including login, logout, single-reading creation and CSV import) require the existing Host allowlist plus `Origin` and `X-AtlasIQ-Token` CSRF checks. A cross-origin or missing-CSRF request is rejected with `403` and creates/revokes nothing.
+- Login accepts JSON only and applies the existing bounded-request discipline; do not put credentials in URLs, query strings, logs or shell history.
+- The `X-AtlasIQ-Token` CSRF value is a same-origin request token, not the shared workspace access token; obtaining it does not grant pilot or shared-token access.
+
+## Account provisioning CLI
+
+Run on the server host with the same `ATLASIQ_DATA_DIR` the service uses. Passwords are entered at a hidden prompt (minimum 12 characters), never as a CLI argument and never echoed; examples below contain no real credentials.
+
+```sh
+# Optional: select the data directory; defaults to ATLASIQ_DATA_DIR or output/mining
+export ATLASIQ_DATA_DIR=/srv/atlasiq/private-data
+
+# Create a tenant (prints a ten_... id)
+python -m corridor_lifeline.pilot_admin create-tenant --name "Operator A"
+
+# Create a user in that tenant; --role accepts member or admin
+python -m corridor_lifeline.pilot_admin create-user \
+  --tenant-id ten_xxxxxxxxxxxxxxxx --email user@example.com --role member
+```
+
+- `create-user` prompts twice for the password (entry and confirmation) without echo. The password is never accepted as a CLI argument, never echoed and never stored in plain text; remove any copied transcript that might contain it.
+- Both commands print a small JSON summary (`tenant_id` or `user_id`/`tenant_id`/`email`/`role`) — no password. They record `tenant_created` and `user_created` in `auth_audit`. The CLI also accepts `--data-dir <path>` instead of `ATLASIQ_DATA_DIR`.
+- Stored emails are lowercased and must be unique across all tenants; roles are `member` or `admin`. No pilot route in this increment restricts access by role: both roles have the same tenant-scoped pilot access, and `admin` does not grant access to `/office/` or the shared-token demo.
+
+## CSV template and error responses
+
+Canonical units only: litres (L), litres per hour (L/h), ISO-8601 timestamps **with timezone** (for example `+08:00` for Perth), and `delivery_confirmed` as `yes`/`no` (also accepts `true`/`false`, `1`/`0`, `confirmed`/`unconfirmed`). No unit conversion is performed.
+
+```csv
+site_id,measured_at,tank_capacity_l,fuel_level_l,burn_lph,reserve_l,next_delivery_at,next_delivery_l,delivery_confirmed
+example-site,2026-12-19T06:00:00+08:00,500000,185000,4200,50000,2026-12-20T14:00:00+08:00,120000,yes
+```
+
+Required fields: `site_id`, `measured_at`, `tank_capacity_l`, `fuel_level_l`, `burn_lph`, `reserve_l`. Capacity and burn must be positive; level and reserve must be zero or more; level cannot exceed capacity; reserve must be below capacity. `next_delivery_at` and `next_delivery_l` must be supplied together, with delivery not before `measured_at`. Optional delivery columns may be left blank. A file holds at most 500 data rows; blank lines are skipped.
+
+For a single manual reading, send the same field names as a JSON object:
+
+```json
+{"site_id":"example-site","measured_at":"2026-12-19T06:00:00+08:00","tank_capacity_l":500000,"fuel_level_l":185000,"burn_lph":4200,"reserve_l":50000,"next_delivery_at":"","next_delivery_l":"","delivery_confirmed":"no"}
+```
+
+Validation failures return plain-English messages the manager can act on. Single-reading example (`POST /api/pilot/readings`):
+
+```json
+{"error":"Reading validation failed","errors":["measured_at must include a timezone (e.g. +08:00 for Perth)","burn_lph must be positive"]}
+```
+
+CSV import is **all-or-nothing**: if any row has an error, the whole upload is rejected with `imported: 0` and nothing is stored. Row numbers are 1-based file lines with the header at row 1, so the first data row is row 2:
+
+```json
+{"error":"CSV contains row errors; no rows imported","row_errors":[{"row":3,"errors":["fuel_level_l cannot be more than tank_capacity_l"]}],"imported":0}
+```
+
+A bad header returns a row error at row 1 (for example `missing column(s): ... — use the AtlasIQ template`). Duplicate/unknown headers, malformed rows and duplicate site/timestamp pairs within one file are rejected. Oversized bodies (> 1,000,000 bytes), non-UTF-8 input and wrong content types are rejected without importing rows. When every row is valid the response is `201 {"imported":<n>,"sites":[...],"readings":[...],"row_errors":[]}`; a second upload of the same file creates new reading records — cross-upload duplicate detection is not implemented.
+
+## Tenant isolation and URL/body tampering
+
+- `tenant_id` is derived **only** from the validated session cookie via the server-side session record. JSON/query tenant selectors cannot override it. Unknown CSV columns, including a supplied `tenant_id`, are rejected.
+- Every pilot query filters by the session's `tenant_id`. A `site_id` from the URL, query or body scopes only within that tenant; another tenant using the same `site_id` does not share data.
+- Before returning a tenant-owned record, the handler calls `require_tenant(principal, record_tenant_id)`. Asking for a reading, runway or export by another tenant's identifier returns the same `404` shape as a missing record — the server never confirms that another tenant's record exists.
+- Foreign and nonexistent reading IDs both produce the same `404` and one caller-visible `tenant_access_denied` audit event with identical generic detail, never the other tenant's identifier. Comparing caller-visible audit effects cannot distinguish those cases.
+- The audit actor for readings and exports is taken from the authenticated session, never from the request body, uploaded CSV or query parameters.
+
+## Audit events
+
+Pilot audit rows (`GET /api/pilot/audit` → `items`, newest first) use these action names:
+
+| Action | When written |
+| --- | --- |
+| `reading_manual` | A single reading is accepted via `POST /api/pilot/readings`. |
+| `reading_csv_import` | A CSV import is accepted; all rows were valid. Rejected imports are not recorded as accepted imports. |
+| `data_export` | A tenant + site CSV export is produced. |
+| `data_export_all` | A tenant-wide CSV export is produced. |
+
+Each reading audit detail includes the `fuel_ingestion.audit_record` fields — `actor` (from session), `source`, `imported_at`, `measured_at`, `fuel_level_l`, `burn_lph`, `reserve_l`, and `site_id` — plus `reading_id`, full input snapshot and SHA-256 input hash. Single manual readings use source `manual`; CSV reading records use source `csv_import` while their core audit snapshots use source `csv`. Each accepted reading gets one audit row in the same transaction. Export audit detail is `{format:"csv", row_count, site_id}`; tenant scope and actor are separate columns.
+
+Auth events (`auth_entries`, newest first) come from `TenantAuthStore`'s `auth_audit` table (for example `tenant_created`, `user_created`, `login_succeeded`, `login_failed`, `login_locked`, `tenant_access_denied`). Each auth row has `at`, `event`, `user_id`, `tenant_id` and `detail`; no password or raw session token is ever recorded. Audit rows are scoped to the session tenant and are append-only by application convention only — there is no tamper-evident chain, log shipping or retention policy yet.
+
+## Limits, known gaps and next steps
+
+- **Shared-token demo remains shared-token.** `/api/mining/*`, `/api/v1/*`, `/office/`, replays and workflow SSE remain gated only by the workspace token and run on synthetic/demo data. This increment does not add server-side role separation inside the demo workspace, and direct `/office/` access is still shared-token gated, not pilot-admin gated.
+- **Separate portal, not a converted demo.** `/pilot` connects per-user login and reading controls to `/api/pilot/*`. The earlier `?pilot=1` frontend still uses synthetic demo routes and is not a tenant-data portal.
+- **Not production-ready.** Server-side auth wiring is only part of P0. Backups/restore, encryption at rest and in transit beyond the existing reverse-proxy TLS, key management, data residency, retention/deletion, monitoring and legal/privacy review remain open. Do not enter real customer operational data until these are completed and reviewed.
+- **No customers or pilots.** Nothing here establishes a measured customer, a pilot deployment, a validated fuel saving or production readiness. Runway values are deterministic arithmetic on user-supplied readings.
+- **Rate limiting caveat.** Failed logins lock an account for 15 minutes after 5 failures, with generic `401` retained for locked accounts. An additional in-process IP limiter returns `429` after 20 login requests/minute. Per-account lockout can be abused to deny a known account and is not a substitute for edge/IP controls, alerting and service monitoring.
+- **CSV and duplicate limits.** CSV rejection is atomic, capped at 500 data rows and 1,000,000 bytes; within-file duplicate site/timestamps are rejected. There is no cross-upload duplicate detection, unit conversion, background ingestion, editable-reading UI or telemetry feed. Re-uploading a file creates new readings.
+- **Staleness wording.** `stale` compares observation `measured_at` against server time on each response: negative age or age over 24 hours is non-fresh. This does not prove accuracy, and a fresh timestamp can still carry an erroneous manual value.
+- **No deployment changes.** Host allowlist/HTTPS origin configuration, service restarts, database file permissions and `pilot_admin` runbook steps are deployment work outside this increment.
+- **Next steps:** independent integration review and release gates; operational backup/restore and security review; then a scoped pilot with real operational data only after approvals. Pilot-cookie requests already fail closed on `/office/` and legacy APIs.
+
+## Verification
+
+HTTP lane check on 18 December 2026:
+
+```sh
+env OPENAI_API_KEY='' OPENAI_MODEL='' PYTHONDONTWRITEBYTECODE=1 \
+  "/Volumes/Jay's SSD/Mac Files/codex-data/runtime-envs/atlasiq-platform/bin/python" \
+  -m unittest discover -s tests -p 'test_pilot_http.py' -v
+```
+
+**21 tests passed in 11.393s**, using real loopback HTTP and temporary synthetic databases. Coverage includes all pilot data routes rejecting missing/demo identity, two-tenant URL/body/query tampering, same-site tenant separation, CSV atomic validation/parser errors/export/audit, forced mid-import transaction rollback, Host/Origin/CSRF, account lockout, malformed/duplicate JSON, oversized declared bodies, concurrent writes, expiry, logout revocation/storage failure and fail-closed legacy API/office/SSE access with mixed cookies or tokenless demo configuration. Public portal route tests verify explicit allowlisting and CSRF substitution; actual UI HTML/JS/CSS are byte-compared with served content and checked for absence of the legacy demo bootstrap.
+
+- Full integration suite, frontend/regression checks and independent review remain lead-owned.
+- Not verified here: deployment, backups/encryption, rendered browser interaction, real customer data handling.
+
+### Independent-review follow-up
+
+The HTTP owner addressed the three P1 findings and malformed-header P2 in
+`docs/agent-team/reviews/http-independent-review.md`, without changing
+`tenant_auth.py` or `fuel_ingestion.py`. Regression tests compare foreign and
+missing ID response/audit effects; exercise offset-second and sub-millisecond
+ordering across lists/sites/runway/exports; reject future manual/CSV readings
+atomically and exclude previously stored future readings from latest selection;
+and send a Latin-1 non-ASCII CSRF header expecting controlled `403`.
+
+```sh
+env OPENAI_API_KEY='' OPENAI_MODEL='' PYTHONDONTWRITEBYTECODE=1 \
+  "/Volumes/Jay's SSD/Mac Files/codex-data/runtime-envs/atlasiq-platform/bin/python" \
+  -m unittest tests.test_pilot_http tests.test_api_v1 tests.test_api_workflows \
+  tests.test_workflow_stream_gateway -v
+```
+
+**30 tests passed in 15.895s** (25 pilot HTTP + five typed API/workflow gateway
+tests); existing Starlette/httpx deprecation warning only. `git diff --check`
+passed. Browser rerun, independent re-review and full integration suite remain
+lead-owned. These checks do not constitute production signoff.

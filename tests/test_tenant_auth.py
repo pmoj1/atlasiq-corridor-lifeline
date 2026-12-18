@@ -1,5 +1,7 @@
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
 from pathlib import Path
 
 from corridor_lifeline.tenant_auth import AuthError, TenantAuthStore
@@ -18,6 +20,7 @@ class TenantAuthTests(unittest.TestCase):
         self.store.create_user(self.tenant_b, "b@example.com", "correct-horse-34")
 
     def tearDown(self):
+        self.store.close()
         self.tmp.cleanup()
 
     def test_login_and_session_resolve(self):
@@ -70,6 +73,84 @@ class TenantAuthTests(unittest.TestCase):
         raw = Path(self.tmp.name, "auth.db").read_bytes()
         self.assertNotIn(b"correct-horse-12", raw)
         self.assertNotIn(token.encode(), raw)
+
+    def test_malformed_credentials_and_tokens_fail_safely(self):
+        for value in (None, {}, [], 42, "x" * 5000, "\ud800"):
+            with self.subTest(value_type=type(value).__name__):
+                with self.assertRaises(AuthError):
+                    self.store.authenticate(value, value)
+                with self.assertRaises(AuthError):
+                    self.store.resolve_session(value)
+                self.store.revoke_session(value)
+
+    def test_dummy_hash_uses_configured_work_factor(self):
+        self.assertEqual(int(self.store._dummy_hash.split("$")[1]), 1000)
+        with patch("corridor_lifeline.tenant_auth._verify_password", return_value=False) as verify:
+            with self.assertRaises(AuthError):
+                self.store.authenticate("unknown@example.com", "wrong-password")
+            self.assertEqual(verify.call_args.args[1], self.store._dummy_hash)
+
+    def test_parallel_failures_do_not_bypass_lockout(self):
+        def fail(_):
+            try:
+                self.store.authenticate("a@example.com", "wrong-password")
+            except AuthError:
+                pass
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            list(pool.map(fail, range(12)))
+        with self.assertRaises(AuthError):
+            self.store.authenticate("a@example.com", "correct-horse-12")
+        token, _ = self.store.authenticate("b@example.com", "correct-horse-34")
+        self.assertTrue(token)
+
+    def test_denial_audit_does_not_disclose_target_tenant(self):
+        _, principal = self.store.authenticate("a@example.com", "correct-horse-12")
+        with self.assertRaises(AuthError):
+            self.store.require_tenant(principal, self.tenant_b)
+        audit = self.store.audit_for_tenant(self.tenant_a)
+        self.assertNotIn(self.tenant_b, repr(audit))
+        self.assertTrue(any(row["event"] == "tenant_access_denied" for row in audit))
+
+    def test_claimed_tenant_must_match_stored_user(self):
+        _, principal = self.store.authenticate("a@example.com", "correct-horse-12")
+        with self.assertRaises(AuthError):
+            self.store.require_tenant({**principal, "tenant_id": self.tenant_b}, self.tenant_b)
+        with self.assertRaises(AuthError):
+            self.store.require_tenant({}, None)
+
+    def test_session_exact_expiry_and_revocation_audit(self):
+        token, _ = self.store.authenticate("a@example.com", "correct-horse-12")
+        self.clock[0] += 12 * 3600
+        with self.assertRaises(AuthError):
+            self.store.resolve_session(token)
+        self.store.revoke_session(token)
+        self.assertEqual(self.store.audit_for_tenant(self.tenant_a)[0]["event"], "session_revoked")
+
+    def test_failed_auth_audit_rolls_back_session_and_revocation(self):
+        token, _ = self.store.authenticate("a@example.com", "correct-horse-12")
+        before = self.store._db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
+        with patch.object(self.store, "_audit", side_effect=RuntimeError("synthetic storage error")):
+            with self.assertRaises(RuntimeError):
+                self.store.authenticate("a@example.com", "correct-horse-12")
+            with self.assertRaises(RuntimeError):
+                self.store.revoke_session(token)
+        self.assertEqual(self.store._db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0], before)
+        self.assertEqual(self.store.resolve_session(token)["tenant_id"], self.tenant_a)
+
+    def test_cross_connection_failures_preserve_lockout(self):
+        other = TenantAuthStore(str(Path(self.tmp.name) / "auth.db"),
+                                iterations=1000, now=lambda: self.clock[0])
+        self.addCleanup(other.close)
+        def fail(store):
+            try:
+                store.authenticate("a@example.com", "wrong-password")
+            except AuthError:
+                pass
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            list(pool.map(fail, [self.store, other] * 6))
+        with self.assertRaises(AuthError) as ctx:
+            other.authenticate("a@example.com", "correct-horse-12")
+        self.assertIn("locked", str(ctx.exception))
 
 
 if __name__ == "__main__":

@@ -93,3 +93,149 @@ atlasiqco.com.
   secrets or PII publication. Claim push attempted before new product edits;
   authentication failure, if any, is a publication blocker, not permission
   to bypass credentials. Specialists must report actual commands/results.
+
+- 2026-12-18 AWST — STATUS — Claims owner delivered
+  `docs/pilot-claims-register.md` and `docs/agent-team/claims-continuation.md`;
+  20 repository anchors checked, zero errors (docs-only, no product-test
+  claim). Website TLS hostname validation failed; no bypass, current public
+  terms/privacy unverified. Next assigned: non-binding pilot data-handling
+  draft with unresolved contractual promises explicitly blocked.
+  Lead integration diagnostic: first test launch aborted by a 1-second
+  timeout; rerun `PYTHONDONTWRITEBYTECODE=1 OPENAI_API_KEY='' OPENAI_MODEL=''
+  <platform-python> -m unittest discover -s tests` ran 515 tests in 28.475s,
+  FAILED (3 failures, 1 error) while specialist edits were in flight:
+  CSV header error priority, lockout message/status expectations, oversized
+  upload connection reset. Findings sent to owners; no green/checkpoint
+  claim and no publication of unfinished implementation.
+
+- 2026-12-18 AWST — DONE (preparation only) — Buyer owner screened 65
+  source rows, ranked 20 existing organisations and prepared five unsent
+  drafts in private `AtlasIQ-Outreach/buyer-top20-continuation.md` (not in
+  Git). Public output: `docs/agent-team/buyer-top20-readiness.md`, with
+  methodology/counts/gates, no buyer labels or personal identifiers.
+  Owner checked names/email/phone/profile patterns absent from outputs;
+  prior send baseline remains 119, not ~201. Contactability, replies,
+  suppression and list/draft approval remain gates. No contact, sends,
+  spending or deployment. Commit pending lead review/integration.
+
+- 2026-12-18 AWST — DONE / NEXT CLAIM — UI owner fixed missing dates
+  becoming epoch, missing values becoming zeros, and empty arrival schedules
+  falling back to legacy deliveries. Node frontend suite: 50 passed;
+  JS syntax/scoped diff checks passed; DOM doubles only, not rendered QA.
+  Files: `mining.{js,html}`, frontend pilot test, continuation QA doc.
+  Next claimed by same UI owner: standalone `/pilot` portal wired ONLY to
+  `/api/pilot/*` (login/session/manual/CSV/runway/export); HTTP owner alone
+  registers explicit page/asset routes. No synthetic fallback or shared API
+  startup; measured-at clock and stale assumptions visible. Lead owns
+  final rendered browser and integrated regression acceptance.
+
+- 2026-12-18 AWST — DONE / NEXT CLAIM — Backup owner implemented verified
+  no-clobber SQLite backup helper, reused by existing mining_admin CLI,
+  with failure cleanup. Twelve synthetic tests include WAL and CLI restore.
+  Owner reports full suite 536 passed at its in-flight snapshot; lead final
+  suite still pending. Initial scan: 1,539 text blobs, 4 reachable commits,
+  only known fixture candidates; SHALLOW history, not complete assurance.
+  Next assigned same owner: fetch full public reachable history and rerun
+  redacted scanner. No production data used; production recovery, encrypted
+  offsite automation, keys/retention/RPO/RTO remain blocked.
+
+- 2026-12-18 AWST — DONE (bounded security increment) — Security owner
+  fixed foreign-tenant audit leakage, auth/thread transaction races,
+  PBKDF2 timing mismatch, bounded/malformed/duplicate CSV validation,
+  invalid timestamps/non-finite runway, spreadsheet injection and
+  incomplete reading audits. Own report:
+  `reviews/security-continuation.md`. Owner ran 52 focused tests and
+  full suite 538 passed, plus offline demo and diff check. These are
+  owner-snapshot results; independent HTTP review/final tree checks pending.
+  Remaining: source login throttling, account lockout enumeration tradeoff,
+  lifecycle/retention, repeat-import idempotency and production TLS/proxy.
+
+- 2026-12-18 AWST — DONE (history scope) — Unshallow fetch succeeded.
+  Full advertised origin/main at c580217: 50 commits / 2,199 blobs;
+  local reachable refs 52 commits / 2,215 blobs, 1,796 text blobs scanned.
+  Four advertised branches and one tag covered. Two known fixture
+  candidates only under configured patterns; no values emitted.
+  Hidden/deleted refs, excluded formats, LFS/submodules and regex limits
+  remain. This is not an unrestricted “all secrets clean” guarantee.
+  Remote added Bianca's 23:02 and 23:08 comms entries; lead must retain
+  them on pull before publication. Backup code is under independent review.
+
+- 2026-12-18 AWST — PUBLICATION HOLD — Preliminary independent delta
+  privacy review found no high-severity exposure in 22 tracked + 13
+  untracked inspected paths, but this was not a frozen final snapshot.
+  Private buyer artifact remains outside Git. Local
+  `docs/pilot-data-handling-draft.md` explicitly excludes publication;
+  lead will not stage it. Reconcile historical “unwired” docs with new
+  local API/portal evidence. GitHub browser is signed out; no credentials
+  entered. HTTPS push still blocked. No deployment/workflow changes.
+  Lead independently checked 50 frontend tests passed, OpenAPI drift
+  check passed and offline demo LOW 0 / CRITICAL 100.
+
+- 2026-12-18 AWST — LOCAL PORTAL BUILT — UI owner delivered
+  `pilot.{html,js,css}`, portal tests and `docs/pilot-portal.md`.
+  Node suite: 71 passed (21 portal), syntax passed. Repeat-import wording
+  corrected: no persistent deduplication/idempotency claim.
+  Lead actual Chromium fixture smoke passed per-user login, manual reading
+  (32.14 h from measured_at), row-level invalid CSV rejection, one-row CSV
+  import, site selection/runway, completed 205-byte export, logout and
+  tenant switch with no prior tenant content. Zero legacy API requests.
+  Screenshot/hash and limitations in `docs/pilot-portal-browser-qa.md`.
+  Independent portal review assigned; no deployment or customer data.
+
+- 2026-12-18 AWST — REVIEW BLOCKERS / NEXT CLAIM — Independent HTTP
+  review reproduced foreign-vs-missing audit sidechannel, accepted
+  offset-second/microsecond timestamp ordering defects and future readings
+  marked fresh (P1), plus Unicode CSRF header connection drop (P2).
+  HTTP owner re-claimed its files for fixes/regressions. Independent auth
+  reviewer confirmed ordering defect and direct huge-integer validation
+  P2; security owner fixing only its own core files. Lockout intentionally
+  returns generic 401; earlier 429 wording is superseded, not an acceptance
+  claim. Do not publish as verified until independent re-review passes.
+  Backup owner fixed both P2 review findings with explicit publication/
+  cleanup/directory-sync outcomes; 20 focused tests passed; re-review pending.
+
+- 2026-12-18 AWST — REVIEW RESOLVED — HTTP owner fixed all reproduced
+  P1/P2 findings; independent reviewer rechecked existing/new unusual
+  timestamp ordering after database reopen, foreign/missing audit
+  equivalence, future-date freshness/rejection and Unicode CSRF handling.
+  Independent 30 targeted tests passed in 16.020s, probes/diff passed;
+  `reviews/http-independent-review.md` preserves original findings.
+  Backup independent re-review: 20 passed in 0.308s, both P2s resolved.
+  Security huge-integer follow-up: 35 focused tests passed.
+  Lead full integrated Python run: 554 passed in 37.732s; frontend
+  71 passed at pre-final-polish snapshot; OpenAPI/syntax/diff passed.
+  Lead restarted fixture server, confirmed manual 32.14 h runway,
+  future reading 422 with no write and Unicode CSRF 403 in real browser.
+  Independent portal review found no P0/P1, two P2s (status after failed
+  follow-up load, Blob cleanup on throwing click) assigned to UI owner.
+  Final UI rerun, documentation reconciliation and publication gate pending.
+
+- 2026-12-18 AWST — VERIFIED LOCAL CHECKPOINT — Lead final frozen-source
+  commands (project Python 3.12.16, provider values empty):
+  `PYTHONDONTWRITEBYTECODE=1 OPENAI_API_KEY='' OPENAI_MODEL='' "$PYTHON"
+  -m unittest discover -s tests` → 554 tests, 35.215s, OK;
+  `node --test tests/frontend-*.test.cjs` → 74 passed, 0 failed;
+  `PYTHONPATH=. "$PYTHON" scripts/export_openapi.py --check` → matches;
+  `node --check corridor_lifeline/dashboard_assets/{pilot,mining}.js`
+  (each file checked separately) → pass; Python AST syntax 62 modules pass;
+  `"$PYTHON" -m corridor_lifeline demo --out <disposable-output>` →
+  LOW 0 / CRITICAL 100; `git diff --check` → pass.
+  Final JS browser reload/session restore/site runway/logout cleared state,
+  zero legacy API calls; disposable fixture stopped. Both portal P2s fixed
+  with three regressions; independent re-review pending.
+  Lead redacted delta scan covered 46 text paths: only a labelled test
+  password fixture and reserved-domain spoofed test email; no values emitted.
+  No new database/outreach files staged; local-only legal draft excluded.
+  Markdown check: 17 documents / 63 local links, zero broken links before
+  final coordination additions. Commercial/customer-data gates remain
+  BLOCKED in CONTINUATION-ACCEPTANCE.md; green tests are not release approval.
+
+- 2026-12-18 AWST — FINAL INDEPENDENT PASS (bounded) — Portal reviewer
+  reran 24 tests and closed both P2s. Auth reviewer reran 35 focused tests
+  plus 10 probes, closing huge-integer P2; timestamp closure references
+  the independent 30-test/reopen HTTP review. Public delta privacy review:
+  47 text paths, one binary excluded; reserved-domain/test fixtures only,
+  no new secret/PII matches under configured checks. Private legal draft
+  remains unstaged; private buyer artifact outside repository. No source
+  edits after final lead tests. Ready for local checkpoint commit; remote
+  publication and commercial-release blockers remain explicit.

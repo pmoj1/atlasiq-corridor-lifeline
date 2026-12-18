@@ -2,7 +2,13 @@
 
 **Status:** frontend increment implemented and tested (P0 task 10, chief-of-staff loop, 18 December 2026); Codex CLI review findings addressed; awaiting Bianca QA and rendered browser check.
 **Scope owner:** OpenCode (lead build), Bianca QA. **Docs:** this file + a short README section.
-**Not yet done:** HTTP wiring of per-user auth and fuel-data ingestion; server-side route gating — see "Not in this increment" below.
+**Historical scope note:** this report describes the original `d512c93`
+frontend-only demo checkpoint. Its “unwired”/next-task statements below are
+checkpoint history, not the current backend status. The later local
+[/pilot tenant portal](pilot-portal.md) and [HTTP wiring](pilot-api-wiring.md)
+now have separate tests and [rendered fixture evidence](pilot-portal-browser-qa.md).
+Legacy `?pilot=1` still uses synthetic demo APIs; it is not the tenant portal.
+Neither increment establishes customer-data release or deployment approval.
 
 ## Purpose
 

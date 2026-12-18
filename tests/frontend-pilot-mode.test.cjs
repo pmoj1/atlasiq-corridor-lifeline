@@ -457,3 +457,87 @@ test('pilot CSS hides non-pilot views and the hidden attribute keeps the hero ou
   assert.match(miningCss,/\.pilot-hero(?:[^{}]*)\{\s*display:grid/);
   assert.equal(/\.pilot-mode\s+\.pilot-hero[^{]*\{[^}]*display\s*:\s*none/.test(miningCss),false,'pilot mode must not hide its own hero');
 });
+
+// Exercise the hero renderer, not only its source text. Browser QA is separately
+// recorded in docs/pilot-ui-continuation-qa.md.
+const heroSource=miningSource.slice(miningSource.indexOf('  function addHoursStamp('),miningSource.indexOf('  async function runPilotScenario('));
+function renderHero({result=12,asOf='2026-12-18T00:00:00Z',inputs={},dirty=false}={}){
+  const nodes=new Map();
+  const makeNode=()=>({textContent:'',hidden:false,style:{},attributes:{},children:[],
+    classList:{add(){},remove(){}},setAttribute(key,value){this.attributes[key]=value;},
+    append(...children){this.children.push(...children);},replaceChildren(...children){this.children=children;}});
+  const $=id=>{if(!nodes.has(id))nodes.set(id,makeNode());return nodes.get(id);};
+  const context={PILOT:true,$,S:{assessment:{title:'Synthetic test',mode:'synthetic',as_of:asOf},scenario:{inputs},dirty},
+    baseline:()=>({hours_to_reserve:result}),fmt:value=>Number.isFinite(value)?String(value):'Unavailable',
+    money:()=> 'Unavailable',stamp:value=>value||'Not recorded',hours:value=>`${value} h`,
+    el:(tag,text)=>Object.assign(makeNode(),{textContent:text})};
+  vm.runInNewContext(heroSource+'\nrenderPilotHero();',context);
+  return {nodes,context,$};
+}
+
+test('hero distinguishes missing, null and finite runway without inventing a reserve date',()=>{
+  for(const asOf of [null,'','bad-date']){
+    const { $ }=renderHero({asOf});
+    assert.match($('pilot-when').textContent,/timestamp missing or invalid/);
+    assert.equal($('pilot-stale-badge').hidden,false);
+    assert.equal($('pilot-stale-badge').textContent,'Scenario timestamp unavailable');
+    assert.equal($('pilot-asof').textContent,asOf||'Not recorded');
+  }
+  const missing=renderHero({result:NaN});
+  assert.equal(missing.$('pilot-hours').textContent,'Unavailable');
+  assert.match(missing.$('pilot-when').textContent,/incomplete or invalid/);
+  const noCrossing=renderHero({result:null});
+  assert.equal(noCrossing.$('pilot-hours').textContent,'Not reached in horizon');
+  assert.match(noCrossing.$('pilot-when').textContent,/not reached within the modelled horizon/);
+  const zero=renderHero({result:0});
+  assert.equal(zero.$('pilot-hours').textContent,'0');
+  assert.match(zero.$('pilot-when').textContent,/08:00 AWST/);
+  assert.equal(vm.runInNewContext('addHoursStamp(null, 12)',zero.context),null);
+  assert.equal(vm.runInNewContext('addHoursStamp(undefined, 12)',zero.context),null);
+  assert.equal(vm.runInNewContext('addHoursStamp("2026-12-18T00:00:00Z", Number.MAX_VALUE)',zero.context),null);
+});
+
+test('hero retains stale and edited badges, missing tank values never become zero readings',()=>{
+  const { $ }=renderHero({inputs:{}});
+  assert.equal($('pilot-tank-fill').hidden,true);
+  assert.equal($('pilot-tank-reserve').hidden,true);
+  assert.equal($('pilot-tank-figures').textContent,'Unavailable L stock · reserve Unavailable L');
+  assert.match($('pilot-tank-bar').attributes['aria-label'],/Fuel level Unavailable litres/);
+  assert.match($('pilot-capacity-legend').textContent,/bar unavailable/);
+  const full=renderHero({inputs:{fuel_l:50,reserve_l:10,capacity_l:100}});
+  assert.equal(full.$('pilot-tank-fill').style.width,'50%');
+  assert.equal(full.$('pilot-tank-reserve').style.left,'10%');
+  assert.equal(full.$('pilot-tank-fill').hidden,false);
+  assert.equal(full.$('pilot-tank-reserve').hidden,false);
+  const empty=renderHero({asOf:new Date().toISOString(),inputs:{fuel_l:0,reserve_l:0,capacity_l:100}});
+  assert.equal(empty.$('pilot-tank-fill').hidden,false,'known zero stock is not missing');
+  assert.equal(empty.$('pilot-tank-fill').style.width,'0%');
+  assert.equal(empty.$('pilot-tank-figures').textContent,'0 L stock · reserve 0 L');
+  assert.equal(empty.$('pilot-stale-badge').hidden,true,'fresh scenario timestamp is not stale');
+  const stale=renderHero({asOf:'2000-01-01T00:00:00Z'});
+  assert.equal(stale.$('pilot-stale-badge').hidden,false);
+  assert.match(stale.$('pilot-stale-badge').textContent,/older than 24 h/);
+  const edited=renderHero({dirty:true});
+  assert.match(edited.$('pilot-stale-badge').textContent,/hero shows the previous saved calculation/);
+});
+
+test('explicit empty arrivals mean no delivery in hero and refuse tanker delay despite legacy timing',async()=>{
+  const inputs={fuel_l:1000,reserve_l:100,delivery_hours:12,delivery_l:5000,deliveries:[]};
+  const { $ }=renderHero({inputs});
+  assert.equal($('pilot-delivery').textContent,'No delivery in this scenario');
+  const runner=scenarioRunner();
+  runner.S.pilotBaselineInputs=inputs;
+  await assert.rejects(runner.run('delivery+12'),/no delivery timing to delay/);
+  assert.equal(runner.calls.some(call=>call.kind==='api'),false);
+  const legacy=renderHero({inputs:{delivery_hours:12,delivery_l:5000}});
+  assert.match(legacy.$('pilot-delivery').textContent,/12 h · 5000 L · planning assumption/);
+});
+
+test('failed scenario requests preserve the saved assessment, baseline and existing result note',async()=>{
+  const runner=scenarioRunner({context:{api:async()=>{throw new Error('Offline for test');}}});
+  const before=JSON.stringify(runner.S);
+  await assert.rejects(runner.run('burn+20'),/Offline for test/);
+  assert.equal(JSON.stringify(runner.S),before);
+  assert.equal(runner.calls.some(call=>call.kind==='renderAssessment'),false);
+  assert.match(miningHtml,/Per-user login and fuel CSV import are not connected to this view/);
+});

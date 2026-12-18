@@ -1,5 +1,29 @@
 # AtlasIQ session status
 
+## 18 December 2026 — Founder-authorized continuation checkpoint
+
+- Six one-owner lanes built/reviewed HTTP tenant wiring, runway UI, security,
+  backup/history, private buyer top20 and claims. Lead preserves original
+  uncommitted checkout; integration is in the separate `atlasiq-loop` clone.
+- `/pilot` is a per-user, tenant-scoped reading portal with manual/CSV ingest,
+  measured-at runway, export and logout. It never calls legacy demo APIs.
+  Real Chromium disposable-fixture smoke passed, including tenant switch,
+  CSV errors/import, export and final state clearing. Evidence:
+  `docs/pilot-portal-browser-qa.md`.
+- Independent HTTP review rechecked fixes for audit existence leakage,
+  exact UTC ordering, future readings and Unicode CSRF; 30 targeted tests
+  passed. Backup review passed 20 synthetic tests after hardening.
+  Core huge-integer follow-up passed 35 focused tests.
+- Lead final post-polish Python suite: 554 passed in 35.215s; frontend
+  suite: 74 passed (24 portal). Review/publication status recorded in
+  `docs/agent-team/AGENT-COMMS.md`.
+  OpenAPI, syntax, offline demo LOW 0 / CRITICAL 100 and diff checks passed.
+- Buyer organisation ranking/drafts stay private and unsent. No production
+  data, paid model calls, deployment, spending or operational messages.
+- Publication is BLOCKED by absent usable Git HTTPS authentication; browser
+  GitHub is signed out. Local commits do not imply remote publication.
+  Remaining commercial gates: `docs/agent-team/CONTINUATION-ACCEPTANCE.md`.
+
 ## 14 December 2026 — Historical replay presentation workspace
 
 - Founder requested both replay cases inside the app, easy to present with realfacts/test/assumedvalue separate. Added authenticated /evidence-replays and /api/historical-replays, shared Morelink, three-step caseguide, expandable sources/gaps and link to preserved Sissingué calculator. BHP has no dollars; Sissingué scenario losses and assumedcontribution stay distinct from unknownactualsavings.
