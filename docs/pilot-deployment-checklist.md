@@ -7,13 +7,13 @@
 - Strict server-side environment flag: only literal `'true'` or `'false'` is accepted; default is `'false'`.
 - Any other value is rejected and startup fails closed: cloud `cloud_server.load_config` raises `ValueError` and the cloud entrypoint exits; local `mining_server.main` errors out. There is no silent fallback to the demo.
 - Applies to the cloud entrypoint (`cloud_server.load_config`) and the local server (`mining_server.main`).
-- **`true` (pilot-only mode) blocks, for both GET and POST, with `404 {"error":"Not found"}`:**
+- **`true` (pilot-only mode) blocks, for both GET and POST, with `404 {"error":"Not found","request_id":"<id>"}`:**
   - `/office` and `/office/*` (including direct `/office/` requests, not merely pilot-session gating);
   - `/api/mining` and `/api/mining/*`;
   - `/api/v1` and `/api/v1/*` (typed API, workflow API, workflow SSE at `/api/v1/workflows/executions/<id>/stream`, readiness);
   - shared `POST /api/login`;
   - replay surfaces `/evidence-replays`, `/sissingue-replay`, `/reroute-demo`, `/api/historical-replays`.
-- Blocked responses are identical `404 {"error":"Not found"}` regardless of shared or pilot session cookies. A valid shared-token cookie does not unlock them; a valid pilot cookie never unlocks `/office/`, `/api/mining/*`, `/api/v1/*`, replays or workflow SSE in either mode.
+- Blocked responses all use the same shape — `404` with `error: "Not found"` plus a per-request `request_id` matching the `X-Request-ID` header — regardless of shared or pilot session cookies. A valid shared-token cookie does not unlock them; a valid pilot cookie never unlocks `/office/`, `/api/mining/*`, `/api/v1/*`, replays or workflow SSE in either mode.
 - **Still allowed with the flag on:** `/` (pilot UI and login panel), `/api/health`, pilot UI static assets under `/assets/*` (replay-specific asset prefixes `/assets/evidence-replays*`, `/assets/sissingue-*`, `/assets/reroute-demo*` also return 404), and `/api/pilot/*` (login/logout/session, manual/CSV readings, sites, runway, exports, audit).
 - **`false` (default):** existing shared-token synthetic demo behaviour is unchanged. Existing cookie boundaries still apply: the shared cookie never authorises `/api/pilot/*` and the pilot cookie never authorises demo surfaces.
 
@@ -28,7 +28,7 @@
 
 ## Post-deploy verification (HTTP / curl)
 
-Use the actual approved HTTPS origin; keep shared tokens and pilot passwords out of shell history and shared transcripts. Expect `404` on blocked routes with the exact body `{"error":"Not found"}` (not `401`, `403` or `200`), and `200` on the allowed public routes.
+Use the actual approved HTTPS origin; keep shared tokens and pilot passwords out of shell history and shared transcripts. Expect `404` on blocked routes with `error: "Not found"` and a matching `request_id`/`X-Request-ID` (not `401`, `403` or `200`), and `200` on the allowed public routes.
 
 ```sh
 ORIGIN="https://<actual-service-host>"
@@ -41,7 +41,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' "$ORIGIN/"            # expect 200 (pi
 curl -sS -o /dev/null -w '%{http_code}\n' "$ORIGIN/assets/mining.js"
 curl -sS -o /dev/null -w '%{http_code}\n' "$ORIGIN/assets/mining.css"
 
-# Blocked surfaces: GET must return 404 {"error":"Not found"}
+# Blocked surfaces: GET must return 404 {"error":"Not found","request_id":"<id>"}
 for p in /office/ /office/index.html /api/mining/demo /api/mining/history \
          /api/v1/sites /api/v1/workflows/executions/example/stream \
          /api/historical-replays /reroute-demo /sissingue-replay /evidence-replays; do
@@ -57,7 +57,7 @@ curl -sS -w ' %{http_code}\n' -X POST "$ORIGIN/api/mining/demo" \
   -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \
   -H 'X-AtlasIQ-Token: <same-origin-csrf-token>' --data '{}'
 
-# Blocked POST surfaces: must also return 404 {"error":"Not found"}
+# Blocked POST surfaces: must also return 404 {"error":"Not found","request_id":"<id>"}
 for p in /office/ /api/v1/sites /api/historical-replays /reroute-demo /sissingue-replay /evidence-replays; do
   printf 'POST %s ' "$p"
   curl -sS -X POST -w ' %{http_code}\n' "$ORIGIN$p" \
@@ -77,12 +77,13 @@ done
 - Encryption at rest, key management, and data residency/legal/privacy review.
 - HTTPS origin and token handling, including secret manager use and Host preservation.
 - Source feed licences and permissions for commercial use.
-- Monitoring and alerting (errors, lockouts, worker/scheduler health, spend) and log shipping.
+- Monitoring and alerting (uptime/error/cost alerts, lockouts, worker/scheduler health) and log shipping: A8 adds structured stderr error lines with request IDs, not alerting or access logs.
 - Data retention and deletion policy.
 - No customer data in the current demo; synthetic data only. No customers, pilots, revenue or measured savings are established, and pilot entry remains user-entered, unverified data.
 
 ## Verification status
 
 - Automated tests (merged tree, 19 Dec 2026): `tests.test_pilot_only_gating` → **11/11 pass**; targeted `test_pilot_only_gating + test_pilot_http + test_pilot_http_wiring + test_cloud_server` → **69 tests pass**; full Python `unittest discover -s tests` with Node on PATH → **585 tests OK, 0 skipped**; frontend `node --test tests/frontend-*.test.cjs` → **88 pass, 0 fail**. The flag-on/flag-off cases from this checklist were exercised against loopback servers only.
+- A8 response hardening (merged tree + A8, 19 Dec 2026): **`tests.test_security_headers_logging` → 6/6 pass** (headers on pilot/legacy/error/asset surfaces; conditional HSTS `max-age=31536000; includeSubDomains` only when an HTTPS public origin is configured, plain-HTTP origin gets none; unique per-request `X-Request-ID` echoed in JSON error `request_id`; stderr error lines contain exactly `request_id`/`route`/`status`/`error_class` with no secret, cookie, token, query, body, email or dynamic-ID leakage; unsupported-method 501 and unexpected exceptions return JSON errors with safe error class). Blocked-route bodies now carry `request_id` alongside `error` (status remains 404); merged/A1/A6 route tests were updated for that field and pass. Full Python suite on this merged tree with Node absent locally: **598 tests OK (9 skipped)**; the merged tree's earlier Node-on-PATH run recorded 585 tests OK (0 skipped) and frontend 88 pass; A8 changed no frontend files. Deliberately omitted headers (COOP/COEP/CORP, HSTS `preload`) and reasons are in [docs/ops-monitoring-runbook.md](ops-monitoring-runbook.md#8-security-headers-request-ids-and-error-logging-a8).
 - Live deployed backend: not verified for `ATLASIQ_PILOT_ONLY`. The Render service environment value is unknown/unverified and no redeploy was performed as part of this documentation change.
 - No deployment, DNS, secret, buyer-contact or external-send action was taken by the documentation work.

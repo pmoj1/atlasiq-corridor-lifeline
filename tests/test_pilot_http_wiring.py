@@ -159,8 +159,10 @@ class PilotHTTPTests(unittest.TestCase):
                                       cookie='')
         self.assertEqual(s1, 401)
         self.assertEqual(s2, 401)
-        self.assertEqual(wrong, unknown)
-        self.assertEqual(set(wrong), {'error'})
+        self.assertEqual(wrong['error'], unknown['error'])
+        self.assertEqual(set(wrong), {'error', 'request_id'})
+        self.assertEqual(set(unknown), {'error', 'request_id'})
+        self.assertNotEqual(wrong['request_id'], unknown['request_id'])
         self.assertNotIn('Set-Cookie', _)
 
     def test_logout_clears_cookie_and_revokes_session(self):
@@ -186,7 +188,7 @@ class PilotHTTPTests(unittest.TestCase):
             '/api/pilot/login', {'email': 'a@example.com', 'password': PASSWORD_A}, cookie='')
         # Generic 401 is retained for locked accounts (no lockout enumeration).
         self.assertEqual(status, 401)
-        self.assertEqual(payload, {'error': 'Invalid email or password'})
+        self.assertEqual({k: v for k, v in payload.items() if k != 'request_id'}, {'error': 'Invalid email or password'})
         self.assertEqual(self.service.auth.audit_for_tenant(self.tenant_a)[0]['event'],
                          'login_locked')
 
@@ -281,7 +283,7 @@ class PilotHTTPTests(unittest.TestCase):
         # unknown site -> 404
         status, missing, _ = self.request('/api/pilot/sites/never-seen/runway')
         self.assertEqual(status, 404)
-        self.assertEqual(missing, {'error': 'No ingested readings for this site'})
+        self.assertEqual(missing.get('error'), 'No ingested readings for this site')
 
     def test_manual_reading_validation_errors(self):
         self.login_a()
@@ -400,7 +402,7 @@ class PilotHTTPTests(unittest.TestCase):
         # A requesting B's reading id -> 404 + tenant_access_denied in A auth_audit
         status, payload, _ = self.request(f"/api/pilot/readings/{b_only['reading']['id']}")
         self.assertEqual(status, 404)
-        self.assertEqual(payload, {'error': 'Reading not found'})
+        self.assertEqual(payload.get('error'), 'Reading not found')
         status, audit_a, _ = self.request('/api/pilot/audit')
         self.assertEqual(status, 200)
         self.assertIn('tenant_access_denied',
@@ -418,7 +420,7 @@ class PilotHTTPTests(unittest.TestCase):
         # A requesting B-only runway/export -> 404
         status, payload, _ = self.request('/api/pilot/sites/site-b-only/runway')
         self.assertEqual(status, 404)
-        self.assertEqual(payload, {'error': 'No ingested readings for this site'})
+        self.assertEqual(payload.get('error'), 'No ingested readings for this site')
         status, payload, _ = self.request('/api/pilot/sites/site-b-only/export.csv')
         self.assertEqual(status, 404)
         # A export all never contains B data
@@ -578,7 +580,7 @@ class PilotHTTPTests(unittest.TestCase):
         # unknown reading id -> 404
         status, payload, _ = self.request('/api/pilot/readings/rd_doesnotexist')
         self.assertEqual(status, 404)
-        self.assertEqual(payload, {'error': 'Reading not found'})
+        self.assertEqual(payload.get('error'), 'Reading not found')
 
     # ---- shared-token boundaries ----
     def test_shared_token_and_pilot_session_boundaries(self):

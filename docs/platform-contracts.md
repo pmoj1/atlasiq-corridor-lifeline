@@ -67,7 +67,7 @@ All application routes are same-origin. Public shell/assets and `/api/health` re
 | POST `/api/mining/monitor` | Exactly `{"enabled":true}` or false | Enables immediate then 15-minute background checks, or disables future checks. An in-flight check may finish. |
 | POST `/api/mining/investigate` | Assessment ID, optional `use_ai` | Compatibility synchronous investigation; preferred UI uses durable `/jobs`. |
 
-Errors:400 invalid request or queue conflict; 401 missing/invalid session; 403 Host/Origin/CSRF mismatch; 404 missing explicit record; 429 request budget exceeded; 503 storage failure. Errors are sanitized; no token/body/upstream exception logging. Rate limits are per-process/shared-workspace, not enterprise per-user quota management. Authentication is not tenant isolation or RBAC.
+Errors: 400 invalid request or queue conflict; 401 missing/invalid session; 403 Host/Origin/CSRF mismatch; 404 missing explicit record; 429 request budget exceeded; 500 internal error; 503 storage failure. A8: every response carries `X-Request-ID` and security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, CSP/`Cache-Control`/`X-Frame-Options`; `Strict-Transport-Security` (`max-age=31536000; includeSubDomains`) only when a public HTTPS origin is configured); JSON error bodies include `request_id` matching the header. Error log lines to stderr are structured JSON with only `request_id`, normalized `route`, `status` and `error_class` — sanitized, no token/cookie/header/body/email/customer-data/upstream-exception logging. Rate limits are per-process/shared-workspace, not enterprise per-user quota management. Authentication is not tenant isolation or RBAC.
 
 Example calculation body:
 

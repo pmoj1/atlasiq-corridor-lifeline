@@ -185,7 +185,8 @@ class PilotOnlyEnabledTests(_HTTPBase):
     def assert_blocked(self, path, body=None, cookie=''):
         status, payload, headers = self.request(path, body, cookie=cookie)
         self.assertEqual(status, 404, (path, payload))
-        self.assertEqual(payload, {'error': 'Not found'}, path)
+        self.assertEqual({k: v for k, v in payload.items() if k != 'request_id'}, {'error': 'Not found'}, path)
+        self.assertEqual(payload.get('request_id'), headers.get('X-Request-ID'), path)
         if body is not None:
             self.assertNotIn('Set-Cookie', headers, path)
 
@@ -355,7 +356,7 @@ class PilotOnlyDisabledTests(_HTTPBase):
         status, payload, _ = self.request('/office/', cookie=shared_cookie)
         self.assertIn(status, (200, 404))
         if status == 404:
-            self.assertEqual(payload, {'error': 'Office asset not found'})
+            self.assertEqual({k: v for k, v in payload.items() if k != 'request_id'}, {'error': 'Office asset not found'})
         # Pilot cookie keeps working on pilot routes, but not shared routes.
         self.assertEqual(self.request('/api/pilot/sites', cookie=self.pilot_cookie)[0], 200)
         self.assertEqual(self.request('/api/mining/demo', cookie=self.pilot_cookie)[0], 401)

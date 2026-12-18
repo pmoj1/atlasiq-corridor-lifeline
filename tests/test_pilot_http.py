@@ -217,8 +217,10 @@ class PilotHTTPTests(unittest.TestCase):
                                       cookie='')
         self.assertEqual(s1, 401)
         self.assertEqual(s2, 401)
-        self.assertEqual(wrong, unknown)
-        self.assertEqual(set(wrong), {'error'})
+        self.assertEqual(wrong['error'], unknown['error'])
+        self.assertEqual(set(wrong), {'error', 'request_id'})
+        self.assertEqual(set(unknown), {'error', 'request_id'})
+        self.assertNotEqual(wrong['request_id'], unknown['request_id'])
         self.assertNotIn('Set-Cookie', _)
 
     def test_logout_clears_cookie_and_revokes_session(self):
@@ -338,7 +340,7 @@ class PilotHTTPTests(unittest.TestCase):
         # unknown site -> 404
         status, missing, _ = self.request('/api/pilot/sites/never-seen/runway')
         self.assertEqual(status, 404)
-        self.assertEqual(missing, {'error': 'No ingested readings for this site'})
+        self.assertEqual({k: v for k, v in missing.items() if k != 'request_id'}, {'error': 'No ingested readings for this site'})
 
     def test_manual_reading_validation_errors(self):
         self.login_a()
@@ -457,7 +459,7 @@ class PilotHTTPTests(unittest.TestCase):
         # A requesting B's reading id -> 404 + tenant_access_denied in A auth_audit
         status, payload, _ = self.request(f"/api/pilot/readings/{b_only['reading']['id']}")
         self.assertEqual(status, 404)
-        self.assertEqual(payload, {'error': 'Reading not found'})
+        self.assertEqual({k: v for k, v in payload.items() if k != 'request_id'}, {'error': 'Reading not found'})
         status, audit_a, _ = self.request('/api/pilot/audit')
         self.assertEqual(status, 200)
         self.assertIn('tenant_access_denied',
@@ -473,7 +475,7 @@ class PilotHTTPTests(unittest.TestCase):
         # A requesting B-only runway/export -> 404
         status, payload, _ = self.request('/api/pilot/sites/site-b-only/runway')
         self.assertEqual(status, 404)
-        self.assertEqual(payload, {'error': 'No ingested readings for this site'})
+        self.assertEqual({k: v for k, v in payload.items() if k != 'request_id'}, {'error': 'No ingested readings for this site'})
         status, payload, _ = self.request('/api/pilot/sites/site-b-only/export.csv')
         self.assertEqual(status, 404)
         # A export all never contains B data
@@ -633,7 +635,7 @@ class PilotHTTPTests(unittest.TestCase):
         # unknown reading id -> 404
         status, payload, _ = self.request('/api/pilot/readings/rd_doesnotexist')
         self.assertEqual(status, 404)
-        self.assertEqual(payload, {'error': 'Reading not found'})
+        self.assertEqual({k: v for k, v in payload.items() if k != 'request_id'}, {'error': 'Reading not found'})
         # The HTTP URL/query boundary matches the core's 128-character site cap.
         site = 's' * 128
         self.assertEqual(self.request('/api/pilot/readings',
@@ -655,7 +657,10 @@ class PilotHTTPTests(unittest.TestCase):
         after_foreign = denials()
         missing = self.request('/api/pilot/readings/rd_' + '0' * 24)
         after_missing = denials()
-        self.assertEqual(foreign[:2], missing[:2])
+        self.assertEqual(foreign[0], missing[0])
+        self.assertEqual({k: v for k, v in foreign[1].items() if k != 'request_id'},
+                         {k: v for k, v in missing[1].items() if k != 'request_id'})
+        self.assertNotEqual(foreign[1]['request_id'], missing[1]['request_id'])
         self.assertEqual(foreign[0], 404)
         self.assertEqual(len(after_foreign) - before, 1)
         self.assertEqual(len(after_missing) - len(after_foreign), 1)
@@ -972,7 +977,7 @@ class PilotHTTPTests(unittest.TestCase):
         # Second delete returns 404 (no false success) and adds no audit row.
         status, payload, _ = self.delete_site('site-a')
         self.assertEqual(status, 404)
-        self.assertEqual(payload, {'error': 'No ingested readings for this site'})
+        self.assertEqual({k: v for k, v in payload.items() if k != 'request_id'}, {'error': 'No ingested readings for this site'})
         after = self.request('/api/pilot/audit')[1]['items']
         self.assertEqual(after, items)
 
@@ -1049,7 +1054,9 @@ class PilotHTTPTests(unittest.TestCase):
         status_missing, payload_missing, _ = self.delete_site('never-seen-site')
         self.assertEqual(status_foreign, 404)
         self.assertEqual(status_missing, 404)
-        self.assertEqual(payload_foreign, payload_missing)
+        self.assertEqual({k: v for k, v in payload_foreign.items() if k != 'request_id'},
+                         {k: v for k, v in payload_missing.items() if k != 'request_id'})
+        self.assertNotEqual(payload_foreign['request_id'], payload_missing['request_id'])
         self.assertEqual(self.request('/api/pilot/audit')[1]['items'], audit_before)
         self.assertEqual(
             {r['id'] for r in self.request('/api/pilot/readings', cookie=cookie_b)[1]['items']},
@@ -1102,7 +1109,7 @@ class PilotHTTPTests(unittest.TestCase):
                 "BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END;")
         status, payload, _ = self.delete_site('site-a')
         self.assertEqual(status, 503)
-        self.assertEqual(payload, {'error': 'Storage unavailable; deletion was not confirmed'})
+        self.assertEqual({k: v for k, v in payload.items() if k != 'request_id'}, {'error': 'Storage unavailable; deletion was not confirmed'})
         self.assertEqual(self.request('/api/pilot/readings')[1]['count'], 1)
         self.assertEqual(self.request('/api/pilot/sites/site-a/runway')[0], 200)
         self.assertEqual(self.request('/api/pilot/audit')[1]['items'], audit_before)

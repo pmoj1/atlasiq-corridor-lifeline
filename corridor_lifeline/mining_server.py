@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import secrets
 import sqlite3
+import sys
 import threading
 import time
 from urllib.parse import urlsplit, parse_qs, unquote
@@ -31,6 +32,33 @@ PILOT_COOKIE_PATH = '/'
 PILOT_SESSION_SECONDS = 12 * 3600
 PILOT_ONLY_BLOCKED_EXACT = frozenset({'/api/login', '/api/historical-replays', '/evidence-replays',
                                       '/sissingue-replay', '/reroute-demo'})
+PERMISSIONS_POLICY = ("accelerometer=(), autoplay=(), camera=(), geolocation=(), gyroscope=(), "
+                      "magnetometer=(), microphone=(), payment=(), usb=()")
+HSTS_VALUE = 'max-age=31536000; includeSubDomains'
+ERROR_CLASS_BY_STATUS = {
+    400: 'BadRequest', 401: 'AuthenticationRequired', 403: 'Forbidden', 404: 'NotFound',
+    405: 'MethodNotAllowed', 409: 'Conflict', 422: 'ValidationError', 429: 'RateLimited',
+    500: 'InternalServerError', 503: 'StorageUnavailable',
+}
+
+
+def route_for_log(path):
+    """Route template for structured error logs; never query strings or IDs."""
+    if path.startswith('/api/pilot/readings/'):
+        rest = path[len('/api/pilot/readings/'):]
+        if rest and '/' not in rest:
+            return '/api/pilot/readings/{reading_id}'
+    if path.startswith('/api/pilot/sites/'):
+        parts = path[len('/api/pilot/sites/'):].split('/')
+        if len(parts) == 2 and parts[0] and parts[1] in ('runway', 'export.csv'):
+            return '/api/pilot/sites/{site_id}/' + parts[1]
+    prefix = '/api/v1/workflows/executions/'
+    if path.startswith(prefix):
+        parts = path[len(prefix):].split('/')
+        if parts and parts[0]:
+            parts[0] = '{execution_id}'
+            return (prefix + '/'.join(parts))[:160]
+    return path[:160]
 
 
 def parse_pilot_only(value):
@@ -502,39 +530,92 @@ class MiningService:
 
             def setup(self):
                 super().setup()
+                self._request_id = None
                 self.connection.settimeout(15)
+
+            def handle_one_request(self):
+                self._request_id = None
+                super().handle_one_request()
+
+            @property
+            def request_id(self):
+                if not self._request_id:
+                    self._request_id = secrets.token_hex(16)
+                return self._request_id
 
             def log_message(self, *_args):
                 pass  # No query strings, tokens, bodies or upstream errors in logs.
 
-            def reply(self, value, status=200, mime='application/json', cookie=None, headers=None):
-                raw = json.dumps(value, allow_nan=False).encode() if mime == 'application/json' else value
-                self.send_response(status)
-                office = urlsplit(self.path).path == '/office' or urlsplit(self.path).path.startswith('/office/')
+            def security_headers(self, path):
+                office = path == '/office' or path.startswith('/office/')
                 policy = "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://tiles.openfreemap.org; worker-src 'self'; img-src 'self' data: https://tiles.openfreemap.org; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
                 if office:
                     # Native room/sprite positioning uses React style attributes.
                     # Keep this exception inside the passive, self-hosted office.
                     policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'self'; form-action 'none'; object-src 'none'"
-                response_headers = {
-                    'Content-Type': mime, 'Content-Length': str(len(raw)),
-                    'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
-                    'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'SAMEORIGIN' if office else 'DENY',
-                    'Content-Security-Policy': policy,
-                    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'}
+                headers = {'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+                           'Referrer-Policy': 'no-referrer', 'Permissions-Policy': PERMISSIONS_POLICY,
+                           'X-Frame-Options': 'SAMEORIGIN' if office else 'DENY',
+                           'Content-Security-Policy': policy, 'X-Request-ID': self.request_id}
+                # HSTS only when an HTTPS public origin is configured (deployment shape);
+                # plain-HTTP/no-origin local development never receives it.
                 if service.public_origin.startswith('https://'):
-                    response_headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
-                for key, val in response_headers.items():
+                    headers['Strict-Transport-Security'] = HSTS_VALUE
+                return headers
+
+            def log_structured_error(self, status, error_class=None):
+                # Exactly these four fields; no query, headers, cookies, tokens,
+                # bodies, IDs or customer data ever enter the log line.
+                record = {'request_id': self.request_id,
+                          'route': route_for_log(urlsplit(getattr(self, 'path', '') or '').path),
+                          'status': int(status),
+                          'error_class': error_class or ERROR_CLASS_BY_STATUS.get(int(status), 'HTTPError')}
+                try:
+                    print(json.dumps(record, sort_keys=True), file=sys.stderr, flush=True)
+                except Exception:
+                    pass
+
+            def send_error(self, code, message=None, explain=None):
+                # Protocol-level errors (e.g. 501 unsupported method) use the same
+                # headers, request ID and structured log as application errors.
+                try:
+                    error_message = 'Method not allowed' if code == 501 else (message or 'Request error')
+                    self.reply({'error': error_message}, code,
+                               error_class='UnsupportedMethod' if code == 501 else None)
+                except Exception:
+                    super().send_error(code, message, explain)
+
+            def reply(self, value, status=200, mime='application/json', cookie=None, headers=None, error_class=None):
+                path = urlsplit(self.path).path
+                if status >= 400 and mime == 'application/json' and isinstance(value, dict):
+                    value = {**value, 'request_id': self.request_id}
+                raw = json.dumps(value, allow_nan=False).encode() if mime == 'application/json' else value
+                self.send_response(status)
+                for key, val in {'Content-Type': mime, 'Content-Length': str(len(raw)),
+                                 **self.security_headers(path)}.items():
                     self.send_header(key, val)
                 for key, val in (headers or {}).items():
                     self.send_header(key, val)
                 if cookie:
                     self.send_header('Set-Cookie', cookie)
                 self.end_headers()
+                if status >= 400:
+                    self.log_structured_error(status, error_class)
                 try:
                     self.wfile.write(raw)
                 except (BrokenPipeError, ConnectionResetError):
                     pass
+
+            def _serve(self, action):
+                try:
+                    action()
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+                except Exception as exc:
+                    try:
+                        self.reply({'error': 'Internal server error'}, 500, error_class=type(exc).__name__)
+                    except Exception:
+                        pass
 
             def valid_host(self):
                 hosts = {f'127.0.0.1:{self.server.server_port}', f'localhost:{self.server.server_port}'}
@@ -584,13 +665,9 @@ class MiningService:
                 if service.limited(('workflow-stream', self.client_address[0]), 12):
                     return self.reply({'error': 'Too many stream connections; retry later'}, 429)
                 self.send_response(200)
-                self.send_header('Content-Type', 'text/event-stream')
-                self.send_header('Cache-Control', 'no-store')
-                self.send_header('X-Accel-Buffering', 'no')
-                self.send_header('X-Content-Type-Options', 'nosniff')
-                self.send_header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
-                if service.public_origin.startswith('https://'):
-                    self.send_header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+                for key, val in {'Content-Type': 'text/event-stream', 'X-Accel-Buffering': 'no',
+                                 **self.security_headers(path)}.items():
+                    self.send_header(key, val)
                 self.end_headers()
                 deadline = time.monotonic() + 25
                 try:
@@ -663,6 +740,12 @@ class MiningService:
                 return self.reply({'error': 'Not found'}, 404)
 
             def do_GET(self):
+                self._serve(self._handle_get)
+
+            def do_POST(self):
+                self._serve(self._handle_post)
+
+            def _handle_get(self):
                 if not self.valid_host():
                     return self.reply({'error': 'Host not allowed'}, 403)
                 path = urlsplit(self.path).path
@@ -791,7 +874,7 @@ class MiningService:
                 # Full event/artifact snapshots live behind their explicit job route.
                 return [{k: v for k, v in job.items() if k != 'result'} for job in service.jobs.list()[:50]]
 
-            def do_POST(self):
+            def _handle_post(self):
                 origins = {f'http://127.0.0.1:{self.server.server_port}', f'http://localhost:{self.server.server_port}'}
                 if service.public_origin:
                     origins.add(service.public_origin)
