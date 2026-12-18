@@ -2,7 +2,7 @@
 
 This package runs the Python application, real-source monitors, Chief supervision and deterministic workflow scheduler on an always-on Render service. The macOS DMG is a client; GitHub hosts the source, build definitions and downloads. GitHub Pages cannot run these background services.
 
-**Prepared, not deployed or container-tested.** Service creation incurs hosting/storage charges and requires founder approval. No provider account, service, purchase or DNS change is created by these files. The connected provider's actual plan and billing quote must be checked before approval; the blueprint uses the current documented `0.5c-512mb` plan identifier and a 1 GB persistent disk in Singapore.
+**Live service — configuration and runbook.** A paid Render web service `atlasiq-cloud` (`srv-dceiqbt9fdbs73f92gj0`) exists in Singapore on the `0.5c-512mb` plan with one instance and a 1 GB persistent disk at `/var/data`; founder approval for about US$7.25/month before tax was recorded on 12 Dec 2026. External unauthenticated checks on 18 Dec 2026 observed `GET https://atlasiq-cloud.onrender.com/api/health` → 200 and protected routes → 401. The last documented application deployment is 14 Dec 2026 (`13aa631`, recorded in `agents/STATUS.md` and `agents/GITHUB_PUBLICATION.md`); later commits are docs-only or otherwise not proven live from outside. This file is a configuration/runbook reference only — changing plan, secrets or DNS requires founder approval. The per-user pilot routes (`/api/pilot/*`) are wired in source and documented in `docs/pilot-api-wiring.md`, but their behaviour on the deployed service has not been verified here.
 
 ## Concrete configuration
 
@@ -22,13 +22,13 @@ Set the following through Render's secret manager, never the repository or DMG:
 | `OPENAI_API_KEY` | Existing authorised API key, entered privately at deployment time |
 | `OPENAI_MODEL` | Exact model ID available to that API account |
 | `ATLASIQ_CLOUD_AUTO_AI` | `false` by default; set `true` only for explicitly approved automatic model operation |
-| `ATLASIQ_CLOUD_DAILY_ATTEMPTS` | Explicit cloud allowance, 8 in the prepared blueprint; enforced range 1–24 |
+| `ATLASIQ_CLOUD_DAILY_ATTEMPTS` | Explicit cloud allowance, 8 in the blueprint; enforced range 1–24 |
 
 Unconfigured model access does not prevent deterministic source collection or Chief tools. If automatic model operation is `true`, both model variables must be configured or startup fails before creating application services. No key is loaded from a Mac credential file by this cloud entrypoint.
 
 ## Restart and spending policy
 
-This is a distinct cloud entrypoint; normal local `mining_server` startup still pauses paid automation after restart. The prepared cloud blueprint also defaults paid automation off. The existing interface can explicitly enable a run or automation while the process is running. While cloud autostart is false, the cloud allowance variable is inactive: a new ledger retains the application default of four attempts/day, and an existing ledger retains its saved allowance. The operator can save the intended cap through the existing controls without making a model request.
+This is a distinct cloud entrypoint; normal local `mining_server` startup still pauses paid automation after restart. The cloud blueprint also defaults paid automation off. The existing interface can explicitly enable a run or automation while the process is running. While cloud autostart is false, the cloud allowance variable is inactive: a new ledger retains the application default of four attempts/day, and an existing ledger retains its saved allowance. The operator can save the intended cap through the existing controls without making a model request.
 
 When `ATLASIQ_CLOUD_AUTO_AI=true`, every cloud start explicitly re-enables model monitoring under `ATLASIQ_CLOUD_DAILY_ATTEMPTS`. This is a standing deployment policy: a pause made in the interface lasts for that process and does not override the environment on the next restart. Set the deployment variable to `false` and redeploy if automatic re-enable must stop. Re-enabling does not reset daily counts, erase failed attempts or replay an indeterminate request. Daily attempts reset naturally at UTC midnight, 08:00 in Perth. The allowance is not an account-wide monetary budget, and assessment-AI controls remain separate.
 

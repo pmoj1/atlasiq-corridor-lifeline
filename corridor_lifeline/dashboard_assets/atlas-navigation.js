@@ -15,8 +15,8 @@
   };
   const pilot = [
     ['continuity','Runway','/?pilot=1#continuity?scope=mine'],
-    ['resolve','Options','/?pilot=1#resolve?scope=mine'],
-    ['executive','Briefing','/?pilot=1#executive?scope=mine']
+    ['readings','Readings','/?pilot=1#readings?scope=mine'],
+    ['audit','Audit','/?pilot=1#audit?scope=mine']
   ];
   const primary = [
     ['overview','Overview','/office/#overview'], ['map','Map','/#command?scope=global'],
@@ -36,7 +36,7 @@
     ['assessment','Assessment tools','/#investigations?scope=mine']
   ];
   const routeKey = () => {
-    if (isPilot()) { const key = location.hash.slice(1).split('?')[0]; return ['continuity','resolve','executive'].includes(key) ? key : 'continuity'; }
+    if (isPilot()) { const key = location.hash.slice(1).split('?')[0]; return ['continuity','readings','audit'].includes(key) ? key : 'continuity'; }
     if (location.pathname === '/evidence-replays') return 'evidence-replays';
     if (location.pathname === '/sissingue-replay') return 'sissingue-replay';
     if (location.pathname === '/reroute-demo') return 'reroute-demo';
@@ -51,7 +51,7 @@
       if (this.shadowRoot.childNodes.length) return;
       const rows = entries => entries.map(([key,title,href]) => `<a class="atlas-nav-link" data-key="${key}" href="${href}">${title}</a>`).join('');
       if (isPilot()) {
-        this.shadowRoot.innerHTML = `<link rel="stylesheet" href="/assets/atlas-glass.css"><header class="atlas-nav-frame pilot-nav-frame"><a class="atlas-nav-brand" href="/?pilot=1#continuity?scope=mine" aria-label="AtlasIQ pilot runway"><img src="/assets/mining-brand.svg" alt="AtlasIQ" width="120" height="32"></a><nav class="atlas-primary" aria-label="Pilot navigation">${rows(pilot)}</nav><span class="atlas-pilot-tag">Pilot view · prototype · synthetic demo</span><a class="atlas-nav-link atlas-exit-pilot" href="/?pilot=0#continuity?scope=mine">Exit pilot view</a></header>`;
+        this.shadowRoot.innerHTML = `<link rel="stylesheet" href="/assets/atlas-glass.css"><header class="atlas-nav-frame pilot-nav-frame"><a class="atlas-nav-brand" href="/?pilot=1#continuity?scope=mine" aria-label="AtlasIQ pilot runway"><img src="/assets/mining-brand.svg" alt="AtlasIQ" width="120" height="32"></a><nav class="atlas-primary" aria-label="Pilot navigation">${rows(pilot)}</nav><span class="atlas-pilot-tag">Pilot view · prototype · unverified readings</span><a class="atlas-nav-link atlas-exit-pilot" href="/?pilot=0#continuity?scope=mine">Exit pilot view</a></header>`;
       } else {
         this.shadowRoot.innerHTML = `<link rel="stylesheet" href="/assets/atlas-glass.css"><header class="atlas-nav-frame"><a class="atlas-nav-brand" href="/office/#overview" aria-label="AtlasIQ overview"><img src="/assets/mining-brand.svg" alt="AtlasIQ" width="120" height="32"></a><nav class="atlas-primary" aria-label="Main navigation">${rows(primary)}</nav><details class="atlas-more"><summary>More<span aria-hidden="true">⌄</span></summary><nav aria-label="More tools">${rows(secondary)}<a class="atlas-nav-link" href="/">Workspace sign-in</a></nav></details><span class="atlas-current-location" aria-live="polite"></span></header>`;
       }
@@ -110,6 +110,17 @@
       if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const target = new URL(link.href, location.href);
       this.closeMenu(false);
+      if (isPilot() && target.origin === location.origin && target.pathname === '/' && target.hash && link.dataset.key && window.AtlasIQ?.pilotSection) {
+        const view = target.hash.slice(1).split('?')[0];
+        if (['continuity','readings','audit'].includes(view)) {
+          event.preventDefault();
+          history.replaceState(null, '', '/?pilot=1#' + view + '?scope=mine');
+          window.AtlasIQ.pilotSection(view);
+          this.setAttribute('active', view);
+          document.getElementById('main')?.focus({preventScroll:true});
+          return;
+        }
+      }
       // Preserve native page/Back behavior between entrypoints. Within the
       // operational runtime, retain its existing event handlers and state.
       if (target.origin === location.origin && target.pathname === '/' && target.hash && link.dataset.key && location.pathname === '/' && window.AtlasIQ) {

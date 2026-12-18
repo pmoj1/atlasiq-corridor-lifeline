@@ -30,15 +30,15 @@
   const fields = [['fuel_l','Diesel inventory / L'],['consumption_lph','Consumption / L per hour'],['reserve_l','Minimum reserve / L'],['delivery_hours','Delivery ETA / hours'],['delivery_l','Delivery quantity / L'],['downtime_cost_audph','Downtime loss / AUD per hour']];
   const views = {command:['Map','Explore events, sources and operational connections.'],intelligence:['Global intelligence','Source evidence, model forecasts and visible data quality.'],operations:['Operations','Sites, suppliers, resources and their critical dependencies.'],continuity:['Continuity engine','Inventory runway and financial exposure under explicit assumptions.'],investigations:['Investigations','Real source checks and analytical tools, with optional AI reasoning.'],resolve:['Resolve','Compare contingencies and retain the human decision.'],executive:['Executive briefing','An assessment, its evidence and the decision behind it.'],agents:['Agent activity','Actual investigation jobs, tool invocations and execution history.']};
   const assets = []; // Populated from the persisted operational network.
-  const S = {geospatial:null,assessment:null,scenario:null,evidence:[],gaps:[],jobs:[],job:null,monitor:null,history:{assessments:[],approvals:[],investigations:[]},network:null,selectedAsset:'mine',scope:'global',view:'command',busy:false,dirty:false,selectedOption:null,weatherSite:0,weatherHour:0,weatherField:'rain_mm',queue:'all',poll:null,pollGeneration:0,monitorTimer:null,weatherSignature:null,briefText:'',pilotScenarioNote:'',pilotBaselineInputs:null,pilotBaselineOptions:null,pilotBaselineHours:null};
+  const S = {geospatial:null,assessment:null,scenario:null,evidence:[],gaps:[],jobs:[],job:null,monitor:null,history:{assessments:[],approvals:[],investigations:[]},network:null,selectedAsset:'mine',scope:'global',view:'command',busy:false,dirty:false,selectedOption:null,weatherSite:0,weatherHour:0,weatherField:'rain_mm',queue:'all',poll:null,pollGeneration:0,monitorTimer:null,weatherSignature:null,briefText:'',pilotScenarioNote:'',pilotPrincipal:null,pilotSites:[],pilotSiteId:null,pilotRunway:null,pilotReadings:[],pilotAudit:null,pilotScrollTarget:null};
   let camera = {x:0,y:0,w:1000,h:500}, drag = null;
   function status(message, error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
   async function api(path, body){const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);try{const response=await fetch(path,{method:body===undefined?'GET':'POST',credentials:'same-origin',headers:body===undefined?{}:{'Content-Type':'application/json','X-AtlasIQ-Token':document.querySelector('meta[name="atlasiq-token"]').content},body:body===undefined?undefined:JSON.stringify(body),signal:controller.signal});const data=await response.json().catch(()=>({}));if(response.status===401){$('login-panel').hidden=false;$('access-token').focus();throw new Error('Sign in with your workspace access token to continue.');}if(!response.ok)throw new Error(typeof data.error==='string'?data.error:typeof data.detail==='string'?data.detail:Array.isArray(data.detail)?data.detail.map(item=>`${(item.loc||[]).join('.')}: ${item.msg}`).join('; '):`Request failed (${response.status}).`);return data;}finally{clearTimeout(timeout);}}
   async function action(button,job){if(S.busy)return;S.busy=true;window.dispatchEvent(new CustomEvent('atlasiq:busy'));const controls=[...document.querySelectorAll('input,select,textarea')].map(n=>[n,n.disabled]);controls.forEach(([n])=>n.disabled=true);if(button)button.disabled=true;try{await job();}catch(e){status(e.name==='AbortError'?'Request timed out. Retry when the service is available.':e.message,true);}finally{S.busy=false;controls.forEach(([n,disabled])=>{if(n.isConnected)n.disabled=disabled;});if(button)button.disabled=false;window.dispatchEvent(new CustomEvent('atlasiq:busy'));}}
   function badge(value){return el('span',human(value),'state '+(value||''));}
   function addDetail(target,rows){const root=typeof target==='string'?$(target):target;root.replaceChildren();rows.forEach(([key,value])=>{const row=el('dl','','detail-row');row.append(el('dt',key),el('dd',value));root.append(row);});}
-  function navigate(view,write=true){if(PILOT&&!['continuity','resolve','executive'].includes(view))view='continuity';if(!views[view])view='command';if(['operations','continuity','resolve','executive'].includes(view)&&S.scope!=='mine')setScope('mine');S.view=view;if(write)window.scrollTo(0,0);Object.keys(views).forEach(key=>{const active=key===view;$(`view-${key}`).hidden=!active;});document.querySelectorAll('[data-view]').forEach(n=>{if(n.dataset.view===view&&n.closest('.secondary-navigation'))n.closest('.secondary-navigation').open=true;n.classList.toggle('active',n.dataset.view===view);if(n.dataset.view===view)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});$('breadcrumb').textContent=views[view][0];$('page-title').textContent=views[view][0];$('page-subtitle').textContent=views[view][1];if(write&&location.hash!==routeURL(view))history.pushState(null,'',routeURL(view));if(view==='agents'){refreshJobs(false);refreshHistory(false);}if(view==='executive')renderBrief();if(PILOT&&['resolve','executive'].includes(view))refreshHistory(false);if(view==='intelligence'&&!PILOT)renderWeather();if(PILOT)renderPilotHero();publish();window.dispatchEvent(new CustomEvent('atlasiq:route'));}
-  function setScope(scope,fit=true){if(PILOT)scope='mine';S.scope=scope==='mine'?'mine':'global';$('scope-select').value=S.scope;document.body.classList.toggle('scope-global',S.scope==='global');$('scope-description').textContent=S.scope==='global'?'Global external intelligence · No customer operation selected':'Fictional West African mine · Synthetic operating inputs';const strip=document.querySelector('.scope-strip');strip.querySelector('strong').textContent=S.scope==='global'?'Global intelligence / mining demo available':'Synthetic mining demonstration';strip.querySelector('span:last-child').textContent=S.scope==='global'?'External reports are source context. Select the fictional mine to inspect supply continuity.':'Mine, inventory, suppliers and disruption are synthetic. External reports keep their original provenance.';document.querySelector('.map-top-label div').replaceChildren(el('span',S.scope==='global'?'Global operations':'West African supply network'),el('small',S.scope==='global'?'External context / synthetic assets marked':'Illustrative locations / schematic route'));document.querySelector('.incident-panel h2').textContent=S.scope==='global'?'Intelligence queue':'Incident queue';$('queue-all').textContent=S.scope==='global'?'All records':'All incidents';document.querySelector('.map-panel .panel-meta').textContent=S.scope==='global'?'Global external-source context':'West African supply network';if(fit){camera=S.scope==='global'?{x:0,y:0,w:1000,h:500}:{x:471,y:221,w:31,h:22};drawCamera();}renderQueue();selectAsset(S.selectedAsset,false,false);renderMap();if(S.scope==='global'&&['operations','continuity','resolve','executive'].includes(S.view))navigate('command');}
+  function navigate(view,write=true){if(PILOT&&view!=='continuity')view='continuity';if(!views[view])view='command';if(['operations','continuity','resolve','executive'].includes(view)&&S.scope!=='mine')setScope('mine');S.view=view;if(write)window.scrollTo(0,0);Object.keys(views).forEach(key=>{const active=key===view;$(`view-${key}`).hidden=!active;});document.querySelectorAll('[data-view]').forEach(n=>{if(n.dataset.view===view&&n.closest('.secondary-navigation'))n.closest('.secondary-navigation').open=true;n.classList.toggle('active',n.dataset.view===view);if(n.dataset.view===view)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});$('breadcrumb').textContent=views[view][0];$('page-title').textContent=views[view][0];$('page-subtitle').textContent=views[view][1];if(write&&location.hash!==routeURL(view))history.pushState(null,'',routeURL(view));if(view==='agents'){refreshJobs(false);refreshHistory(false);}if(view==='executive')renderBrief();if(PILOT&&['resolve','executive'].includes(view))refreshHistory(false);if(view==='intelligence'&&!PILOT)renderWeather();if(PILOT){renderPilotHero();renderPilotWorkspace();}publish();window.dispatchEvent(new CustomEvent('atlasiq:route'));}
+  function setScope(scope,fit=true){if(PILOT)scope='mine';S.scope=scope==='mine'?'mine':'global';$('scope-select').value=S.scope;document.body.classList.toggle('scope-global',S.scope==='global');$('scope-description').textContent=PILOT?'Pilot workspace · Tenant-scoped readings · Prototype':(S.scope==='global'?'Global external intelligence · No customer operation selected':'Fictional West African mine · Synthetic operating inputs');const strip=document.querySelector('.scope-strip');strip.querySelector('strong').textContent=S.scope==='global'?'Global intelligence / mining demo available':'Synthetic mining demonstration';strip.querySelector('span:last-child').textContent=S.scope==='global'?'External reports are source context. Select the fictional mine to inspect supply continuity.':'Mine, inventory, suppliers and disruption are synthetic. External reports keep their original provenance.';document.querySelector('.map-top-label div').replaceChildren(el('span',S.scope==='global'?'Global operations':'West African supply network'),el('small',S.scope==='global'?'External context / synthetic assets marked':'Illustrative locations / schematic route'));document.querySelector('.incident-panel h2').textContent=S.scope==='global'?'Intelligence queue':'Incident queue';$('queue-all').textContent=S.scope==='global'?'All records':'All incidents';document.querySelector('.map-panel .panel-meta').textContent=S.scope==='global'?'Global external-source context':'West African supply network';if(fit){camera=S.scope==='global'?{x:0,y:0,w:1000,h:500}:{x:471,y:221,w:31,h:22};drawCamera();}renderQueue();selectAsset(S.selectedAsset,false,false);renderMap();if(S.scope==='global'&&['operations','continuity','resolve','executive'].includes(S.view))navigate('command');}
   function comparison(){return S.assessment?.comparison||{};}
   function baseline(){return comparison().baseline||{};}
   function selectedDecision(){return S.history.approvals.find(row=>row.assessment_id===S.assessment?.assessment_id)||S.assessment?.approval||null;}
@@ -120,7 +120,7 @@
   async function loadDemo(){clearTimeout(S.poll);S.pollGeneration++;S.job=null;S.evidence=[];S.gaps=[];S.pilotScenarioNote='';const data=await api('/api/mining/demo');S.pilotBaselineInputs=JSON.parse(JSON.stringify(data.scenario?.inputs||{}));S.pilotBaselineOptions=JSON.parse(JSON.stringify(data.scenario?.options||[]));S.pilotBaselineHours=data.comparison?.baseline?.hours_to_reserve??null;renderAssessment(data);$('job-state').textContent='Idle';$('activity-title').textContent='Trace the disruption';$('activity-description').textContent='Launch an investigation to connect source evidence, continuity and contingency options.';['activity-events','investigation-events','agent-events'].forEach(id=>$(id).replaceChildren(el('p','No investigation job selected. Launch a job or inspect a previous run.','empty')));status(PILOT?'Synthetic demonstration assessment loaded. Scenario assumptions, not predictions.':'Assessment loaded. Global intelligence is available; select the fictional mine to inspect continuity.');if(!PILOT){refreshHistory(false);refreshJobs(false);}}
   document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>navigate(button.dataset.view)));
   document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>navigate(button.dataset.go)));
-  function restoreRoute(){if(location.hash==='#main')return;const [view,query]=location.hash.slice(1).split('?'),params=new URLSearchParams(query),scope=params.get('scope')||'global';S.selectedAsset=params.get('asset')||'mine';S.selectedEntity=params.get('entity');if(PILOT){setScope('mine');navigate(['continuity','resolve','executive'].includes(view)?view:'continuity',false);return;}if(scope==='global')navigate('command',false);setScope(scope);if(view!=='workflows')navigate(view,false);}
+  function restoreRoute(){if(location.hash==='#main')return;const [view,query]=location.hash.slice(1).split('?'),params=new URLSearchParams(query),scope=params.get('scope')||'global';S.selectedAsset=params.get('asset')||'mine';S.selectedEntity=params.get('entity');if(PILOT){setScope('mine');S.pilotScrollTarget=['readings','audit'].includes(view)?view:null;navigate('continuity',false);if(S.pilotPrincipal&&S.pilotScrollTarget)pilotSection(S.pilotScrollTarget);return;}if(scope==='global')navigate('command',false);setScope(scope);if(view!=='workflows')navigate(view,false);}
   window.addEventListener('popstate',restoreRoute);window.addEventListener('hashchange',restoreRoute);
   document.querySelector('a.skip').addEventListener('click',event=>{event.preventDefault();$('main').focus();$('main').scrollIntoView({block:'start'});});
   $('scope-select').addEventListener('change',event=>{setScope(event.target.value);navigate(S.view);});
@@ -131,7 +131,11 @@
   $('queue-all').addEventListener('click',()=>{S.queue='all';renderQueue();});$('queue-evidence').addEventListener('click',()=>{S.queue='evidence';renderQueue();});
   $('launch-main').addEventListener('click',event=>launch(event.currentTarget));$('launch-investigation').addEventListener('click',event=>launch(event.currentTarget));$('open-investigations').addEventListener('click',()=>navigate('investigations'));
   $('reset-demo').addEventListener('click',event=>action(event.currentTarget,loadDemo));
-  document.querySelectorAll('[data-pilot-scenario]').forEach(button=>button.addEventListener('click',()=>action(button,()=>runPilotScenario(button.dataset.pilotScenario))));
+  $('pilot-login-form')?.addEventListener('submit',event=>{event.preventDefault();action(event.submitter,()=>pilotLogin($('pilot-email').value.trim(),$('pilot-password').value));});
+  $('pilot-manual-form')?.addEventListener('submit',event=>{event.preventDefault();action(event.submitter,submitPilotManual);});
+  $('pilot-csv-form')?.addEventListener('submit',event=>{event.preventDefault();action(event.submitter,()=>submitPilotCsv($('pilot-csv-file')));});
+  $('pilot-logout')?.addEventListener('click',event=>action(event.currentTarget,async()=>{try{await pilotRequest('/api/pilot/logout',{method:'POST',body:{}});}catch{}S.pilotPrincipal=null;S.pilotSites=[];S.pilotSiteId=null;S.pilotRunway=null;S.pilotReadings=[];S.pilotAudit=null;renderPilotHero();renderPilotWorkspace();pilotShowLogin('Signed out.');}));
+  $('pilot-refresh')?.addEventListener('click',event=>action(event.currentTarget,async()=>{await loadPilotData();setPilotEntryStatus('Pilot data refreshed.');}));
   $('refresh-sources').addEventListener('click',event=>refreshSources(event.currentTarget));$('queue-refresh').addEventListener('click',event=>refreshSources(event.currentTarget));
   $('refresh-jobs').addEventListener('click',event=>action(event.currentTarget,()=>refreshJobs()));$('refresh-history').addEventListener('click',event=>action(event.currentTarget,()=>refreshHistory()));
   $('fuel-form').addEventListener('input',()=>{S.dirty=true;S.selectedOption=null;$('input-state').textContent='Edited / recalculate';$('approval-form').hidden=true;$('approval-empty').hidden=false;if(PILOT)renderPilotHero();status('Assumptions edited. Recalculate before investigation or contingency review.');});
@@ -149,12 +153,10 @@
   $('map-fit').addEventListener('click',()=>{camera={x:471,y:221,w:31,h:22};drawCamera();});$('map-world').addEventListener('click',()=>{camera={x:0,y:0,w:1000,h:500};drawCamera();});
   const map=$('operations-map');map.addEventListener('pointerdown',event=>{if(event.target.closest('.asset-marker'))return;drag={x:event.clientX,y:event.clientY,camera:{...camera},id:event.pointerId};map.setPointerCapture(event.pointerId);});map.addEventListener('pointermove',event=>{if(!drag)return;const bounds=map.getBoundingClientRect(),scale=Math.max(drag.camera.w/bounds.width,drag.camera.h/bounds.height);camera={...drag.camera,x:drag.camera.x-(event.clientX-drag.x)*scale,y:drag.camera.y-(event.clientY-drag.y)*scale};map.setAttribute('viewBox',`${camera.x} ${camera.y} ${camera.w} ${camera.h}`);});const stopDrag=()=>{if(drag){drag=null;renderMap();}};map.addEventListener('pointerup',stopDrag);map.addEventListener('pointercancel',stopDrag);map.addEventListener('wheel',event=>{if(!event.ctrlKey)return;event.preventDefault();mapZoom(event.deltaY>0?1.12:.89);},{passive:false});map.addEventListener('keydown',event=>{const delta=camera.w*.1;if(event.key==='+'||event.key==='=')mapZoom(.8);else if(event.key==='-')mapZoom(1.25);else if(event.key==='ArrowLeft')camera.x-=delta;else if(event.key==='ArrowRight')camera.x+=delta;else if(event.key==='ArrowUp')camera.y-=delta;else if(event.key==='ArrowDown')camera.y+=delta;else return;event.preventDefault();drawCamera();});
   function addHoursStamp(base, value){
-    if (typeof base !== 'string' || !base.trim() || !Number.isFinite(value)) return null;
+    if (!Number.isFinite(value)) return null;
     const start = new Date(base);
     if (Number.isNaN(start.getTime())) return null;
-    const end = new Date(start.getTime() + value * 3600000);
-    if (Number.isNaN(end.getTime())) return null;
-    return end.toLocaleString('en-AU', {timeZone:'Australia/Perth', weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', hour12:false}) + ' AWST';
+    return new Date(start.getTime() + value * 3600000).toLocaleString('en-AU', {timeZone:'Australia/Perth', weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', hour12:false}) + ' AWST';
   }
   function deliverySummary(inputs){
     const planned = Number.isFinite(inputs?.delivery_hours) && Number.isFinite(inputs?.delivery_l)
@@ -165,107 +167,316 @@
       const next = rows.slice().sort((a,b) => a.hours - b.hours)[0];
       return {text:`${fmt(next.hours)} h · ${fmt(next.quantity_l)} L · ${next.confirmed ? 'confirmed in scenario' : 'unconfirmed in scenario'}${rows.length > 1 ? ` (+${rows.length - 1} more arrival${rows.length > 2 ? 's' : ''})` : ''}`, hours:next.hours, quantity:next.quantity_l};
     }
-    if (!Array.isArray(inputs?.deliveries) && planned) return {text:`${fmt(planned.hours)} h · ${fmt(planned.quantity_l)} L · planning assumption (supplier confirmation unverified)`, hours:planned.hours, quantity:planned.quantity_l};
+    if (planned) return {text:`${fmt(planned.hours)} h · ${fmt(planned.quantity_l)} L · planning assumption (supplier confirmation unverified)`, hours:planned.hours, quantity:planned.quantity_l};
     return {text:'No delivery in this scenario', hours:null, quantity:null};
+  }
+  async function pilotRequest(path, options={}){
+    const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 90000);
+    try {
+      const method = options.method || 'GET';
+      const headers = {};
+      if (options.raw !== undefined) headers['Content-Type'] = options.contentType || 'text/plain';
+      else if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+      if (method !== 'GET') headers['X-AtlasIQ-Token'] = document.querySelector('meta[name="atlasiq-token"]')?.content || '';
+      const response = await fetch(path, { method, credentials:'same-origin', headers,
+        body: options.raw !== undefined ? options.raw : (options.body !== undefined ? JSON.stringify(options.body) : undefined),
+        signal: controller.signal });
+      let data = {};
+      try { data = await response.json(); } catch { /* non-JSON error body */ }
+      return { ok: response.ok, status: response.status, data };
+    } catch (error) {
+      if (error.name === 'AbortError') throw new Error('Request timed out. Retry when the service is available.');
+      throw error;
+    } finally { clearTimeout(timeout); }
+  }
+  function setPilotEntryStatus(message, error=false){
+    const node = $('pilot-entry-status');
+    if (node) { node.textContent = message || ''; node.classList.toggle('error', !!error); }
+    status(message || '', !!error);
+  }
+  function renderPilotErrors(title, rows){
+    const root = $('pilot-row-errors'); if (!root) return;
+    root.replaceChildren();
+    if (!rows || !rows.length) { root.hidden = true; return; }
+    root.append(el('strong', title || 'Please fix these errors'));
+    const list = el('ul');
+    rows.forEach(text => list.append(el('li', text)));
+    root.append(list);
+    root.hidden = false;
+  }
+  function pilotShowLogin(message='', isError=false){
+    S.pilotPrincipal = null;
+    const hero = $('pilot-hero'), workspace = $('pilot-workspace'), panel = $('pilot-login-panel');
+    if (hero) hero.hidden = true;
+    if (workspace) workspace.hidden = true;
+    const sessionLabel = $('pilot-session-label'); if (sessionLabel) sessionLabel.textContent = '—';
+    if (panel) panel.hidden = false;
+    const note = $('pilot-login-status');
+    if (note) { note.textContent = message || ''; note.classList.toggle('error', !!isError); }
+    status(message || 'Sign in with your pilot account to continue.', !!isError);
+  }
+  function pilotRequireLogin(){ pilotShowLogin('Your session has ended. Sign in again.', true); }
+  function selectPilotSite(siteId){
+    S.pilotSiteId = siteId;
+    const input = $('pilot-site-id'); if (input) input.value = siteId;
+    hidePilotErrors();
+    loadPilotData().catch(error => setPilotEntryStatus(`Pilot data unavailable: ${error.message}`, true));
+  }
+  function pilotSection(target){
+    if (!PILOT) return;
+    if (target === 'readings' || target === 'audit') {
+      const node = $(target === 'readings' ? 'pilot-readings-section' : 'pilot-audit-section');
+      if (node) { node.scrollIntoView({ behavior:'smooth', block:'start' }); try { node.focus({ preventScroll:true }); } catch {} }
+    } else {
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+  }
+  function hidePilotErrors(){ const root = $('pilot-row-errors'); if (root) { root.hidden = true; root.replaceChildren(); } }
+  async function loadPilotData(){
+    if (!PILOT || !S.pilotPrincipal) return;
+    const sitesRes = await pilotRequest('/api/pilot/sites');
+    if (sitesRes.status === 401) { pilotRequireLogin(); return; }
+    if (!sitesRes.ok) throw new Error(sitesRes.data?.error || `Pilot sites unavailable (${sitesRes.status}).`);
+    S.pilotSites = Array.isArray(sitesRes.data?.items) ? sitesRes.data.items : [];
+    if (!S.pilotSiteId || !S.pilotSites.some(site => site.site_id === S.pilotSiteId)) {
+      const sorted = S.pilotSites.slice().sort((a,b) => String(b.latest_measured_at || '').localeCompare(String(a.latest_measured_at || '')));
+      S.pilotSiteId = sorted[0]?.site_id || null;
+    }
+    if (S.pilotSiteId) {
+      const encoded = encodeURIComponent(S.pilotSiteId);
+      const [runwayRes, readingsRes] = await Promise.all([
+        pilotRequest(`/api/pilot/sites/${encoded}/runway`),
+        pilotRequest(`/api/pilot/readings?site_id=${encoded}&limit=50`)]);
+      if (runwayRes.status === 401 || readingsRes.status === 401) { pilotRequireLogin(); return; }
+      if (!runwayRes.ok) throw new Error(runwayRes.data?.error || `Runway unavailable (${runwayRes.status}).`);
+      if (!readingsRes.ok) throw new Error(readingsRes.data?.error || `Readings unavailable (${readingsRes.status}).`);
+      S.pilotRunway = runwayRes.data; S.pilotReadings = Array.isArray(readingsRes.data?.items) ? readingsRes.data.items : [];
+    } else { S.pilotRunway = null; S.pilotReadings = []; }
+    const auditRes = await pilotRequest('/api/pilot/audit');
+    if (auditRes.status === 401) { pilotRequireLogin(); return; }
+    S.pilotAudit = auditRes.ok ? auditRes.data : null;
+    renderPilotHero(); renderPilotWorkspace();
+  }
+  async function checkPilotSession(){
+    try {
+      const res = await pilotRequest('/api/pilot/session');
+      if (!res.ok || !res.data?.principal) {
+        pilotShowLogin(res.status === 401 ? '' : (res.data?.error || 'Pilot session unavailable.'), res.status !== 401);
+        return;
+      }
+      S.pilotPrincipal = res.data.principal;
+      const panel = $('pilot-login-panel'); if (panel) panel.hidden = true;
+      await loadPilotData();
+      if (S.pilotScrollTarget) { pilotSection(S.pilotScrollTarget); S.pilotScrollTarget = null; }
+      status('Pilot workspace loaded. Readings are user-entered and unverified; runway is deterministic arithmetic, not a prediction.');
+    } catch (error) { pilotShowLogin(`Pilot sign-in unavailable: ${error.message}`, true); }
   }
   function renderPilotHero(){
     if (!PILOT) return;
-    const hero=$('pilot-hero'); if (!hero) return;
-    hero.hidden=false;
-    const data=S.assessment, b=baseline(), inputs=S.scenario?.inputs||{};
-    const set=(id,text)=>{const n=$(id);if(n)n.textContent=text;};
-    set('shell-health','Prototype · synthetic demonstration data');
-    set('footer-source','Operational data: synthetic demonstration · No customer data connected');
-    if (!data) {
-      set('pilot-hours','—'); set('pilot-when','Loading scenario assessment…'); set('pilot-site-label','Demo workspace');
+    const hero = $('pilot-hero'); if (!hero) return;
+    const set = (id, text) => { const n = $(id); if (n) n.textContent = text; };
+    set('shell-health','Prototype · pilot workspace');
+    set('footer-source','Operational data: pilot-entered, unverified · Prototype');
+    if (!S.pilotPrincipal) { hero.hidden = true; return; }
+    hero.hidden = false;
+    const run = S.pilotRunway, r = run?.runway || null, a = r?.assumptions || {};
+    const staleBadge = $('pilot-stale-badge');
+    if (!run) {
+      set('pilot-site-label','No pilot readings yet');
+      set('pilot-data-badge','Prototype · no readings yet');
+      set('pilot-hours','—'); $('pilot-hours')?.classList.add('text-small');
+      set('pilot-when','Add a manual reading or upload a CSV to calculate the first runway.');
+      if (staleBadge) staleBadge.hidden = true;
+      set('pilot-asof','—'); set('pilot-imported-note','');
+      set('pilot-tank-figures','—'); const fill = $('pilot-tank-fill'), marker = $('pilot-tank-reserve');
+      if (fill) fill.style.width = '0%'; if (marker) marker.hidden = true;
+      set('pilot-reserve-legend','Reserve line: —'); set('pilot-capacity-legend','Tank capacity: —');
+      const row = (label, value) => { const wrap = el('div','','pilot-assumption'); wrap.append(el('dt',label), el('dd',value)); return wrap; };
+      const root = $('pilot-assumptions'); if (root) root.replaceChildren(row('Next step','Add a reading below or upload a CSV. No synthetic demo values are substituted for your pilot workspace.'));
+      set('pilot-delivery','—'); set('pilot-deadline','—');
       return;
     }
-    const reserveHours=b.hours_to_reserve;
-    const synthetic=data.mode==='synthetic'||/synthetic/i.test(data.title||'')||data.incident?.status==='synthetic_unverified';
-    set('pilot-data-badge', synthetic ? 'Synthetic demonstration data' : 'Scenario data — verify source and reading time');
-    set('pilot-site-label', `${data.title||'Fuel runway scenario'} · Prototype view`);
-    const hoursNode=$('pilot-hours');
-    if (Number.isFinite(reserveHours)) { hoursNode.textContent=fmt(reserveHours); hoursNode.classList.remove('text-small'); }
-    else if (reserveHours === null) { hoursNode.textContent='Not reached in horizon'; hoursNode.classList.add('text-small'); }
-    else { hoursNode.textContent='Unavailable'; hoursNode.classList.add('text-small'); }
-    const when=addHoursStamp(data.as_of, reserveHours);
-    set('pilot-when', when ? `Minimum reserve reached about ${when} on this model's clock` : (reserveHours === null ? 'Reserve threshold not reached within the modelled horizon' : (Number.isFinite(reserveHours) ? 'Reserve time unavailable: scenario timestamp missing or invalid' : 'Runway unavailable: scenario result incomplete or invalid')));
-    const asOf=new Date(typeof data.as_of==='string'&&data.as_of.trim()?data.as_of:NaN);
-    const stale=Number.isNaN(asOf.getTime()) || (Date.now()-asOf.getTime())>24*3600000;
-    const staleBadge=$('pilot-stale-badge');
-    if (staleBadge) {
-      if (S.dirty) { staleBadge.hidden=false; staleBadge.textContent='Assumptions edited — hero shows the previous saved calculation'; }
-      else { staleBadge.hidden=!stale; staleBadge.textContent=Number.isNaN(asOf.getTime()) ? 'Scenario timestamp unavailable' : 'Scenario older than 24 h — recalculate'; }
-    }
-    set('pilot-asof', stamp(data.as_of));
-    const fuel=Number.isFinite(inputs.fuel_l)?inputs.fuel_l:NaN;
-    const reserve=Number.isFinite(inputs.reserve_l)?inputs.reserve_l:NaN;
-    const capacityKnown=Number.isFinite(inputs.capacity_l)&&inputs.capacity_l>0;
-    const scale=capacityKnown?inputs.capacity_l:Math.max(Number.isFinite(fuel)?fuel:0,Number.isFinite(reserve)?reserve:0,1);
-    const fillPct=Number.isFinite(fuel)?Math.max(0,Math.min(100,(fuel/scale)*100)):0;
-    const reservePct=Number.isFinite(reserve)?Math.max(0,Math.min(100,(reserve/scale)*100)):0;
-    const fill=$('pilot-tank-fill'), marker=$('pilot-tank-reserve');
-    if (fill) { fill.style.width=`${fillPct}%`; fill.hidden=!Number.isFinite(fuel); }
-    if (marker) { marker.style.left=`${reservePct}%`; marker.hidden=!Number.isFinite(reserve)||reserve<=0; }
-    const bar=$('pilot-tank-bar');
-    if (bar) bar.setAttribute('aria-label',`Fuel level ${fmt(fuel)} litres against ${capacityKnown ? 'capacity '+fmt(inputs.capacity_l)+' litres' : 'a bar scaled to current stock'}; reserve line ${fmt(reserve)} litres`);
+    const site = run.site_id || S.pilotSiteId || '—';
+    set('pilot-site-label', `${site} · Pilot workspace`);
+    set('pilot-data-badge','Prototype · pilot-entered reading (unverified)');
+    const hoursVal = r.hours_to_reserve;
+    const hoursNode = $('pilot-hours');
+    if (Number.isFinite(hoursVal)) { hoursNode.textContent = fmt(hoursVal); hoursNode.classList.remove('text-small'); }
+    else if (hoursVal === null) { hoursNode.textContent = 'Not reached in horizon'; hoursNode.classList.add('text-small'); }
+    else { hoursNode.textContent = 'Unavailable'; hoursNode.classList.add('text-small'); }
+    const when = addHoursStamp(run.measured_at, hoursVal);
+    set('pilot-when', r.already_below_reserve ? 'Reading is already at or below the minimum reserve — no runway buffer remains.' :
+      (when ? `Minimum reserve reached about ${when} on this model's clock (from the reading measured ${stamp(run.measured_at)})` :
+        (hoursVal === null ? 'Reserve threshold not reached within the modelled horizon' :
+          (Number.isFinite(hoursVal) ? 'Reserve time unavailable: measurement timestamp missing or invalid' : 'Runway unavailable: reading result incomplete or invalid'))));
+    if (staleBadge) { staleBadge.hidden = !run.stale; staleBadge.textContent = 'Reading older than 24 h — add a current reading'; }
+    set('pilot-asof', stamp(run.measured_at));
+    set('pilot-imported-note', `Imported ${stamp(run.imported_at)} by ${run.measured_by || 'unknown'} (${run.source || 'unknown'}).`);
+    const reading = (S.pilotReadings || []).find(item => item.id === run.reading_id) || (S.pilotReadings || [])[0] || {};
+    const capacity = Number(reading.tank_capacity_l);
+    const capacityKnown = Number.isFinite(capacity) && capacity > 0;
+    const fuel = Number.isFinite(a.fuel_level_l) ? a.fuel_level_l : 0;
+    const reserve = Number.isFinite(a.reserve_l) ? a.reserve_l : 0;
+    const scale = capacityKnown ? capacity : Math.max(fuel, reserve, 1);
+    const fillPct = Math.max(0, Math.min(100, (fuel / scale) * 100));
+    const reservePct = Math.max(0, Math.min(100, (reserve / scale) * 100));
+    const fill = $('pilot-tank-fill'), marker = $('pilot-tank-reserve');
+    if (fill) fill.style.width = `${fillPct}%`;
+    if (marker) { marker.style.left = `${reservePct}%`; marker.hidden = reserve <= 0; }
+    const bar = $('pilot-tank-bar');
+    if (bar) bar.setAttribute('aria-label', `Fuel level ${fmt(fuel)} litres against ${capacityKnown ? 'capacity ' + fmt(capacity) + ' litres' : 'a bar scaled to current stock'}; reserve line ${fmt(reserve)} litres`);
     set('pilot-tank-figures', `${fmt(fuel)} L stock · reserve ${fmt(reserve)} L`);
-    set('pilot-reserve-legend', `Reserve line: ${fmt(reserve)} L${reserve<=0?' (no reserve buffer set)':''}`);
-    set('pilot-capacity-legend', capacityKnown ? `Tank capacity: ${fmt(inputs.capacity_l)} L` : (Number.isFinite(fuel) ? 'Tank capacity: not specified — bar scaled to current stock' : 'Tank capacity and stock unavailable — bar unavailable'));
-    const row=(label,value)=>{const wrap=el('div','','pilot-assumption');wrap.append(el('dt',label),el('dd',value));return wrap;};
-    const rows=[
-      ['Current stock', `${fmt(inputs.fuel_l)} L — scenario assumption, not a measured tank reading (assessment prepared ${stamp(data.as_of)})`],
-      ['Burn rate', `${fmt(inputs.consumption_lph)} L/h — ${Array.isArray(inputs.burn_schedule)&&inputs.burn_schedule.length ? `plus ${inputs.burn_schedule.length} scheduled rate change(s)` : 'held constant in this scenario'}`],
-      ['Minimum reserve', `${fmt(inputs.reserve_l)} L — ${inputs.preserve_reserve ? 'production stops at reserve (scenario policy)' : 'advisory threshold'}`],
-      ['Tank capacity', capacityKnown ? `${fmt(inputs.capacity_l)} L` : 'Not specified (optional input)'],
-      ['Next planned delivery', deliverySummary(inputs).text],
-      ['Illustrative downtime exposure', `${money(b.exposure_aud)} at ${money(inputs.downtime_cost_audph)}/h — illustrative scenario figure, not a loss prediction`]
+    set('pilot-reserve-legend', `Reserve line: ${fmt(reserve)} L${reserve <= 0 ? ' (no reserve buffer set)' : ''}`);
+    set('pilot-capacity-legend', capacityKnown ? `Tank capacity: ${fmt(capacity)} L` : 'Tank capacity: not specified — bar scaled to current stock');
+    const deliveryText = reading.next_delivery_at
+      ? `${stamp(reading.next_delivery_at)} · ${fmt(reading.next_delivery_l)} L · ${reading.delivery_confirmed ? 'confirmed in reading (unverified)' : 'unconfirmed — not counted'}`
+      : 'No delivery in this reading';
+    const row = (label, value) => { const wrap = el('div','','pilot-assumption'); wrap.append(el('dt',label), el('dd',value)); return wrap; };
+    const rows = [
+      ['Current stock', `${fmt(a.fuel_level_l)} L — measured ${stamp(run.measured_at)} by ${run.measured_by || 'unknown'}; user-entered reading, not independently verified`],
+      ['Burn rate', `${fmt(a.burn_lph)} L/h — stated reading assumption`],
+      ['Minimum reserve', `${fmt(a.reserve_l)} L — advisory threshold in this reading`],
+      ['Tank capacity', capacityKnown ? `${fmt(capacity)} L` : 'Not specified'],
+      ['Next planned delivery', deliveryText],
+      ['Physical empty', `${fmt(r.hours_to_empty)} h to zero fuel (model arithmetic)`],
+      ['Data source', `${run.source || 'unknown'} · reading ${String(run.reading_id || '').slice(0,14)}${run.stale ? ' · older than 24 h' : ''}`]
     ];
-    $('pilot-assumptions').replaceChildren(...rows.map(([label,value])=>row(label,value)));
-    set('pilot-delivery', deliverySummary(inputs).text);
-    const interruption=Number.isFinite(b.interruption_hours)?` · modelled interruption ${hours(b.interruption_hours)}`: '';
-    set('pilot-deadline', when ? `Reserve threshold reached about ${when} on this model's clock${interruption} — not operational advice` : (reserveHours === null ? 'Reserve threshold not reached within the modelled horizon' : 'Reserve time unavailable from the current scenario assumptions'));
-    const note=$('pilot-scenario-result');
-    if (note) note.textContent=S.pilotScenarioNote || 'Choose a one-tap variation to recalculate the runway with the same deterministic model. No prediction or recommendation is implied.';
+    if (Number.isFinite(r.hours_to_reserve_with_confirmed_delivery)) rows.push(['Runway incl. confirmed delivery', `${fmt(r.hours_to_reserve_with_confirmed_delivery)} h — assumes the stated delivery arrives as confirmed`]);
+    const assumptionsRoot = $('pilot-assumptions'); if (assumptionsRoot) assumptionsRoot.replaceChildren(...rows.map(([label, value]) => row(label, value)));
+    set('pilot-delivery', deliveryText);
+    set('pilot-deadline', when ? `Reserve threshold reached about ${when} on this model's clock — not operational advice` : 'Reserve time unavailable from the current reading');
   }
-  async function runPilotScenario(kind){
+  function renderPilotWorkspace(){
     if (!PILOT) return;
-    if (kind==='reset') {
-      await loadDemo();
-      status('Demo baseline restored. Scenario assumptions, not predictions.');
+    const workspace = $('pilot-workspace'); if (!workspace) return;
+    if (!S.pilotPrincipal) { workspace.hidden = true; return; }
+    workspace.hidden = false;
+    const session = $('pilot-session-label');
+    if (session) session.textContent = `Signed in as ${S.pilotPrincipal.email} · tenant ${S.pilotPrincipal.tenant_id} · ${S.pilotPrincipal.role || 'member'}`;
+    const exportSite = $('pilot-export'), exportAll = $('pilot-export-all');
+    if (S.pilotSiteId && (S.pilotReadings || []).length) {
+      exportSite.hidden = false;
+      exportSite.href = `/api/pilot/sites/${encodeURIComponent(S.pilotSiteId)}/export.csv`;
+      exportSite.textContent = `Export ${S.pilotSiteId} CSV`;
+      exportSite.setAttribute('download', `atlasiq-${S.pilotSiteId.replace(/[^A-Za-z0-9._-]+/g,'-')}-readings.csv`);
+    } else { exportSite.hidden = true; exportSite.removeAttribute('href'); }
+    if ((S.pilotSites || []).length) {
+      exportAll.hidden = false; exportAll.href = '/api/pilot/export.csv'; exportAll.setAttribute('download','atlasiq-all-sites-readings.csv');
+    } else { exportAll.hidden = true; exportAll.removeAttribute('href'); }
+    const sitesRoot = $('pilot-site-list');
+    if (sitesRoot) {
+      sitesRoot.replaceChildren();
+      if (!S.pilotSites.length) sitesRoot.append(el('p','No pilot sites yet. Add a reading or upload a CSV to create one.','pilot-empty'));
+      else S.pilotSites.forEach(site => {
+        const button = el('button', `${site.site_id} (${site.reading_count})`, site.site_id === S.pilotSiteId ? 'selected' : 'secondary');
+        button.type = 'button'; button.setAttribute('aria-pressed', String(site.site_id === S.pilotSiteId));
+        button.addEventListener('click', () => selectPilotSite(site.site_id));
+        sitesRoot.append(button);
+      });
+    }
+    const siteInput = $('pilot-site-id');
+    if (siteInput && !siteInput.value.trim() && S.pilotSiteId) siteInput.value = S.pilotSiteId;
+    const readingsRoot = $('pilot-readings');
+    if (readingsRoot) {
+      readingsRoot.replaceChildren();
+      if (!S.pilotReadings.length) readingsRoot.append(el('p', S.pilotSiteId ? `No readings for ${S.pilotSiteId}.` : 'No pilot readings yet.','pilot-empty'));
+      else {
+        const table = el('table'), thead = el('thead'), headRow = el('tr');
+        ['Measured','Stock / L','Burn / L/h','Reserve / L','Runway / h','Source','Entered by'].forEach(text => { const th = el('th', text); th.scope = 'col'; headRow.append(th); });
+        thead.append(headRow); const tbody = el('tbody');
+        S.pilotReadings.slice(0, 50).forEach(reading => {
+          const tr = el('tr');
+          [stamp(reading.measured_at), fmt(reading.fuel_level_l), fmt(reading.burn_lph), fmt(reading.reserve_l),
+           fmt(reading.runway?.hours_to_reserve), reading.source || '—', reading.actor || '—'].forEach(value => tr.append(el('td', value)));
+          tbody.append(tr);
+        });
+        table.append(thead, tbody); readingsRoot.append(table);
+      }
+    }
+    const auditRoot = $('pilot-audit');
+    if (auditRoot) {
+      auditRoot.replaceChildren();
+      if (!S.pilotAudit) auditRoot.append(el('p','Audit trail unavailable.','pilot-empty'));
+      else {
+        const items = (S.pilotAudit.items || []).slice(0, 30), auths = (S.pilotAudit.auth_entries || []).slice(0, 10);
+        if (!items.length && !auths.length) auditRoot.append(el('p','No audit events yet.','pilot-empty'));
+        items.forEach(item => {
+          const detail = item.detail || {};
+          const div = el('div','','pilot-audit-item');
+          div.append(el('strong', `${item.action} · ${stamp(item.at)}`), el('span', ` — ${item.actor}${item.entity_id ? ` · ${item.entity_id}` : ''}${detail.row_count !== undefined ? ` · rows: ${detail.row_count}` : ''}`));
+          auditRoot.append(div);
+        });
+        if (auths.length) {
+          const authStamp = value => typeof value === 'number' && Number.isFinite(value)
+            ? stamp(new Date(value * 1000).toISOString()) : stamp(value);
+          const div = el('div','','pilot-audit-item');
+          div.append(el('strong','Recent account events'), el('span', ` — ${auths.map(entry => `${entry.event} (${authStamp(entry.at)})`).join('; ')}`));
+          auditRoot.append(div);
+        }
+      }
+    }
+  }
+  async function pilotLogin(email, password){
+    const res = await pilotRequest('/api/pilot/login', { method:'POST', body:{ email, password } });
+    const note = $('pilot-login-status');
+    if (!res.ok) {
+      const message = res.status === 429 ? (res.data?.error || 'Too many attempts or account locked. Try again later.') : 'Invalid email or password.';
+      if (note) { note.textContent = message; note.classList.toggle('error', true); }
+      return false;
+    }
+    S.pilotPrincipal = res.data?.principal || null;
+    $('pilot-password').value = '';
+    const panel = $('pilot-login-panel'); if (panel) panel.hidden = true;
+    if (note) { note.textContent = ''; note.classList.remove('error'); }
+    await loadPilotData();
+    status('Pilot workspace loaded. Readings are user-entered and unverified; runway is deterministic arithmetic, not a prediction.');
+    return true;
+  }
+  async function submitPilotManual(){
+    hidePilotErrors();
+    const payload = {
+      site_id: $('pilot-site-id').value.trim(), measured_at: $('pilot-measured-at').value.trim(),
+      tank_capacity_l: $('pilot-tank-capacity').value.trim(), fuel_level_l: $('pilot-fuel-level').value.trim(),
+      burn_lph: $('pilot-burn-lph').value.trim(), reserve_l: $('pilot-reserve-l').value.trim(),
+      next_delivery_at: $('pilot-delivery-at').value.trim(), next_delivery_l: $('pilot-delivery-l').value.trim(),
+      delivery_confirmed: $('pilot-delivery-confirmed').checked
+    };
+    const res = await pilotRequest('/api/pilot/readings', { method:'POST', body:payload });
+    if (res.status === 401) { pilotRequireLogin(); return; }
+    if (res.status === 422) {
+      renderPilotErrors(res.data?.error || 'Reading validation failed', res.data?.errors || []);
+      setPilotEntryStatus('Reading not saved. Fix the validation errors and try again.', true);
       return;
     }
-    if (!S.assessment || !S.scenario) throw new Error('Load an assessment first.');
-    if (S.dirty) throw new Error('Save & recalculate edited assumptions before running a one-tap variation, or use Reset to demo baseline.');
-    const inputs=JSON.parse(JSON.stringify(S.pilotBaselineInputs || S.scenario.inputs));
-    let label='';
-    const deliveryMatch=/^delivery\+(12|24|48)$/.exec(String(kind));
-    if (deliveryMatch) {
-      const delta=Number(deliveryMatch[1]); label=`Tanker +${delta} h from baseline`;
-      if (Array.isArray(inputs.deliveries)) {
-        if (!inputs.deliveries.length) throw new Error('This scenario has no delivery timing to delay.');
-        inputs.deliveries.forEach(row=>{if(Number.isFinite(row.hours))row.hours=Math.round((row.hours+delta)*100)/100;});
-        if (Number.isFinite(inputs.horizon_hours)) inputs.horizon_hours=Math.max(inputs.horizon_hours,...inputs.deliveries.map(row=>row.hours).filter(Number.isFinite));
-      } else if (Number.isFinite(inputs.delivery_hours)) {
-        inputs.delivery_hours=Math.round((inputs.delivery_hours+delta)*100)/100;
-        if (Number.isFinite(inputs.horizon_hours)) inputs.horizon_hours=Math.max(inputs.horizon_hours,inputs.delivery_hours);
-      } else throw new Error('This scenario has no delivery timing to delay.');
-    } else if (kind==='burn+20') {
-      label='Burn +20% from baseline';
-      inputs.consumption_lph=Math.round(inputs.consumption_lph*1.2*100)/100;
-      if (Array.isArray(inputs.burn_schedule)) inputs.burn_schedule.forEach(row=>{if(Number.isFinite(row.consumption_lph))row.consumption_lph=Math.round(row.consumption_lph*1.2*100)/100;});
-    } else throw new Error('Unknown scenario variation.');
-    const previousHours=Number.isFinite(S.pilotBaselineHours)?S.pilotBaselineHours:baseline().hours_to_reserve;
-    status(`Recalculating “${label}” with the deterministic continuity model…`);
-    const options=S.pilotBaselineOptions || S.scenario.options || [];
-    const data=await api('/api/v1/continuity/scenarios',{inputs,options:JSON.parse(JSON.stringify(options))});
-    clearTimeout(S.poll);S.pollGeneration++;S.job=null;
-    const nextHours=data?.comparison?.baseline?.hours_to_reserve;
-    const deltaText=Number.isFinite(previousHours)&&Number.isFinite(nextHours)?` (${nextHours-previousHours>=0?'+':''}${fmt(nextHours-previousHours)} h vs saved baseline)`:'';
-    const when=addHoursStamp(data?.as_of,nextHours);
-    S.pilotScenarioNote=`${label}: modelled runway ${hours(nextHours)}${deltaText}${when?` · reserve reached about ${when}`:''}. Variations apply to the saved baseline scenario one at a time (not cumulative); saved as a new assessment — not a prediction or operational instruction.`;
-    renderAssessment(data);
-    status(`${label} recalculated with the deterministic model. Assumptions are scenario inputs, not measurements.`);
+    if (!res.ok) throw new Error(res.data?.error || `Save failed (${res.status}).`);
+    const savedSite = res.data?.reading?.site_id || payload.site_id;
+    $('pilot-manual-form').reset(); $('pilot-site-id').value = savedSite;
+    S.pilotSiteId = savedSite; hidePilotErrors();
+    setPilotEntryStatus(`Reading saved for ${savedSite}. Runway updated from the latest ingested reading.`);
+    await loadPilotData();
+  }
+  async function submitPilotCsv(fileInput){
+    hidePilotErrors();
+    const file = fileInput.files?.[0];
+    if (!file) { setPilotEntryStatus('Choose a CSV file first.', true); return; }
+    let text;
+    try { text = await file.text(); } catch { throw new Error('Could not read the selected file.'); }
+    const res = await pilotRequest('/api/pilot/readings/import', { method:'POST', raw:text, contentType:'text/csv' });
+    if (res.status === 401) { pilotRequireLogin(); return; }
+    if (res.status === 422) {
+      const rows = Array.isArray(res.data?.row_errors)
+        ? res.data.row_errors.map(item => `Row ${item.row}: ${(item.errors || []).join('; ')}`)
+        : (res.data?.errors || [res.data?.error || 'CSV validation failed']);
+      renderPilotErrors(res.data?.error || 'CSV could not be imported; no rows stored.', rows);
+      setPilotEntryStatus('CSV not imported. No rows were stored; fix the row errors and try again.', true);
+      return;
+    }
+    if (!res.ok) throw new Error(res.data?.error || `Upload failed (${res.status}).`);
+    const imported = res.data?.imported ?? 0, sites = res.data?.sites || [];
+    if (sites.length) { S.pilotSiteId = sites[0]; $('pilot-site-id').value = sites[0]; }
+    fileInput.value = ''; hidePilotErrors();
+    setPilotEntryStatus(`Imported ${imported} reading${imported === 1 ? '' : 's'} for ${sites.join(', ') || 'site'}.`);
+    await loadPilotData();
   }
   function routeURL(view=S.view){const query=new URLSearchParams({scope:S.scope});if(S.scope==='mine'&&S.selectedAsset)query.set('asset',S.selectedAsset);if(view==='operations'&&S.selectedEntity)query.set('entity',S.selectedEntity);return `#${view}?${query}`;}
   function publish(){window.dispatchEvent(new CustomEvent('atlasiq:state'));}
@@ -278,13 +489,15 @@
     }catch(error){status(`Operational records unavailable: ${error.message}`,true);}
   }
   window.addEventListener('atlasiq:map-data',event=>{const data=event.detail?.collection;if(data?.type==='FeatureCollection'){S.geospatial=data;renderQueue();publish();}});
-  window.AtlasIQ={state:()=>S,navigate,setScope,selectAsset,api,refreshNetwork,isPilotMode:()=>PILOT};
+  window.AtlasIQ={state:()=>S,navigate,setScope,selectAsset,api,refreshNetwork,isPilotMode:()=>PILOT,pilotSection};
   const [initialView,initialQuery]=location.hash.slice(1).split('?');
   const initialParams=new URLSearchParams(initialQuery);S.selectedAsset=initialParams.get('asset')||'mine';S.selectedEntity=initialParams.get('entity');
   if(PILOT){
-    document.documentElement.classList.add('pilot-mode');const hero=$('pilot-hero');if(hero)hero.hidden=false;
-    setScope('mine');navigate(['continuity','resolve','executive'].includes(initialView)?initialView:'continuity',false);
-    loadDemo().catch(error=>status(error.message,true));
+    document.documentElement.classList.add('pilot-mode');
+    if(['readings','audit'].includes(initialView))S.pilotScrollTarget=initialView;
+    setScope('mine');navigate('continuity',false);
+    status('Checking pilot sign-in…');
+    checkPilotSession().then(()=>{if(S.pilotScrollTarget){pilotSection(S.pilotScrollTarget);S.pilotScrollTarget=null;}});
   }else{
     setScope(initialParams.get('scope')||'global');navigate(initialView||'command',false);loadGeography();
     refreshNetwork().then(loadDemo).then(()=>refreshMonitor(false)).catch(error=>status(error.message,true));

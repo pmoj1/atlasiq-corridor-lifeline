@@ -234,7 +234,7 @@ class TenantAuthStore:
             self._audit("tenant_access_denied",
                         (principal or {}).get("user_id"),
                         (principal or {}).get("tenant_id"),
-                        detail="tenant mismatch")
+                        detail="tenant_scope_mismatch")
             raise AuthError("Not found")  # never confirm another tenant exists
         return principal
 

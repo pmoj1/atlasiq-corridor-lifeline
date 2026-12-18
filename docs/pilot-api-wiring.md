@@ -8,7 +8,7 @@
 
 The existing AtlasIQ gateway protects a shared-token synthetic demo. Pilot fuel managers need per-account login and tenant-isolated fuel readings, so this increment adds a **separate `/api/pilot/*` namespace** on top of the existing Host allowlist, Origin and CSRF checks. It reuses the tested stdlib cores `corridor_lifeline/tenant_auth.py` (per-user auth and tenant guard) and `corridor_lifeline/fuel_ingestion.py` (reading validation, runway, CSV parse/export and audit records) and persists them in their own SQLite files. The legacy demo ledger and its readiness gate are not changed.
 
-No customers or pilots exist yet. The separate `/pilot` portal uses these routes; the earlier `?pilot=1` demo remains synthetic. No deployment is changed.
+No customers or pilots exist yet. Both the `/?pilot=1` workspace and the separate `/pilot` portal use these routes (see [pilot-mode-ui.md](pilot-mode-ui.md) and [pilot-portal.md](pilot-portal.md)). No deployment is changed.
 
 ## Shared-token surfaces vs per-user pilot sessions
 
@@ -153,7 +153,7 @@ Auth events (`auth_entries`, newest first) come from `TenantAuthStore`'s `auth_a
 ## Limits, known gaps and next steps
 
 - **Shared-token demo remains shared-token.** `/api/mining/*`, `/api/v1/*`, `/office/`, replays and workflow SSE remain gated only by the workspace token and run on synthetic/demo data. This increment does not add server-side role separation inside the demo workspace, and direct `/office/` access is still shared-token gated, not pilot-admin gated.
-- **Separate portal, not a converted demo.** `/pilot` connects per-user login and reading controls to `/api/pilot/*`. The earlier `?pilot=1` frontend still uses synthetic demo routes and is not a tenant-data portal.
+- **Two pilot frontends, one demo workspace.** `/pilot` and the `/?pilot=1` workspace connect per-user login and reading controls to `/api/pilot/*`. The shared-token demo workspace (`/` without `?pilot=1` or `#...pilot=1`) still uses synthetic demo routes and is not a tenant-data portal.
 - **Not production-ready.** Server-side auth wiring is only part of P0. Backups/restore, encryption at rest and in transit beyond the existing reverse-proxy TLS, key management, data residency, retention/deletion, monitoring and legal/privacy review remain open. Do not enter real customer operational data until these are completed and reviewed.
 - **No customers or pilots.** Nothing here establishes a measured customer, a pilot deployment, a validated fuel saving or production readiness. Runway values are deterministic arithmetic on user-supplied readings.
 - **Rate limiting caveat.** Failed logins lock an account for 15 minutes after 5 failures, with generic `401` retained for locked accounts. An additional in-process IP limiter returns `429` after 20 login requests/minute. Per-account lockout can be abused to deny a known account and is not a substitute for edge/IP controls, alerting and service monitoring.
