@@ -2,7 +2,7 @@
 
 **Status:** implemented and verified for the P0 task 8/9 HTTP wiring increment (18 December 2026); awaiting independent/Bianca review and push. Test and smoke results are recorded in [Verification](#verification).
 **Scope:** HTTP route contract, auth boundary, storage and provisioning notes for `docs/pilot-api-wiring.md` + a short README section.
-**Not yet done:** deployment, server-side gating for `/office/` and agent/workflow APIs, backup/encryption/residency/legal work. Do not enter real customer operational data.
+**Not yet done:** deployment, live verification of the `ATLASIQ_PILOT_ONLY` gate on Render, backup/encryption/residency/legal work. Do not enter real customer operational data.
 
 ## Purpose and scope
 
@@ -17,14 +17,24 @@ The two auth paths are deliberately independent. Neither cookie is accepted in p
 | Surface | Auth today | Data boundary |
 | --- | --- | --- |
 | `POST /api/login` with `{token}` (sets `atlasiq_session`) | Shared workspace token | Unchanged. Gates the legacy demo routes. |
-| `/api/mining/*`, `/api/v1/*`, `/office/`, historical replays, workflow SSE | Shared token cookie (`atlasiq_session`) | Synthetic/demo-scoped. These routes do **not** read the new pilot tables. |
+| `/api/mining/*`, `/api/v1/*`, `/office/`, historical replays, workflow SSE | Shared token cookie (`atlasiq_session`) when pilot-only mode is off; `404` in pilot-only mode | Synthetic/demo-scoped. These routes do **not** read the new pilot tables. |
 | `/api/pilot/*` | Per-user session cookie (`atlasiq_pilot_session`) | Pilot readings in `pilot.sqlite3` and auth records in `auth.sqlite3`, filtered by session `tenant_id`. |
 | `/api/health`, `/`, static assets | Public | Unchanged. |
 
 - A valid pilot session does **not** authorise `/api/mining/*`, `/api/v1/*`, `/office/`, replays or workflow SSE.
 - The shared `atlasiq_session` cookie does **not** authorise `/api/pilot/*`.
-- Direct `/office/` remains gated by the shared workspace token; it is not a pilot-session admin separation, and there is no pilot admin console in this increment.
+- Direct `/office/` is never pilot-session or pilot-admin gated: with pilot-only mode off it remains gated by the shared workspace token, and with `ATLASIQ_PILOT_ONLY=true` it returns `404` (see below). There is no pilot admin console in this increment.
 - `mining.sqlite3` schema, contents and readiness gate are untouched. No pilot route reads or writes the shared demo ledger.
+
+## Pilot-only server-side gating (A6)
+
+The A6 increment adds a strict server-side flag, `ATLASIQ_PILOT_ONLY`, implemented in the working tree. Verification results are recorded by the lead (see [Verification](#verification-18-december-2026)); the flag is not deployed or live-verified on Render.
+
+- **Strict validation, fail closed.** Only literal `'true'` or `'false'` is accepted; default `'false'`. Any other value is rejected (cloud `cloud_server.load_config` raises `ValueError` and the cloud entrypoint exits; local `mining_server.main` errors out). There is no silent fallback to demo behaviour. `CloudConfig.pilot_only` defaults to `False`.
+- **`true` (pilot-only mode).** GET and POST to `/office` and `/office/*`, `/api/mining` and `/api/mining/*`, `/api/v1` and `/api/v1/*` (typed API, workflow API, workflow SSE at `/api/v1/workflows/executions/<id>/stream`, readiness), shared `POST /api/login`, and the replay surfaces `/evidence-replays`, `/sissingue-replay`, `/reroute-demo`, `/api/historical-replays` all return the same `404 {"error":"Not found"}` regardless of any shared or pilot cookie. `/`, `/api/health`, pilot UI static assets under `/assets/*` (replay-specific asset prefixes `/assets/evidence-replays*`, `/assets/sissingue-*`, `/assets/reroute-demo*` return 404), and `/api/pilot/*` (login/logout/session, manual/CSV readings, sites, runway, export, audit) keep working. Direct `/office/` is blocked in pilot-only mode, not merely pilot-session gated.
+- **Cookies never cross.** The shared `atlasiq_session` cookie does not authorise `/api/pilot/*`, and a pilot `atlasiq_pilot_session` cookie never unlocks `/office/`, `/api/mining/*`, `/api/v1/*`, replays or workflow SSE in either mode.
+- **`false` (default).** Existing shared-token demo behaviour, `/api/login` and the demo tests are unchanged.
+- **Not done here.** No deployment, DNS or secret change and no Render redeploy; the live service's configured value and behaviour are unknown/unverified. Operator steps and checks: [pilot-deployment-checklist.md](pilot-deployment-checklist.md).
 
 ## Files and storage
 
@@ -145,7 +155,7 @@ Auth events (`auth_entries`, newest first) come from `TenantAuthStore`'s `auth_a
 
 ## Limits, known gaps and next steps
 
-- **Shared-token demo remains shared-token.** `/api/mining/*`, `/api/v1/*`, `/office/`, replays and workflow SSE remain gated only by the workspace token and run on synthetic/demo data. This increment does not add server-side role separation inside the demo workspace, and direct `/office/` access is still shared-token gated, not pilot-admin gated.
+- **Shared-token demo remains shared-token.** With pilot-only mode off (the default), `/api/mining/*`, `/api/v1/*`, `/office/`, replays and workflow SSE remain gated only by the workspace token and run on synthetic/demo data. Setting `ATLASIQ_PILOT_ONLY=true` blocks those legacy surfaces with `404` (see above), but there is still no role separation inside the demo workspace: direct `/office/` is never pilot-admin gated.
 - **Frontend integration added separately (task 10/A3).** The pilot-mode UI now signs in through `/api/pilot/login`, loads tenant-scoped sites/readings/runway/audit, submits manual readings and CSV uploads with row-error display, and links to CSV exports; see `docs/pilot-mode-ui.md` and `docs/pilot-ui-integration.md`. The shared-token demo workspace remains unchanged in default mode.
 - **Not production-ready.** Server-side auth wiring is only part of P0. Backups/restore, encryption at rest and in transit beyond the existing reverse-proxy TLS, key management, data residency, retention/deletion, monitoring and legal/privacy review remain open. Do not enter real customer operational data until these are completed and reviewed.
 - **No customers or pilots.** Nothing here establishes a measured customer, a pilot deployment, a validated fuel saving or production readiness. Runway values are deterministic arithmetic on user-supplied readings.
@@ -153,7 +163,7 @@ Auth events (`auth_entries`, newest first) come from `TenantAuthStore`'s `auth_a
 - **CSV and duplicate limits.** CSV rejection is atomic, capped at 500 data rows and 1,000,000 bytes; there is no duplicate detection, unit conversion, background ingestion, editable-reading UI or telemetry feed. Re-uploading a file creates new readings.
 - **Staleness wording.** `stale` compares ingestion-time `measured_at` against 24 hours; it does not prove the reading is accurate, and a fresh timestamp can still carry an erroneous manual value.
 - **No deployment changes.** Host allowlist/HTTPS origin configuration, service restarts, database file permissions and `pilot_admin` runbook steps are deployment work outside this increment.
-- **Next steps:** push and verify deployed build; server-side gating decisions for `/office/` and agent/workflow APIs; backup/restore and security review; then a scoped pilot with real operational data only after approvals.
+- **Next steps:** push and verify deployed build; set and verify `ATLASIQ_PILOT_ONLY=true` per [pilot-deployment-checklist.md](pilot-deployment-checklist.md); backup/restore and security review; then a scoped pilot with real operational data only after approvals.
 
 ## Verification (18 December 2026)
 
@@ -164,4 +174,5 @@ Run from the repo root in the implementation clone rebased on top of current `or
 - **Frontend regression (after A3 UI integration):** `node --test tests/frontend-*.test.cjs` → **58 pass, 0 fail** (31 pre-existing + 27 pilot integration tests; backend routes unchanged).
 - **Local HTTP smoke:** two tenants/users created through `TenantAuthStore`; pilot login → CSV import 201 → runway 32.14 h (60.71 h with confirmed delivery) → tenant B gets 404 on A's reading id and A-only site → B same-site reading returns B's own 40.0 h runway → A/B exports contain only own rows → audit shows `data_export`, `reading_csv_import`, and B `tenant_access_denied` → pilot cookie on `/api/mining/history` 401 → logout 200 then session 401. `pilot_admin create-tenant` CLI smoke returned a tenant id and created `auth.sqlite3`.
 - **Independent Codex CLI review:** reviewed the uncommitted diff read-only. Three blocking defects were fixed before commit: (1) timestamp ordering now uses a normalized UTC column (`measured_utc`) so mixed timezone offsets cannot make an older reading appear latest; (2) `require_tenant` audit detail is generic `tenant_scope_mismatch` and no longer exposes a foreign tenant id; (3) CSV parser errors (including oversized fields) return a bounded 422 with no writes. Non-blocking fixes applied: unknown-account dummy PBKDF2 uses the default work factor; `site_id` validation blocks spreadsheet formula prefixes/control characters and >128 chars; logout propagates storage failure instead of claiming success; docs corrected for export audit writes and CSV record numbering.
-- **Not verified here:** deployed Render/Render env, real proxy/TLS behaviour, multi-process SQLite contention, backups/encryption/residency, real customer data handling. Frontend integration was separately verified with Node vm/fake-DOM harness + HeadlessChrome 148 CDP browser QA (39/39 HTTP, 31/31 browser checks; see `docs/pilot-mode-ui.md`); Safari/WebKit and axe/contrast remain unverified.
+- **A6 pilot-only gating tests:** `tests/test_pilot_only_gating.py` → **11/11 pass** (strict `ATLASIQ_PILOT_ONLY` true/false validation and invalid values raise; `run_cloud` forwards `pilot_only`; flag on returns 404 `{"error":"Not found"}` for GET/POST `/office/`, `/api/mining/*`, `/api/v1/*`, workflow SSE, replays and shared `/api/login` even with shared/pilot cookies; `/`, `/api/health`, pilot UI assets and `/api/pilot/*` login/manual/CSV/runway/export/audit/logout keep working; flag off keeps shared demo flow and pilot cookies get 401 on all shared surfaces). Targeted `test_pilot_only_gating + test_pilot_http_wiring + test_cloud_server` → 38 tests OK. Full Python suite → **514 tests OK (9 skipped)**: the skips are Node-dependent replay/finance tests because the local Node runtime disappeared at ~23:54 AWST; 505 Python tests passed. Node frontend tests last passed 58/58 before the runtime vanished and were unaffected by A6's backend/docs-only changes. Local HTTP smoke confirmed all blocked/allowed cases above, including invalid flag rejection and flag-off pilot-cookie 401.
+- **Not verified here:** deployed Render/Render env, the live `ATLASIQ_PILOT_ONLY` value, real proxy/TLS behaviour, multi-process SQLite contention, backups/encryption/residency, real customer data handling. Frontend integration was separately verified with Node vm/fake-DOM harness + HeadlessChrome 148 CDP browser QA (39/39 HTTP, 31/31 browser checks; see `docs/pilot-mode-ui.md`); Safari/WebKit and axe/contrast remain unverified.

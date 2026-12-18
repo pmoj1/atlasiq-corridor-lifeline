@@ -20,6 +20,7 @@ class CloudConfig:
     port: int = 10000
     auto_ai: bool = False
     daily_attempts: int = 8
+    pilot_only: bool = False
 
 
 def load_config(environ=None):
@@ -60,13 +61,16 @@ def load_config(environ=None):
     raw_cap = env.get('ATLASIQ_CLOUD_DAILY_ATTEMPTS', '8')
     if not isinstance(raw_cap, str) or not raw_cap.isascii() or not raw_cap.isdecimal() or not 1 <= int(raw_cap) <= 24:
         raise ValueError('ATLASIQ_CLOUD_DAILY_ATTEMPTS must be from 1 to 24')
+    pilot_only_raw = env.get('ATLASIQ_PILOT_ONLY', 'false')
+    if pilot_only_raw not in ('true', 'false'):
+        raise ValueError('ATLASIQ_PILOT_ONLY must be true or false')
     if mode == 'true' and not (env.get('OPENAI_API_KEY', '').strip() and env.get('OPENAI_MODEL', '').strip()):
         raise ValueError('Cloud automatic AI requires model credentials in the host secret manager')
     directory = env.get('ATLASIQ_DATA_DIR', '/var/data/atlasiq')
     if not isinstance(directory, str) or not directory or not Path(directory).is_absolute():
         raise ValueError('ATLASIQ_DATA_DIR must be an absolute persistent directory')
     canonical_host = '[' + hostname + ']' if ':' in hostname else hostname
-    return CloudConfig('https://' + canonical_host, token, directory, int(raw_port), mode == 'true', int(raw_cap))
+    return CloudConfig('https://' + canonical_host, token, directory, int(raw_port), mode == 'true', int(raw_cap), pilot_only_raw == 'true')
 
 
 def prepare_data_directory(path):
@@ -127,7 +131,7 @@ def run_cloud(config, stop_event=None, service_factory=None, server_factory=None
     failures = []
     with cloud_lock(config.data_dir):
         try:
-            service = service_factory(config.data_dir, config.access_token, config.origin)
+            service = service_factory(config.data_dir, config.access_token, config.origin, config.pilot_only)
             server = server_factory(('0.0.0.0', config.port), service.handler())
             service.chief.start()
             service.live_agents.start()

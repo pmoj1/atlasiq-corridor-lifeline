@@ -27,6 +27,19 @@ MAX_CSV_BODY = 1_000_000
 PILOT_COOKIE = 'atlasiq_pilot_session'
 PILOT_COOKIE_PATH = '/api/pilot'
 PILOT_SESSION_SECONDS = 12 * 3600
+PILOT_ONLY_BLOCKED_EXACT = frozenset({'/api/login', '/api/historical-replays', '/evidence-replays',
+                                      '/sissingue-replay', '/reroute-demo'})
+
+
+def parse_pilot_only(value):
+    """Strict tri-state-free flag: only literal 'true' or 'false' is accepted.
+
+    Misconfiguration must fail closed (raise) rather than silently exposing
+    legacy demo/agent surfaces in a pilot deployment.
+    """
+    if value not in ('true', 'false'):
+        raise ValueError('ATLASIQ_PILOT_ONLY must be true or false')
+    return value == 'true'
 
 
 def stamp():
@@ -101,8 +114,11 @@ class Store:
 
 
 class MiningService:
-    def __init__(self, data_dir, access_token='', public_origin='', auth_iterations=None):
+    def __init__(self, data_dir, access_token='', public_origin='', pilot_only=False, auth_iterations=None):
+        if not isinstance(pilot_only, bool):
+            raise ValueError('pilot_only must be true or false')
         self.store = Store(Path(data_dir) / 'mining.sqlite3')
+        self.pilot_only = pilot_only
         auth_kwargs = {} if auth_iterations is None else {'iterations': int(auth_iterations)}
         self.auth = TenantAuthStore(str(Path(data_dir) / 'auth.sqlite3'), **auth_kwargs)
         self.pilot_store = PilotStore(Path(data_dir) / 'pilot.sqlite3')
@@ -278,6 +294,20 @@ class MiningService:
         return state
 
     # ---- Pilot per-user sessions and tenant-scoped fuel ingestion (P0-8/9) ----
+    def pilot_only_blocked(self, path):
+        """Server-side pilot-only gate: legacy demo surfaces fail closed (404)."""
+        if not self.pilot_only:
+            return False
+        if path == '/office' or path.startswith('/office/'):
+            return True
+        if path == '/api/mining' or path.startswith('/api/mining/'):
+            return True
+        if path == '/api/v1' or path.startswith('/api/v1/'):
+            return True
+        if path.startswith(('/assets/evidence-replays', '/assets/sissingue-', '/assets/reroute-demo')):
+            return True
+        return path in PILOT_ONLY_BLOCKED_EXACT
+
     def pilot_cookie(self, token, clear=False):
         secure = '; Secure' if self.public_origin.startswith('https://') else ''
         value = '' if clear else token
@@ -577,6 +607,8 @@ class MiningService:
                 if not self.valid_host():
                     return self.reply({'error': 'Host not allowed'}, 403)
                 path = urlsplit(self.path).path
+                if service.pilot_only and service.pilot_only_blocked(path):
+                    return self.reply({'error': 'Not found'}, 404)
                 if path == '/api/health':
                     return self.reply({'service': 'AtlasIQ mining demo', 'status': 'ok', 'mode': 'synthetic'})
                 if path in ('/', '/mining'):
@@ -699,9 +731,13 @@ class MiningService:
                 origins = {f'http://127.0.0.1:{self.server.server_port}', f'http://localhost:{self.server.server_port}'}
                 if service.public_origin:
                     origins.add(service.public_origin)
-                if not self.valid_host() or self.headers.get('Origin') not in origins or not secrets.compare_digest(self.headers.get('X-AtlasIQ-Token', ''), service.csrf):
-                    return self.reply({'error': 'Same-origin authorization required. Reload the page.'}, 403)
+                if not self.valid_host():
+                    return self.reply({'error': 'Host not allowed'}, 403)
                 path = urlsplit(self.path).path
+                if service.pilot_only and service.pilot_only_blocked(path):
+                    return self.reply({'error': 'Not found'}, 404)
+                if self.headers.get('Origin') not in origins or not secrets.compare_digest(self.headers.get('X-AtlasIQ-Token', ''), service.csrf):
+                    return self.reply({'error': 'Same-origin authorization required. Reload the page.'}, 403)
                 if path == '/api/pilot/readings/import':
                     principal = service.pilot_principal(self.headers.get('Cookie', ''))
                     if not principal:
@@ -855,13 +891,17 @@ def main():
     args = parser.parse_args()
     token = os.environ.get('ATLASIQ_ACCESS_TOKEN', '')
     origin = os.environ.get('ATLASIQ_PUBLIC_ORIGIN', '').rstrip('/')
+    try:
+        pilot_only = parse_pilot_only(os.environ.get('ATLASIQ_PILOT_ONLY', 'false'))
+    except ValueError as exc:
+        parser.error(str(exc))
     if args.host not in ('127.0.0.1', 'localhost'):
         parsed = urlsplit(origin)
         if len(token) < 32 or parsed.scheme != 'https' or not parsed.netloc or parsed.path or parsed.query or parsed.fragment or parsed.username:
             parser.error('Nonloopback requires a 32+ character ATLASIQ_ACCESS_TOKEN and HTTPS ATLASIQ_PUBLIC_ORIGIN; use a TLS reverse proxy.')
     from .mining_credentials import load_credentials
     load_credentials()
-    service = MiningService(os.environ.get('ATLASIQ_DATA_DIR', 'output/mining'), token, origin)
+    service = MiningService(os.environ.get('ATLASIQ_DATA_DIR', 'output/mining'), token, origin, pilot_only=pilot_only)
     service.chief.start()
     service.live_agents.start()
     service.chief_monitor.start()

@@ -23,8 +23,11 @@ Set the following through Render's secret manager, never the repository or DMG:
 | `OPENAI_MODEL` | Exact model ID available to that API account |
 | `ATLASIQ_CLOUD_AUTO_AI` | `false` by default; set `true` only for explicitly approved automatic model operation |
 | `ATLASIQ_CLOUD_DAILY_ATTEMPTS` | Explicit cloud allowance, 8 in the blueprint; enforced range 1–24 |
+| `ATLASIQ_PILOT_ONLY` | `false` by default in the blueprint; must be `true` for any real pilot deployment. Strict literal `true`/`false` only: any other value is rejected and startup fails closed. |
 
 Unconfigured model access does not prevent deterministic source collection or Chief tools. If automatic model operation is `true`, both model variables must be configured or startup fails before creating application services. No key is loaded from a Mac credential file by this cloud entrypoint.
+
+**Pilot-only mode.** Setting `ATLASIQ_PILOT_ONLY=true` makes the server return `404 {"error":"Not found"}` for `/office` and `/office/*`, `/api/mining` and `/api/mining/*`, `/api/v1` and `/api/v1/*` (including workflow SSE and readiness), shared `POST /api/login`, and the replay surfaces `/evidence-replays`, `/sissingue-replay`, `/reroute-demo` and `/api/historical-replays`, for GET and POST regardless of shared or pilot cookies. `/`, `/api/health`, pilot UI assets under `/assets/*` (replay-specific asset prefixes also return 404) and `/api/pilot/*` remain available. The default `false` leaves the shared-token synthetic demo unchanged. The live Render service's configured value has not been verified here and no redeploy was done by this documentation change; follow [the pilot deployment checklist](../../docs/pilot-deployment-checklist.md) before and after setting it (including for the pilot-mode login and acceptance checks, where the shared `/api/login` route is intentionally unavailable).
 
 ## Restart and spending policy
 
@@ -37,8 +40,8 @@ Source monitors and Chief services run in the shared HTTP application's process.
 ## Hosted acceptance checks
 
 1. Confirm the actual configured HTTPS origin, authentication token, persistent disk and one-instance policy. Verify the service runs as UID/GID 10001 after bootstrap.
-2. Fetch `/api/health`. This confirms the HTTP process only. Complete sign-in through the existing same-origin `/api/login` flow; check HttpOnly, SameSite Strict and Secure cookie flags, CSRF and Host denial.
-3. Open `/office/` from the macOS client and normal browser. Inspect each source service, current timestamps, unavailable feeds, Chief worker/observer and the workflow heartbeat. An alive scheduler waiting for new evidence is not an actively reasoning model.
+2. Fetch `/api/health`. This confirms the HTTP process only. Complete sign-in through the existing same-origin `/api/login` flow (or `/api/pilot/login` when `ATLASIQ_PILOT_ONLY=true`; see the pilot deployment checklist); check HttpOnly, SameSite Strict and Secure cookie flags, CSRF and Host denial.
+3. Open `/office/` from the macOS client and normal browser (not available when `ATLASIQ_PILOT_ONLY=true`; verify it returns `404` and use the pilot routes per the checklist). Inspect each source service, current timestamps, unavailable feeds, Chief worker/observer and the workflow heartbeat. An alive scheduler waiting for new evidence is not an actively reasoning model.
 4. Verify any approved paid policy/cap and perform only an authorised real model check. Keep the actual response receipts and failed outcomes. Never enable or reset usage to make the office look busy.
 5. Restart and verify saved assessments, Chief history, source provenance, workflow records and daily model counts survive. Exercise SIGTERM and confirm worker shutdown/recovery.
 6. Back up the persistent disk/database through an approved encrypted procedure and restore an isolated copy. Check integrity and the authenticated end-to-end application; a snapshot alone is not a verified restore.

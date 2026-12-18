@@ -1,0 +1,88 @@
+# Pilot deployment checklist (server-side pilot-only mode)
+
+**This is a checklist, not a report.** Nothing here states that a deployment, Render configuration change, DNS change or secret change has been made. It lists what an operator must set and verify before a real pilot deployment. Writing or reading these docs does not deploy, contact a buyer, send a message or verify the live service. The deployed Render backend's `ATLASIQ_PILOT_ONLY` value and behaviour are unknown and unverified until the checks below are run against it.
+
+## What `ATLASIQ_PILOT_ONLY` does
+
+- Strict server-side environment flag: only literal `'true'` or `'false'` is accepted; default is `'false'`.
+- Any other value is rejected and startup fails closed: cloud `cloud_server.load_config` raises `ValueError` and the cloud entrypoint exits; local `mining_server.main` errors out. There is no silent fallback to the demo.
+- Applies to the cloud entrypoint (`cloud_server.load_config`) and the local server (`mining_server.main`).
+- **`true` (pilot-only mode) blocks, for both GET and POST, with `404 {"error":"Not found"}`:**
+  - `/office` and `/office/*` (including direct `/office/` requests, not merely pilot-session gating);
+  - `/api/mining` and `/api/mining/*`;
+  - `/api/v1` and `/api/v1/*` (typed API, workflow API, workflow SSE at `/api/v1/workflows/executions/<id>/stream`, readiness);
+  - shared `POST /api/login`;
+  - replay surfaces `/evidence-replays`, `/sissingue-replay`, `/reroute-demo`, `/api/historical-replays`.
+- Blocked responses are identical `404 {"error":"Not found"}` regardless of shared or pilot session cookies. A valid shared-token cookie does not unlock them; a valid pilot cookie never unlocks `/office/`, `/api/mining/*`, `/api/v1/*`, replays or workflow SSE in either mode.
+- **Still allowed with the flag on:** `/` (pilot UI and login panel), `/api/health`, pilot UI static assets under `/assets/*` (replay-specific asset prefixes `/assets/evidence-replays*`, `/assets/sissingue-*`, `/assets/reroute-demo*` also return 404), and `/api/pilot/*` (login/logout/session, manual/CSV readings, sites, runway, exports, audit).
+- **`false` (default):** existing shared-token synthetic demo behaviour is unchanged. Existing cookie boundaries still apply: the shared cookie never authorises `/api/pilot/*` and the pilot cookie never authorises demo surfaces.
+
+## Before deploying
+
+1. Get explicit owner/founder approval for the deployment and environment change. Render auto-deploy is off; a redeploy is a separate, deliberate action.
+2. Set `ATLASIQ_PILOT_ONLY=true` for **any real pilot deployment**. Use the exact lowercase strings `true` or `false`; a typo or empty value stops startup instead of exposing legacy surfaces.
+3. Confirm the other deployment settings: exact HTTPS `ATLASIQ_PUBLIC_ORIGIN` (or provider HTTPS URL), private `ATLASIQ_ACCESS_TOKEN` (32+ characters) in the secret manager, `ATLASIQ_DATA_DIR` on the persistent disk, one instance. See `deploy/render/README.md`.
+4. Review paid automation: keep `ATLASIQ_CLOUD_AUTO_AI=false` unless automatic model operation is explicitly approved. If `true`, model credentials are required, startup re-enables monitoring, and usage is bounded only by `ATLASIQ_CLOUD_DAILY_ATTEMPTS` (1–24, blueprint default 8). That daily attempt cap is not an account-wide monetary budget; confirm the spend cap separately before enabling.
+5. Provision pilot accounts on the server host against the same `ATLASIQ_DATA_DIR` with `python -m corridor_lifeline.pilot_admin create-tenant` and `create-user`. Passwords are entered at hidden prompts (minimum 12 characters), never as CLI arguments or in docs/chat.
+6. Do not enter real customer operational data. The current demo uses synthetic data only; see the open gates below.
+
+## Post-deploy verification (HTTP / curl)
+
+Use the actual approved HTTPS origin; keep shared tokens and pilot passwords out of shell history and shared transcripts. Expect `404` on blocked routes with the exact body `{"error":"Not found"}` (not `401`, `403` or `200`), and `200` on the allowed public routes.
+
+```sh
+ORIGIN="https://<actual-service-host>"
+
+# Health and pilot UI load
+curl -sS -o /dev/null -w '%{http_code}\n' "$ORIGIN/api/health"   # expect 200
+curl -sS -o /dev/null -w '%{http_code}\n' "$ORIGIN/"            # expect 200 (pilot login UI)
+
+# Pilot UI static assets still load (spot-check; representative examples)
+curl -sS -o /dev/null -w '%{http_code}\n' "$ORIGIN/assets/mining.js"
+curl -sS -o /dev/null -w '%{http_code}\n' "$ORIGIN/assets/mining.css"
+
+# Blocked surfaces: GET must return 404 {"error":"Not found"}
+for p in /office/ /office/index.html /api/mining/demo /api/mining/history \
+         /api/v1/sites /api/v1/workflows/executions/example/stream \
+         /api/historical-replays /reroute-demo /sissingue-replay /evidence-replays; do
+  printf '%s ' "$p"
+  curl -sS -w ' %{http_code}\n' "$ORIGIN$p"
+done
+
+# Shared login and a blocked POST: must return 404 even with a shared-token cookie attempt
+curl -sS -w ' %{http_code}\n' -X POST "$ORIGIN/api/login" \
+  -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \
+  -H 'X-AtlasIQ-Token: <same-origin-csrf-token>' --data '{"token":"<placeholder>"}'
+curl -sS -w ' %{http_code}\n' -X POST "$ORIGIN/api/mining/demo" \
+  -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \
+  -H 'X-AtlasIQ-Token: <same-origin-csrf-token>' --data '{}'
+
+# Blocked POST surfaces: must also return 404 {"error":"Not found"}
+for p in /office/ /api/v1/sites /api/historical-replays /reroute-demo /sissingue-replay /evidence-replays; do
+  printf 'POST %s ' "$p"
+  curl -sS -X POST -w ' %{http_code}\n' "$ORIGIN$p" \
+    -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \
+    -H 'X-AtlasIQ-Token: <same-origin-csrf-token>' --data '{}'
+done
+```
+
+- Repeat the blocked checks while sending a valid `atlasiq_session` cookie captured earlier from the demo and while sending a valid `atlasiq_pilot_session` cookie from the pilot login below; both must still get `404`.
+- Use the exact public origin so the Host allowlist passes; a `403 Host not allowed` is a different failure to investigate.
+- Pilot routes with the flag on: `GET /api/pilot/session` without a session returns `401` (route exists, not `404`). Sign in via `POST /api/pilot/login` with the same-origin `Origin` and page `X-AtlasIQ-Token` header, then verify `GET /api/pilot/session`, `/api/pilot/sites`, `/api/pilot/readings`, `/api/pilot/sites/<site>/runway`, `/api/pilot/export.csv` and `/api/pilot/audit` respond normally; verify a manual reading POST and CSV import accept valid input and reject invalid input with `422`.
+- Run the existing hosted acceptance checks in `deploy/render/README.md` for persistence, restart and backup/restore.
+
+## Still-open gates before real customer data
+
+- Backups and restore: encrypted procedure and an isolated restore tested (a snapshot alone is not a verified restore).
+- Encryption at rest, key management, and data residency/legal/privacy review.
+- HTTPS origin and token handling, including secret manager use and Host preservation.
+- Source feed licences and permissions for commercial use.
+- Monitoring and alerting (errors, lockouts, worker/scheduler health, spend) and log shipping.
+- Data retention and deletion policy.
+- No customer data in the current demo; synthetic data only. No customers, pilots, revenue or measured savings are established, and pilot entry remains user-entered, unverified data.
+
+## Verification status
+
+- Automated tests (18 Dec 2026): **`tests.test_pilot_only_gating` → 11/11 pass** (invalid flag rejection including `TRUE`/`yes`/`1`/`on`/empty, blocked GET/POST 404 for office/mining/v1/replays/shared-login/SSE, allowed pilot login/readings/CSV/runway/export/audit/logout while flag on, default-off demo flow unchanged, pilot cookie gets 401 on every shared surface when flag off). Targeted `tests.test_pilot_only_gating tests.test_pilot_http_wiring tests.test_cloud_server` → 38 tests OK. Full Python `unittest discover -s tests` → **514 tests, OK (9 skipped)** — the 9 skips are Node-dependent replay/finance tests because the local Node binary disappeared at ~23:54 AWST; all 505 runnable Python tests pass. Node frontend suite last passed **58/58** before the Node runtime went missing and was not modifiable by A6 (no frontend files changed for A6).
+- Live deployed backend: not verified for `ATLASIQ_PILOT_ONLY`. The Render service environment value is unknown/unverified and no redeploy was performed as part of this documentation change.
+- No deployment, DNS, secret, buyer-contact or external-send action was taken by the documentation work.
