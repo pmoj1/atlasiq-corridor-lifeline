@@ -28,3 +28,8 @@ can explain every number, restore from backup, and show one real anonymised
 case instead of synthetic demo data. Security: HTTPS, real auth, tenant
 isolation tested, secrets out of repo. Legal: ABN/structure, pilot agreement,
 terms + privacy on site, claims audit clean.
+
+## Lessons
+- 2026-12-18: Mass-batch replies produced no buyer feedback — buyer calls, not more features, are the critical path. Lead with fuel runway, not the 0-100 score (Travis).
+- 2026-12-18: Audit found the runway view buried under a command-centre surface, shared-token auth, and no customer data ingestion. Freeze agent/office/workflow surfaces until a paid pilot exists.
+- 2026-12-18: Docs-only commits are not product progress. Each loop must name the P0 build item, its owner, and its verification, or say plainly why it did not move.
