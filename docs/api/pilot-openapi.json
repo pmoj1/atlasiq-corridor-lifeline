@@ -1,6 +1,60 @@
 {
   "components": {
     "schemas": {
+      "AuditResponse": {
+        "properties": {
+          "auth_entries": {
+            "items": {
+              "$ref": "#/components/schemas/AuthAuditEntry"
+            },
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PilotAuditEntry"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "auth_entries"
+        ],
+        "type": "object"
+      },
+      "AuthAuditEntry": {
+        "properties": {
+          "at": {
+            "type": "number"
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "event": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "at",
+          "event"
+        ],
+        "type": "object"
+      },
       "CsvRowError": {
         "properties": {
           "errors": {
@@ -67,6 +121,25 @@
         ],
         "type": "object"
       },
+      "DeleteResponse": {
+        "properties": {
+          "deleted_count": {
+            "type": "integer"
+          },
+          "site_id": {
+            "type": "string"
+          },
+          "status": {
+            "const": "deleted"
+          }
+        },
+        "required": [
+          "status",
+          "site_id",
+          "deleted_count"
+        ],
+        "type": "object"
+      },
       "Error": {
         "properties": {
           "error": {
@@ -103,6 +176,102 @@
         ],
         "type": "object"
       },
+      "ImportResponse": {
+        "properties": {
+          "imported": {
+            "type": "integer"
+          },
+          "readings": {
+            "items": {
+              "$ref": "#/components/schemas/Reading"
+            },
+            "type": "array"
+          },
+          "row_errors": {
+            "items": {
+              "$ref": "#/components/schemas/CsvRowError"
+            },
+            "type": "array"
+          },
+          "sites": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "imported",
+          "sites",
+          "readings",
+          "row_errors"
+        ],
+        "type": "object"
+      },
+      "LoginResponse": {
+        "properties": {
+          "principal": {
+            "$ref": "#/components/schemas/Principal"
+          },
+          "status": {
+            "const": "authenticated"
+          }
+        },
+        "required": [
+          "status",
+          "principal"
+        ],
+        "type": "object"
+      },
+      "LogoutResponse": {
+        "properties": {
+          "status": {
+            "const": "signed_out"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "PilotAuditEntry": {
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "object"
+          },
+          "entity_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "integer"
+          },
+          "tenant_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "tenant_id",
+          "actor",
+          "action",
+          "entity_id",
+          "detail"
+        ],
+        "type": "object"
+      },
       "Principal": {
         "properties": {
           "email": {
@@ -119,7 +288,7 @@
             "type": "string"
           },
           "user_id": {
-            "type": "integer"
+            "type": "string"
           }
         },
         "required": [
@@ -127,6 +296,152 @@
           "tenant_id",
           "email",
           "role"
+        ],
+        "type": "object"
+      },
+      "Reading": {
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "burn_lph": {
+            "type": "number"
+          },
+          "delivery_confirmed": {
+            "type": "boolean"
+          },
+          "fuel_level_l": {
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "imported_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "measured_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "next_delivery_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "next_delivery_l": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "reserve_l": {
+            "type": "number"
+          },
+          "runway": {
+            "$ref": "#/components/schemas/Runway"
+          },
+          "site_id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "tank_capacity_l": {
+            "type": "number"
+          },
+          "tenant_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "site_id",
+          "measured_at",
+          "imported_at",
+          "actor",
+          "source",
+          "tank_capacity_l",
+          "fuel_level_l",
+          "burn_lph",
+          "reserve_l",
+          "delivery_confirmed",
+          "runway"
+        ],
+        "type": "object"
+      },
+      "ReadingAudit": {
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "burn_lph": {
+            "type": "number"
+          },
+          "fuel_level_l": {
+            "type": "number"
+          },
+          "imported_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "measured_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reading": {
+            "type": "object"
+          },
+          "reading_id": {
+            "type": "string"
+          },
+          "reading_sha256": {
+            "type": "string"
+          },
+          "reserve_l": {
+            "type": "number"
+          },
+          "site_id": {
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "csv",
+              "manual"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "site_id",
+          "actor",
+          "source",
+          "imported_at",
+          "measured_at",
+          "fuel_level_l",
+          "burn_lph",
+          "reserve_l",
+          "reading",
+          "reading_sha256",
+          "reading_id"
+        ],
+        "type": "object"
+      },
+      "ReadingCreatedResponse": {
+        "properties": {
+          "audit": {
+            "$ref": "#/components/schemas/ReadingAudit"
+          },
+          "reading": {
+            "$ref": "#/components/schemas/Reading"
+          }
+        },
+        "required": [
+          "reading",
+          "audit"
         ],
         "type": "object"
       },
@@ -180,6 +495,24 @@
           "fuel_level_l",
           "burn_lph",
           "reserve_l"
+        ],
+        "type": "object"
+      },
+      "ReadingListResponse": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Reading"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "count"
         ],
         "type": "object"
       },
@@ -251,6 +584,172 @@
           "checks"
         ],
         "type": "object"
+      },
+      "Runway": {
+        "properties": {
+          "already_below_reserve": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "assumptions": {
+            "$ref": "#/components/schemas/RunwayAssumptions"
+          },
+          "hours_to_empty": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "hours_to_reserve": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "hours_to_reserve_with_confirmed_delivery": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "unknown": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hours_to_reserve",
+          "hours_to_empty",
+          "already_below_reserve",
+          "assumptions"
+        ],
+        "type": "object"
+      },
+      "RunwayAssumptions": {
+        "properties": {
+          "burn_lph": {
+            "type": "number"
+          },
+          "confirmed_delivery_counted": {
+            "type": "boolean"
+          },
+          "fuel_level_l": {
+            "type": "number"
+          },
+          "measured_at": {
+            "type": "string"
+          },
+          "reserve_l": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "fuel_level_l",
+          "burn_lph",
+          "reserve_l",
+          "measured_at",
+          "confirmed_delivery_counted"
+        ],
+        "type": "object"
+      },
+      "RunwayResponse": {
+        "properties": {
+          "as_of": {
+            "type": "string"
+          },
+          "future_clock_skew": {
+            "type": "boolean"
+          },
+          "imported_at": {
+            "type": "string"
+          },
+          "measured_at": {
+            "type": "string"
+          },
+          "measured_by": {
+            "type": "string"
+          },
+          "reading_id": {
+            "type": "string"
+          },
+          "runway": {
+            "$ref": "#/components/schemas/Runway"
+          },
+          "site_id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "tenant_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "site_id",
+          "tenant_id",
+          "reading_id",
+          "measured_at",
+          "imported_at",
+          "measured_by",
+          "source",
+          "stale",
+          "future_clock_skew",
+          "as_of",
+          "runway"
+        ],
+        "type": "object"
+      },
+      "SiteListResponse": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SiteSummary"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "count"
+        ],
+        "type": "object"
+      },
+      "SiteSummary": {
+        "properties": {
+          "latest_imported_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "latest_measured_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reading_count": {
+            "type": "integer"
+          },
+          "site_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "site_id",
+          "reading_count",
+          "latest_measured_at",
+          "latest_imported_at"
+        ],
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -269,7 +768,7 @@
     }
   },
   "info": {
-    "description": "Hand-maintained OpenAPI 3.1 contract for the stdlib HTTP pilot API served by corridor_lifeline.mining_server (A15 route inventory, published by A28). The legacy typed demo API remains documented separately in docs/api/openapi.json. Every pilot route except login/logout requires the atlasiq_pilot_session cookie; mutating routes also require same-origin Origin and X-AtlasIQ-Token CSRF headers. Success bodies never include request_id; JSON errors carry error + request_id (matching X-Request-ID). GET /api/ready is the documented exception: its 503 probe body carries readiness checks + request_id but no error key. Known open gaps: no JSON token-bootstrap endpoint (token is page-embedded), readings have limit but no cursor/offset pagination, audit limits are fixed, and role enforcement is not implemented.",
+    "description": "Hand-maintained OpenAPI 3.1 contract for the stdlib HTTP pilot API served by corridor_lifeline.mining_server (A15 route inventory, published by A28; schema completeness guard A39). The legacy typed demo API remains documented separately in docs/api/openapi.json. Security requirements below express the pilot session cookie (cookieAuth = atlasiq_pilot_session) and the X-AtlasIQ-Token CSRF header (csrfHeader); every POST/DELETE also requires the same-origin Origin header and a Host-allowlisted request, enforced by the gateway. GET pilot data/session routes require cookieAuth; POST /api/pilot/login and POST /api/pilot/logout require csrfHeader but not a session cookie (logout is idempotent and revokes a supplied cookie when present); readings POST/import and site-reading DELETE require both cookieAuth and csrfHeader; /api/health and /api/ready are Host-validated public probes with no cookie/CSRF requirement. Success bodies never include request_id; JSON errors carry error + request_id (matching X-Request-ID). GET /api/ready is the documented exception: its 503 probe body carries readiness checks + request_id but no error key. Known open gaps: no JSON token-bootstrap endpoint (token is page-embedded), readings have limit but no cursor/offset pagination, audit limits are fixed, and role enforcement is not implemented.",
     "title": "AtlasIQ pilot API contract",
     "version": "1.0.0"
   },
@@ -310,6 +809,13 @@
       "get": {
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditResponse"
+                }
+              }
+            },
             "description": "{items:[pilot audit rows],auth_entries:[tenant auth audit rows]}"
           },
           "401": {
@@ -425,6 +931,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            },
             "description": "Authenticated principal + atlasiq_pilot_session cookie"
           },
           "400": {
@@ -468,7 +981,11 @@
             "description": "Login rate limit (20/min/IP)"
           }
         },
-        "security": [],
+        "security": [
+          {
+            "csrfHeader": []
+          }
+        ],
         "summary": "Sign in with email/password",
         "tags": [
           "pilot-auth"
@@ -489,6 +1006,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutResponse"
+                }
+              }
+            },
             "description": "Clearing cookie + {status:\"signed_out\"}"
           },
           "400": {
@@ -522,7 +1046,11 @@
             "description": "Storage failure revoking session"
           }
         },
-        "security": [],
+        "security": [
+          {
+            "csrfHeader": []
+          }
+        ],
         "summary": "Idempotent sign-out; body optional (A28)",
         "tags": [
           "pilot-auth"
@@ -555,6 +1083,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingListResponse"
+                }
+              }
+            },
             "description": "{items,count}"
           },
           "401": {
@@ -621,6 +1156,13 @@
         },
         "responses": {
           "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingCreatedResponse"
+                }
+              }
+            },
             "description": "{reading,audit}"
           },
           "400": {
@@ -666,9 +1208,7 @@
         },
         "security": [
           {
-            "cookieAuth": []
-          },
-          {
+            "cookieAuth": [],
             "csrfHeader": []
           }
         ],
@@ -693,6 +1233,13 @@
         },
         "responses": {
           "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResponse"
+                }
+              }
+            },
             "description": "{imported,sites,readings,row_errors:[]}"
           },
           "400": {
@@ -748,9 +1295,7 @@
         },
         "security": [
           {
-            "cookieAuth": []
-          },
-          {
+            "cookieAuth": [],
             "csrfHeader": []
           }
         ],
@@ -775,6 +1320,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reading"
+                }
+              }
+            },
             "description": "Reading record"
           },
           "401": {
@@ -831,6 +1383,9 @@
                       "$ref": "#/components/schemas/Principal"
                     }
                   },
+                  "required": [
+                    "principal"
+                  ],
                   "type": "object"
                 }
               }
@@ -873,6 +1428,13 @@
       "get": {
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteListResponse"
+                }
+              }
+            },
             "description": "{items:[{site_id,reading_count,latest_measured_at,latest_imported_at}],count}"
           },
           "401": {
@@ -1006,6 +1568,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteResponse"
+                }
+              }
+            },
             "description": "{status:\"deleted\",site_id,deleted_count}"
           },
           "400": {
@@ -1071,9 +1640,7 @@
         },
         "security": [
           {
-            "cookieAuth": []
-          },
-          {
+            "cookieAuth": [],
             "csrfHeader": []
           }
         ],
@@ -1098,6 +1665,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunwayResponse"
+                }
+              }
+            },
             "description": "Latest reading + runway"
           },
           "401": {
