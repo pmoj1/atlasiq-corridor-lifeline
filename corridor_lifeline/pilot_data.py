@@ -36,7 +36,7 @@ def observation_cutoff():
 
 
 def _stamp(value=None):
-    return (value or datetime.now(timezone.utc)).isoformat()
+    return (value or datetime.now(timezone.utc)).isoformat(timespec='microseconds')
 
 
 class PilotStore:
@@ -84,6 +84,11 @@ class PilotStore:
         """
         if not tenant_id or not actor:
             raise ValueError("Tenant and authenticated actor are required")
+        if readings is None:
+            raise ValueError("At least one reading is required")
+        readings = list(readings)
+        if not readings:
+            raise ValueError("At least one reading is required")
         now_dt = datetime.now(timezone.utc)
         now = _stamp(now_dt)
         action = {"manual": "reading_manual", "csv_import": "reading_csv_import"}.get(source, "reading_" + str(source))
@@ -118,11 +123,15 @@ class PilotStore:
         entry = {"at": _stamp(), "tenant_id": tenant_id, "actor": actor, "action": action,
                  "entity_id": entity_id, "detail": detail or {}}
         with self._lock:
-            cursor = self._db.execute(
-                "INSERT INTO pilot_audit(at,tenant_id,actor,action,entity_id,detail) VALUES(?,?,?,?,?,?)",
-                (entry["at"], tenant_id, actor, action, entity_id,
-                 json.dumps(entry["detail"], sort_keys=True, allow_nan=False)))
-            self._db.commit()
+            try:
+                cursor = self._db.execute(
+                    "INSERT INTO pilot_audit(at,tenant_id,actor,action,entity_id,detail) VALUES(?,?,?,?,?,?)",
+                    (entry["at"], tenant_id, actor, action, entity_id,
+                     json.dumps(entry["detail"], sort_keys=True, allow_nan=False)))
+                self._db.commit()
+            except Exception:
+                self._db.rollback()
+                raise
             entry["id"] = cursor.lastrowid
         return entry
 

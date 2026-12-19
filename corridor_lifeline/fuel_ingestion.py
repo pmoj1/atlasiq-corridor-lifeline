@@ -66,7 +66,10 @@ def _num(row, field, errors, *, positive=False, required=True):
             errors.append(f"{field} is missing")
         return None
     try:
-        # Do not silently turn ambiguous separators such as '1,2' into 12.
+        # Do not silently turn ambiguous separators such as '1,2' or '1_000'
+        # into numbers.
+        if "_" in raw:
+            raise ValueError
         if "," in raw and not re.fullmatch(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?", raw):
             raise ValueError
         value = float(raw.replace(",", ""))
@@ -149,13 +152,58 @@ def validate_reading(row):
         "delivery_confirmed": confirmed if delivery_at else False,
     }
     try:
-        reading["runway"] = runway(reading)
-        if not all(math.isfinite(v) for k, v in reading["runway"].items()
-                   if k.startswith("hours_")):
+        computed = runway(reading)
+        if computed.get("unknown") or not all(
+                isinstance(v, (int, float)) and not isinstance(v, bool)
+                and math.isfinite(v)
+                for k, v in computed.items() if k.startswith("hours_")):
             raise ValueError
-    except (ValueError, OverflowError, ZeroDivisionError):
+        reading["runway"] = computed
+    except (ValueError, OverflowError, ZeroDivisionError, TypeError):
         return None, ["reading produces an out-of-range runway; check quantities and burn_lph"]
     return reading, []
+
+
+def _finite_number(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def _confirmed_flag(value):
+    if value is None:
+        return False
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        token = value.strip().lower()
+        if token in ("yes", "true", "1", "confirmed"):
+            return True
+        if token in ("", "no", "false", "0", "unconfirmed"):
+            return False
+    return None
+
+
+def _unknown_runway(reading, reason):
+    source = reading if isinstance(reading, dict) else {}
+    return {
+        "hours_to_reserve": None,
+        "hours_to_empty": None,
+        "already_below_reserve": None,
+        "unknown": True,
+        "reason": reason,
+        "assumptions": {
+            "fuel_level_l": source.get("fuel_level_l"),
+            "burn_lph": source.get("burn_lph"),
+            "reserve_l": source.get("reserve_l"),
+            "measured_at": source.get("measured_at"),
+            "confirmed_delivery_counted": False,
+        },
+    }
 
 
 def runway(reading):
@@ -163,32 +211,86 @@ def runway(reading):
 
     Deterministic arithmetic on stated assumptions, not a prediction.
     A confirmed delivery before reserve is hit extends the runway;
-    an unconfirmed delivery is reported but never counted.
+    an unconfirmed delivery is reported but never counted. Missing or invalid
+    inputs return explicit unknown (None) values rather than raising or
+    inventing a number.
     """
-    level, burn, reserve = reading["fuel_level_l"], reading["burn_lph"], reading["reserve_l"]
-    hours_to_reserve = max(0.0, (level - reserve) / burn)
-    result = {
-        "hours_to_reserve": round(hours_to_reserve, 2),
-        "hours_to_empty": round(level / burn, 2),
-        "already_below_reserve": level <= reserve,
-        "assumptions": {
-            "fuel_level_l": level, "burn_lph": burn, "reserve_l": reserve,
-            "measured_at": reading["measured_at"],
-            "confirmed_delivery_counted": False,
-        },
-    }
-    if reading.get("next_delivery_at") and reading.get("delivery_confirmed"):
-        measured = datetime.fromisoformat(reading["measured_at"])
-        delivery = datetime.fromisoformat(reading["next_delivery_at"])
-        delivery_in_h = (delivery - measured).total_seconds() / 3600
-        level_at_delivery = level - burn * delivery_in_h
-        if level_at_delivery > reserve:
-            topped = level_at_delivery + min(
-                reading["tank_capacity_l"] - level_at_delivery, reading["next_delivery_l"])
-            result["hours_to_reserve_with_confirmed_delivery"] = round(
-                delivery_in_h + max(0.0, (topped - reserve) / burn), 2)
-            result["assumptions"]["confirmed_delivery_counted"] = True
-    return result
+    if not isinstance(reading, dict):
+        return _unknown_runway(reading, "reading must be an object")
+    level = _finite_number(reading.get("fuel_level_l"))
+    burn = _finite_number(reading.get("burn_lph"))
+    reserve = _finite_number(reading.get("reserve_l"))
+    capacity = _finite_number(reading.get("tank_capacity_l"))
+    measured_raw = reading.get("measured_at")
+    try:
+        if not isinstance(measured_raw, str) or "T" not in measured_raw:
+            raise ValueError
+        measured = datetime.fromisoformat(measured_raw.replace("Z", "+00:00"))
+        if measured.tzinfo is None or measured.utcoffset() is None:
+            raise ValueError
+        measured.astimezone(timezone.utc)
+    except (ValueError, TypeError, OverflowError, AttributeError):
+        measured = None
+    if level is None or burn is None or reserve is None or measured is None:
+        return _unknown_runway(reading, "reading is missing a required finite value or timestamp")
+    if level < 0 or reserve < 0:
+        return _unknown_runway(reading, "fuel_level_l and reserve_l must be zero or more")
+    if burn <= 0:
+        return _unknown_runway(reading, "burn_lph must be positive")
+    if capacity is not None and (capacity <= 0 or reserve >= capacity or level > capacity):
+        return _unknown_runway(reading, "tank capacity and reserve bounds are invalid")
+    confirmed = _confirmed_flag(reading.get("delivery_confirmed"))
+    if confirmed is None:
+        return _unknown_runway(reading, "delivery_confirmed must be yes or no")
+    delivery = None
+    delivery_l = None
+    if confirmed:
+        if capacity is None:
+            return _unknown_runway(reading, "confirmed delivery requires tank_capacity_l")
+        delivery_at = reading.get("next_delivery_at")
+        delivery_l = _finite_number(reading.get("next_delivery_l"))
+        try:
+            if not isinstance(delivery_at, str) or "T" not in delivery_at:
+                raise ValueError
+            delivery = datetime.fromisoformat(delivery_at.replace("Z", "+00:00"))
+            if delivery.tzinfo is None or delivery.utcoffset() is None:
+                raise ValueError
+            delivery.astimezone(timezone.utc)
+        except (ValueError, TypeError, OverflowError, AttributeError):
+            return _unknown_runway(reading, "confirmed delivery timestamp is missing or invalid")
+        if delivery_l is None or delivery_l < 0:
+            return _unknown_runway(reading, "confirmed delivery quantity is missing or invalid")
+        if delivery < measured:
+            return _unknown_runway(reading, "confirmed delivery is before measured_at")
+    try:
+        hours_to_reserve = max(0.0, (level - reserve) / burn)
+        hours_to_empty = level / burn
+        if not (math.isfinite(hours_to_reserve) and math.isfinite(hours_to_empty)):
+            return _unknown_runway(reading, "runway calculation is out of range")
+        result = {
+            "hours_to_reserve": round(hours_to_reserve, 2),
+            "hours_to_empty": round(hours_to_empty, 2),
+            "already_below_reserve": level <= reserve,
+            "assumptions": {
+                "fuel_level_l": level, "burn_lph": burn, "reserve_l": reserve,
+                "measured_at": measured_raw,
+                "confirmed_delivery_counted": False,
+            },
+        }
+        if confirmed:
+            delivery_in_h = (delivery - measured).total_seconds() / 3600
+            level_at_delivery = level - burn * delivery_in_h
+            if level_at_delivery > reserve:
+                topped = level_at_delivery + min(
+                    capacity - level_at_delivery, delivery_l)
+                extension = delivery_in_h + max(0.0, (topped - reserve) / burn)
+                if not math.isfinite(extension):
+                    return _unknown_runway(reading, "runway calculation is out of range")
+                result["hours_to_reserve_with_confirmed_delivery"] = round(extension, 2)
+                result["assumptions"]["confirmed_delivery_counted"] = True
+        return result
+    except (ValueError, OverflowError, ZeroDivisionError, TypeError):
+        return _unknown_runway(reading, "runway calculation is out of range")
 
 
 def parse_csv(text):
@@ -219,6 +321,7 @@ def parse_csv(text):
         return [], [{"row": 1, "errors": ["unknown column(s) — use the AtlasIQ template"]}]
     readings, row_errors, seen = [], [], set()
     index = 1
+    data_rows = 0
     while True:
         index = reader.line_num + 1
         try:
@@ -228,11 +331,12 @@ def parse_csv(text):
         except csv.Error:
             row_errors.append({"row": index, "errors": ["malformed CSV row or field too large"]})
             break  # Record boundaries are no longer trustworthy.
-        if index - 1 > _MAX_ROWS:
-            row_errors.append({"row": index, "errors": [f"more than {_MAX_ROWS} rows; split the file"]})
-            break
         if not any(v.strip() for v in raw):
             continue
+        data_rows += 1
+        if data_rows > _MAX_ROWS:
+            row_errors.append({"row": index, "errors": [f"more than {_MAX_ROWS} rows; split the file"]})
+            break
         if len(raw) != len(header):
             row_errors.append({"row": index, "errors": ["row has a different number of fields than the header"]})
             continue
@@ -249,6 +353,8 @@ def parse_csv(text):
             row_errors.append({"row": index, "errors": errors})
         else:
             readings.append(reading)
+    if data_rows == 0 and not row_errors:
+        row_errors.append({"row": 1, "errors": ["file has no data rows — add at least one reading row"]})
     return readings, row_errors
 
 
@@ -257,14 +363,20 @@ def export_csv(readings):
     out = io.StringIO()
     writer = csv.DictWriter(out, fieldnames=TEMPLATE_HEADER)
     writer.writeheader()
+    def cell(value):
+        return "" if value is None else _spreadsheet_safe(value)
     for r in readings:
+        confirmed = _confirmed_flag(r.get("delivery_confirmed")) is True
+        has_delivery = (r.get("next_delivery_at") not in (None, "")
+                        and r.get("next_delivery_l") is not None)
         writer.writerow({
-            "site_id": _spreadsheet_safe(r["site_id"]), "measured_at": r["measured_at"],
-            "tank_capacity_l": r["tank_capacity_l"], "fuel_level_l": r["fuel_level_l"],
-            "burn_lph": r["burn_lph"], "reserve_l": r["reserve_l"],
-            "next_delivery_at": r.get("next_delivery_at") or "",
-            "next_delivery_l": r.get("next_delivery_l") if r.get("next_delivery_l") is not None else "",
-            "delivery_confirmed": "yes" if r.get("delivery_confirmed") else "no",
+            "site_id": cell(r.get("site_id")), "measured_at": cell(r.get("measured_at")),
+            "tank_capacity_l": cell(r.get("tank_capacity_l")),
+            "fuel_level_l": cell(r.get("fuel_level_l")),
+            "burn_lph": cell(r.get("burn_lph")), "reserve_l": cell(r.get("reserve_l")),
+            "next_delivery_at": cell(r.get("next_delivery_at")),
+            "next_delivery_l": cell(r.get("next_delivery_l")),
+            "delivery_confirmed": "yes" if confirmed and has_delivery else "no",
         })
     return out.getvalue()
 
@@ -280,7 +392,7 @@ def audit_record(reading, *, actor, source, now=None):
     """Who/when/what for one accepted reading. Caller persists this with
     the tenant identity; actor must come from authenticated session, never
     from the uploaded file."""
-    if not actor or not isinstance(actor, str):
+    if not isinstance(actor, str) or not actor.strip():
         raise ValueError("actor (authenticated user) is required for audit")
     if source not in ("csv", "manual"):
         raise ValueError("source must be csv or manual")
