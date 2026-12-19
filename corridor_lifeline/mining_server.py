@@ -44,13 +44,15 @@ ERROR_CLASS_BY_STATUS = {
 
 def route_for_log(path):
     """Route template for structured error logs; never query strings or IDs."""
+    if path == '/api/pilot/readings/import':
+        return path
     if path.startswith('/api/pilot/readings/'):
         rest = path[len('/api/pilot/readings/'):]
         if rest and '/' not in rest:
             return '/api/pilot/readings/{reading_id}'
     if path.startswith('/api/pilot/sites/'):
         parts = path[len('/api/pilot/sites/'):].split('/')
-        if len(parts) == 2 and parts[0] and parts[1] in ('runway', 'export.csv'):
+        if len(parts) == 2 and parts[0] and parts[1] in ('runway', 'export.csv', 'readings'):
             return '/api/pilot/sites/{site_id}/' + parts[1]
     prefix = '/api/v1/workflows/executions/'
     if path.startswith(prefix):

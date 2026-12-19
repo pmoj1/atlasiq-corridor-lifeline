@@ -7,6 +7,7 @@ authenticated pilot session; record lookups are additionally guarded with
 ``TenantAuthStore.require_tenant`` in the service layer.
 """
 import json
+import os
 import secrets
 import sqlite3
 import threading
@@ -44,6 +45,8 @@ class PilotStore:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
         self._db = sqlite3.connect(self.path, timeout=5, check_same_thread=False)
+        # Pilot readings and audit trails are private customer data.
+        os.chmod(self.path, 0o600)
         self._db.row_factory = sqlite3.Row
         self._db.create_function('utc_instant', 1, utc_instant, deterministic=True)
         with self._lock:

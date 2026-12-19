@@ -13,6 +13,7 @@ passwords or raw tokens.
 """
 import hashlib
 import hmac
+import os
 import re
 import secrets
 import sqlite3
@@ -99,6 +100,9 @@ class TenantAuthStore:
         self._dummy_hash = _hash_password("dummy-password-for-timing", iterations)
         self._lock = threading.RLock()
         self._db = sqlite3.connect(db_path, check_same_thread=False)
+        if str(db_path) != ":memory:":
+            # Password/session hashes must not be readable by other local users.
+            os.chmod(db_path, 0o600)
         self._db.execute("PRAGMA foreign_keys=ON")
         self._db.row_factory = sqlite3.Row
         self._db.executescript("""
