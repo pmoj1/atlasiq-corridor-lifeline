@@ -21,6 +21,8 @@ class CloudConfig:
     auto_ai: bool = False
     daily_attempts: int = 8
     pilot_only: bool = False
+    # Explicit local-development opt-in only; load_config defaults this to false.
+    local_development: bool = False
 
 
 def load_config(environ=None):
@@ -64,13 +66,19 @@ def load_config(environ=None):
     pilot_only_raw = env.get('ATLASIQ_PILOT_ONLY', 'false')
     if pilot_only_raw not in ('true', 'false'):
         raise ValueError('ATLASIQ_PILOT_ONLY must be true or false')
+    local_dev_raw = env.get('ATLASIQ_CLOUD_LOCAL_DEV', 'false')
+    if local_dev_raw not in ('true', 'false'):
+        raise ValueError('ATLASIQ_CLOUD_LOCAL_DEV must be true or false')
     if mode == 'true' and not (env.get('OPENAI_API_KEY', '').strip() and env.get('OPENAI_MODEL', '').strip()):
         raise ValueError('Cloud automatic AI requires model credentials in the host secret manager')
     directory = env.get('ATLASIQ_DATA_DIR', '/var/data/atlasiq')
     if not isinstance(directory, str) or not directory or not Path(directory).is_absolute():
         raise ValueError('ATLASIQ_DATA_DIR must be an absolute persistent directory')
     canonical_host = '[' + hostname + ']' if ':' in hostname else hostname
-    return CloudConfig('https://' + canonical_host, token, directory, int(raw_port), mode == 'true', int(raw_cap), pilot_only_raw == 'true')
+    return CloudConfig(
+        'https://' + canonical_host, token, directory, int(raw_port),
+        mode == 'true', int(raw_cap), pilot_only_raw == 'true',
+        local_dev_raw == 'true')
 
 
 def prepare_data_directory(path):
@@ -112,6 +120,71 @@ def cloud_lock(directory):
         os.close(fd)
 
 
+def _restricts_to_public_origin(config):
+    """Cloud HTTPS mode restricts Host/Origin to the exact public origin.
+
+    Local/demo mode (no public origin), explicit local-development opt-in and
+    non-HTTPS local configurations keep the existing loopback behaviour.
+    """
+    if getattr(config, 'local_development', False) is True:
+        return False
+    origin = getattr(config, 'origin', '')
+    if not isinstance(origin, str) or not origin:
+        return False
+    parsed = urlsplit(origin.rstrip('/'))
+    return parsed.scheme == 'https' and bool(parsed.netloc)
+
+
+def _public_origin_handler(handler, service, origin):
+    """Wrap the real MiningService handler with exact Host/Origin enforcement."""
+    if not isinstance(origin, str) or not origin:
+        return handler
+    allowed_origin = origin.rstrip('/')
+    parsed = urlsplit(allowed_origin)
+    if parsed.scheme != 'https' or not parsed.netloc:
+        return handler
+    if not isinstance(handler, type) or not all(
+            hasattr(handler, name) for name in
+            ('valid_host', 'reply', 'do_POST', 'do_DELETE')):
+        return handler  # Offline test doubles are left untouched.
+    allowed_host = parsed.netloc
+
+    class CloudOriginHandler(handler):
+        def valid_host(self):
+            return self.headers.get('Host') == allowed_host and super().valid_host()
+
+        def _cloud_origin_allowed(self):
+            return self.headers.get('Origin') == allowed_origin
+
+        def do_POST(self):
+            if not self.valid_host():
+                return self.reply({'error': 'Host not allowed'}, 403)
+            path = urlsplit(self.path).path
+            blocker = getattr(service, 'pilot_only_blocked', None)
+            if (getattr(service, 'pilot_only', False) and callable(blocker)
+                    and blocker(path)):
+                return self.reply({'error': 'Not found'}, 404)
+            if not self._cloud_origin_allowed():
+                return self.reply(
+                    {'error': 'Same-origin authorization required. Reload the page.'}, 403)
+            return super().do_POST()
+
+        def do_DELETE(self):
+            if not self.valid_host() or not self._cloud_origin_allowed():
+                return self.reply(
+                    {'error': 'Same-origin authorization required. Reload the page.'}, 403)
+            return super().do_DELETE()
+
+    return CloudOriginHandler
+
+
+def _cloud_handler(service, config):
+    handler = service.handler()
+    if not _restricts_to_public_origin(config):
+        return handler
+    return _public_origin_handler(handler, service, config.origin)
+
+
 def run_cloud(config, stop_event=None, service_factory=None, server_factory=None, workflow_runner=None):
     """Run one shared MiningService and one existing deterministic CLI worker.
 
@@ -132,7 +205,7 @@ def run_cloud(config, stop_event=None, service_factory=None, server_factory=None
     with cloud_lock(config.data_dir):
         try:
             service = service_factory(config.data_dir, config.access_token, config.origin, config.pilot_only)
-            server = server_factory(('0.0.0.0', config.port), service.handler())
+            server = server_factory(('0.0.0.0', config.port), _cloud_handler(service, config))
             service.chief.start()
             service.live_agents.start()
             service.chief_monitor.start()
