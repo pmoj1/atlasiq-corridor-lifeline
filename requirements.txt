@@ -1,0 +1,34 @@
+# AtlasIQ backend runtime dependencies (direct third-party imports in corridor_lifeline/).
+#
+# Inventory basis (19 Dec 2026, checked with AST import inventory over all 142
+# Python files in corridor_lifeline/ and tests/):
+#   corridor_lifeline/api_v1.py:
+#     fastapi -> FastAPI, HTTPException, Query, JSONResponse, RequestValidationError
+#     pydantic -> BaseModel, ConfigDict, Field, FiniteFloat, StrictBool, StrictInt, field_validator
+#   corridor_lifeline/workflow_engine.py:
+#     pydantic -> Field, StrictBool, StrictInt, FiniteFloat, model_validator, field_validator
+#   corridor_lifeline/workflow_nodes.py:
+#     pydantic -> BaseModel, ConfigDict, Field, FiniteFloat, StrictBool
+# No other third-party package is imported by corridor_lifeline/ (everything
+# else is Python stdlib or local corridor_lifeline modules).
+#
+# Minimum versions justified from code usage:
+# - pydantic>=2.0: code uses Pydantic v2-only APIs: ConfigDict, field_validator,
+#   model_validator(mode='after'), model_validate(), model_dump(exclude_none=True),
+#   plus FiniteFloat/StrictBool/StrictInt. Pydantic 1.x cannot run these models.
+# - fastapi>=0.100.0: first FastAPI release line supporting Pydantic v2; code
+#   uses FastAPI(), HTTPException, Query, RequestValidationError, JSONResponse,
+#   response_model, @app.exception_handler and @app.middleware('http').
+#
+# Fresh-venv verification (19 Dec 2026, Python 3.12.16, new venv outside repo):
+# pip install -r requirements.txt -r requirements-dev.txt resolved fastapi
+# 0.168.3, pydantic 2.14.4, starlette 1.11.1, httpx 0.29.0 and passed
+# `unittest discover -s tests -p 'test_*.py'` -> 625 tests OK (110.164s).
+#
+# Deploy note (not changed here): deploy/render/Dockerfile,
+# deploy/mining-demo/Dockerfile, deploy/workflows/Dockerfile and Makefile install
+# the pre-existing pinned requirements-platform.lock, not this file. That lock
+# currently pins fastapi==0.166.0, pydantic==2.14.4 and their transitive deps;
+# this file declares the direct runtime floor for fresh local/CI environments.
+fastapi>=0.100.0
+pydantic>=2.0

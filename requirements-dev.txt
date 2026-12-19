@@ -1,0 +1,30 @@
+# AtlasIQ test-only dependencies for the stdlib unittest suite (tests/test_*.py).
+# Install together with runtime requirements:
+#   pip install -r requirements.txt -r requirements-dev.txt
+#
+# Direct third-party test usage:
+# - 9 test modules import fastapi.testclient.TestClient (tests/test_api_v1.py,
+#   tests/test_api_workflows.py, tests/test_chief_answers.py,
+#   tests/test_chief_api.py, tests/test_free_feed_integration.py,
+#   tests/test_geospatial.py, tests/test_geospatial_global_api.py,
+#   tests/test_live_feed_api.py, tests/test_mining_sensitivity.py).
+#   fastapi itself is a runtime dependency in requirements.txt.
+# - The test suite does not import any other third-party package directly;
+#   tests/test_workflow_engine.py imports pydantic, already in requirements.txt.
+#
+# Why httpx is declared here:
+# - Starlette's TestClient (re-exported by fastapi.testclient.TestClient) drives
+#   the ASGI app over an HTTP client. FastAPI/Starlette do not install an HTTP
+#   client for you by default; importing TestClient raises RuntimeError when
+#   neither httpx2 nor httpx is installed.
+# - httpx>=0.23.0 is test-only (no corridor_lifeline/ runtime module imports it)
+#   and matches the HTTP client floor FastAPI's standard extra uses for
+#   TestClient. Fresh-venv verification (19 Dec 2026, Python 3.12.16) installed
+#   httpx 0.29.0 alongside fastapi 0.168.3 / starlette 1.11.1; Starlette emits a
+#   non-fatal deprecation warning suggesting httpx2, and all 9 TestClient test
+#   modules + the full suite (625 tests OK, 110.164s) passed. See
+#   AGENT-COMMS A19 DONE for exact counts.
+# - The existing repo requirements-platform.lock also pins httpx==0.29.0;
+#   deploy configs do not use this dev file (and do not need TestClient at
+#   runtime).
+httpx>=0.23.0
