@@ -1,0 +1,1214 @@
+{
+  "components": {
+    "schemas": {
+      "CsvRowError": {
+        "properties": {
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "row": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "errors"
+        ],
+        "type": "object"
+      },
+      "CsvValidationError": {
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "imported": {
+            "const": 0
+          },
+          "request_id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "type": "string"
+          },
+          "row_errors": {
+            "items": {
+              "$ref": "#/components/schemas/CsvRowError"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "error",
+          "row_errors",
+          "imported",
+          "request_id"
+        ],
+        "type": "object"
+      },
+      "DeleteConfirmationError": {
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "request_id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "detail",
+          "request_id"
+        ],
+        "type": "object"
+      },
+      "Error": {
+        "properties": {
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "request_id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "request_id"
+        ],
+        "type": "object"
+      },
+      "Health": {
+        "properties": {
+          "mode": {
+            "const": "synthetic"
+          },
+          "service": {
+            "const": "AtlasIQ mining demo"
+          },
+          "status": {
+            "const": "ok"
+          }
+        },
+        "required": [
+          "service",
+          "status",
+          "mode"
+        ],
+        "type": "object"
+      },
+      "Principal": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "admin",
+              "member"
+            ],
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "user_id",
+          "tenant_id",
+          "email",
+          "role"
+        ],
+        "type": "object"
+      },
+      "ReadingInput": {
+        "description": "Single manual reading; tenant/actor/source are session-derived and ignored if supplied. ISO-8601 measured_at with timezone; observations >5 minutes in the future are rejected.",
+        "properties": {
+          "burn_lph": {
+            "type": "number"
+          },
+          "delivery_confirmed": {
+            "type": [
+              "string",
+              "boolean",
+              "null"
+            ]
+          },
+          "fuel_level_l": {
+            "type": "number"
+          },
+          "measured_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "next_delivery_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "next_delivery_l": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "reserve_l": {
+            "type": "number"
+          },
+          "site_id": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "tank_capacity_l": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "site_id",
+          "measured_at",
+          "tank_capacity_l",
+          "fuel_level_l",
+          "burn_lph",
+          "reserve_l"
+        ],
+        "type": "object"
+      },
+      "ReadingValidationError": {
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "request_id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "errors",
+          "request_id"
+        ],
+        "type": "object"
+      },
+      "Ready": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "auth_store": {
+                "type": "string"
+              },
+              "ledger": {
+                "type": "string"
+              },
+              "pilot_store": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "mode": {
+            "enum": [
+              "pilot",
+              "synthetic"
+            ],
+            "type": "string"
+          },
+          "request_id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "type": "string"
+          },
+          "service": {
+            "const": "AtlasIQ"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "not_ready"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "service",
+          "status",
+          "mode",
+          "checks"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "cookieAuth": {
+        "description": "HttpOnly SameSite=Strict pilot session cookie from POST /api/pilot/login (12h).",
+        "in": "cookie",
+        "name": "atlasiq_pilot_session",
+        "type": "apiKey"
+      },
+      "csrfHeader": {
+        "description": "Same-origin CSRF token embedded in the served pilot page (no JSON bootstrap yet).",
+        "in": "header",
+        "name": "X-AtlasIQ-Token",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "Hand-maintained OpenAPI 3.1 contract for the stdlib HTTP pilot API served by corridor_lifeline.mining_server (A15 route inventory, published by A28). The legacy typed demo API remains documented separately in docs/api/openapi.json. Every pilot route except login/logout requires the atlasiq_pilot_session cookie; mutating routes also require same-origin Origin and X-AtlasIQ-Token CSRF headers. Success bodies never include request_id; JSON errors carry error + request_id (matching X-Request-ID). GET /api/ready is the documented exception: its 503 probe body carries readiness checks + request_id but no error key. Known open gaps: no JSON token-bootstrap endpoint (token is page-embedded), readings have limit but no cursor/offset pagination, audit limits are fixed, and role enforcement is not implemented.",
+    "title": "AtlasIQ pilot API contract",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/health": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Liveness payload"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host not allowed"
+          }
+        },
+        "security": [],
+        "summary": "Liveness probe (public, Host-validated)",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/pilot/audit": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "{items:[pilot audit rows],auth_entries:[tenant auth audit rows]}"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Tenant-scoped pilot + auth audit entries (fixed limit)",
+        "tags": [
+          "pilot-audit"
+        ]
+      }
+    },
+    "/api/pilot/export.csv": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Template CSV attachment"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No own-tenant readings for export"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Own-tenant CSV export for all sites (writes data_export_all audit)",
+        "tags": [
+          "pilot-export"
+        ]
+      }
+    },
+    "/api/pilot/login": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Authenticated principal + atlasiq_pilot_session cookie"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Malformed/wrong-type/oversized JSON or wrong content type"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Generic invalid credentials"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host/Origin/CSRF"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Login rate limit (20/min/IP)"
+          }
+        },
+        "security": [],
+        "summary": "Sign in with email/password",
+        "tags": [
+          "pilot-auth"
+        ]
+      }
+    },
+    "/api/pilot/logout": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "description": "Clearing cookie + {status:\"signed_out\"}"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Malformed/non-object/non-JSON-body/oversized supplied body"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host/Origin/CSRF"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Storage failure revoking session"
+          }
+        },
+        "security": [],
+        "summary": "Idempotent sign-out; body optional (A28)",
+        "tags": [
+          "pilot-auth"
+        ]
+      }
+    },
+    "/api/pilot/readings": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "site_id",
+            "required": false,
+            "schema": {
+              "maxLength": 128,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{items,count}"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Overlong/control site_id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid limit"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Tenant-scoped readings ordered by UTC measured_at descending",
+        "tags": [
+          "pilot-readings"
+        ]
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "{reading,audit}"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Malformed/non-object/duplicate-key/non-finite/oversized JSON"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host/Origin/CSRF"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingValidationError"
+                }
+              }
+            },
+            "description": "Reading validation failed"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Add one manual reading",
+        "tags": [
+          "pilot-readings"
+        ]
+      }
+    },
+    "/api/pilot/readings/import": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "text/csv": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "{imported,sites,readings,row_errors:[]}"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Wrong content type/invalid UTF-8/empty or oversized declared body"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host/Origin/CSRF"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsvValidationError"
+                }
+              }
+            },
+            "description": "CSV row errors; nothing imported"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Storage unavailable"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Atomic CSV import (template header, <=1,000,000 bytes, <=500 rows)",
+        "tags": [
+          "pilot-readings"
+        ]
+      }
+    },
+    "/api/pilot/readings/{reading_id}": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reading_id",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reading record"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing/foreign/malformed reading id (indistinguishable)"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Own-tenant reading by id",
+        "tags": [
+          "pilot-readings"
+        ]
+      }
+    },
+    "/api/pilot/session": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "principal": {
+                      "$ref": "#/components/schemas/Principal"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "{principal}"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing/invalid/expired/shared cookie"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Current pilot principal",
+        "tags": [
+          "pilot-auth"
+        ]
+      }
+    },
+    "/api/pilot/sites": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "{items:[{site_id,reading_count,latest_measured_at,latest_imported_at}],count}"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Tenant-scoped site list",
+        "tags": [
+          "pilot-readings"
+        ]
+      }
+    },
+    "/api/pilot/sites/{site_id}/export.csv": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Template CSV attachment"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No own-tenant readings for export"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Own-tenant CSV export for one site (writes data_export audit)",
+        "tags": [
+          "pilot-export"
+        ]
+      }
+    },
+    "/api/pilot/sites/{site_id}/readings": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "confirm": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "confirm"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "{status:\"deleted\",site_id,deleted_count}"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Malformed/duplicate/non-object/wrong-content-type/oversized body"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host/Origin/CSRF"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing/foreign/already deleted site (indistinguishable)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteConfirmationError"
+                }
+              }
+            },
+            "description": "Deletion confirmation required"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Storage failure with rollback"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Delete all own-tenant readings for a site (exact confirm; writes data_deletion audit)",
+        "tags": [
+          "pilot-readings"
+        ]
+      }
+    },
+    "/api/pilot/sites/{site_id}/runway": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Latest reading + runway"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No readings or foreign-tenant site"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Latest own-tenant runway for a site",
+        "tags": [
+          "pilot-readings"
+        ]
+      }
+    },
+    "/api/ready": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ready"
+                }
+              }
+            },
+            "description": "Ready payload"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host not allowed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ready"
+                }
+              }
+            },
+            "description": "Not ready (readiness payload with request_id, no error key)"
+          }
+        },
+        "security": [],
+        "summary": "Read-only readiness probe (public, Host-validated; 503 body has no error key)",
+        "tags": [
+          "public"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "description": "Host-validated public probes",
+      "name": "public"
+    },
+    {
+      "description": "Pilot session lifecycle",
+      "name": "pilot-auth"
+    },
+    {
+      "description": "Tenant-scoped pilot fuel readings",
+      "name": "pilot-readings"
+    },
+    {
+      "description": "Tenant-scoped CSV export",
+      "name": "pilot-export"
+    },
+    {
+      "description": "Tenant-scoped pilot/auth audit",
+      "name": "pilot-audit"
+    }
+  ]
+}

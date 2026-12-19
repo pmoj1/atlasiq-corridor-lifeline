@@ -704,6 +704,42 @@ class MiningService:
                         pass
                 return b''.join(chunks)
 
+            def discard_body(self, size, cap=2 * MAX_CSV_BODY):
+                """Bounded drain of a rejected body so clients can read the 400 (A28).
+
+                Only bodies no larger than the cap are drained, under a short
+                deadline; larger declared bodies close the connection instead
+                of tying up a handler thread.
+                """
+                try:
+                    if size <= 0 or size > cap:
+                        self.close_connection = True
+                        return
+                    deadline = time.monotonic() + min(service.request_timeout, 2.0)
+                    remaining = size
+                    while remaining > 0:
+                        left = deadline - time.monotonic()
+                        if left <= 0:
+                            self.close_connection = True
+                            return
+                        self.connection.settimeout(left)
+                        try:
+                            chunk = self.rfile.read1(min(remaining, 65536))
+                        except (TimeoutError, OSError):
+                            self.close_connection = True
+                            return
+                        if not chunk:
+                            self.close_connection = True
+                            return
+                        remaining -= len(chunk)
+                except Exception:
+                    self.close_connection = True
+                finally:
+                    try:
+                        self.connection.settimeout(service.request_timeout)
+                    except OSError:
+                        pass
+
             def handle_one_request(self):
                 self._request_id = None
                 super().handle_one_request()
@@ -1086,6 +1122,50 @@ class MiningService:
                     return self.reply({'error': 'Same-origin authorization required. Reload the page.'}, 403)
                 if not path.startswith('/api/pilot/') and self.has_pilot_cookie():
                     return self.reply({'error': 'Pilot sessions cannot access demo APIs'}, 401)
+                if path == '/api/pilot/logout':
+                    # Logout is idempotent and body-optional (A28 P1-5): a bare or
+                    # empty POST signs out; a supplied body must still be one
+                    # bounded JSON object, with the same Host/Origin/CSRF gate.
+                    if self.headers.get('Transfer-Encoding'):
+                        return self.reply({'error': 'Send a bounded JSON body'}, 400)
+                    try:
+                        size = int(self.headers.get('Content-Length', '0'))
+                    except (TypeError, ValueError):
+                        return self.reply({'error': 'Send a bounded JSON body'}, 400)
+                    if size < 0:
+                        return self.reply({'error': 'Send a bounded JSON body'}, 400)
+                    if size > MAX_BODY:
+                        self.discard_body(size)
+                        return self.reply({'error': 'Invalid request. Check required fields and send one bounded JSON object.'}, 400)
+                    if size:
+                        if self.headers.get_content_type() != 'application/json':
+                            self.discard_body(size)
+                            return self.reply({'error': 'Send a bounded JSON body'}, 400)
+                        try:
+                            raw = self.read_body(size)
+                            if len(raw) != size:
+                                raise ValueError('Incomplete body')
+                            def unique_logout_object(pairs):
+                                result = {}
+                                for key, value in pairs:
+                                    if key in result:
+                                        raise ValueError('Duplicate JSON field')
+                                    result[key] = value
+                                return result
+                            body = json.loads(
+                                raw, object_pairs_hook=unique_logout_object,
+                                parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Non-finite JSON')))
+                            if not isinstance(body, dict):
+                                raise ValueError('Expected an object')
+                        except (ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError):
+                            return self.reply({'error': 'Invalid request. Check required fields and send one bounded JSON object.'}, 400)
+                        except BodyReadTimeout:
+                            raise
+                    try:
+                        service.pilot_logout(self.headers.get('Cookie', ''))
+                    except (OSError, sqlite3.Error):
+                        return self.reply({'error': 'Storage unavailable; no successful save confirmed'}, 503)
+                    return self.reply({'status': 'signed_out'}, cookie=service.pilot_cookie('', clear=True))
                 if path == '/api/pilot/readings/import':
                     principal = service.pilot_principal(self.headers.get('Cookie', ''))
                     if not principal:
@@ -1095,6 +1175,7 @@ class MiningService:
                     try:
                         size = int(self.headers.get('Content-Length', '0'))
                         if not 0 < size <= MAX_CSV_BODY:
+                            self.discard_body(size)
                             return self.reply({'error': 'CSV must be 1–1000000 bytes'}, 400)
                         raw = self.read_body(size)
                         if len(raw) != size:
@@ -1114,6 +1195,7 @@ class MiningService:
                 try:
                     size = int(self.headers.get('Content-Length', '0'))
                     if not 0 < size <= MAX_BODY:
+                        self.discard_body(size)
                         raise ValueError('Request must be 1–32768 bytes')
                     raw = self.read_body(size)
                     if len(raw) != size:
@@ -1272,6 +1354,7 @@ class MiningService:
                 try:
                     size = int(self.headers.get('Content-Length', '0'))
                     if size < 0 or size > MAX_BODY:
+                        self.discard_body(size)
                         raise ValueError('Request must be 1–32768 bytes')
                     raw = self.read_body(size) if size else b''
                     if len(raw) != size:

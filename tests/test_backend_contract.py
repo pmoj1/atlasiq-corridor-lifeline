@@ -16,6 +16,7 @@ import threading
 import unittest
 from datetime import datetime, timedelta, timezone
 from http.server import ThreadingHTTPServer
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -496,15 +497,25 @@ class PilotAPIContractTests(unittest.TestCase):
                     self.request('POST', '/api/pilot/login', body=body, cookie=''),
                     400, error=PILOT_BAD_JSON, keys=JSON_ERROR_KEYS)
         self.login()
-        # Logout requires a bounded JSON object body, like every JSON POST route.
+        # A supplied non-JSON body is still rejected.
         response = self.request('POST', '/api/pilot/logout', raw=b'{}',
                                 headers={'Content-Type': 'text/plain'})
         self.assert_error(response, 400, error='Send a bounded JSON body',
                           keys=JSON_ERROR_KEYS)
+        # Logout is body-optional/idempotent (A28 P1-5): an empty JSON body and
+        # a bare POST both sign out and clear the cookie.
         response = self.request('POST', '/api/pilot/logout', raw=b'',
                                 headers={'Content-Type': 'application/json'})
-        self.assert_error(response, 400, error=PILOT_BAD_JSON,
-                          keys=JSON_ERROR_KEYS)
+        payload = self.assert_json_success(response, 200, exact_keys={'status'})
+        self.assertEqual(payload, {'status': 'signed_out'})
+        self.assertIn('Max-Age=0', response[2]['Set-Cookie'])
+        self.assertEqual(self.request('GET', '/api/pilot/session')[0], 401)
+        self.login()
+        response = self.request('POST', '/api/pilot/logout')
+        payload = self.assert_json_success(response, 200, exact_keys={'status'})
+        self.assertEqual(payload, {'status': 'signed_out'})
+        self.assertIn('Max-Age=0', response[2]['Set-Cookie'])
+        self.assertEqual(self.request('GET', '/api/pilot/session')[0], 401)
 
     def test_mutating_routes_host_origin_csrf_matrix(self):
         self.login()
@@ -834,9 +845,10 @@ class PilotAPIContractTests(unittest.TestCase):
                 self.assert_error(response, 400,
                                   error='Send a bounded JSON body',
                                   keys=JSON_ERROR_KEYS)
-        # Empty bodies are 400 for the three JSON POST routes; DELETE treats an
-        # empty body as missing confirmation (422, covered above).
-        for name, method, path, kwargs in routes[:3]:
+        # Empty bodies stay 400 for login and manual-reading; logout is
+        # body-optional (covered above) and DELETE treats an empty body as
+        # missing confirmation (422, covered above).
+        for name, method, path, kwargs in (routes[0], routes[2]):
             with self.subTest(route=name, empty_body=True):
                 response = self.request(
                     method, path, raw=b'',
@@ -871,6 +883,12 @@ class PilotAPIContractTests(unittest.TestCase):
             b'x', headers={'Content-Type': 'text/csv', 'Content-Length': '1000001'})
         self.assert_error(response, 400, error='CSV must be 1–1000000 bytes',
                           keys=JSON_ERROR_KEYS)
+        # Actual >1,000,000-byte CSV body is drained (bounded) so a standard
+        # Python HTTP client reads the 400 envelope instead of a BrokenPipeError
+        # (A28 P1-2), and nothing is imported.
+        response = self.post_csv(b'a' * 1_000_001)
+        self.assert_error(response, 400, error='CSV must be 1–1000000 bytes',
+                          keys=JSON_ERROR_KEYS)
         self.assertEqual(self.request('GET', '/api/pilot/readings')[1]['count'], 1)
 
     # ---- unknown routes and methods ----
@@ -900,6 +918,69 @@ class PilotAPIContractTests(unittest.TestCase):
                                   401,
                                   error='Sign in with a pilot account to continue.',
                                   keys=JSON_ERROR_KEYS)
+
+    def test_readiness_probe_contract(self):
+        # A14 P1-9 readiness: public, Host-validated, read-only probe distinct
+        # from liveness; success has no request_id field, 503 probe body has
+        # status/checks + request_id but intentionally no error key.
+        response = self.request('GET', '/api/ready', cookie='')
+        payload = self.assert_json_success(response, 200,
+                                           exact_keys={'service', 'status', 'mode', 'checks'})
+        self.assertEqual(payload['service'], 'AtlasIQ')
+        self.assertEqual(payload['status'], 'ready')
+        self.assertEqual(payload['mode'], 'synthetic')
+        self.assertEqual(payload['checks'], {'auth_store': 'ok',
+                                            'pilot_store': 'ok', 'ledger': 'ok'})
+        self.assertNotIn('Set-Cookie', response[2])
+        self.assert_error(self.request('GET', '/api/ready', cookie='',
+                                       headers={'Host': 'evil.test'}),
+                          403, error='Host not allowed', keys=JSON_ERROR_KEYS)
+        self.service.closing.set()
+        try:
+            status, not_ready, headers = self.request('GET', '/api/ready', cookie='')
+        finally:
+            self.service.closing.clear()
+        self.assertEqual(status, 503)
+        self.assertEqual(not_ready['status'], 'not_ready')
+        self.assertEqual(not_ready['checks']['auth_store'], 'failed')
+        self.assertEqual(not_ready['request_id'], headers['X-Request-ID'])
+        self.assertNotIn('error', not_ready)
+
+    def test_pilot_openapi_contract_covers_all_routes(self):
+        # A28 P1-4: pilot API is published as its own OpenAPI 3.1 contract
+        # beside the legacy typed-API document.
+        path = Path(__file__).resolve().parents[1] / 'docs/api/pilot-openapi.json'
+        doc = json.loads(path.read_text())
+        self.assertTrue(doc['openapi'].startswith('3.1'))
+        methods = {'get', 'post', 'put', 'patch', 'delete', 'options', 'head'}
+        actual = {(method, route) for route, item in doc['paths'].items()
+                  for method in item if method in methods}
+        expected = {
+            ('get', '/api/health'), ('get', '/api/ready'),
+            ('post', '/api/pilot/login'), ('post', '/api/pilot/logout'),
+            ('get', '/api/pilot/session'), ('get', '/api/pilot/sites'),
+            ('get', '/api/pilot/readings'), ('post', '/api/pilot/readings'),
+            ('get', '/api/pilot/readings/{reading_id}'),
+            ('post', '/api/pilot/readings/import'),
+            ('get', '/api/pilot/sites/{site_id}/runway'),
+            ('get', '/api/pilot/sites/{site_id}/export.csv'),
+            ('get', '/api/pilot/export.csv'), ('get', '/api/pilot/audit'),
+            ('delete', '/api/pilot/sites/{site_id}/readings'),
+        }
+        self.assertEqual(actual, expected)
+        self.assertEqual(len([1 for m, _ in actual if m and _.startswith('/api/pilot/')]), 13)
+        for route, item in doc['paths'].items():
+            for method in methods & set(item):
+                operation = item[method]
+                self.assertTrue(operation.get('summary'), (method, route))
+                self.assertTrue(operation.get('responses'), (method, route))
+                for code, response in operation['responses'].items():
+                    self.assertRegex(code, r'^[1-5][0-9][0-9]$')
+                    self.assertTrue(response.get('description'), (method, route, code))
+        # Body-optional logout and readiness-schema exception are documented.
+        self.assertFalse(doc['paths']['/api/pilot/logout']['post']['requestBody']['required'])
+        self.assertIn('request_id', doc['components']['schemas']['Ready']['properties'])
+        self.assertNotIn('error', doc['components']['schemas']['Ready']['properties'])
 
     def test_unsupported_methods_return_json_501(self):
         self.login()
