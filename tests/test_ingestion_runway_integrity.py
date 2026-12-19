@@ -278,6 +278,44 @@ class ExportAndAuditTests(unittest.TestCase):
         self.assertEqual(rows[0]["measured_at"], "'+cmd")
         self.assertEqual(rows[0]["next_delivery_at"], "'@SUM(1)")
 
+    def test_export_neutralises_unicode_prefixed_formula_payloads_every_text_cell(self):
+        payloads = [
+            "\ufeff=1+1",
+            "\u200b=1+1",
+            "\u200c+cmd",
+            "\u200d-cmd",
+            "\u2060@SUM(1)",
+            "\u00ad=1+1",
+            "\u200e=1+1",
+            "\u2028@SUM(1)",
+            "\ufeff \u200b\t@SUM(A1:A2)",
+            "\u00a0\u2003=1+1",
+            "\x00\x01\x1f=1+1",
+        ]
+        fields = ("site_id", "measured_at", "tank_capacity_l", "fuel_level_l",
+                  "burn_lph", "reserve_l", "next_delivery_at", "next_delivery_l")
+        for field in fields:
+            for payload in payloads:
+                with self.subTest(field=field, payload=repr(payload)):
+                    reading = validated(**DELIVERY)
+                    reading[field] = payload
+                    rows = list(csv.DictReader(io.StringIO(export_csv([reading]))))
+                    self.assertEqual(rows[0][field], "'" + payload)
+
+    def test_export_preserves_legitimate_and_non_formula_prefixed_values(self):
+        for site_id in ("site-a", "paddock 1!", "Münster-1", "O'Brien", "site+1",
+                        "\ufeffsite-a", "\u200bsite-a"):
+            with self.subTest(site_id=repr(site_id)):
+                reading, errors = validate_reading(
+                    {**BASE, **DELIVERY, "site_id": site_id})
+                self.assertEqual(errors, [])
+                raw = export_csv([reading])
+                rows = list(csv.DictReader(io.StringIO(raw)))
+                self.assertEqual(rows[0]["site_id"], site_id)
+                parsed, parse_errors = parse_csv(raw)
+                self.assertEqual(parse_errors, [])
+                self.assertEqual(parsed[0]["site_id"], site_id)
+
     def test_audit_record_snapshot_hash_and_validation(self):
         reading = validated(**DELIVERY)
         instant = datetime(2026, 12, 19, 0, 0, tzinfo=timezone.utc)

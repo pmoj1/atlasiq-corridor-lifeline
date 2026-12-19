@@ -16,6 +16,7 @@ import math
 import hashlib
 import json
 import re
+import unicodedata
 from datetime import datetime, timezone
 
 TEMPLATE_HEADER = [
@@ -383,7 +384,17 @@ def export_csv(readings):
 
 def _spreadsheet_safe(value):
     text = str(value)
-    if text.lstrip()[:1] in ("=", "+", "-", "@") or any(c in text for c in "\t\r\n"):
+    # Spreadsheet clients may ignore leading format/control/whitespace prefixes
+    # (BOM, zero-width marks, tabs/CR, NBSP, C0/C1 controls) when deciding whether
+    # a cell starts a formula. Inspect the first visible character after those
+    # prefixes, but preserve the original value after the neutralizing apostrophe.
+    probe = 0
+    while probe < len(text) and (
+            text[probe].isspace()
+            or unicodedata.category(text[probe]) in ("Cc", "Cf")):
+        probe += 1
+    visible = text[probe:]
+    if visible[:1] in ("=", "+", "-", "@") or any(c in text for c in "\t\r\n"):
         return "'" + text
     return text
 
