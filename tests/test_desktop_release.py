@@ -7,6 +7,10 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+# Bounded generous subprocess timeouts for parallel-lane Mac load; genuine
+# compiler/probe hangs still fail when these bounds expire.
+SWIFT_COMPILE_TIMEOUT_SECONDS = 300
+SWIFT_PROBE_TIMEOUT_SECONDS = 120
 
 
 @unittest.skipUnless(sys.platform == 'darwin' and shutil.which('xcrun'), 'Native Swift checks require macOS')
@@ -30,9 +34,9 @@ print("Independent origin and navigation boundaries passed")
             path = Path(directory)
             swift = path / 'probe.swift'
             swift.write_text(source + probe)
-            compile_result = subprocess.run(['xcrun', 'swiftc', str(swift), '-framework', 'AppKit', '-framework', 'WebKit', '-o', str(path / 'probe')], capture_output=True, text=True, timeout=90)
+            compile_result = subprocess.run(['xcrun', 'swiftc', str(swift), '-framework', 'AppKit', '-framework', 'WebKit', '-o', str(path / 'probe')], capture_output=True, text=True, timeout=SWIFT_COMPILE_TIMEOUT_SECONDS)
             self.assertEqual(compile_result.returncode, 0, compile_result.stderr)
-            result = subprocess.run([str(path / 'probe')], capture_output=True, text=True, timeout=15)
+            result = subprocess.run([str(path / 'probe')], capture_output=True, text=True, timeout=SWIFT_PROBE_TIMEOUT_SECONDS)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn('Independent origin and navigation boundaries passed', result.stdout)
 

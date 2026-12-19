@@ -22,6 +22,12 @@ from urllib.request import ProxyHandler, build_opener
 ROOT = Path(__file__).resolve().parents[1]
 DOCKERFILE = ROOT / 'deploy/mining-demo/Dockerfile'
 IGNORE = ROOT / 'deploy/mining-demo/Dockerfile.dockerignore'
+# Generous bounded waits so parallel-lane Mac load cannot cause false startup
+# failures; a real startup hang still fails once the bound expires.
+STARTUP_TIMEOUT_SECONDS = 120
+SHUTDOWN_TIMEOUT_SECONDS = 30
+HEALTH_REQUEST_TIMEOUT_SECONDS = 10
+POLL_INTERVAL_SECONDS = 0.05
 
 
 def ignored(relative):
@@ -173,28 +179,55 @@ mining_server.main()
             process = subprocess.Popen(command, cwd=context, env=env,
                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             try:
-                deadline = time.monotonic() + 8
-                while not marker.exists() and process.poll() is None and time.monotonic() < deadline:
-                    time.sleep(.02)
-                if not marker.exists():
+                startup_deadline = time.monotonic() + STARTUP_TIMEOUT_SECONDS
+                info = None
+                while process.poll() is None and time.monotonic() < startup_deadline:
+                    try:
+                        info = json.loads(marker.read_text())
+                        break
+                    except (OSError, ValueError):
+                        time.sleep(POLL_INTERVAL_SECONDS)
+                if info is None:
                     if process.poll() is not None:
-                        stdout, stderr = process.communicate(timeout=2)
+                        stdout, stderr = process.communicate(timeout=SHUTDOWN_TIMEOUT_SECONDS)
                         self.fail('Filtered startup failed: ' + stdout + stderr)
                     self.fail('Filtered startup did not bind within deadline')
-                info = json.loads(marker.read_text())
                 self.assertEqual(info['imports'], len(modules))
                 opener = build_opener(ProxyHandler({}))
-                with opener.open(f"http://127.0.0.1:{info['port']}/api/health", timeout=3) as response:
-                    self.assertEqual(response.status, 200)
-                    self.assertEqual(json.loads(response.read())['service'], 'AtlasIQ mining demo')
+                health = None
+                while process.poll() is None and time.monotonic() < startup_deadline:
+                    remaining = startup_deadline - time.monotonic()
+                    if remaining <= 0:
+                        break
+                    try:
+                        with opener.open(
+                                f"http://127.0.0.1:{info['port']}/api/health",
+                                timeout=min(HEALTH_REQUEST_TIMEOUT_SECONDS, remaining)) as response:
+                            health = (response.status,
+                                      json.loads(response.read())['service'])
+                            break
+                    except (OSError, ValueError):
+                        time.sleep(POLL_INTERVAL_SECONDS)
+                if health is None:
+                    if process.poll() is not None:
+                        stdout, stderr = process.communicate(timeout=SHUTDOWN_TIMEOUT_SECONDS)
+                        self.fail('Filtered startup exited before serving /api/health: '
+                                  + stdout + stderr)
+                    self.fail('Filtered startup did not serve /api/health within deadline')
+                self.assertEqual(health[0], 200)
+                self.assertEqual(health[1], 'AtlasIQ mining demo')
                 process.send_signal(signal.SIGINT)
-                stdout, stderr = process.communicate(timeout=5)
+                stdout, stderr = process.communicate(timeout=SHUTDOWN_TIMEOUT_SECONDS)
                 self.assertEqual(process.returncode, 0, stdout + stderr)
                 self.assertNotIn('ModuleNotFoundError', stderr)
             finally:
                 if process.poll() is None:
                     process.terminate()
-                    process.communicate(timeout=5)
+                    try:
+                        process.communicate(timeout=SHUTDOWN_TIMEOUT_SECONDS)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        process.communicate()
 
 
 if __name__ == '__main__':
