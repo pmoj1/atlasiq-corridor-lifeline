@@ -4,7 +4,9 @@
 **Reviewer/lane:** OpenCode A21 (backend only; independent adversarial review replacing
 the absent A2 Codex report noted in [founder-gates.md](../founder-gates.md) G07/G16).
 **Reviewed tree:** `origin/main` claim commit `168593d1c9f5f86737430c2ae05858de4738c79f`
-(including A13 data/runway hardening `2f8b45f`).
+(including A13 data/runway hardening `2f8b45f`). A15's post-claim wording-only
+change `684a100` touched one pilot error message after review; line references
+are aligned to the merged tree and that message does not change any finding.
 **Scope:** `corridor_lifeline/tenant_auth.py`, `pilot_data.py`, `pilot_admin.py`,
 `fuel_ingestion.py`, the `/api/pilot/*` handlers, pilot-only gating, and
 security headers/error logging in `mining_server.py` and `cloud_server.py`.
@@ -62,7 +64,7 @@ were **not** verified by this lane and remain founder/operator gates.
 
 - **References:** [mining_server.py](../../../corridor_lifeline/mining_server.py):329-341
   (`pilot_only_blocked`), :750-763 (`_handle_get`), :879-892 (`_handle_post`),
-  :1049-1060 (`do_DELETE`), :580-588 (`send_error`).
+  :1052-1063 (`do_DELETE`), :580-588 (`send_error`).
 - **What happens (local pilot-only probe):**
   - `DELETE /office/` with no `Origin`/CSRF returns **403** because `do_DELETE`
     performs Host/Origin/CSRF checks *before* `pilot_only_blocked`; the same path
