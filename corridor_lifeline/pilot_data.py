@@ -5,6 +5,10 @@ Pilot data is deliberately kept out of the shared demonstration ledger
 surfaces cannot read it. Every query requires a tenant_id derived from an
 authenticated pilot session; record lookups are additionally guarded with
 ``TenantAuthStore.require_tenant`` in the service layer.
+
+Audit rows carry a SHA-256 hash chain (tamper-evident against direct row edits
+or deletions inside SQLite; it is not an external immutable log) and per-tenant
+row/byte caps enforced inside the same write transaction.
 """
 import json
 import os
@@ -15,8 +19,17 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .fuel_ingestion import audit_record
+from .tenant_auth import (AUDIT_GENESIS, audit_entry_hash, prepare_private_sqlite,
+                          verify_chain_rows)
 
 MAX_OBSERVATION_CLOCK_SKEW_SECONDS = 300
+DEFAULT_MAX_READINGS_PER_TENANT = 5000
+DEFAULT_MAX_AUDIT_PER_TENANT = 20000
+DEFAULT_MAX_BYTES_PER_TENANT = 8 * 1024 * 1024
+
+
+class PilotQuotaExceeded(Exception):
+    """A per-tenant storage or audit cap would be exceeded; nothing was written."""
 
 
 def utc_instant(value):
@@ -40,13 +53,22 @@ def _stamp(value=None):
 
 
 class PilotStore:
-    def __init__(self, path):
+    def __init__(self, path, *, max_readings_per_tenant=DEFAULT_MAX_READINGS_PER_TENANT,
+                 max_audit_per_tenant=DEFAULT_MAX_AUDIT_PER_TENANT,
+                 max_bytes_per_tenant=DEFAULT_MAX_BYTES_PER_TENANT):
         self.path = Path(path)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._memory = str(path) == ':memory:'
+        if not self._memory:
+            prepare_private_sqlite(self.path)
+        self.max_readings_per_tenant = int(max_readings_per_tenant)
+        self.max_audit_per_tenant = int(max_audit_per_tenant)
+        self.max_bytes_per_tenant = int(max_bytes_per_tenant)
         self._lock = threading.RLock()
-        self._db = sqlite3.connect(self.path, timeout=5, check_same_thread=False)
-        # Pilot readings and audit trails are private customer data.
-        os.chmod(self.path, 0o600)
+        self._db = sqlite3.connect(str(path) if self._memory else str(self.path),
+                                   timeout=5, check_same_thread=False)
+        if not self._memory:
+            # Pilot readings and audit trails are private customer data.
+            os.chmod(self.path, 0o600)
         self._db.row_factory = sqlite3.Row
         self._db.create_function('utc_instant', 1, utc_instant, deterministic=True)
         with self._lock:
@@ -60,14 +82,83 @@ class PilotStore:
                 " CREATE TABLE IF NOT EXISTS pilot_audit ("
                 " id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL,"
                 " tenant_id TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL,"
-                " entity_id TEXT, detail TEXT NOT NULL);"
+                " entity_id TEXT, detail TEXT NOT NULL,"
+                " prev_hash TEXT NOT NULL DEFAULT '', entry_hash TEXT NOT NULL DEFAULT '');"
                 " CREATE INDEX IF NOT EXISTS idx_pilot_audit_tenant"
                 " ON pilot_audit(tenant_id, id);")
+            self._ensure_audit_chain()
             self._db.commit()
 
     def close(self):
         with self._lock:
             self._db.close()
+
+    @staticmethod
+    def _audit_fields(row_id, at, tenant_id, actor, action, entity_id, detail):
+        return [row_id, at, tenant_id, actor, action, entity_id, detail]
+
+    def _ensure_audit_chain(self):
+        columns = {row[1] for row in self._db.execute("PRAGMA table_info(pilot_audit)")}
+        if not columns:
+            return
+        if "prev_hash" not in columns:
+            self._db.execute("ALTER TABLE pilot_audit ADD COLUMN prev_hash TEXT NOT NULL DEFAULT ''")
+        if "entry_hash" not in columns:
+            self._db.execute("ALTER TABLE pilot_audit ADD COLUMN entry_hash TEXT NOT NULL DEFAULT ''")
+        rows = self._db.execute(
+            "SELECT id,at,tenant_id,actor,action,entity_id,detail,prev_hash,entry_hash"
+            " FROM pilot_audit ORDER BY id ASC").fetchall()
+        # Backfill only legacy rows with empty chain fields; never silently
+        # repair a populated-but-invalid chain (tampering must remain detectable).
+        if not any(not row["prev_hash"] or not row["entry_hash"] for row in rows):
+            return
+        prev = AUDIT_GENESIS
+        for row in rows:
+            if row["prev_hash"] and row["entry_hash"]:
+                prev = row["entry_hash"]
+                continue
+            fields = self._audit_fields(row["id"], row["at"], row["tenant_id"], row["actor"],
+                                        row["action"], row["entity_id"], row["detail"])
+            expected = audit_entry_hash(prev, fields)
+            self._db.execute(
+                "UPDATE pilot_audit SET prev_hash=?, entry_hash=? WHERE id=?",
+                (prev, expected, row["id"]))
+            prev = expected
+
+    def _append_audit_locked(self, at, tenant_id, actor, action, entity_id, detail_json):
+        """Append one hash-chained audit row; caller holds lock + transaction."""
+        last = self._db.execute(
+            "SELECT id, entry_hash FROM pilot_audit ORDER BY id DESC LIMIT 1").fetchone()
+        next_id = (last["id"] + 1) if last else 1
+        prev = last["entry_hash"] if last and last["entry_hash"] else AUDIT_GENESIS
+        fields = self._audit_fields(next_id, at, tenant_id, actor, action, entity_id, detail_json)
+        entry_hash = audit_entry_hash(prev, fields)
+        self._db.execute(
+            "INSERT INTO pilot_audit(id,at,tenant_id,actor,action,entity_id,detail,prev_hash,entry_hash)"
+            " VALUES(?,?,?,?,?,?,?,?,?)",
+            (next_id, at, tenant_id, actor, action, entity_id, detail_json, prev, entry_hash))
+        return next_id
+
+    def _quota_snapshot_locked(self, tenant_id):
+        readings = self._db.execute(
+            "SELECT COUNT(*), COALESCE(SUM(LENGTH(payload)), 0) FROM pilot_readings WHERE tenant_id=?",
+            (tenant_id,)).fetchone()
+        audits = self._db.execute(
+            "SELECT COUNT(*), COALESCE(SUM(LENGTH(detail)), 0) FROM pilot_audit WHERE tenant_id=?",
+            (tenant_id,)).fetchone()
+        return readings[0], readings[1], audits[0], audits[1]
+
+    def verify_audit_chain(self):
+        """Verify the full pilot audit hash chain (rows ordered by id)."""
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT id,at,tenant_id,actor,action,entity_id,detail,prev_hash,entry_hash"
+                " FROM pilot_audit ORDER BY id ASC").fetchall()
+        tuples = [(row["id"], row["prev_hash"], row["entry_hash"],
+                   self._audit_fields(row["id"], row["at"], row["tenant_id"], row["actor"],
+                                      row["action"], row["entity_id"], row["detail"]))
+                  for row in rows]
+        return verify_chain_rows(tuples)
 
     @staticmethod
     def _reading(row):
@@ -80,7 +171,9 @@ class PilotStore:
         """Store validated readings + per-row audit records in one transaction.
 
         The caller supplies tenant_id from the authenticated session only.
-        Returns [{'reading': ..., 'audit': ...}, ...].
+        Returns [{'reading': ..., 'audit': ...}, ...]. Per-tenant row and byte
+        caps are checked atomically with the inserts; if exceeded nothing is
+        written and PilotQuotaExceeded is raised.
         """
         if not tenant_id or not actor:
             raise ValueError("Tenant and authenticated actor are required")
@@ -92,24 +185,34 @@ class PilotStore:
         now_dt = datetime.now(timezone.utc)
         now = _stamp(now_dt)
         action = {"manual": "reading_manual", "csv_import": "reading_csv_import"}.get(source, "reading_" + str(source))
+        prepared = []
+        for reading in readings:
+            record_id = "rd_" + secrets.token_hex(12)
+            payload = json.dumps(reading, sort_keys=True, allow_nan=False)
+            audit = audit_record(reading, actor=actor,
+                                 source='csv' if source == 'csv_import' else source,
+                                 now=now_dt)
+            audit["reading_id"] = record_id
+            detail_json = json.dumps(audit, sort_keys=True, allow_nan=False)
+            prepared.append((record_id, reading, payload, audit, detail_json))
+        incoming_count = len(prepared)
+        incoming_bytes = (sum(len(item[2]) for item in prepared)
+                          + sum(len(item[4]) for item in prepared))
         stored = []
         with self._lock:
             try:
                 self._db.execute("BEGIN IMMEDIATE")
-                for reading in readings:
-                    record_id = "rd_" + secrets.token_hex(12)
-                    payload = json.dumps(reading, sort_keys=True, allow_nan=False)
-                    audit = audit_record(reading, actor=actor,
-                                         source='csv' if source == 'csv_import' else source,
-                                         now=now_dt)
-                    audit["reading_id"] = record_id
+                reading_count, reading_bytes, audit_count, audit_bytes = self._quota_snapshot_locked(tenant_id)
+                if (reading_count + incoming_count > self.max_readings_per_tenant
+                        or audit_count + incoming_count > self.max_audit_per_tenant
+                        or reading_bytes + audit_bytes + incoming_bytes > self.max_bytes_per_tenant):
+                    raise PilotQuotaExceeded("Pilot storage quota reached; no rows written")
+                for record_id, reading, payload, audit, detail_json in prepared:
                     self._db.execute(
                         "INSERT INTO pilot_readings VALUES (?,?,?,?,?,?,?,?)",
                         (record_id, tenant_id, reading["site_id"], reading["measured_at"],
                          now, actor, source, payload))
-                    self._db.execute(
-                        "INSERT INTO pilot_audit(at,tenant_id,actor,action,entity_id,detail) VALUES(?,?,?,?,?,?)",
-                        (now, tenant_id, actor, action, record_id, json.dumps(audit, sort_keys=True)))
+                    self._append_audit_locked(now, tenant_id, actor, action, record_id, detail_json)
                     stored.append({"reading": {**reading, "id": record_id, "tenant_id": tenant_id,
                                                "imported_at": now, "actor": actor, "source": source},
                                    "audit": audit})
@@ -120,19 +223,24 @@ class PilotStore:
         return stored
 
     def add_audit(self, tenant_id, actor, action, entity_id=None, detail=None):
-        entry = {"at": _stamp(), "tenant_id": tenant_id, "actor": actor, "action": action,
+        at = _stamp()
+        entry = {"at": at, "tenant_id": tenant_id, "actor": actor, "action": action,
                  "entity_id": entity_id, "detail": detail or {}}
+        detail_json = json.dumps(entry["detail"], sort_keys=True, allow_nan=False)
+        entry_id = None
         with self._lock:
             try:
-                cursor = self._db.execute(
-                    "INSERT INTO pilot_audit(at,tenant_id,actor,action,entity_id,detail) VALUES(?,?,?,?,?,?)",
-                    (entry["at"], tenant_id, actor, action, entity_id,
-                     json.dumps(entry["detail"], sort_keys=True, allow_nan=False)))
+                self._db.execute("BEGIN IMMEDIATE")
+                _, _, audit_count, audit_bytes = self._quota_snapshot_locked(tenant_id)
+                if (audit_count + 1 > self.max_audit_per_tenant
+                        or audit_bytes + len(detail_json) > self.max_bytes_per_tenant):
+                    raise PilotQuotaExceeded("Audit storage quota reached; nothing recorded")
+                entry_id = self._append_audit_locked(at, tenant_id, actor, action, entity_id, detail_json)
                 self._db.commit()
             except Exception:
                 self._db.rollback()
                 raise
-            entry["id"] = cursor.lastrowid
+        entry["id"] = entry_id
         return entry
 
     def delete_site_readings(self, tenant_id, site_id, *, actor):
@@ -160,11 +268,12 @@ class PilotStore:
                     "DELETE FROM pilot_readings WHERE tenant_id=? AND site_id=?",
                     (tenant_id, site_id))
                 detail = {"site_id": site_id, "deleted_count": count, "deleted_at": now}
-                self._db.execute(
-                    "INSERT INTO pilot_audit(at,tenant_id,actor,action,entity_id,detail)"
-                    " VALUES(?,?,?,?,?,?)",
-                    (now, tenant_id, actor, "data_deletion", site_id,
-                     json.dumps(detail, sort_keys=True, allow_nan=False)))
+                detail_json = json.dumps(detail, sort_keys=True, allow_nan=False)
+                _, _, audit_count, audit_bytes = self._quota_snapshot_locked(tenant_id)
+                if (audit_count + 1 > self.max_audit_per_tenant
+                        or audit_bytes + len(detail_json) > self.max_bytes_per_tenant):
+                    raise PilotQuotaExceeded("Audit storage quota reached; nothing deleted")
+                self._append_audit_locked(now, tenant_id, actor, "data_deletion", site_id, detail_json)
                 self._db.commit()
                 return count
             except Exception:
@@ -182,20 +291,20 @@ class PilotStore:
             if site_id is None:
                 rows = self._db.execute(
                     "SELECT * FROM pilot_readings WHERE tenant_id=?"
-                     " ORDER BY utc_instant(measured_at) DESC, rowid DESC LIMIT ?", (tenant_id, limit)).fetchall()
+                    " ORDER BY utc_instant(measured_at) DESC, rowid DESC LIMIT ?", (tenant_id, limit)).fetchall()
             else:
                 rows = self._db.execute(
                     "SELECT * FROM pilot_readings WHERE tenant_id=? AND site_id=?"
-                     " ORDER BY utc_instant(measured_at) DESC, rowid DESC LIMIT ?", (tenant_id, site_id, limit)).fetchall()
+                    " ORDER BY utc_instant(measured_at) DESC, rowid DESC LIMIT ?", (tenant_id, site_id, limit)).fetchall()
         return [self._reading(row) for row in rows]
 
     def latest_reading(self, tenant_id, site_id):
         with self._lock:
             row = self._db.execute(
-                 "SELECT * FROM pilot_readings WHERE tenant_id=? AND site_id=?"
-                 " AND utc_instant(measured_at)<=?"
-                 " ORDER BY utc_instant(measured_at) DESC, rowid DESC LIMIT 1",
-                 (tenant_id, site_id, observation_cutoff())).fetchone()
+                "SELECT * FROM pilot_readings WHERE tenant_id=? AND site_id=?"
+                " AND utc_instant(measured_at)<=?"
+                " ORDER BY utc_instant(measured_at) DESC, rowid DESC LIMIT 1",
+                (tenant_id, site_id, observation_cutoff())).fetchone()
         return self._reading(row) if row else None
 
     def export_readings(self, tenant_id, site_id=None):
@@ -203,11 +312,11 @@ class PilotStore:
             if site_id is None:
                 rows = self._db.execute(
                     "SELECT * FROM pilot_readings WHERE tenant_id=?"
-                     " ORDER BY utc_instant(measured_at) ASC, rowid ASC", (tenant_id,)).fetchall()
+                    " ORDER BY utc_instant(measured_at) ASC, rowid ASC", (tenant_id,)).fetchall()
             else:
                 rows = self._db.execute(
                     "SELECT * FROM pilot_readings WHERE tenant_id=? AND site_id=?"
-                     " ORDER BY utc_instant(measured_at) ASC, rowid ASC", (tenant_id, site_id)).fetchall()
+                    " ORDER BY utc_instant(measured_at) ASC, rowid ASC", (tenant_id, site_id)).fetchall()
         return [self._reading(row) for row in rows]
 
     def list_sites(self, tenant_id):

@@ -15,12 +15,11 @@ import json
 import os
 from pathlib import Path
 
-from .tenant_auth import AuthError, TenantAuthStore
+from .tenant_auth import AuthError, TenantAuthStore, prepare_private_directory
 
 
 def _auth(data_dir):
-    directory = Path(data_dir)
-    directory.mkdir(parents=True, exist_ok=True)
+    directory = prepare_private_directory(Path(data_dir))
     return TenantAuthStore(str(directory / "auth.sqlite3"))
 
 
@@ -35,7 +34,10 @@ def main(argv=None):
     user.add_argument("--email", required=True)
     user.add_argument("--role", choices=("member", "admin"), default="member")
     args = parser.parse_args(argv)
-    store = _auth(args.data_dir)
+    try:
+        store = _auth(args.data_dir)
+    except (ValueError, OSError) as exc:
+        parser.exit(2, f"Not created: {exc}\n")
     try:
         if args.command == "create-tenant":
             if len(args.name.strip()) > 160:

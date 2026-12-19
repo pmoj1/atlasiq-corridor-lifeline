@@ -13,10 +13,13 @@ passwords or raw tokens.
 """
 import hashlib
 import hmac
+import json
 import os
+from pathlib import Path
 import re
 import secrets
 import sqlite3
+import stat
 import threading
 import time
 from functools import wraps
@@ -71,6 +74,86 @@ class AuthError(Exception):
     """Authentication or tenant-isolation failure (safe to show generically)."""
 
 
+def prepare_private_directory(directory):
+    """Ensure a private data directory exists with mode 0700; refuse symlinks."""
+    path = Path(directory)
+    if path.is_symlink():
+        raise ValueError("Private data directory must not be a symlink")
+    if path.exists():
+        if not path.is_dir():
+            raise ValueError("Private data path must be a directory")
+    else:
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if path.is_symlink():
+        raise ValueError("Private data directory must not be a symlink")
+    if path.stat().st_uid != os.geteuid():
+        raise ValueError("Private data directory must belong to the service user")
+    os.chmod(path, 0o700)
+    return path
+
+
+def prepare_private_sqlite(db_path):
+    """Pre-create a private SQLite file (0600) with O_NOFOLLOW and symlink refusal.
+
+    The parent directory is forced to 0700 before connect, so the creation-time
+    window does not expose password/session/reading files under permissive umasks.
+    """
+    if str(db_path) == ":memory:":
+        return Path(db_path)
+    path = Path(db_path)
+    if path.is_symlink():
+        raise ValueError("Private database path must not be a symlink")
+    parent = path.parent
+    if parent.is_symlink():
+        raise ValueError("Private data directory must not be a symlink")
+    prepare_private_directory(parent)
+    for suffix in ("-journal", "-wal", "-shm"):
+        sidecar = Path(str(path) + suffix)
+        if sidecar.is_symlink():
+            raise ValueError("Private database sidecar must not be a symlink")
+    flags = os.O_CREAT | os.O_WRONLY | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(path, flags, 0o600)
+    except FileExistsError:
+        info = os.lstat(path)
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError("Private database path must be a regular file") from None
+        os.chmod(path, 0o600)
+    else:
+        os.close(fd)
+        os.chmod(path, 0o600)
+    return path
+
+
+def audit_entry_hash(prev_hash, fields):
+    """Deterministic SHA-256 link over one canonical audit row."""
+    payload = json.dumps({"prev": prev_hash, "row": fields}, sort_keys=True,
+                         separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+AUDIT_GENESIS = "0" * 64
+
+
+def verify_chain_rows(rows):
+    """Verify ordered (id, prev_hash, entry_hash, fields) chain tuples."""
+    prev = AUDIT_GENESIS
+    expected_id = None
+    checked = 0
+    for row in rows:
+        row_id, prev_hash, entry_hash, fields = row
+        if prev_hash != prev:
+            return {"ok": False, "checked": checked, "broken_at": row_id, "reason": "prev_hash_mismatch"}
+        if expected_id is not None and row_id != expected_id:
+            return {"ok": False, "checked": checked, "broken_at": row_id, "reason": "id_gap"}
+        if entry_hash != audit_entry_hash(prev, fields):
+            return {"ok": False, "checked": checked, "broken_at": row_id, "reason": "entry_hash_mismatch"}
+        prev = entry_hash
+        expected_id = row_id + 1
+        checked += 1
+    return {"ok": True, "checked": checked, "broken_at": None, "reason": None}
+
+
 def _hash_password(password, iterations):
     salt = secrets.token_bytes(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, iterations)
@@ -99,9 +182,12 @@ class TenantAuthStore:
         self._now = now
         self._dummy_hash = _hash_password("dummy-password-for-timing", iterations)
         self._lock = threading.RLock()
-        self._db = sqlite3.connect(db_path, check_same_thread=False)
         if str(db_path) != ":memory:":
-            # Password/session hashes must not be readable by other local users.
+            # Password/session hashes must not be readable by other local users;
+            # pre-create 0600 and force its directory 0700 before connect.
+            prepare_private_sqlite(db_path)
+        self._db = sqlite3.connect(str(db_path), check_same_thread=False)
+        if str(db_path) != ":memory:":
             os.chmod(db_path, 0o600)
         self._db.execute("PRAGMA foreign_keys=ON")
         self._db.row_factory = sqlite3.Row
@@ -119,14 +205,72 @@ class TenantAuthStore:
                 expires_at REAL NOT NULL, revoked INTEGER NOT NULL DEFAULT 0);
             CREATE TABLE IF NOT EXISTS auth_audit(
                 id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL NOT NULL,
-                event TEXT NOT NULL, user_id TEXT, tenant_id TEXT, detail TEXT);
+                event TEXT NOT NULL, user_id TEXT, tenant_id TEXT, detail TEXT,
+                prev_hash TEXT NOT NULL DEFAULT '', entry_hash TEXT NOT NULL DEFAULT '');
         """)
+        self._ensure_audit_chain()
         self._db.commit()
 
-    def _audit(self, event, user_id=None, tenant_id=None, detail=""):
+    @staticmethod
+    def _audit_fields(row_id, at, event, user_id, tenant_id, detail):
+        return [row_id, at, event, user_id, tenant_id, detail]
+
+    def _ensure_audit_chain(self):
+        columns = {row[1] for row in self._db.execute("PRAGMA table_info(auth_audit)")}
+        if "prev_hash" not in columns:
+            self._db.execute("ALTER TABLE auth_audit ADD COLUMN prev_hash TEXT NOT NULL DEFAULT ''")
+        if "entry_hash" not in columns:
+            self._db.execute("ALTER TABLE auth_audit ADD COLUMN entry_hash TEXT NOT NULL DEFAULT ''")
+        rows = self._db.execute(
+            "SELECT id,at,event,user_id,tenant_id,detail,prev_hash,entry_hash"
+            " FROM auth_audit ORDER BY id ASC").fetchall()
+        # Backfill only legacy rows with empty chain fields; never silently
+        # repair a populated-but-invalid chain (tampering must remain detectable).
+        if not any(not row["prev_hash"] or not row["entry_hash"] for row in rows):
+            return
+        prev = AUDIT_GENESIS
+        for row in rows:
+            if row["prev_hash"] and row["entry_hash"]:
+                prev = row["entry_hash"]
+                continue
+            fields = self._audit_fields(row["id"], row["at"], row["event"],
+                                        row["user_id"], row["tenant_id"], row["detail"])
+            expected = audit_entry_hash(prev, fields)
+            self._db.execute(
+                "UPDATE auth_audit SET prev_hash=?, entry_hash=? WHERE id=?",
+                (prev, expected, row["id"]))
+            prev = expected
+
+    def _append_audit(self, event, user_id=None, tenant_id=None, detail=""):
+        # Must run inside the caller's serialized transaction.
+        last = self._db.execute(
+            "SELECT id, entry_hash FROM auth_audit ORDER BY id DESC LIMIT 1").fetchone()
+        next_id = (last["id"] + 1) if last else 1
+        prev = last["entry_hash"] if last and last["entry_hash"] else AUDIT_GENESIS
+        at = self._now()
+        clean_detail = (detail or "")[:200]
+        fields = self._audit_fields(next_id, at, event, user_id, tenant_id, clean_detail)
+        entry_hash = audit_entry_hash(prev, fields)
         self._db.execute(
-            "INSERT INTO auth_audit(at,event,user_id,tenant_id,detail) VALUES(?,?,?,?,?)",
-            (self._now(), event, user_id, tenant_id, detail[:200]))
+            "INSERT INTO auth_audit(id,at,event,user_id,tenant_id,detail,prev_hash,entry_hash)"
+            " VALUES(?,?,?,?,?,?,?,?)",
+            (next_id, at, event, user_id, tenant_id, clean_detail, prev, entry_hash))
+        return next_id
+
+    def _audit(self, event, user_id=None, tenant_id=None, detail=""):
+        return self._append_audit(event, user_id, tenant_id, detail)
+
+    def verify_audit_chain(self):
+        """Verify the full auth audit hash chain (rows ordered by id)."""
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT id,at,event,user_id,tenant_id,detail,prev_hash,entry_hash"
+                " FROM auth_audit ORDER BY id ASC").fetchall()
+        tuples = [(row["id"], row["prev_hash"], row["entry_hash"],
+                   self._audit_fields(row["id"], row["at"], row["event"],
+                                      row["user_id"], row["tenant_id"], row["detail"]))
+                  for row in rows]
+        return verify_chain_rows(tuples)
 
     @_synchronized
     def create_tenant(self, name):
@@ -161,40 +305,65 @@ class TenantAuthStore:
         self._audit("user_created", user_id, tenant_id)
         return user_id
 
-    @_synchronized
     def authenticate(self, email, password):
-        """Return (session_token, principal) or raise AuthError generically."""
+        """Return (session_token, principal) or raise AuthError generically.
+
+        PBKDF2 verification runs outside the store lock and SQLite write
+        transaction; the lockout/session update re-reads the user row inside
+        BEGIN IMMEDIATE so concurrent failures cannot bypass the lockout.
+        """
         email = _email(email)
         if not _password_valid(password):
             password = ""
-        # Protect the read/increment lockout sequence across store instances too.
-        self._db.execute("BEGIN IMMEDIATE")
-        row = self._db.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
-        if row is None:
-            _verify_password(password, self._dummy_hash)
-            self._audit("login_failed", detail="unknown_email")
-            raise AuthError("Invalid email or password")
-        if row["locked_until"] > self._now():
-            _verify_password(password, self._dummy_hash)
-            self._audit("login_locked", row["id"], row["tenant_id"])
-            raise AuthError("Account temporarily locked; try again later")
-        if not _verify_password(password or "", row["password_hash"]):
-            failures = row["failed_attempts"] + 1
-            locked_until = self._now() + _LOCK_SECONDS if failures >= _MAX_FAILURES else 0
-            self._db.execute(
-                "UPDATE users SET failed_attempts=?, locked_until=? WHERE id=?",
-                (0 if locked_until else failures, locked_until, row["id"]))
-            self._audit("login_failed", row["id"], row["tenant_id"])
-            raise AuthError("Invalid email or password")
-        self._db.execute(
-            "UPDATE users SET failed_attempts=0, locked_until=0 WHERE id=?", (row["id"],))
-        token = secrets.token_urlsafe(32)
-        self._db.execute(
-            "INSERT INTO sessions VALUES(?,?,?,0)",
-            (hashlib.sha256(token.encode()).hexdigest(), row["id"],
-             self._now() + _SESSION_TTL))
-        self._audit("login_succeeded", row["id"], row["tenant_id"])
-        return token, self._principal(row)
+        with self._lock:
+            row = self._db.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
+            if row is None:
+                stored = self._dummy_hash
+                user_id = None
+            else:
+                stored = row["password_hash"]
+                user_id = row["id"]
+        # CPU-expensive verification outside the shared lock/write transaction.
+        verified = _verify_password(password or "", stored)
+        with self._lock:
+            try:
+                self._db.execute("BEGIN IMMEDIATE")
+                current = (self._db.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
+                           if user_id is not None else None)
+                if current is None:
+                    self._audit("login_failed", detail="unknown_email")
+                    self._db.commit()
+                    raise AuthError("Invalid email or password")
+                if current["locked_until"] > self._now():
+                    self._audit("login_locked", current["id"], current["tenant_id"])
+                    self._db.commit()
+                    raise AuthError("Account temporarily locked; try again later")
+                if not verified or current["password_hash"] != stored:
+                    failures = current["failed_attempts"] + 1
+                    locked_until = self._now() + _LOCK_SECONDS if failures >= _MAX_FAILURES else 0
+                    self._db.execute(
+                        "UPDATE users SET failed_attempts=?, locked_until=? WHERE id=?",
+                        (0 if locked_until else failures, locked_until, current["id"]))
+                    self._audit("login_failed", current["id"], current["tenant_id"])
+                    self._db.commit()
+                    raise AuthError("Invalid email or password")
+                self._db.execute(
+                    "UPDATE users SET failed_attempts=0, locked_until=0 WHERE id=?",
+                    (current["id"],))
+                token = secrets.token_urlsafe(32)
+                self._db.execute(
+                    "INSERT INTO sessions VALUES(?,?,?,0)",
+                    (hashlib.sha256(token.encode()).hexdigest(), current["id"],
+                     self._now() + _SESSION_TTL))
+                self._audit("login_succeeded", current["id"], current["tenant_id"])
+                self._db.commit()
+                principal = self._principal(current)
+            except AuthError:
+                raise
+            except Exception:
+                self._db.rollback()
+                raise
+        return token, principal
 
     @staticmethod
     def _principal(row):

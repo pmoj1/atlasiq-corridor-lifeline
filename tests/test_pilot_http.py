@@ -662,10 +662,11 @@ class PilotHTTPTests(unittest.TestCase):
                          {k: v for k, v in missing[1].items() if k != 'request_id'})
         self.assertNotEqual(foreign[1]['request_id'], missing[1]['request_id'])
         self.assertEqual(foreign[0], 404)
+        # A27 P2-5: foreign lookup keeps tenant_access_denied; benign missing
+        # lookup no longer writes a cross-tenant denial audit row.
         self.assertEqual(len(after_foreign) - before, 1)
-        self.assertEqual(len(after_missing) - len(after_foreign), 1)
-        visible = lambda event: {k: v for k, v in event.items() if k != 'at'}
-        self.assertEqual(visible(after_foreign[0]), visible(after_missing[0]))
+        self.assertEqual(len(after_missing), len(after_foreign))
+        self.assertEqual(after_foreign[0]['detail'], 'tenant_scope_mismatch')
 
     def test_offset_seconds_and_microseconds_order_exactly_on_all_routes(self):
         self.login_a()

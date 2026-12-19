@@ -495,7 +495,14 @@ class PilotServiceDataBoundaryTests(unittest.TestCase):
         self.assertEqual(result["imported"], 0)
         self.assertEqual(result["row_errors"][0]["row"], 1)
         self.assertEqual(self.service.pilot_store.list_readings(self.tenant), [])
-        self.assertEqual(self.service.pilot_store.list_audit(self.tenant), [])
+        # A27 P2-8: rejected CSV import is audited with bounded non-sensitive detail.
+        audit = self.service.pilot_store.list_audit(self.tenant)
+        self.assertEqual(len(audit), 1)
+        self.assertEqual(audit[0]["action"], "csv_import_rejected")
+        self.assertIsNone(audit[0]["entity_id"])
+        self.assertEqual(audit[0]["detail"]["reason"], "row_errors")
+        self.assertLessEqual(set(audit[0]["detail"]), {"reason", "count"})
+        self.assertNotIn(HEADER, json.dumps(audit))
 
         text = HEADER + "\n" + "\n" * 600 + csv_row() + "\n"
         result, status = self.service.pilot_import_csv(self.principal, text)

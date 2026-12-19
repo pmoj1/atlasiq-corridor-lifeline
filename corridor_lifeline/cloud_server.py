@@ -144,6 +144,13 @@ def _public_origin_handler(handler, service, origin):
             return super().do_POST()
 
         def do_DELETE(self):
+            path = urlsplit(self.path).path
+            blocker = getattr(service, 'pilot_only_blocked', None)
+            # In pilot-only mode blocked legacy paths return 404 before the
+            # Origin/CSRF check (with a valid Host), matching GET/POST/DELETE.
+            if (getattr(service, 'pilot_only', False) and callable(blocker)
+                    and blocker(path) and self.valid_host()):
+                return self.reply({'error': 'Not found'}, 404)
             if not self.valid_host() or not self._cloud_origin_allowed():
                 return self.reply(
                     {'error': 'Same-origin authorization required. Reload the page.'}, 403)

@@ -2,7 +2,6 @@
 import argparse
 import copy
 import hashlib
-from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import csv
 import io
@@ -10,6 +9,7 @@ import json
 import mimetypes
 import os
 from pathlib import Path
+import posixpath
 import re
 import secrets
 import signal
@@ -21,9 +21,9 @@ from urllib.parse import urlsplit, parse_qs, unquote
 from datetime import datetime, timezone
 from . import fuel_ingestion, mining
 from .mining_ai import configuration, investigate_with_ai
-from .pilot_data import PilotStore, observation_cutoff, utc_instant
+from .pilot_data import PilotQuotaExceeded, PilotStore, observation_cutoff, utc_instant
 from .runtime_config import validate_public_origin
-from .tenant_auth import AuthError, TenantAuthStore
+from .tenant_auth import AuthError, TenantAuthStore, prepare_private_directory
 
 ASSETS = Path(__file__).parent / 'dashboard_assets'
 MAX_BODY = 32768
@@ -43,6 +43,69 @@ ERROR_CLASS_BY_STATUS = {
     405: 'MethodNotAllowed', 408: 'RequestTimeout', 409: 'Conflict', 422: 'ValidationError',
     429: 'RateLimited', 500: 'InternalServerError', 503: 'StorageUnavailable',
 }
+# Per-tenant buckets sized above the documented load harness maximum
+# (8 workers x 20 rounds = 160 operations) so local max-load checks still run.
+PILOT_WRITE_LIMIT = 240
+PILOT_ROWS_LIMIT = 4000
+PILOT_EXPORT_LIMIT = 240
+PILOT_READING_LOOKUP_LIMIT = 240
+_COOKIE_NAME_RE = re.compile(r"^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$")
+
+
+def parse_unique_cookies(header):
+    """Parse a Cookie header strictly; reject malformed or duplicate names.
+
+    Returns a dict on success, or None for malformed/ambiguous input. Duplicate
+    same-name cookies (and quoted/control-character values) fail closed instead
+    of resolving last-wins like http.cookies.SimpleCookie.
+    """
+    if header is None:
+        return {}
+    if not isinstance(header, str):
+        return None
+    if not header.strip():
+        return {}
+    parsed = {}
+    for part in header.split(';'):
+        part = part.strip()
+        if not part:
+            continue
+        if '=' not in part:
+            return None
+        name, value = part.split('=', 1)
+        name, value = name.strip(), value.strip()
+        if not name or not _COOKIE_NAME_RE.fullmatch(name) or len(name) > 128:
+            return None
+        if len(value) >= 2 and value[0] == '"' and value[-1] == '"':
+            return None
+        if any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in value) or len(value) > 4096:
+            return None
+        if name in parsed:
+            return None
+        parsed[name] = value
+    return parsed
+
+
+def canonical_gate_path(path):
+    """Canonical path for pilot-only gate matching (encoding/trailing/dots)."""
+    value = path if isinstance(path, str) and path else '/'
+    for _ in range(3):
+        decoded = unquote(value)
+        if decoded == value:
+            break
+        value = decoded
+    value = value.replace('\\', '/')
+    value = re.sub(r'/+', '/', value)
+    if not value.startswith('/'):
+        value = '/' + value
+    normalized = posixpath.normpath(value)
+    if normalized == '.':
+        normalized = '/'
+    if not normalized.startswith('/'):
+        normalized = '/' + normalized
+    if normalized != '/' and normalized.endswith('/'):
+        normalized = normalized[:-1]
+    return normalized
 
 
 def route_for_log(path):
@@ -254,6 +317,7 @@ class MiningService:
         if not isinstance(pilot_only, bool):
             raise ValueError('pilot_only must be true or false')
         self.data_dir = Path(data_dir)
+        prepare_private_directory(self.data_dir)
         self.store = Store(self.data_dir / 'mining.sqlite3')
         self.pilot_only = pilot_only
         auth_kwargs = {} if auth_iterations is None else {'iterations': int(auth_iterations)}
@@ -265,6 +329,13 @@ class MiningService:
         self.sessions = {}
         self.lock = threading.Lock()
         self.limits = {}
+        self.pilot_write_limit = PILOT_WRITE_LIMIT
+        self.pilot_rows_limit = PILOT_ROWS_LIMIT
+        self.pilot_export_limit = PILOT_EXPORT_LIMIT
+        self.pilot_lookup_limit = PILOT_READING_LOOKUP_LIMIT
+        self.pilot_login_local_peer_limit = 20
+        self.pilot_login_proxy_peer_limit = 240
+        self.pilot_login_account_limit = 20
         self.closing = threading.Event()
         self.request_timeout = REQUEST_TIMEOUT
         self._closed = False
@@ -437,13 +508,24 @@ class MiningService:
                 self._live_agents.start()
             return self._live_agents
 
-    def limited(self, key, limit=10):
+    def limited(self, key, limit=10, cost=1):
         with self.lock:
             now = time.monotonic()
             self.limits = {k: v for k, v in self.limits.items() if now - v[0] < 60}
             since, count = self.limits.get(key, (now, 0))
-            self.limits[key] = (since, count + 1)
-            return count >= limit
+            count = int(count)
+            cost = max(1, int(cost))
+            self.limits[key] = (since, count + cost)
+            return count + cost > limit
+
+    def pilot_login_peer_limit(self):
+        # Behind a TLS-terminating proxy all clients share one socket peer (the
+        # proxy). Raise the shared-peer bucket only for configured HTTPS public
+        # deployments; local/plain HTTP keeps the strict 20/min bucket. Forwarded
+        # headers such as X-Forwarded-For are never trusted to choose a bucket.
+        if self.public_origin.startswith('https://'):
+            return self.pilot_login_proxy_peer_limit
+        return self.pilot_login_local_peer_limit
 
     def refresh_sources(self):
         # Reuse the existing, tested bounded USGS parser; never fetch caller URLs.
@@ -468,18 +550,32 @@ class MiningService:
 
     # ---- Pilot per-user sessions and tenant-scoped fuel ingestion (P0-8/9) ----
     def pilot_only_blocked(self, path):
-        """Server-side pilot-only gate: legacy demo surfaces fail closed (404)."""
+        """Server-side pilot-only gate: legacy demo surfaces fail closed (404).
+
+        Matching uses canonical_gate_path so percent-encoding, duplicate slashes,
+        dot segments and trailing slashes cannot create status oracles. `/mining`
+        remains an allowed pilot shell alias; `/pilot/*` extras are blocked.
+        """
         if not self.pilot_only:
             return False
-        if path == '/office' or path.startswith('/office/'):
+        canonical = canonical_gate_path(path)
+        if canonical == '/office' or canonical.startswith('/office/'):
             return True
-        if path == '/api/mining' or path.startswith('/api/mining/'):
+        if canonical == '/api/mining' or canonical.startswith('/api/mining/'):
             return True
-        if path == '/api/v1' or path.startswith('/api/v1/'):
+        if canonical == '/api/v1' or canonical.startswith('/api/v1/'):
             return True
-        if path.startswith(('/assets/evidence-replays', '/assets/sissingue-', '/assets/reroute-demo')):
+        if canonical == '/pilot' or canonical.startswith('/pilot/'):
+            return canonical != '/pilot'
+        if canonical.startswith(('/assets/evidence-replays', '/assets/sissingue-', '/assets/reroute-demo')):
             return True
-        return path in PILOT_ONLY_BLOCKED_EXACT
+        if canonical in PILOT_ONLY_BLOCKED_EXACT:
+            return True
+        if canonical.startswith('/api/login/'):
+            return True
+        if any(canonical.startswith(path + '/') for path in PILOT_ONLY_BLOCKED_EXACT):
+            return True
+        return False
 
     def pilot_cookie(self, token, clear=False):
         secure = '; Secure' if self.public_origin.startswith('https://') else ''
@@ -488,12 +584,10 @@ class MiningService:
         return f'{PILOT_COOKIE}={value}; HttpOnly; SameSite=Strict; Path={PILOT_COOKIE_PATH}; Max-Age={age}{secure}'
 
     def pilot_token(self, cookie_header):
-        try:
-            cookie = SimpleCookie(cookie_header or '')
-            morsel = cookie.get(PILOT_COOKIE)
-            return morsel.value if morsel else None
-        except Exception:
+        cookies = parse_unique_cookies(cookie_header)
+        if cookies is None:
             return None
+        return cookies.get(PILOT_COOKIE) or None
 
     def pilot_principal(self, cookie_header):
         token = self.pilot_token(cookie_header)
@@ -530,28 +624,58 @@ class MiningService:
                 row[key] = str(value)
         return row
 
+    def _reject_pilot_action(self, principal, action, reason, count=None):
+        """Record a bounded rejected-attempt audit row (no raw payload/site ID)."""
+        try:
+            self.auth.require_tenant(principal, principal.get('tenant_id'))
+            detail = {'reason': str(reason)[:40]}
+            if count is not None:
+                detail['count'] = max(0, int(count))
+            self.pilot_store.add_audit(principal['tenant_id'], principal['email'],
+                                       action, entity_id=None, detail=detail)
+        except (AuthError, PilotQuotaExceeded, ValueError, TypeError, OSError, sqlite3.Error):
+            pass
+
+    def pilot_record_rejection(self, principal, action, reason):
+        self._reject_pilot_action(principal, action, reason)
+
     def pilot_add_reading(self, principal, body):
         self.auth.require_tenant(principal, principal.get('tenant_id'))
+        tenant_id = principal['tenant_id']
+        if self.limited(('pilot-write', tenant_id), self.pilot_write_limit):
+            return {'error': 'Too many pilot write requests; wait one minute'}, 429
+        if self.limited(('pilot-rows', tenant_id), self.pilot_rows_limit):
+            return {'error': 'Pilot row limit reached; wait one minute'}, 429
         for key in fuel_ingestion.TEMPLATE_HEADER:
-            value = body.get(key)
+            value = body.get(key) if isinstance(body, dict) else None
             if value is not None and (not isinstance(value, (str, int, float, bool))
                                       or isinstance(value, bool) and key != 'delivery_confirmed'):
+                self._reject_pilot_action(principal, 'reading_rejected', 'scalar_value', 1)
                 return {'error': 'Reading validation failed',
                         'errors': [f'{key} must be a scalar reading value']}, 422
         reading, errors = fuel_ingestion.validate_reading(self._normalise_manual_reading(body if isinstance(body, dict) else {}))
         if errors:
+            self._reject_pilot_action(principal, 'reading_rejected', 'validation_failed', len(errors))
             return {'error': 'Reading validation failed', 'errors': errors}, 422
         if utc_instant(reading['measured_at']) > observation_cutoff():
+            self._reject_pilot_action(principal, 'reading_rejected', 'future_timestamp', 1)
             return {'error': 'Reading validation failed',
                     'errors': ['measured_at cannot be more than 5 minutes in the future']}, 422
-        stored = self.pilot_store.insert_readings(principal['tenant_id'], [reading],
-                                                  actor=principal['email'], source='manual')
+        try:
+            stored = self.pilot_store.insert_readings(principal['tenant_id'], [reading],
+                                                      actor=principal['email'], source='manual')
+        except PilotQuotaExceeded:
+            return {'error': 'Pilot storage quota reached; no rows written'}, 429
         return {'reading': stored[0]['reading'], 'audit': stored[0]['audit']}, 201
 
     def pilot_import_csv(self, principal, text):
         self.auth.require_tenant(principal, principal.get('tenant_id'))
+        tenant_id = principal['tenant_id']
+        if self.limited(('pilot-write', tenant_id), self.pilot_write_limit):
+            return {'error': 'Too many pilot write requests; wait one minute'}, 429
         readings, row_errors = fuel_ingestion.parse_csv(text)
         if row_errors:
+            self._reject_pilot_action(principal, 'csv_import_rejected', 'row_errors', len(row_errors))
             return {'error': 'CSV contains row errors; no rows imported',
                     'row_errors': row_errors, 'imported': 0}, 422
         # Preserve physical row starts, including blank/multiline CSV records.
@@ -572,10 +696,16 @@ class MiningService:
             for index, reading in enumerate(readings)
             if utc_instant(reading['measured_at']) > cutoff]
         if future_errors:
+            self._reject_pilot_action(principal, 'csv_import_rejected', 'future_timestamp', len(future_errors))
             return {'error': 'CSV contains row errors; no rows imported',
                     'row_errors': future_errors, 'imported': 0}, 422
-        stored = self.pilot_store.insert_readings(principal['tenant_id'], readings,
-                                                  actor=principal['email'], source='csv_import')
+        if self.limited(('pilot-rows', tenant_id), self.pilot_rows_limit, cost=max(1, len(readings))):
+            return {'error': 'Pilot row limit reached; wait one minute'}, 429
+        try:
+            stored = self.pilot_store.insert_readings(principal['tenant_id'], readings,
+                                                      actor=principal['email'], source='csv_import')
+        except PilotQuotaExceeded:
+            return {'error': 'Pilot storage quota reached; no rows imported'}, 429
         return {'imported': len(stored),
                 'sites': sorted({item['reading']['site_id'] for item in stored}),
                 'readings': [item['reading'] for item in stored], 'row_errors': []}, 201
@@ -592,10 +722,16 @@ class MiningService:
 
     def pilot_get_reading(self, principal, record_id):
         self.auth.require_tenant(principal, principal.get('tenant_id'))
+        tenant_id = principal['tenant_id']
+        if self.limited(('pilot-reading-get', tenant_id), self.pilot_lookup_limit):
+            return {'error': 'Too many reading lookups; wait one minute'}, 429
         record = self.pilot_store.get_reading(record_id)
+        if record is None:
+            # Benign missing lookup: generic 404 without a tenant-denial audit row.
+            return {'error': 'Reading not found'}, 404
         try:
-            # Missing and foreign IDs have identical caller-visible denial logs.
-            self.auth.require_tenant(principal, record.get('tenant_id') if record else None)
+            # Foreign IDs keep the existing tenant_access_denied audit evidence.
+            self.auth.require_tenant(principal, record.get('tenant_id'))
         except AuthError:
             return {'error': 'Reading not found'}, 404
         return record, 200
@@ -629,7 +765,10 @@ class MiningService:
 
     def pilot_export(self, principal, site_id=None):
         self.auth.require_tenant(principal, principal.get('tenant_id'))
-        readings = self.pilot_store.export_readings(principal['tenant_id'], site_id)
+        tenant_id = principal['tenant_id']
+        if self.limited(('pilot-export', tenant_id), self.pilot_export_limit):
+            return {'error': 'Too many export requests; wait one minute'}, 429
+        readings = self.pilot_store.export_readings(tenant_id, site_id)
         if not readings:
             return {'error': 'No ingested readings found for export'}, 404
         for record in readings:
@@ -639,16 +778,25 @@ class MiningService:
                 return {'error': 'No ingested readings found for export'}, 404
         csv_text = fuel_ingestion.export_csv(readings)
         action = 'data_export' if site_id is not None else 'data_export_all'
-        self.pilot_store.add_audit(principal['tenant_id'], principal['email'], action,
-                                   entity_id=site_id or 'all',
-                                   detail={'format': 'csv', 'row_count': len(readings), 'site_id': site_id})
+        try:
+            self.pilot_store.add_audit(tenant_id, principal['email'], action,
+                                       entity_id=site_id or 'all',
+                                       detail={'format': 'csv', 'row_count': len(readings), 'site_id': site_id})
+        except PilotQuotaExceeded:
+            return {'error': 'Audit storage quota reached; export not recorded'}, 429
         safe = re.sub(r'[^A-Za-z0-9._-]+', '-', site_id).strip('-')[:60] if site_id else 'all-sites'
         return {'csv': csv_text, 'filename': f'atlasiq-{safe}-readings.csv'}, 200
 
     def pilot_delete_site_readings(self, principal, site_id):
         self.auth.require_tenant(principal, principal.get('tenant_id'))
-        deleted = self.pilot_store.delete_site_readings(
-            principal['tenant_id'], site_id, actor=principal['email'])
+        tenant_id = principal['tenant_id']
+        if self.limited(('pilot-write', tenant_id), self.pilot_write_limit):
+            return {'error': 'Too many pilot write requests; wait one minute'}, 429
+        try:
+            deleted = self.pilot_store.delete_site_readings(
+                tenant_id, site_id, actor=principal['email'])
+        except PilotQuotaExceeded:
+            return {'error': 'Audit storage quota reached; nothing deleted'}, 429
         if not deleted:
             return {'error': 'No ingested readings for this site'}, 404
         return {'status': 'deleted', 'site_id': site_id,
@@ -794,6 +942,13 @@ class MiningService:
                         self.request_version = self.protocol_version
                     if not hasattr(self, 'path') or self.path is None:
                         self.path = ''
+                    path = urlsplit(getattr(self, 'path', '') or '').path
+                    # Unsupported methods (PUT/PATCH/OPTIONS/HEAD/etc.) on a
+                    # pilot-only blocked legacy path return the same 404 shape
+                    # as GET/POST/DELETE instead of leaking a 501 method oracle.
+                    if service.pilot_only and service.pilot_only_blocked(path):
+                        self.reply({'error': 'Not found'}, 404)
+                        return
                     fixed = {400: 'Bad request', 404: 'Not found', 408: 'Request timed out',
                              414: 'Request URI too long', 431: 'Request headers too large',
                              501: 'Method not allowed', 505: 'HTTP version not supported'}
@@ -855,17 +1010,16 @@ class MiningService:
                 # shared + pilot cookies and expired pilot sessions.
                 if self.has_pilot_cookie():
                     return False
+                cookies = parse_unique_cookies(self.headers.get('Cookie', ''))
+                if cookies is None:
+                    return False  # malformed or duplicate cookies fail closed
                 if not service.access_token:
                     return True
-                try:
-                    cookie = SimpleCookie(self.headers.get('Cookie', ''))
-                    session = cookie.get('atlasiq_session')
-                    if not session:
-                        return False
-                    with service.lock:
-                        return service.sessions.get(session.value, 0) > time.time()
-                except Exception:
+                session = cookies.get('atlasiq_session')
+                if not session:
                     return False
+                with service.lock:
+                    return service.sessions.get(session, 0) > time.time()
 
             def has_pilot_cookie(self):
                 return any(part.strip().split('=', 1)[0] == PILOT_COOKIE
@@ -980,6 +1134,10 @@ class MiningService:
                 path = urlsplit(self.path).path
                 if service.pilot_only and service.pilot_only_blocked(path):
                     return self.reply({'error': 'Not found'}, 404)
+                if service.pilot_only:
+                    canonical = canonical_gate_path(path)
+                    if canonical in ('/', '/mining', '/pilot'):
+                        path = canonical
                 if path == '/api/health':
                     return self.reply({'service': 'AtlasIQ mining demo', 'status': 'ok', 'mode': 'synthetic'})
                 if path == '/api/ready':
@@ -1171,11 +1329,13 @@ class MiningService:
                     if not principal:
                         return self.reply({'error': 'Sign in with a pilot account to continue.'}, 401)
                     if self.headers.get_content_type() not in ('text/csv', 'application/csv') or self.headers.get('Transfer-Encoding'):
+                        service.pilot_record_rejection(principal, 'csv_import_rejected', 'invalid_content_type')
                         return self.reply({'error': 'Send a UTF-8 CSV body (Content-Type: text/csv)'}, 400)
                     try:
                         size = int(self.headers.get('Content-Length', '0'))
                         if not 0 < size <= MAX_CSV_BODY:
                             self.discard_body(size)
+                            service.pilot_record_rejection(principal, 'csv_import_rejected', 'invalid_size')
                             return self.reply({'error': 'CSV must be 1–1000000 bytes'}, 400)
                         raw = self.read_body(size)
                         if len(raw) != size:
@@ -1183,10 +1343,12 @@ class MiningService:
                         try:
                             text = raw.decode('utf-8-sig')
                         except UnicodeDecodeError:
+                            service.pilot_record_rejection(principal, 'csv_import_rejected', 'invalid_encoding')
                             return self.reply({'error': 'CSV must be valid UTF-8'}, 400)
                         result, status = service.pilot_import_csv(principal, text)
                         return self.reply(result, status)
                     except (ValueError, KeyError, TypeError, AttributeError, OverflowError, csv.Error):
+                        service.pilot_record_rejection(principal, 'csv_import_rejected', 'invalid_csv')
                         return self.reply({'error': 'Invalid CSV request'}, 400)
                     except sqlite3.Error:
                         return self.reply({'error': 'Storage unavailable; no successful import confirmed'}, 503)
@@ -1224,11 +1386,21 @@ class MiningService:
                         secure = '; Secure' if service.public_origin.startswith('https://') else ''
                         return self.reply({'status': 'authenticated'}, cookie=f'atlasiq_session={session}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800{secure}')
                     if path == '/api/pilot/login':
-                        if service.limited(('pilot-login', self.client_address[0]), 20):
+                        # Hybrid per-peer + per-account limits. In HTTPS public
+                        # deployments the socket peer is the TLS proxy, so the
+                        # shared-peer bucket is raised; X-Forwarded-For is never
+                        # trusted. Local/plain HTTP keeps the strict 20/min bucket.
+                        if service.limited(('pilot-login-peer', self.client_address[0]),
+                                           service.pilot_login_peer_limit()):
                             return self.reply({'error': 'Too many sign-in attempts; wait one minute'}, 429)
                         email, password = body.get('email'), body.get('password')
                         if not isinstance(email, str) or not isinstance(password, str):
                             raise ValueError('Email and password are required')
+                        account_key = hashlib.sha256(
+                            email.strip().lower()[:254].encode('utf-8', 'replace')).hexdigest()
+                        if service.limited(('pilot-login-account', account_key),
+                                           service.pilot_login_account_limit):
+                            return self.reply({'error': 'Too many sign-in attempts; wait one minute'}, 429)
                         try:
                             token, principal = service.pilot_login(email, password)
                         except AuthError:
@@ -1330,11 +1502,15 @@ class MiningService:
                 if service.public_origin:
                     origins.add(service.public_origin)
                 csrf = self.headers.get('X-AtlasIQ-Token', '')
+                path = urlsplit(self.path).path
+                # Pilot-only gate runs before Origin/CSRF (for a valid Host) so
+                # blocked legacy paths return the same 404 regardless of headers.
+                if service.pilot_only and service.pilot_only_blocked(path) and self.valid_host():
+                    return self.reply({'error': 'Not found'}, 404)
                 if (not self.valid_host() or self.headers.get('Origin') not in origins
                         or not csrf.isascii() or len(csrf) != len(service.csrf)
                         or not secrets.compare_digest(csrf, service.csrf)):
                     return self.reply({'error': 'Same-origin authorization required. Reload the page.'}, 403)
-                path = urlsplit(self.path).path
                 if service.pilot_only and service.pilot_only_blocked(path):
                     return self.reply({'error': 'Not found'}, 404)
                 if not path.startswith('/api/pilot/'):
@@ -1350,6 +1526,7 @@ class MiningService:
                 if not site_id or len(site_id) > 128 or any(ord(c) < 32 for c in site_id):
                     return self.reply({'error': 'No ingested readings for this site'}, 404)
                 if self.headers.get('Transfer-Encoding'):
+                    service.pilot_record_rejection(principal, 'data_deletion_rejected', 'invalid_body')
                     return self.reply({'error': 'Send a bounded JSON body'}, 400)
                 try:
                     size = int(self.headers.get('Content-Length', '0'))
@@ -1360,6 +1537,7 @@ class MiningService:
                     if len(raw) != size:
                         raise ValueError('Incomplete body')
                     if raw and self.headers.get_content_type() != 'application/json':
+                        service.pilot_record_rejection(principal, 'data_deletion_rejected', 'invalid_content_type')
                         return self.reply({'error': 'Send a bounded JSON body'}, 400)
                     if not raw:
                         body = {}
@@ -1376,9 +1554,11 @@ class MiningService:
                     if not isinstance(body, dict):
                         raise ValueError('Expected an object')
                 except (ValueError, KeyError, TypeError, AttributeError, OverflowError):
+                    service.pilot_record_rejection(principal, 'data_deletion_rejected', 'invalid_body')
                     return self.reply({'error': 'Invalid request'}, 400)
                 confirm = body.get('confirm')
                 if not isinstance(confirm, str) or confirm != site_id:
+                    service.pilot_record_rejection(principal, 'data_deletion_rejected', 'confirmation_mismatch')
                     return self.reply({
                         'error': 'Deletion confirmation required',
                         'detail': 'Send JSON {"confirm":"<site_id>"} with the exact site id from the URL; nothing was deleted.'}, 422)
