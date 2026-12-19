@@ -123,15 +123,70 @@ Still open unless separately implemented:
 
 - No uptime/error/cost alerting configured; no status page; no Sentry/error tracker; no application access log (A8 adds per-request IDs, `X-Request-ID`, JSON error `request_id` and structured stderr error lines only — no request/access log and no log shipping verified).
 - Headers after A8/merged main: Permissions-Policy, conditional HSTS (`https://` public origin only, `max-age=31536000; includeSubDomains`), X-Content-Type-Options, Referrer-Policy, existing CSP/X-Frame-Options; COOP/COEP/CORP and HSTS `preload` are deliberately omitted with reasons in section 8 and remain open if needed after compatibility review. `python:3.12-slim` base image tag is not pinned by digest.
-- No `pip-audit` dependency scan result recorded; no load test of the 512 MB instance with all workers; `/api/health` does not report build revision, real mode or last source check.
+- No `pip-audit` dependency scan result recorded; no load/soak test of the 512 MB Render instance with all workers (A9 adds only a stdlib loopback local pilot-server harness — see section 12); `/api/health` does not report build revision, real mode or last source check.
 - Cloud backup/encrypted restore and rollback steps have not been rehearsed against the hosted service; automated/encrypted cloud backup remains open (task 11/A4).
 - Live Render configuration of `ATLASIQ_PILOT_ONLY` is unverified; no deployment, DNS or secret change was made by this runbook.
 - Support contact and escalation email are not yet published; founder to fill before any pilot onboarding (do not invent one in customer-facing material).
 - Spend: legacy shared-token AI paths bypass the cloud attempt cap in demo mode; `ATLASIQ_PILOT_ONLY=true` blocks them with 404, but keep `ATLASIQ_CLOUD_AUTO_AI=false` and a monetary limit for pilot use. Source permissions (Open-Meteo free endpoint, VicEmergency geometry) remain unresolved for commercial use.
 
-## 11. Verification (A7/A8, 19 Dec 2026)
+## 11. Verification (A7/A8/A9, 19 Dec 2026)
 
 - `tests/test_ops_check.py`: **7/7 pass** — stdlib-only/no-network import check, missing data dir reported without creating files, seeded counts/audit summary with actor emails and reading values redacted, read-only mode leaves DB SHA-256 hashes and directory listing unchanged, invalid env flag values never echoed, corrupt DB exits 1, CLI JSON output. Script makes no network calls and never calls production.
 - `tests/test_security_headers_logging.py`: **6/6 pass** — headers on pilot/legacy/error/asset surfaces, conditional HSTS when an HTTPS public origin is configured (plain-HTTP origin gets none; `max-age=31536000; includeSubDomains`, no `preload`), pilot-only 404 gating preserved with headers and body `request_id`, IDs unique per request and echoed in header/JSON error body, structured stderr lines contain exactly `request_id`/`route`/`status`/`error_class` with no secret, cookie, token, query, email, password, body or dynamic ID leakage, normalized routes, unsupported-method 501 and unexpected exceptions return JSON errors with safe error class. Existing merged/A1/A6 pilot tests updated for error `request_id` and pass.
 - Full Python suite (merged tree + A8, 19 Dec 2026, Node absent locally): `PYTHONDONTWRITEBYTECODE=1 OPENAI_API_KEY='' OPENAI_MODEL='' <python> -m unittest discover -s tests` → **598 tests OK (9 skipped)**; the 9 skips are Node-dependent replay/finance tests because this Mac's Node binary is missing. The lead's Node-on-PATH run on pushed tree `50c74c7` before A8 recorded **592 tests OK (0 skipped)** and frontend **88 pass** (+6 new A8 tests = 598 total); A8 changed no frontend files and could not rerun Node locally.
-- A7/A8 made no deployment, Render config change, alert sign-up, spend, DNS, secret, restore run or buyer contact. Live Render value of `ATLASIQ_PILOT_ONLY` remains unverified.
+- `tests/test_load_check.py`: **6/6 pass** — stdlib-only import check; nearest-rank percentile/error-count aggregation; empty summary; hermetic child environment (synthetic pilot-only settings, blank credentials, no inherited `PATH`); end-to-end CLI run starting the local pilot server on loopback with synthetic data, checking health/login/session/runway/CSV import/export counts/zero errors and asserting output excludes decoy secrets, cookies, tokens, emails, site IDs, reading values, paths and response bodies; out-of-range CLI limits rejected. A default manual harness run (`--concurrency 4 --rounds 2`) completed 44 requests with 0 errors against loopback and wrote only the JSON report.
+- Full Python suite on the merged tree after A9 (19 Dec 2026, Node on `PATH`): `PYTHONDONTWRITEBYTECODE=1 OPENAI_API_KEY='' OPENAI_MODEL='' <python> -m unittest discover -s tests` → **604 tests OK, 0 skipped** (55.345s); `node --test tests/frontend-*.test.cjs` → **88 pass, 0 fail**; `scripts/export_openapi.py --check` matches; `py_compile` and `git diff --check` clean.
+- A7/A8/A9 made no deployment, Render config change, alert sign-up, spend, DNS, secret, restore run or buyer contact. Live Render value of `ATLASIQ_PILOT_ONLY` remains unverified.
+
+## 12. Local pilot load/smoke harness (A9, 19 Dec 2026)
+
+`scripts/load_check.py` is a **stdlib-only local smoke/load harness**, not a production capacity test. It creates a disposable temporary data directory and home directory, provisions one synthetic pilot tenant/account with a random password, and starts the local pilot server (`python -m corridor_lifeline.mining_server`) on loopback (`127.0.0.1`, ephemeral port) with `ATLASIQ_PILOT_ONLY=true`, empty shared token/public origin, `ATLASIQ_CLOUD_AUTO_AI=false`, no `--monitor`, and empty `OPENAI_API_KEY`/`OPENAI_MODEL`. It also points `HOME` at the temporary directory so a saved local AI credential file is not loaded, and it does not pass the parent shell's environment to the server. The temporary data is synthetic only and is removed when the run exits.
+
+**What it exercises**
+
+1. Waits for `GET /api/health` and confirms the expected synthetic health payload; fetches the pilot page CSRF token.
+2. Confirms the started server is really pilot-only by checking that a legacy surface (`GET /api/v1/sites`) returns `404 {"error":"Not found"}`. If that probe fails, the harness exits non-zero instead of reporting success.
+3. Logs in concurrently (`POST /api/pilot/login`, one synthetic login per worker; the pilot login IP limiter is 20 requests/minute, so `--concurrency` is capped at 8). Each worker keeps its own session cookie in memory only.
+4. Seeds one synthetic CSV reading into a synthetic site, then runs `--rounds` rounds per worker of: `GET /api/health`; `GET /api/pilot/session`; `GET /api/pilot/sites/load-site/runway`; `POST /api/pilot/readings/import` with a synthetic CSV row; and `GET /api/pilot/sites/load-site/export.csv`. Each operation is checked for the expected HTTP status and response structure.
+
+**How to run**
+
+```bash
+python scripts/load_check.py
+python scripts/load_check.py --concurrency 4 --rounds 2 --timeout 15
+```
+
+- Defaults: `--concurrency 4` (allowed 1–8), `--rounds 2` (allowed 1–20), `--timeout 15` seconds (allowed 1–60). The default run sends 4 concurrent logins plus 8 rounds × 5 operations × 4 workers = **44 requests** total (4 login + 40 workload).
+- Use the project's Python environment (the same interpreter used for the test suite) if it is not the default `python` on `PATH`.
+- Output is one JSON object on stdout. It reports per-operation and total `requests`, `errors`, `error_classes` (for example `http_500`, `timeout`, `connection_error`), and nearest-rank latency percentiles in milliseconds (`p50`, `p95`, `p99`, `max`). Exit code is `0` only when all expected operation counts are present and total errors are zero; otherwise it is `1` with a generic error code. The output deliberately contains no credentials, cookies, CSRF tokens, email addresses, site IDs, reading values, temp paths, request IDs or response bodies.
+- Example output shape:
+
+  ```json
+  {
+    "check": "atlasiq-local-loopback-load-check",
+    "synthetic_data_only": true,
+    "loopback_only": true,
+    "pilot_only": true,
+    "concurrency": 4,
+    "rounds": 2,
+    "operations": {
+      "csv_export": {"requests": 8, "errors": 0, "error_classes": {}, "latency_ms": {"p50": 0.8, "p95": 1.4, "p99": 1.9, "max": 2.1}},
+      "csv_import": {"requests": 8, "errors": 0, "error_classes": {}, "latency_ms": {"p50": 1.1, "p95": 1.9, "p99": 2.3, "max": 2.5}},
+      "health": {"requests": 8, "errors": 0, "error_classes": {}, "latency_ms": {"p50": 0.3, "p95": 0.5, "p99": 0.6, "max": 0.7}},
+      "pilot_login": {"requests": 4, "errors": 0, "error_classes": {}, "latency_ms": {"p50": 70.0, "p95": 95.0, "p99": 98.0, "max": 100.0}},
+      "pilot_session": {"requests": 8, "errors": 0, "error_classes": {}, "latency_ms": {"p50": 0.5, "p95": 0.8, "p99": 0.9, "max": 1.0}},
+      "runway": {"requests": 8, "errors": 0, "error_classes": {}, "latency_ms": {"p50": 0.7, "p95": 1.0, "p99": 1.2, "max": 1.3}}
+    },
+    "totals": {"requests": 44, "errors": 0, "error_classes": {}, "latency_ms": {"p50": 0.7, "p95": 70.0, "p99": 99.0, "max": 100.0}},
+    "ok": true
+  }
+  ```
+
+  (Latency numbers are illustrative only; actual results depend on the machine and load.)
+
+**Limits — what it does not prove**
+
+- It runs against one local loopback server process on the same machine; it does **not** test TLS, DNS, a reverse proxy, the Render runtime or 512 MB instance, multi-instance or multi-process SQLite contention, disk-full/backup/restore behaviour, or real network latency. Latency includes a fresh local connection per request and is not a production performance promise.
+- It uses synthetic disposable data and a synthetic account only; no real customer data, provider/source calls, model calls, buyer contact or deployment is involved. It does not run the shared-token demo workload or workflow SSE streams.
+- It exercises default local PBKDF2 settings for one account; it does not test account lockout, rate-limit exhaustion (concurrency is capped below the login limiter), tenant-switch/cross-tenant denial under load, or sustained soak behaviour. The login latency has only `--concurrency` samples (1–8), so its percentiles are coarse.
+- It does not verify the deployed Render value of `ATLASIQ_PILOT_ONLY`; follow [pilot-deployment-checklist.md](./pilot-deployment-checklist.md) for any real deployment. It also does not close the `pip-audit`, base-image digest pin or full hosted load-test gaps; no packages were installed for it.
