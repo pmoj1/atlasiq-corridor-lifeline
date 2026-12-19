@@ -96,3 +96,7 @@ No other third-party Python package is imported by tracked Python files; local t
 
 - Commands were read-only for repository content; the redacted scanner emitted only counts, paths/blob IDs/commit SHAs and accepted no raw match content into this report. `git diff --check` clean on A18's docs-only changes.
 - This is a **pattern-candidate scan and dependency inventory**, not a security certification, provider-validity check, entropy audit, encoded-secret detector, arbitrary-PII scan, or CVE assessment. Excluded from history coverage: non-`origin/main` refs, unadvertised/dangling/reflog objects, submodules, LFS payloads and future commits after the recorded scan head. No secrets were rotated because none was found; any future rotation is founder-only.
+
+## Post-feature scan delta (A18 DONE docs commit)
+
+After the A18 feature doc commit (`87f0600`, scan head `26ca1c6`), `origin/main` advanced through `94ea3e7685defac020725aa382323083cd6b8246` with two coordination/docs commits (A23/A24 claim entries): cumulative range `26ca1c6..94ea3e7` = **2 commits, 3 new unique blobs, 296,779 bytes**, **0 matched values** across all configured pattern rules. Combined coverage through this DONE-docs preparation head `94ea3e7` is **135 commits, 2,477 unique blobs, 199,757,735 bytes**. No dependency declarations or Python files changed in that delta. The A18 doc/comms/board edits themselves were pattern-checked at 0 matches before commit; no secret values were emitted.
