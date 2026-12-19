@@ -87,10 +87,10 @@ files were edited; no new packages were installed.
 ## Verification
 
 - Static guard: `PYTHONDONTWRITEBYTECODE=1 OPENAI_API_KEY='' OPENAI_MODEL='' <project-venv-python> -m unittest tests.test_dependency_declaration -v`
-  → **6/6 pass** (4 existing A22 tests + 2 new A31 install-path tests) in 0.010s.
+  → **6/6 pass** (4 existing A22 tests + 2 new A31 install-path tests) in 0.017s.
 - Full Python suite on the final rebased tree with the existing project venv and
   empty provider environment: `<project-venv-python> -m unittest discover -s tests`
-  → **707 tests run, OK (skipped=10)** in 93.174s, 0 failures/errors (the 10 skips
+  → **707 tests run, OK (skipped=10)** in 94.846s, 0 failures/errors (the 10 skips
   are environment-dependent Node/external-fixture tests; `node` absent from
   default PATH). No package installs were performed by A31.
 - `git diff --check` clean; 8/8 relative links resolve; no secrets/PII introduced.
