@@ -27,10 +27,17 @@
 # before the final rebase onto A13, then 650 tests OK (191.606s) on the final
 # tree with A13's 25 additional ingestion/runway tests. See AGENT-COMMS A19 DONE.
 #
-# Deploy note (not changed here): deploy/render/Dockerfile,
-# deploy/mining-demo/Dockerfile, deploy/workflows/Dockerfile and Makefile install
-# the pre-existing pinned requirements-platform.lock, not this file. That lock
-# currently pins fastapi==0.166.0, pydantic==2.14.4 and their transitive deps;
-# this file declares the direct runtime floor for fresh local/CI environments.
+# A31 dependency/lock policy (reconciled): requirements-platform.lock is the ONE
+# canonical exact-pin install set for every install path — Makefile setup,
+# deploy/render/Dockerfile, deploy/mining-demo/Dockerfile and
+# deploy/workflows/Dockerfile all COPY/install that lock. This file and
+# requirements-dev.txt are direct-declaration manifests (why each direct package
+# exists and its minimum floor), validated against the lock by
+# tests/test_dependency_declaration.py; they are not a separate deploy install
+# path. For an exact-pin environment use:
+#   pip install -r requirements-platform.lock
+# The lock preserves the deployed pins (fastapi==0.166.0, pydantic==2.14.4,
+# starlette==1.10.0, httpx==0.29.0 and transitive pins). See
+# docs/agent-team/a31-dependency-reconciliation.md.
 fastapi>=0.100.0
 pydantic>=2.0

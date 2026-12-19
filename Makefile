@@ -6,6 +6,12 @@ APP_PYTHON = .venv/bin/python
 RUNTIME_DIR ?= $(HOME)/.codex/runtime-envs/atlasiq-platform
 
 .PHONY: setup dev seed-demo test lint health build contracts
+# Canonical exact-pin dependency install set (A31):
+# requirements-platform.lock is used by every install path (local Makefile setup
+# and deploy/render, deploy/mining-demo, deploy/workflows Dockerfiles).
+# requirements.txt and requirements-dev.txt are direct-declaration manifests
+# validated against that lock by tests/test_dependency_declaration.py; they are
+# not a separate deploy install path. See docs/agent-team/a31-dependency-reconciliation.md.
 setup:
 	$(PYTHON) -c 'import sys; assert sys.version_info >= (3,10), "Python 3.10+ is required; choose PYTHON=/path/to/python3.12"'
 	$(PYTHON) -m venv "$(RUNTIME_DIR)"

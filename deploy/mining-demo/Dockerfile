@@ -1,4 +1,7 @@
 FROM python:3.12-slim
+# A31 canonical exact-pin dependency install set: requirements-platform.lock
+# (validated against requirements.txt/requirements-dev.txt by tests/test_dependency_declaration.py;
+# policy: docs/agent-team/a31-dependency-reconciliation.md).
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 ATLASIQ_DATA_DIR=/data
 WORKDIR /app
 COPY requirements-platform.lock /app/requirements-platform.lock
