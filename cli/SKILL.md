@@ -1,0 +1,143 @@
+---
+name: atlasiq-cli
+description: Drive the AtlasIQ pilot API from a terminal with scripts/atlasiq — typed commands and --json, no UI clicking and no invented API shapes. Use when an agent needs AtlasIQ health, pilot login/logout, sites, runway, readings, CSV import, export, or audit.
+---
+
+# AtlasIQ CLI (`scripts/atlasiq`)
+
+`scripts/atlasiq` is a stdlib-only Python CLI for the **real** AtlasIQ routes in
+`corridor_lifeline/mining_server.py` (`/api/health` and `/api/pilot/*`). It
+replaces clicking the pilot UI or guessing request shapes. It does not deploy,
+change DNS, spend money, contact buyers, or handle real customer data.
+
+## Hard limits (read first)
+
+- **Always pass `--json`.** It is accepted by every command and subcommand, and
+  is the stable interface for agents. Never scrape human output.
+- **`--dry-run` before every write.** Run `readings add --dry-run --json` and
+  `import <csv> --dry-run --json` first; dry-run sends no request and changes
+  nothing. Only drop `--dry-run` after checking the payload/summary.
+- **Synthetic/local data only in tests and exploration.** Do not enter or
+  export real customer data without Jaydeane's explicit approval. Never put real
+  fuel-operator data in test fixtures, commits, or shared logs.
+- **No deployment, DNS, secret, spend, signup, provider-call, or buyer-contact
+  actions.** This CLI only talks to an already-running AtlasIQ server you were
+  given a URL for.
+- **Secrets never appear in argv, env text, output, or committed files.** Login
+  reads the password from a hidden prompt (or `--password-stdin` for
+  automation), sends it once, and stores only the server session cookie in a
+  `0600` file outside the repo. Never `cat`, print, log, or paste that file or
+  the cookie. The CLI never prints the cookie.
+- **No invented endpoints.** Only the commands below exist because those routes
+  exist. There is no `delete` command in this CLI; site-reading deletion is an
+  operator API action, not part of this skill.
+- Runway output is deterministic arithmetic from the supplied measured reading,
+  **not remaining time now** and not a prediction. Check `stale` and
+  `measured_at`; do not present stale data as current.
+
+## Setup
+
+- **Server URL:** read from `ATLASIQ_URL`, e.g.
+  `ATLASIQ_URL=http://127.0.0.1:8780 scripts/atlasiq health --json`.
+  Default is `http://127.0.0.1:8780` (the repo's local `mining_server` port).
+  Use an origin only (scheme + host + optional port, no path/query).
+  For a public HTTPS deployment use that configured origin.
+- **Session file:** defaults to `~/.config/atlasiq/session.json` (`0600`),
+  outside the repository. Override with `ATLASIQ_SESSION_FILE=/private/path`
+  when needed; the CLI refuses paths inside the repo. The file remembers the
+  base URL and is ignored if `ATLASIQ_URL` changes, so a cookie is never sent
+  to a different server.
+- Script is executable: `scripts/atlasiq ...` (or `python3 scripts/atlasiq ...`).
+
+## Recommended agent flow
+
+```bash
+scripts/atlasiq doctor --json                 # server reachable? signed in?
+scripts/atlasiq login --email you@example.com --json   # hidden password prompt
+scripts/atlasiq sites --json
+scripts/atlasiq runway SITE_ID --json
+scripts/atlasiq readings list --site SITE_ID --limit 50 --json
+scripts/atlasiq readings add ... --dry-run --json      # inspect first
+scripts/atlasiq readings add ... --json                # real write
+scripts/atlasiq import data.csv --dry-run --json       # inspect first
+scripts/atlasiq import data.csv --json                 # real atomic import
+scripts/atlasiq export --site SITE_ID -o export.csv --json
+scripts/atlasiq audit --json
+scripts/atlasiq logout --json
+```
+
+## Commands and exact syntax
+
+Every command accepts `--json` (before or after the command/options).
+
+| Command | Real route | Auth | Notes |
+|---|---|---|---|
+| `scripts/atlasiq doctor --json` | `GET /api/health`, then `GET /api/pilot/session` if a session exists | optional | Reports `server.reachable/status` and `auth.authenticated`. Exit `0` when the server is reachable even if not signed in; inspect `auth`. Exit `3` if unreachable. |
+| `scripts/atlasiq health --json` | `GET /api/health` | no | Liveness only (`status`, `mode`). Does not prove auth, data, or deployment health. |
+| `scripts/atlasiq login --email EMAIL [--password-stdin] --json` | `GET /pilot` (CSRF token) then `POST /api/pilot/login` | no | Hidden password prompt by default. `--password-stdin` reads one line from stdin for automation; never pass a password as an argument or env var. Stores `atlasiq_pilot_session` in the `0600` session file. Never prints the cookie. Exit `4` on bad credentials. |
+| `scripts/atlasiq logout --json` | `GET /pilot` (CSRF) then `POST /api/pilot/logout` | session | Revokes the server session and removes the local session file. Idempotent if no local session. |
+| `scripts/atlasiq sites --json` | `GET /api/pilot/sites` | session | Own-tenant sites with reading counts and latest timestamps. |
+| `scripts/atlasiq runway SITE --json` | `GET /api/pilot/sites/{site}/runway` | session | Latest own-tenant reading + `stale`, `measured_at`, `runway.hours_to_reserve`, `hours_to_empty`, assumptions. `404` → exit `5`. |
+| `scripts/atlasiq readings list [--site SITE] [--limit 1-500] --json` | `GET /api/pilot/readings?site_id=&limit=` | session | Own-tenant readings. Server default limit `100`, max `500`. |
+| `scripts/atlasiq readings add --site-id S --measured-at ISO --tank-capacity-l N --fuel-level-l N --burn-lph N --reserve-l N [--next-delivery-at ISO --next-delivery-l N --delivery-confirmed] [--dry-run] --json` | `POST /api/pilot/readings` | session | Canonical units only (litres, L/h). ISO timestamp **must include timezone**, e.g. `2026-12-18T06:00:00+08:00`. Actor comes from the session, never from the payload. `--dry-run` shows `payload` and sends nothing. Server validates; `422` → exit `5` with `errors`. |
+| `scripts/atlasiq import CSV [--dry-run] --json` | `POST /api/pilot/readings/import` | session | CSV must be UTF-8, 1–1,000,000 bytes, template header: `site_id,measured_at,tank_capacity_l,fuel_level_l,burn_lph,reserve_l,next_delivery_at,next_delivery_l,delivery_confirmed`. Import is **atomic**: any row error rejects the whole file, nothing stored; `422` includes `row_errors` with row numbers. `--dry-run` only summarises header/bytes/rows locally and sends nothing. |
+| `scripts/atlasiq export [--site SITE] [-o FILE] --json` | `GET /api/pilot/export.csv` or `GET /api/pilot/sites/{site}/export.csv` | session | Without `-o`, streams CSV to stdout (in non-JSON mode). With `--json` returns metadata (`filename`, `bytes`, `sha256`, `row_count`; plus `csv` only when no `-o`). With `-o`, writes the file. **Export is not read-only:** the server appends a `data_export`/`data_export_all` audit row. |
+| `scripts/atlasiq audit --json` | `GET /api/pilot/audit` | session | Own-tenant pilot audit `items` (newest first) and `auth_entries`. |
+
+All commands except `login` and dry-runs require an existing session file. If
+the server returns `401`, run `login` again; do not retry writes blindly.
+
+## Output and exit codes
+
+- `--json` success: JSON on **stdout**.
+- `--json` failure: JSON object on **stderr** with `error`, `exit_code`, and
+  when present `status`, `errors`, `row_errors`, `detail`, `request_id`.
+- Human mode prints concise text; errors go to stderr. Never parse human text
+  from an agent; always `--json`.
+- Exit codes:
+
+| Code | Meaning | Agent action |
+|---|---|---|
+| `0` | Success | Continue |
+| `1` | Local/runtime error | Inspect error |
+| `2` | Usage / bad command / invalid local input | Fix syntax or file path |
+| `3` | Server unreachable (network/timeout/TLS) | Check `ATLASIQ_URL` / server availability; do not retry writes blindly |
+| `4` | Not signed in / expired cookie / invalid credentials / forbidden | Run `login` again |
+| `5` | Rejected by server: `400`, `404`, `409`, `422`, `429` | Read `error`, `errors`, `row_errors`; fix data or wait |
+| `6` | Server `5xx` or invalid server response | Report/stop; do not assume the write succeeded |
+
+## Auth handling details
+
+- `login` fetches the CSRF token from `/pilot`, posts JSON `{email,password}`
+  to `/api/pilot/login` with `Origin` and `X-AtlasIQ-Token`, parses
+  `Set-Cookie`, and writes the session file atomically with mode `0600`.
+- Write commands (`login`, `logout`, `readings add`, `import`) automatically
+  fetch a fresh CSRF token from `/pilot` and send `Origin` plus
+  `X-AtlasIQ-Token`; you do not need to manage CSRF headers yourself.
+- `ATLASIQ_SESSION_FILE` must resolve outside the repo. Keep it private; do not
+  copy it between machines or into logs/artifacts.
+- No package installation is required or permitted for this CLI; it uses only
+  the Python standard library.
+
+## Response shapes to expect (for parsing)
+
+- `sites`: `{"items":[{site_id, reading_count, latest_measured_at, latest_imported_at}], "count": n}`
+- `readings list`: `{"items":[...], "count": n}`
+- `readings add`: `201 {"reading":{...}, "audit":{...}}`
+- `import`: `201 {"imported": n, "sites":[...], "readings":[...], "row_errors":[]}`
+- `runway`: `{site_id, tenant_id, reading_id, measured_at, imported_at, measured_by, source, stale, runway:{hours_to_reserve, hours_to_empty, already_below_reserve, assumptions, optional hours_to_reserve_with_confirmed_delivery}}`
+- `audit`: `{"items":[...], "auth_entries":[...]}`
+
+## Verification
+
+Synthetic fake-server tests live in `tests/test_atlasiq_cli.py`; run them with
+the project Python:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 OPENAI_API_KEY='' OPENAI_MODEL='' \
+  /Volumes/Jay's\ SSD/Mac\ Files/codex-data/runtime-envs/atlasiq-platform/bin/python \
+  -m unittest tests.test_atlasiq_cli -v
+```
+
+They use loopback only, synthetic `pilot@example.com` credentials, and temp
+session files outside the repo.

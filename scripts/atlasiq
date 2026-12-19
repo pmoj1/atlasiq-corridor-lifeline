@@ -1,0 +1,796 @@
+#!/usr/bin/env python3
+"""AtlasIQ pilot API command-line client (stdlib only).
+
+Talks only to discovered `/api/pilot/*` and `/api/health` routes on a real
+AtlasIQ server. Session cookies are stored in a 0600 file outside the repo and
+are never printed. Every command accepts `--json` for agent use.
+
+Base URL: ATLASIQ_URL (default http://127.0.0.1:8780).
+Session file: ATLASIQ_SESSION_FILE or ~/.config/atlasiq/session.json.
+"""
+import argparse
+import csv
+import getpass
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from html.parser import HTMLParser
+from http.cookies import SimpleCookie
+
+DEFAULT_URL = 'http://127.0.0.1:8780'
+ENV_URL = 'ATLASIQ_URL'
+ENV_SESSION_FILE = 'ATLASIQ_SESSION_FILE'
+COOKIE_NAME = 'atlasiq_pilot_session'
+TIMEOUT_SECONDS = 15
+MAX_CSV_BYTES = 1_000_000
+READING_FIELDS = [
+    'site_id', 'measured_at', 'tank_capacity_l', 'fuel_level_l',
+    'burn_lph', 'reserve_l', 'next_delivery_at', 'next_delivery_l',
+    'delivery_confirmed',
+]
+
+EXIT_OK = 0
+EXIT_ERROR = 1
+EXIT_USAGE = 2
+EXIT_UNREACHABLE = 3
+EXIT_AUTH = 4
+EXIT_REJECTED = 5
+EXIT_SERVER = 6
+
+_JSON_ERRORS = False
+
+
+class CliError(Exception):
+    def __init__(self, message, exit_code=EXIT_ERROR, *, status=None, details=None):
+        super().__init__(message)
+        self.message = message
+        self.exit_code = exit_code
+        self.status = status
+        self.details = details or {}
+
+
+class JsonArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        if _JSON_ERRORS:
+            print(json.dumps({'error': message, 'exit_code': EXIT_USAGE}), file=sys.stderr)
+        else:
+            self.print_usage(sys.stderr)
+            print(f'{self.prog}: error: {message}', file=sys.stderr)
+        self.exit(EXIT_USAGE)
+
+
+class _TokenParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.token = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() != 'meta':
+            return
+        values = {key.lower(): value for key, value in attrs}
+        if values.get('name') == 'atlasiq-token' and values.get('content'):
+            self.token = values['content']
+
+
+def add_json_flag(parser, *, default=argparse.SUPPRESS):
+    parser.add_argument(
+        '--json', action='store_true', default=default,
+        help='Emit machine-readable JSON (always use this from agents).')
+
+
+def base_url_from_env():
+    raw = (os.environ.get(ENV_URL) or DEFAULT_URL).strip()
+    parsed = urllib.parse.urlsplit(raw)
+    if (parsed.scheme not in ('http', 'https') or not parsed.netloc
+            or parsed.path not in ('', '/') or parsed.query or parsed.fragment
+            or parsed.username or parsed.password):
+        raise CliError(
+            f'Invalid {ENV_URL} value. Expected an origin such as {DEFAULT_URL}.',
+            EXIT_USAGE)
+    return f'{parsed.scheme}://{parsed.netloc}'
+
+
+def session_file_path():
+    raw = os.environ.get(ENV_SESSION_FILE)
+    path = Path(raw).expanduser() if raw else Path.home() / '.config' / 'atlasiq' / 'session.json'
+    path = path.resolve(strict=False)
+    repo_root = Path(__file__).resolve().parent.parent
+    try:
+        path.relative_to(repo_root)
+    except ValueError:
+        return path
+    raise CliError(
+        'The session file must be outside the repository. '
+        f'Set {ENV_SESSION_FILE} to a private path outside this repo.',
+        EXIT_USAGE)
+
+
+def save_session(base_url, token, principal):
+    path = session_file_path()
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    payload = {
+        'base_url': base_url,
+        'cookie_name': COOKIE_NAME,
+        'session_cookie': token,
+        'principal': principal,
+        'saved_at': datetime.now(timezone.utc).isoformat(),
+    }
+    fd, temp_name = tempfile.mkstemp(prefix='.atlasiq-session-', dir=str(path.parent))
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, 'w', encoding='utf-8') as handle:
+            json.dump(payload, handle)
+            handle.write('\n')
+        os.replace(temp_name, path)
+        os.chmod(path, 0o600)
+    except Exception:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
+    return path
+
+
+def read_session(base_url):
+    path = session_file_path()
+    if not path.exists():
+        return None, 'not signed in'
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None, 'local session file is unreadable; run login again'
+    token = data.get('session_cookie') if isinstance(data, dict) else None
+    if not isinstance(token, str) or not token or data.get('cookie_name') != COOKIE_NAME:
+        return None, 'local session file is invalid; run login again'
+    if data.get('base_url') != base_url:
+        return None, f'local session is for a different server ({data.get("base_url")})'
+    return data, None
+
+
+def clear_session():
+    path = session_file_path()
+    try:
+        path.unlink()
+        return True
+    except FileNotFoundError:
+        return False
+
+
+def _status_exit_code(status):
+    if status in (401, 403):
+        return EXIT_AUTH
+    if status in (400, 404, 409, 422, 429):
+        return EXIT_REJECTED
+    if status >= 500:
+        return EXIT_SERVER
+    if status >= 300:
+        return EXIT_ERROR
+    return EXIT_OK
+
+
+def _error_details(payload):
+    if not isinstance(payload, dict):
+        return {}
+    return {key: payload[key] for key in ('errors', 'row_errors', 'detail', 'request_id')
+            if key in payload}
+
+
+def _error_message(status, raw):
+    try:
+        payload = json.loads(raw.decode('utf-8'))
+    except (UnicodeDecodeError, ValueError):
+        payload = None
+    if isinstance(payload, dict) and isinstance(payload.get('error'), str) and payload['error'].strip():
+        return payload['error'].strip(), _error_details(payload)
+    return f'Server returned HTTP {status}.', {}
+
+
+def _limit_type(value):
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError('limit must be an integer from 1 to 500') from None
+    if not 1 <= number <= 500:
+        raise argparse.ArgumentTypeError('limit must be an integer from 1 to 500')
+    return number
+
+
+class Client:
+    def __init__(self, base_url):
+        self.base_url = base_url
+        self.origin = f'{urllib.parse.urlsplit(base_url).scheme}://{urllib.parse.urlsplit(base_url).netloc}'
+        self.session, self.session_problem = read_session(base_url)
+        self._csrf = None
+
+    def _perform(self, method, path, *, data=None, headers=None):
+        request = urllib.request.Request(
+            self.base_url + path, data=data, headers=dict(headers or {}), method=method)
+        try:
+            with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+                return response.status, response.headers, response.read()
+        except urllib.error.HTTPError as exc:
+            raw = exc.read()
+            message, details = _error_message(exc.code, raw)
+            raise CliError(message, _status_exit_code(exc.code), status=exc.code,
+                           details=details) from None
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            reason = getattr(exc, 'reason', exc)
+            raise CliError(
+                f'Cannot reach AtlasIQ server at {self.base_url}: {reason}',
+                EXIT_UNREACHABLE) from None
+
+    def _csrf_token(self):
+        if self._csrf is not None:
+            return self._csrf
+        status, _headers, raw = self._perform(
+            'GET', '/pilot', headers={'Accept': 'text/html'})
+        if status != 200:
+            raise CliError('Could not load the pilot page to obtain a CSRF token.', EXIT_SERVER)
+        parser = _TokenParser()
+        try:
+            parser.feed(raw.decode('utf-8', errors='replace'))
+        except Exception:
+            pass
+        token = parser.token
+        if not token or token == '__MINING_TOKEN__':
+            raise CliError(
+                'AtlasIQ did not expose a CSRF token on /pilot; check ATLASIQ_URL.', EXIT_SERVER)
+        self._csrf = token
+        return token
+
+    def _auth_headers(self):
+        if not self.session:
+            reason = self.session_problem or 'not signed in'
+            raise CliError(
+                f'Not signed in ({reason}). Run: atlasiq login --email <email>',
+                EXIT_AUTH)
+        return {'Cookie': f'{COOKIE_NAME}={self.session["session_cookie"]}'}
+
+    def request(self, method, path, *, data=None, headers=None, auth=False, csrf=False):
+        request_headers = dict(headers or {})
+        if csrf:
+            request_headers['X-AtlasIQ-Token'] = self._csrf_token()
+            request_headers['Origin'] = self.origin
+        if auth:
+            request_headers.update(self._auth_headers())
+        return self._perform(method, path, data=data, headers=request_headers)
+
+    def json_request(self, method, path, *, data=None, headers=None, auth=False, csrf=False):
+        status, response_headers, raw = self.request(
+            method, path, data=data, headers=headers, auth=auth, csrf=csrf)
+        try:
+            payload = json.loads(raw.decode('utf-8'))
+        except (UnicodeDecodeError, ValueError):
+            raise CliError('AtlasIQ returned an invalid JSON response.', EXIT_SERVER) from None
+        return status, response_headers, payload
+
+
+def emit(args, payload, human_text):
+    if args.json:
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        if callable(human_text):
+            human_text()
+        elif human_text:
+            print(human_text)
+
+
+def emit_error(args_json, error):
+    payload = {'error': error.message, 'exit_code': error.exit_code}
+    if error.status is not None:
+        payload['status'] = error.status
+    payload.update(error.details)
+    if args_json:
+        print(json.dumps(payload, ensure_ascii=False), file=sys.stderr)
+        return
+    print(f'error: {error.message}', file=sys.stderr)
+    for item in error.details.get('errors') or []:
+        print(f'- {item}', file=sys.stderr)
+    for row in error.details.get('row_errors') or []:
+        if isinstance(row, dict):
+            messages = '; '.join(str(value) for value in (row.get('errors') or []))
+            print(f'- Row {row.get("row")}: {messages}', file=sys.stderr)
+
+
+def cmd_health(args):
+    client = Client(base_url_from_env())
+    _status, _headers, payload = client.json_request('GET', '/api/health')
+    emit(
+        args, payload,
+        lambda: print(f'{payload.get("service", "AtlasIQ")}: {payload.get("status", "unknown")} '
+                      f'(mode: {payload.get("mode", "unknown")})'))
+    return EXIT_OK
+
+
+def cmd_doctor(args):
+    base = base_url_from_env()
+    client = Client(base)
+    try:
+        _status, _headers, health = client.json_request('GET', '/api/health')
+    except CliError as error:
+        if error.exit_code == EXIT_UNREACHABLE:
+            payload = {
+                'base_url': base,
+                'server': {'reachable': False, 'error': error.message},
+                'auth': {'authenticated': False, 'reason': 'server unreachable'},
+            }
+            emit(args, payload, lambda: (print(f'server: unreachable ({base})'),
+                                         print(f'auth: unknown ({error.message})')))
+            return EXIT_UNREACHABLE
+        raise
+    server = {
+        'reachable': True,
+        'ok': health.get('status') == 'ok',
+        'status': health.get('status'),
+        'service': health.get('service'),
+        'mode': health.get('mode'),
+    }
+    auth = {'authenticated': False}
+    if client.session:
+        try:
+            _s, _h, session_payload = client.json_request(
+                'GET', '/api/pilot/session', auth=True)
+            auth = {'authenticated': True, 'principal': session_payload.get('principal')}
+        except CliError as error:
+            if error.exit_code in (EXIT_AUTH, EXIT_REJECTED):
+                auth = {'authenticated': False, 'reason': error.message}
+                if error.status is not None:
+                    auth['status'] = error.status
+            elif error.exit_code == EXIT_UNREACHABLE:
+                auth = {'authenticated': False, 'reason': 'session check unreachable'}
+            else:
+                raise
+    else:
+        auth['reason'] = client.session_problem or 'not signed in'
+    payload = {'base_url': base, 'server': server, 'auth': auth}
+
+    def human():
+        print(f'server: reachable ({base}) — {server.get("service")}, '
+              f'status={server.get("status")}, mode={server.get("mode")}')
+        if auth.get('authenticated'):
+            principal = auth.get('principal') or {}
+            print(f'auth: signed in as {principal.get("email")} '
+                  f'(tenant {principal.get("tenant_id")}, role {principal.get("role")})')
+        else:
+            print(f'auth: not signed in ({auth.get("reason", "not signed in")})')
+
+    emit(args, payload, human)
+    return EXIT_OK
+
+
+def cmd_login(args):
+    base = base_url_from_env()
+    client = Client(base)
+    if args.password_stdin:
+        password = sys.stdin.readline()
+        password = password.removesuffix('\n').removesuffix('\r')
+    else:
+        try:
+            password = getpass.getpass('Pilot password: ')
+        except (EOFError, KeyboardInterrupt):
+            raise CliError('Password input cancelled.', EXIT_USAGE) from None
+    if not password:
+        raise CliError('A password is required.', EXIT_USAGE)
+    body = json.dumps({'email': args.email, 'password': password}).encode('utf-8')
+    _status, headers, payload = client.json_request(
+        'POST', '/api/pilot/login', data=body,
+        headers={'Content-Type': 'application/json', 'Accept': 'application/json'},
+        csrf=True)
+    token = None
+    for header_value in headers.get_all('Set-Cookie') or []:
+        jar = SimpleCookie()
+        try:
+            jar.load(header_value)
+        except Exception:
+            continue
+        if COOKIE_NAME in jar and jar[COOKIE_NAME].value:
+            token = jar[COOKIE_NAME].value
+    if not token:
+        raise CliError('Login succeeded but no pilot session cookie was returned.', EXIT_SERVER)
+    principal = payload.get('principal') if isinstance(payload, dict) else None
+    path = save_session(base, token, principal)
+    result = {
+        'status': 'authenticated',
+        'principal': principal,
+        'base_url': base,
+        'session_file': str(path),
+    }
+    principal_text = principal or {}
+    emit(args, result, lambda: print(
+        f'Signed in as {principal_text.get("email")} '
+        f'(tenant {principal_text.get("tenant_id")}, role {principal_text.get("role")}). '
+        f'Session stored in a 0600 file at {path}.'))
+    return EXIT_OK
+
+
+def cmd_logout(args):
+    base = base_url_from_env()
+    client = Client(base)
+    if not client.session:
+        removed = clear_session()
+        result = {'status': 'signed_out', 'server_revoked': False,
+                  'note': 'No usable local session file; nothing to revoke.',
+                  'local_file_removed': removed}
+        emit(args, result, lambda: print('Signed out locally; no active local session was stored.'))
+        return EXIT_OK
+    body = json.dumps({}).encode('utf-8')
+    _status, _headers, payload = client.json_request(
+        'POST', '/api/pilot/logout', data=body,
+        headers={'Content-Type': 'application/json', 'Accept': 'application/json'},
+        auth=True, csrf=True)
+    clear_session()
+    result = {'status': payload.get('status', 'signed_out'), 'server_revoked': True}
+    emit(args, result, lambda: print('Signed out; server session revoked and local session file removed.'))
+    return EXIT_OK
+
+
+def cmd_sites(args):
+    client = Client(base_url_from_env())
+    _s, _h, payload = client.json_request('GET', '/api/pilot/sites', auth=True)
+    emit(
+        args, payload,
+        lambda: _print_sites(payload))
+    return EXIT_OK
+
+
+def _print_sites(payload):
+    items = payload.get('items') if isinstance(payload, dict) else None
+    if not isinstance(items, list) or not items:
+        print('No sites with ingested readings.')
+        return
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        print(f'{item.get("site_id")}: {item.get("reading_count", 0)} reading(s), '
+              f'latest measured_at {item.get("latest_measured_at") or "unavailable"}')
+
+
+def cmd_runway(args):
+    client = Client(base_url_from_env())
+    site = args.site
+    path = '/api/pilot/sites/' + urllib.parse.quote(site, safe='') + '/runway'
+    _s, _h, payload = client.json_request('GET', path, auth=True)
+    emit(args, payload, lambda: _print_runway(payload))
+    return EXIT_OK
+
+
+def _print_runway(payload):
+    runway = payload.get('runway') if isinstance(payload.get('runway'), dict) else {}
+    print(f'Site: {payload.get("site_id")}')
+    print(f'Measured at: {payload.get("measured_at")} (stale: '
+          f'{"yes" if payload.get("stale") else "no"})')
+    hours = runway.get('hours_to_reserve')
+    if hours is None:
+        print('Hours to reserve: unavailable')
+    else:
+        print(f'Hours to reserve: {hours} h from the measured reading (not remaining now)')
+    if runway.get('hours_to_empty') is not None:
+        print(f'Hours to empty: {runway.get("hours_to_empty")} h from the measured reading')
+    if runway.get('already_below_reserve'):
+        print('At or below reserve: yes')
+    if runway.get('hours_to_reserve_with_confirmed_delivery') is not None:
+        print('Hours to reserve with confirmed delivery: '
+              f'{runway.get("hours_to_reserve_with_confirmed_delivery")} h')
+    if payload.get('reading_id'):
+        print(f'Reading: {payload.get("reading_id")} (source: {payload.get("source")})')
+
+
+def cmd_readings_list(args):
+    client = Client(base_url_from_env())
+    query = {}
+    if args.site_id is not None:
+        query['site_id'] = args.site_id
+    if args.limit is not None:
+        query['limit'] = str(args.limit)
+    path = '/api/pilot/readings'
+    if query:
+        path += '?' + urllib.parse.urlencode(query)
+    _s, _h, payload = client.json_request('GET', path, auth=True)
+    emit(args, payload, lambda: _print_readings(payload))
+    return EXIT_OK
+
+
+def _print_readings(payload):
+    items = payload.get('items') if isinstance(payload, dict) else None
+    if not isinstance(items, list) or not items:
+        print('No readings.')
+        return
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        print(f'{item.get("id")} · site {item.get("site_id")} · '
+              f'measured_at {item.get("measured_at")} · '
+              f'fuel_level_l {item.get("fuel_level_l")} · burn_lph {item.get("burn_lph")}')
+
+
+def cmd_readings_add(args):
+    payload = {
+        'site_id': args.site_id,
+        'measured_at': args.measured_at,
+        'tank_capacity_l': args.tank_capacity_l,
+        'fuel_level_l': args.fuel_level_l,
+        'burn_lph': args.burn_lph,
+        'reserve_l': args.reserve_l,
+        'next_delivery_at': args.next_delivery_at or '',
+        'next_delivery_l': args.next_delivery_l or '',
+        'delivery_confirmed': bool(args.delivery_confirmed),
+    }
+    if args.dry_run:
+        result = {
+            'dry_run': True,
+            'method': 'POST',
+            'path': '/api/pilot/readings',
+            'payload': payload,
+            'note': 'No request sent; no data stored.',
+        }
+        emit(args, result, lambda: (
+            print('Dry run: would POST /api/pilot/readings'),
+            print(json.dumps(payload, ensure_ascii=False)),
+            print('No request sent; no data stored.')))
+        return EXIT_OK
+    client = Client(base_url_from_env())
+    _s, _h, result = client.json_request(
+        'POST', '/api/pilot/readings',
+        data=json.dumps(payload).encode('utf-8'),
+        headers={'Content-Type': 'application/json', 'Accept': 'application/json'},
+        auth=True, csrf=True)
+    reading = result.get('reading') if isinstance(result, dict) else {}
+    emit(args, result, lambda: print(
+        f'Saved reading {reading.get("id")} for site {reading.get("site_id")} '
+        f'(source: {reading.get("source")}).'))
+    return EXIT_OK
+
+
+def _read_csv_file(raw_path):
+    path = Path(raw_path).expanduser()
+    if not path.is_file():
+        raise CliError(f'CSV file not found: {path}', EXIT_USAGE)
+    try:
+        raw = path.read_bytes()
+    except OSError as error:
+        raise CliError(f'Cannot read CSV file {path}: {error.strerror or error}', EXIT_USAGE) from None
+    if not raw or len(raw) > MAX_CSV_BYTES:
+        raise CliError('CSV must be between 1 and 1,000,000 bytes.', EXIT_USAGE)
+    try:
+        text = raw.decode('utf-8-sig')
+    except UnicodeDecodeError:
+        raise CliError('CSV must be valid UTF-8 text.', EXIT_USAGE) from None
+    return path, raw, text
+
+
+def _summarise_csv(text):
+    reader = csv.reader(io.StringIO(text.lstrip('\ufeff'), newline=''), strict=True)
+    try:
+        header = next(reader, None)
+        rows = 0
+        while True:
+            try:
+                row = next(reader)
+            except StopIteration:
+                break
+            if any(value.strip() for value in row):
+                rows += 1
+    except csv.Error as error:
+        raise CliError(f'Malformed CSV: {error}', EXIT_USAGE) from None
+    if header is None:
+        raise CliError('CSV has no header row.', EXIT_USAGE)
+    return [value.strip() for value in header], rows
+
+
+def cmd_import(args):
+    path, raw, text = _read_csv_file(args.csv)
+    if args.dry_run:
+        header, rows = _summarise_csv(text)
+        result = {
+            'dry_run': True,
+            'method': 'POST',
+            'path': '/api/pilot/readings/import',
+            'content_type': 'text/csv; charset=utf-8',
+            'file': str(path),
+            'bytes': len(raw),
+            'header': header,
+            'rows': rows,
+            'note': 'No request sent; no data stored. The server validates all rows atomically.',
+        }
+        emit(args, result, lambda: (
+            print(f'Dry run: would POST /api/pilot/readings/import ({len(raw)} bytes, {rows} data row(s))'),
+            print(f'File: {path}'),
+            print('No request sent; no data stored.')))
+        return EXIT_OK
+    client = Client(base_url_from_env())
+    _s, _h, result = client.json_request(
+        'POST', '/api/pilot/readings/import', data=raw,
+        headers={'Content-Type': 'text/csv; charset=utf-8', 'Accept': 'application/json'},
+        auth=True, csrf=True)
+    sites = result.get('sites') if isinstance(result, dict) else None
+    sites_text = ', '.join(str(site) for site in sites) if isinstance(sites, list) and sites else 'none'
+    emit(args, result, lambda: print(
+        f'Imported {result.get("imported", 0)} reading(s) for {sites_text}.'))
+    return EXIT_OK
+
+
+def _export_filename(headers, site):
+    disposition = headers.get('Content-Disposition') if headers is not None else ''
+    match = re.search(r'filename="?([^";]+)"?', disposition or '')
+    if match:
+        return match.group(1)
+    safe = re.sub(r'[^A-Za-z0-9._-]+', '-', site).strip('-') if site else 'all-sites'
+    return f'atlasiq-{safe}-readings.csv'
+
+
+def _csv_row_count(raw):
+    try:
+        text = raw.decode('utf-8-sig')
+        rows = [row for row in csv.reader(io.StringIO(text, newline=''))
+                if any(cell.strip() for cell in row)]
+        return max(0, len(rows) - 1)
+    except (UnicodeDecodeError, csv.Error):
+        return None
+
+
+def cmd_export(args):
+    client = Client(base_url_from_env())
+    if args.site:
+        path = '/api/pilot/sites/' + urllib.parse.quote(args.site, safe='') + '/export.csv'
+    else:
+        path = '/api/pilot/export.csv'
+    _s, headers, raw = client.request(
+        'GET', path, headers={'Accept': 'text/csv'}, auth=True)
+    filename = _export_filename(headers, args.site)
+    meta = {
+        'site_id': args.site,
+        'filename': filename,
+        'content_type': headers.get('Content-Type') if headers is not None else None,
+        'bytes': len(raw),
+        'sha256': hashlib.sha256(raw).hexdigest(),
+        'row_count': _csv_row_count(raw),
+    }
+    output_path = None
+    if args.output:
+        output_path = Path(args.output).expanduser()
+        try:
+            output_path.write_bytes(raw)
+        except OSError as error:
+            raise CliError(
+                f'Cannot write export to {output_path}: {error.strerror or error}', EXIT_ERROR) from None
+        meta['output'] = str(output_path)
+    if args.json:
+        if output_path is None:
+            meta['csv'] = raw.decode('utf-8-sig')
+        emit(args, meta, None)
+    elif output_path is not None:
+        print(f'Wrote {len(raw)} bytes ({meta["row_count"]} reading(s)) to {output_path}')
+    else:
+        sys.stdout.buffer.write(raw)
+        sys.stdout.buffer.flush()
+    return EXIT_OK
+
+
+def cmd_audit(args):
+    client = Client(base_url_from_env())
+    _s, _h, payload = client.json_request('GET', '/api/pilot/audit', auth=True)
+    emit(args, payload, lambda: _print_audit(payload))
+    return EXIT_OK
+
+
+def _print_audit(payload):
+    items = payload.get('items') if isinstance(payload, dict) else None
+    auth_entries = payload.get('auth_entries') if isinstance(payload, dict) else None
+    items = items if isinstance(items, list) else []
+    auth_entries = auth_entries if isinstance(auth_entries, list) else []
+    print(f'Audit events: {len(items)} · account events: {len(auth_entries)}')
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        print(f'{item.get("at")} · {item.get("action")} · {item.get("actor")} · '
+              f'entity {item.get("entity_id")}')
+    for entry in auth_entries[:20]:
+        if isinstance(entry, dict):
+            print(f'{entry.get("at")} · account · {entry.get("event")}')
+
+
+def build_parser():
+    parser = JsonArgumentParser(
+        prog='atlasiq',
+        description='AtlasIQ pilot API CLI (stdlib only; JSON output with --json). '
+                    f'Base URL from {ENV_URL} (default {DEFAULT_URL}).',
+        epilog='Exit codes: 0 ok, 1 error, 2 usage, 3 unreachable, 4 auth, '
+               '5 rejected/not found, 6 server/invalid response.')
+    add_json_flag(parser, default=False)
+    sub = parser.add_subparsers(dest='command', required=True, metavar='COMMAND')
+
+    def command(name, help_text):
+        child = sub.add_parser(name, help=help_text)
+        add_json_flag(child, default=argparse.SUPPRESS)
+        return child
+
+    command('doctor', 'Check server reachability and local auth state')
+    command('health', 'Read /api/health (no login required)')
+    login = command('login', 'Sign in and store the session cookie in a 0600 file')
+    login.add_argument('--email', required=True, help='Pilot account email')
+    login.add_argument('--password-stdin', action='store_true',
+                       help='Read the password from stdin instead of a hidden prompt')
+    command('logout', 'Revoke the server session and remove the local session file')
+    command('sites', 'List own-tenant sites with ingested readings')
+    runway = command('runway', 'Show the latest reading runway for one site')
+    runway.add_argument('site', help='Site id')
+    readings = sub.add_parser('readings', help='List or add pilot readings')
+    add_json_flag(readings, default=argparse.SUPPRESS)
+    readings_sub = readings.add_subparsers(dest='readings_command', required=True, metavar='ACTION')
+    readings_list = readings_sub.add_parser('list', help='List own-tenant readings')
+    add_json_flag(readings_list, default=argparse.SUPPRESS)
+    readings_list.add_argument('--site', dest='site_id', help='Filter by site id')
+    readings_list.add_argument('--limit', type=_limit_type,
+                               help='Limit 1-500 (server default 100)')
+    readings_add = readings_sub.add_parser('add', help='Add one manual reading')
+    add_json_flag(readings_add, default=argparse.SUPPRESS)
+    readings_add.add_argument('--site-id', dest='site_id', required=True)
+    readings_add.add_argument('--measured-at', dest='measured_at', required=True,
+                              help='ISO-8601 timestamp with timezone, e.g. 2026-12-19T06:00:00+08:00')
+    readings_add.add_argument('--tank-capacity-l', dest='tank_capacity_l', required=True)
+    readings_add.add_argument('--fuel-level-l', dest='fuel_level_l', required=True)
+    readings_add.add_argument('--burn-lph', dest='burn_lph', required=True)
+    readings_add.add_argument('--reserve-l', dest='reserve_l', required=True)
+    readings_add.add_argument('--next-delivery-at', dest='next_delivery_at')
+    readings_add.add_argument('--next-delivery-l', dest='next_delivery_l')
+    readings_add.add_argument('--delivery-confirmed', dest='delivery_confirmed',
+                              action='store_true', help='Mark the supplied delivery as confirmed')
+    readings_add.add_argument('--dry-run', action='store_true',
+                              help='Show the payload without sending a request')
+    imp = command('import', 'Import a template CSV of readings')
+    imp.add_argument('csv', help='Path to UTF-8 CSV file')
+    imp.add_argument('--dry-run', action='store_true',
+                     help='Summarise the CSV without sending a request')
+    export = command('export', 'Export own-tenant readings as CSV')
+    export.add_argument('--site', help='Export one site instead of all sites')
+    export.add_argument('-o', '--output', help='Write CSV to this file instead of stdout')
+    command('audit', 'Show own-tenant pilot and account audit events')
+    return parser
+
+
+COMMANDS = {
+    'doctor': cmd_doctor,
+    'health': cmd_health,
+    'login': cmd_login,
+    'logout': cmd_logout,
+    'sites': cmd_sites,
+    'runway': cmd_runway,
+    'import': cmd_import,
+    'export': cmd_export,
+    'audit': cmd_audit,
+}
+
+
+def main(argv=None):
+    global _JSON_ERRORS
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    _JSON_ERRORS = '--json' in raw_argv
+    parser = build_parser()
+    args = parser.parse_args(raw_argv)
+    json_mode = bool(getattr(args, 'json', False))
+    try:
+        if args.command == 'readings':
+            if args.readings_command == 'list':
+                return cmd_readings_list(args)
+            return cmd_readings_add(args)
+        return COMMANDS[args.command](args)
+    except CliError as error:
+        emit_error(json_mode, error)
+        return error.exit_code
+    except KeyboardInterrupt:
+        print('Interrupted.', file=sys.stderr)
+        return 130
+
+
+if __name__ == '__main__':
+    sys.exit(main())
