@@ -687,9 +687,11 @@ claim beyond that baseline is authorised.
   assigned in AGENT-COMMS but its report file is absent; A12 auth/tenancy
   hardening (`e2d8d93`) and A16 onboarding checklist (`2ffdb20`) are now DONE on
   main (A12 reported 9 new tests and a full Python run of 613 total / 603
-  passed / 10 skipped), while A13 (data/runway), A14 (reliability/backup) and
-  A15 (API contract) remained in progress/claimed at preparation time, so the
-  final evidence set is not complete. Engineering/ops items still open include base
+  passed / 10 skipped); A13 data/runway hardening code also landed as `2f8b45f`
+  (new `tests/test_ingestion_runway_integrity.py`; its DONE/comms entry was not
+  yet posted at this writing), while A14 (reliability/backup) and A15 (API
+  contract) remained in progress/claimed at preparation time, so the final
+  evidence set is not complete. Engineering/ops items still open include base
   image digest pin, dependency audit/pip-audit, richer health/readiness,
   hosted load/soak, pre-A6 rollback hazard, and live production verification of
   headers/HSTS/pilot-only behavior. The claims register marks “secure /
@@ -715,8 +717,9 @@ claim beyond that baseline is authorised.
   AGENT-COMMS/claims register; keep pilot data synthetic/local until written
   acceptance and the other gates are recorded.
 - **Current status:** **OPEN / UNKNOWN.** Local bounded tests/reviews exist and
-  A12/A16 are DONE; A2 report absent; A13/A14/A15 in progress at preparation
-  time; production state unverified; no residual-risk acceptance recorded.
+  A12/A16 are DONE; A2 report absent; A13 code landed (`2f8b45f`, DONE pending at
+  this writing), A14/A15 in progress at preparation time; production state
+  unverified; no residual-risk acceptance recorded.
 - **Evidence:** [AGENT-COMMS.md](AGENT-COMMS.md) A2 and current claims,
   [TASK-BOARD.md](TASK-BOARD.md) rows 15–20 and log,
   [CONTINUATION-ACCEPTANCE.md](CONTINUATION-ACCEPTANCE.md) gate 1,
@@ -732,10 +735,11 @@ These are tracked elsewhere and do not reduce the founder gates above:
   auth-hardening tests; residual limits include no session list/revoke-all, no
   idle timeout, no expired-session pruning and an in-process login limiter) and
   A16 onboarding backend checklist **DONE** (`2ffdb20`,
-  `docs/pilot-onboarding-backend-checklist.md`). A13 data/runway integrity, A14
-  reliability/operability and A15 API contract verification remained in
-  progress/claimed at preparation time (see [TASK-BOARD.md](TASK-BOARD.md) and
-  [AGENT-COMMS.md](AGENT-COMMS.md)).
+  `docs/pilot-onboarding-backend-checklist.md`). A13 data/runway integrity code
+  landed as `2f8b45f` with `tests/test_ingestion_runway_integrity.py` (DONE/comms
+  entry pending at this writing); A14 reliability/operability and A15 API
+  contract verification remained in progress/claimed at preparation time (see
+  [TASK-BOARD.md](TASK-BOARD.md) and [AGENT-COMMS.md](AGENT-COMMS.md)).
 - A2 Codex independent auth + ingestion security review (assigned, report not
   present in repo; founder prompt/choice covered in G07/G16).
 - Engineering/ops follow-ups recorded as open: dependency audit/pip-audit,
