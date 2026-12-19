@@ -1,26 +1,30 @@
-# AtlasIQ backend commercial readiness — pilot API contract verification (A15)
+# AtlasIQ backend commercial readiness — pilot API contract verification (A15, reconciled by A28)
 
 **Status:** local backend contract verification completed 19 December 2026
-(A15). Synthetic local data only; no deployment, DNS, secret, spend, signup,
-provider-call, package-install or buyer-contact action was performed. This is
-not a production-readiness, security or compliance certificate. Commercial
-and customer-data release gates remain governed by
-[CONTINUATION-ACCEPTANCE.md](CONTINUATION-ACCEPTANCE.md).
+(A15) and reconciled against `origin/main` by A28 on 19 December 2026
+(feature commit `29e575222bc9f874d1f98ca5f43330703053c487`). Synthetic local
+data only; no deployment, DNS, secret, spend, signup, provider-call,
+package-install or buyer-contact action was performed. This is not a
+production-readiness, security or compliance certificate. Commercial and
+customer-data release gates remain governed by
+[CONTINUATION-ACCEPTANCE.md](CONTINUATION-ACCEPTANCE.md) and the still-open
+items in §3 below.
 
 **What this covers:** every `/api/pilot/*` route in the current backend,
-plus the public `/api/health` route a pilot integration checks first. The
-frontend/UI is out of scope for A15 and was not modified beyond the backend
-JSON error-message fix noted below.
+plus the public `/api/health` and `/api/ready` routes a pilot integration
+checks first. The frontend/UI is out of scope for A15/A28 and was not modified.
 
 ## Verification at a glance
 
 | Check | Exact result |
 | --- | --- |
-| New backend contract tests (`tests/test_backend_contract.py`) | **17 tests pass, 0 failed, 0 errors, 0 skipped** (9.826s on final tree); combined with A22's 4 dependency tests on the final tree: **21/21 pass** (10.660s) |
-| Full Python suite on the rebased A15 code/test tree (`unittest discover -s tests`, Node on PATH, empty provider env, clean pre-docs run commit `5b1a46c`; final rebased feature commit `684a100` adds only A22's 4-test `tests/test_dependency_declaration.py` on top of identical A15/A10/A12/A13 code/tests plus A19 requirements/A20/A21/A22 claim docs) | **667 tests ran: 666 passed, 1 failed, 0 skipped** — the sole failure is the pre-existing timing-sensitive `tests/test_mining_build_context.py::test_filtered_sources_import_and_cli_starts_without_private_keys_or_network` (subprocess startup exceeded its 8s deadline under concurrent-lane CPU/IO load); isolated rerun of `tests.test_mining_build_context` passed **3/3**. Counts: 604 pre-existing + A10 CLI 12 + A12 auth hardening 9 + A13 ingestion/runway 25 + A15 17; final tree discovery adds A22 4 tests (**4/4 pass**, combined A15+A22 21/21) = **671 total** |
-| Existing Node frontend suite (regression only; no frontend files changed) | **88 pass, 0 fail, 0 skipped** |
-| Pilot API route-methods covered | **13/13** plus `/api/health` |
-| Small backend contract fix made | **1**: pilot malformed/oversized JSON 400 responses now use a pilot-specific message instead of demo/assessment wording (`corridor_lifeline/mining_server.py`, 4-line conditional) |
+| A28 backend contract tests (`tests/test_backend_contract.py` after A28) | **19 tests pass, 0 failed, 0 errors, 0 skipped** (12.688s, project Python 3.12.16, empty provider env); added `test_readiness_probe_contract` and `test_pilot_openapi_contract_covers_all_routes`, and updated logout/oversize assertions |
+| A28 focused regression set (`test_backend_contract`, `test_pilot_http`, `test_pilot_http_wiring`, `test_auth_hardening`, `test_security_headers_logging`, `test_a14_server_operability`) | **98 tests OK, 0 failed, 0 errors, 0 skipped** (51.492s) |
+| A28 full Python suite at feature tree `29e5752` (`unittest discover -s tests`, Node runtime on PATH, `PYTHONDONTWRITEBYTECODE=1 OPENAI_API_KEY='' OPENAI_MODEL=''`) | **705 tests ran: 705 OK (skipped=1)** in 100.188s. First pass on this sparse checkout errored on the pre-existing missing `research/sissingue-acquisition/daily_rainfall_regional.csv` fixture (tracked in git, excluded by sparse-checkout); after materialising that tracked file from HEAD unchanged, the full suite passed with only the pre-existing 1 skip. No A28 test failed. |
+| A15 original contract tests (`tests/test_backend_contract.py` at A15) | **17 tests pass, 0 failed, 0 errors, 0 skipped** (9.826s on final A15 tree); combined with A22's 4 dependency tests: **21/21 pass** (10.660s) |
+| Existing Node frontend suite (regression only; no frontend files changed) | **88 pass, 0 fail, 0 skipped** (A15 run; not rerun by A28) |
+| Pilot API route-methods covered | **13/13** plus `/api/health` and `/api/ready`; published as an OpenAPI 3.1 contract at [`docs/api/pilot-openapi.json`](../api/pilot-openapi.json) (14 paths / 15 operations, A28) |
+| Backend contract fixes made | **A15:** pilot malformed/oversized JSON 400 wording. **A28:** body-less/idempotent logout (P1-5) and bounded drain of rejected oversized bodies so standard Python clients read the 400 instead of a BrokenPipeError (P1-2), both in `corridor_lifeline/mining_server.py` with contract tests |
 | Deployment / live TLS / live `ATLASIQ_PILOT_ONLY` verified | **No** — no deployment is authorised or performed by this lane |
 
 Commands used:
@@ -33,28 +37,29 @@ env PATH="<node-bin>:$PATH" PYTHONDONTWRITEBYTECODE=1 \
   "<project-python>" -m unittest discover -s tests
 ```
 
-The full-suite run on the clean committed tree (`5b1a46c`) covered 667 tests:
-604 pre-existing + A10 CLI 12 + A12 auth-hardening 9 + A13 ingestion/runway 25 +
-A15 contract 17. **666 passed and 1 failed**: the only failure was the
-pre-existing timing-sensitive `tests/test_mining_build_context.py` startup test
-(its 8s subprocess deadline expired while several other lanes were running
-heavy suites concurrently; the same failure occurred on both full-suite runs
-under load). An isolated rerun of `tests.test_mining_build_context` passed
-**3/3**; an earlier clean-worktree full run on the pre-A13 tree (`26cc432`)
-passed **642 tests OK, 0 skipped**. All 17 A15 contract tests pass on the final
-rebased tree. The final rebased A15 feature commit is `684a100`; A22 then added
-the 4-test `tests/test_dependency_declaration.py` (all 4 pass; combined with
-A15: 21/21 pass), so final-tree discovery is **671 tests** (667 + 4), with the
-A22 delta and A19 requirements/A20/A21/A22 claim docs not touching any A15/A10/
-A12/A13 code or test. Running in the shared working copy also picks up untracked
-files from other lanes, so the final pushed-tree counts are recorded in the A15
-DONE entry in [AGENT-COMMS.md](AGENT-COMMS.md). A12 landed before this rebased
-verification (0600 pilot/auth DB file modes and normalized error-log route
-templates; its 9 tests pass) and A13 landed before the final rebase (runway
-unknown-result handling, CSV record-counting/export integrity and header-only
-CSV rejection; its 25 tests pass); neither changed the pilot route contract
-asserted here
-except that A13 closed the header-only-CSV gap noted below.
+**A15 historical baseline:** the full-suite run on the clean committed tree
+(`5b1a46c`) covered 667 tests: 604 pre-existing + A10 CLI 12 + A12 auth-hardening
+9 + A13 ingestion/runway 25 + A15 contract 17. **666 passed and 1 failed**: the
+only failure was the pre-existing timing-sensitive
+`tests/test_mining_build_context.py` startup test (its 8s subprocess deadline
+expired while several other lanes were running heavy suites concurrently; an
+isolated rerun of `tests.test_mining_build_context` passed **3/3**; an earlier
+clean-worktree run on the pre-A13 tree `26cc432` passed **642 tests OK, 0
+skipped**). The final rebased A15 feature commit is `684a100`; A22 then added
+the 4-test `tests/test_dependency_declaration.py` (combined with A15:
+21/21 pass), so that final-tree discovery was **671 tests**. A12 (0600
+pilot/auth DB modes, normalized error-log routes; 9 tests) and A13 (runway
+unknown handling, CSV record/export integrity, header-only CSV rejection; 25
+tests) landed before the final A15 rebase and did not change the pilot route
+contract except that A13 closed the header-only-CSV gap.
+
+**A28 reconciliation:** on 19 December 2026 the tree had advanced through
+A14/A18/A19/A20/A21/A22/A23/A24/A26; the full suite at A28 feature commit
+`29e5752` is **705 tests OK (skipped=1)** in 100.188s and
+`tests.test_backend_contract` is **19/19 OK** (12.688s). A28 closed the
+remediable A15 API-contract gaps and recorded commit evidence for the rest;
+see §3. Counts from other lanes are their recorded DONE evidence and were not
+independently re-run except where stated.
 
 ---
 
@@ -73,7 +78,7 @@ one (or with an invalid/expired/shared-token cookie). The shared
 | # | Method and path | Request contract | Success contract | Error contract (all include `request_id` and `X-Request-ID`) |
 | --- | --- | --- | --- | --- |
 | 1 | `POST /api/pilot/login` | Host + same-origin + CSRF; JSON `{email,password}` ≤ 32,768 bytes; email case-insensitive | `200` `{status:"authenticated", principal:{user_id,tenant_id,email,role}}` + `atlasiq_pilot_session` cookie (`HttpOnly; SameSite=Strict; Path=/; Max-Age=43200; Secure` only with HTTPS public origin) | `400` malformed JSON / missing or wrong-type fields / oversized body / wrong content type; `401` generic invalid credentials including locked account; `403` Host/Origin/CSRF; `429` IP limiter (20/min, 21st rejected) |
-| 2 | `POST /api/pilot/logout` | Host + same-origin + CSRF; bounded JSON object body `{}` (idempotent when no valid session) | `200` `{status:"signed_out"}` + clearing cookie (`Max-Age=0`); revokes valid server-side session | `400` malformed/missing/wrong-type JSON body; `403` Host/Origin/CSRF; `503` storage failure during revocation (no false success) |
+| 2 | `POST /api/pilot/logout` | Host + same-origin + CSRF; body optional — bare/empty POST or bounded JSON object `{}` (idempotent when no valid session); non-empty supplied body must be bounded JSON | `200` `{status:"signed_out"}` + clearing cookie (`Max-Age=0`); revokes valid server-side session | `400` malformed/non-object/wrong-type/oversized supplied body; `403` Host/Origin/CSRF; `503` storage failure during revocation (no false success) |
 | 3 | `GET /api/pilot/session` | Host + valid pilot session | `200` `{principal}` | `401` missing/invalid/expired/shared cookie; `403` Host |
 | 4 | `GET /api/pilot/sites` | Host + valid pilot session | `200` `{items:[{site_id,reading_count,latest_measured_at,latest_imported_at}],count}` scoped to session tenant | `401`; `403` Host |
 | 5 | `GET /api/pilot/readings?site_id=&limit=` | Host + valid pilot session; `limit` integer 1–500 (default 100); `site_id` ≤128 chars, no control chars | `200` `{items:[...],count}` ordered by canonical UTC `measured_at` descending, scoped to tenant | `401`; `403` Host; `422` invalid limit; `404` overlong/control `site_id` (`Site not found`) |
@@ -86,19 +91,30 @@ one (or with an invalid/expired/shared-token cookie). The shared
 | 12 | `GET /api/pilot/audit` | Host + valid pilot session | `200` `{items:[pilot audit rows newest first],auth_entries:[tenant auth audit rows]}`, tenant-scoped; no passwords/raw tokens | `401`; `403` Host |
 | 13 | `DELETE /api/pilot/sites/{site_id}/readings` | Host + same-origin + CSRF; pilot session; bounded JSON body `{"confirm":"<exact site_id>"}` ≤ 32,768 bytes | `200` `{status:"deleted",site_id,deleted_count}` in one transaction with `data_deletion` audit row | `400` malformed/duplicate/non-object/wrong content-type/oversized body; `401`; `403` Host/Origin/CSRF; `422` `{error:"Deletion confirmation required",detail}`; `404` missing/foreign/already deleted (`No ingested readings for this site`, indistinguishable); `503` storage failure with rollback |
 
-### Supporting public route
+### Supporting public routes
 
 | Method and path | Success | Errors |
 | --- | --- | --- |
 | `GET /api/health` | `200` exact JSON `{service:"AtlasIQ mining demo",status:"ok",mode:"synthetic"}`; no cookie; no `request_id` in success body | `403` Host not allowed; unsupported methods `501` |
+| `GET /api/ready` | `200` JSON `{service:"AtlasIQ",status:"ready",mode:"pilot"|"synthetic",checks:{auth_store,pilot_store,ledger}}`; no cookie; no `request_id` in success body; read-only (A14) | `403` Host not allowed; `503` JSON readiness payload `{service,status:"not_ready",mode,checks,request_id}` (no `error` key by design) while closing or when a required store/table check fails |
+
+A machine-readable OpenAPI 3.1 contract for the 13 pilot route-methods plus
+`/api/health` and `/api/ready` is published at
+[`docs/api/pilot-openapi.json`](../api/pilot-openapi.json) (A28; 14 paths / 15
+operations). It is hand-maintained beside the generated legacy typed-API
+document `docs/api/openapi.json` and checked for route coverage by
+`tests/test_backend_contract.py::test_pilot_openapi_contract_covers_all_routes`.
 
 ### Error envelope and global route/method behavior
 
 Every JSON error response (`status >= 400`) is `application/json`, includes a
 non-empty string `error`, includes `request_id` matching the response
 `X-Request-ID` header (32 lowercase hex), and includes no `Set-Cookie` header.
-Success bodies never contain a `request_id` field (the header is still sent).
-Stable shapes:
+**Documented exception:** the `/api/ready` `503` probe response returns the
+readiness payload (`service`, `status:"not_ready"`, `mode`, `checks`) plus
+`request_id` but intentionally has no `error` key; it is a health probe, not
+an error envelope. Success bodies never contain a `request_id` field (the
+header is still sent). Stable shapes:
 
 | Error class | Status | Exact payload keys beyond `request_id` |
 | --- | --- | --- |
@@ -110,7 +126,8 @@ Stable shapes:
 
 - Unknown path under `/api/pilot/*` with a valid session → `404` `{error:"Not found"}`; without a session → `401` auth error before route matching. `GET /api/pilot/readings/<anything>` that is not a stored id resolves as a reading lookup → `404` `{error:"Reading not found"}` (including `/readings/import` and trailing slash).
 - Wrong known method (e.g. `GET /api/pilot/login`, `POST /api/pilot/sites`, `DELETE /api/pilot/readings`) → `404` `{error:"Not found"}` (with session).
-- `PUT`, `PATCH`, `OPTIONS` on pilot or health paths → `501` `{error:"Method not allowed"}` JSON (non-standard HTTP semantics; see gap P1-1). `HEAD` also hits the 501 path but HTTP clients receive no body by HEAD semantics.
+- `PUT`, `PATCH`, `OPTIONS` on pilot or health paths → `501` `{error:"Method not allowed"}` JSON (non-standard HTTP semantics; still open as gap P1-1, with unsupported-method gate ordering in the active A27 lane). `HEAD` also hits the 501 path but HTTP clients receive no body by HEAD semantics.
+- Oversized declared bodies are rejected with `400` after a bounded drain (up to 2,000,000 bytes, short deadline) so standard HTTP clients read the JSON error rather than hitting a client-side `BrokenPipeError`; larger declared bodies close the connection instead of tying up a worker (A28 P1-2).
 - Pilot-only legacy surfaces (`/office*`, `/api/mining*`, `/api/v1*`, shared `/api/login`, replays, workflow SSE) are not part of the pilot contract; with `ATLASIQ_PILOT_ONLY=true` they return `404` `{error:"Not found"}`. That gating is covered by `tests/test_pilot_only_gating.py` and documented in [../pilot-api-wiring.md](../pilot-api-wiring.md) and [../pilot-deployment-checklist.md](../pilot-deployment-checklist.md).
 
 ### Small contract fix made in A15
@@ -130,12 +147,14 @@ tests did not pin the old wording.
 
 `tests/test_backend_contract.py` is a standalone loopback-server contract
 suite (temporary synthetic SQLite databases and accounts per test; no external
-calls). All 17 tests pass. Every error assertion goes through a helper that
-checks the status, JSON content type, non-empty `error`, `request_id` matching
-the `X-Request-ID` header, exact key set where specified, and absence of
-`Set-Cookie` on errors.
+calls). **19 tests pass** at A28 (17 at A15). Every error assertion goes through
+a helper that checks the status, JSON content type, non-empty `error`,
+`request_id` matching the `X-Request-ID` header, exact key set where specified,
+and absence of `Set-Cookie` on errors (the `/api/ready` 503 probe is the
+documented no-`error` exception and is asserted directly in
+`test_readiness_probe_contract`).
 
-### Test methods (17/17 pass)
+### Test methods (19/19 pass)
 
 | Test | What it proves |
 | --- | --- |
@@ -146,20 +165,22 @@ the `X-Request-ID` header, exact key set where specified, and absence of
 | `test_protected_route_auth_failure_matrix` | All 11 protected route-methods reject missing, invalid and shared-token cookies with 401; no writes occur |
 | `test_login_failure_generic_and_lockout` | Wrong password and unknown email are identical generic 401 with no cookie; 5 failures lock account; locked-correct login stays generic 401 and records `login_locked` |
 | `test_login_rate_limit_returns_429_contract` | 20 login requests allowed (401), 21st and 22nd return 429 envelope |
-| `test_login_and_logout_input_validation` | 7 invalid login bodies return 400 envelope; logout rejects wrong content type and empty JSON body with 400 envelope |
+| `test_login_and_logout_input_validation` | 7 invalid login bodies return 400 envelope; logout rejects a non-JSON body, accepts empty JSON and bare-body POST (idempotent, clearing cookie, old session 401) — A28 P1-5 |
 | `test_mutating_routes_host_origin_csrf_matrix` | 5 mutating routes × bad Host/Origin/CSRF variants return 403 envelope; GET Host refusal; no mutation/audit side effects |
 | `test_cross_tenant_denial_and_tampering_matrix` | Foreign vs missing 404s indistinguishable except `request_id`; scoped sites/readings/export/audit; body tenant/actor spoof ignored; same-site delete only own tenant; tenant B data/audit/export unchanged |
 | `test_manual_reading_and_read_query_validation` | 12 invalid manual bodies → 422; 5 bad limits → 422; 10 malformed/missing/overlong read paths → 404; store unchanged |
 | `test_csv_import_validation_malformed_and_atomic` | 11 malformed header/row/duplicate/future/oversized-field/>500-row CSV cases → 422 atomic (0 stored); 2 wrong content types, invalid UTF-8 and empty body → 400; valid `application/csv` accepted exactly once |
 | `test_delete_confirmation_validation` | 8 invalid confirmation bodies + body-less delete → 422 envelope; nothing deleted |
-| `test_malformed_json_and_content_type_matrix` | 4 JSON routes × 8 malformed bodies = 32 exceptions → 400; 4 wrong content types and 3 empty JSON POST bodies → 400; no mutation/revocation |
-| `test_oversized_payloads_rejected` | 4 JSON routes with actual bodies > 32,768 bytes → 400 envelope; declared > 1,000,000-byte CSV → 400 envelope; seeded reading remains |
+| `test_malformed_json_and_content_type_matrix` | 4 JSON routes × 8 malformed bodies = 32 exceptions → 400; 4 wrong content types and 2 non-optional empty JSON POST bodies (login, manual reading) → 400; no mutation/revocation (logout body optional, covered above) |
+| `test_oversized_payloads_rejected` | 4 JSON routes with actual bodies > 32,768 bytes → 400 envelope; declared > 1,000,000-byte CSV → 400 envelope; actual > 1,000,000-byte CSV body drained so Python client receives the 400 envelope instead of BrokenPipeError (A28 P1-2); seeded reading remains |
+| `test_readiness_probe_contract` | `/api/ready` 200 exact readiness keys/checks, no request_id field and no cookie; invalid Host 403 envelope; closing 503 readiness payload with matching request_id and no `error` key (A28 contract test for A14 P1-9) |
+| `test_pilot_openapi_contract_covers_all_routes` | `docs/api/pilot-openapi.json` is valid JSON OpenAPI 3.1 covering exactly the 13 pilot route-methods + health/ready, every operation has summary/responses; body-optional logout and readiness schema documented (A28 P1-4) |
 | `test_unknown_routes_and_wrong_methods` | 11 authenticated unknown route/wrong-method cases → 404 envelope; 3 unauthenticated cases → 401 auth-first envelope |
-| `test_unsupported_methods_return_json_501` | `PUT`/`PATCH`/`OPTIONS` × 4 pilot/health paths = 12 JSON 501 envelopes with matching request IDs |
+| `test_unsupported_methods_return_json_501` | `PUT`/`PATCH`/`OPTIONS` × 4 pilot/health paths = 12 JSON 501 envelopes with matching request IDs (still pins current non-standard behaviour; gap P1-1 open) |
 
 ### Exact dimension coverage
 
-- **Happy paths:** all **13/13** pilot route-methods plus `/api/health`.
+- **Happy paths:** all **13/13** pilot route-methods plus `/api/health` and `/api/ready`.
 - **Authentication failures:** **11** protected route-methods × **3** identity
   classes (missing, invalid, shared-token cookie) = **33** `401` cases, plus
   login wrong/unknown credentials (generic `401`), 5-failure lockout and
@@ -179,10 +200,11 @@ the `X-Request-ID` header, exact key set where specified, and absence of
   invalid delete confirmation bodies + body-less delete, **7** invalid login
   bodies.
 - **Malformed JSON/content type:** **4** JSON routes × **8** malformed bodies =
-  **32** cases, **4** wrong-content-type cases, **3** empty JSON POST body
-  cases.
+  **32** cases, **4** wrong-content-type cases, **2** non-optional empty JSON
+  POST body cases (logout is body-optional and covered as a success case).
 - **Oversized payloads:** **4** actual >32,768-byte JSON requests (login,
-  logout, manual reading, delete) + **1** declared >1,000,000-byte CSV request.
+  logout, manual reading, delete) + **1** declared and **1** actual
+  >1,000,000-byte CSV request (actual body drained, 400 envelope read).
 - **Unknown route/method:** **11** authenticated wrong-route/wrong-method cases,
   **3** unauthenticated auth-first cases, **12** unsupported-method `501`
   cases.
@@ -194,45 +216,51 @@ the `X-Request-ID` header, exact key set where specified, and absence of
 **Not proven by these tests:** TLS/reverse-proxy behavior or HSTS on a real
 HTTPS origin (existing header tests cover loopback/configured-origin logic
 only); real Render/cloud config or live `ATLASIQ_PILOT_ONLY`; hosted load,
-soak or multi-process SQLite contention; backup/restore; browser/UI rendering
-(separate Node/portal suites); legal/privacy/source-rights gates; that
-user-entered fuel data is accurate or that runway output is a prediction.
+soak or multi-process SQLite contention; encrypted offsite backup/restore
+(A14 proves local synthetic backup/restore separately); browser/UI rendering
+(separate Node/portal suites); legal/privacy/source-rights gates; role-based
+authorisation (not implemented, P1-6); machine token bootstrap or cursor
+pagination (open, P1-4); that user-entered fuel data is accurate or that
+runway output is a prediction.
 
 ---
 
-## 3. Remaining backend gaps (ranked, honest status at this head)
+## 3. Remaining backend gaps (ranked, honest status at this head — reconciled by A28)
 
-Statuses reflect this repository state only. No gap below is closed by green
-contract tests.
+Statuses reflect repository state at A28 (`29e575222bc9f874d1f98ca5f43330703053c487`
+rebased onto `0bf79ce`, with A14/A18/A19/A20/A21/A22/A23/A24/A26 evidence merged). No P0 gap below is
+closed by green contract tests; A28 closed the remediable API-contract P1s and
+recorded exact evidence for everything else.
 
 ### P0 — must be closed before a paying pilot uses real operational data
 
 | ID | Gap | Honest status / evidence | Proposed lane |
 | --- | --- | --- | --- |
-| P0-1 | **Production deployment, TLS and live pilot-only configuration unverified.** No deployment was performed by this lane. The last documented live service is a paid Render instance, but its configured `ATLASIQ_PILOT_ONLY` value/behavior, HTTPS proxy/header passthrough and live route gating are unknown; the stdlib server itself speaks plain HTTP behind a reverse proxy. Previous atlasiqco.com TLS/hostname checks failed. | **Open / not verified.** `docs/pilot-deployment-checklist.md` is a checklist only; `docs/operations-runbook.md` records no deployment authorization. | Release/ops owner (Bianca + founder approval) with deployment lane; do not deploy from A15. |
-| P0-2 | **Encrypted offsite backup + tested restore for all pilot state.** Cloud state spans `auth.sqlite3`, `pilot.sqlite3`, `mining.sqlite3` and JSON state/locks. Current local helper is a single-file unencrypted backup (`encrypted:false`); no automated offsite backup, key/retention schedule, RPO/RTO or cloud restore rehearsal is evidenced. A14 has claimed a reliability/backup lane but its work is not verified at this head. | **Open / not verified.** `docs/ops-monitoring-runbook.md` and `docs/operations-runbook.md` document procedures and the gap; `tests/test_sqlite_backup.py` tests local SQLite helper only. | A14 reliability/operability lane + ops/founder for storage/keys/retention. |
-| P0-3 | **Customer-data lifecycle, retention and privacy gates.** Only one site's readings can be deleted per tenant; there is no tenant/user/account closure, no retention/offboarding job/policy, and deleted reading snapshots remain in append-only audit rows (disclosed). No application-level encryption at rest/field-level protection, data-residency decision, processor/model-access/legal review, or audit tamper-evidence/log shipping. | **Open.** Disclosed in `docs/pilot-api-wiring.md` and `CONTINUATION-ACCEPTANCE.md`; not implemented by A15. | Backend lifecycle lane (A12/A13 scope) + Bianca/founder/legal; do not enter real customer data until accepted. |
-| P0-4 | **Release security and operations evidence.** No uptime/error/cost/backup alerts or log shipping are configured (runbook is prepared only); no readiness endpoint proving SQLite/disk/worker health (health returns static `mode:"synthetic"`); no independent production security acceptance recorded; dependency vulnerability audit (`pip-audit`) and base-image digest pin remain open because no network/package-install approval was given. A19 added `requirements.txt`/`requirements-dev.txt` (fresh-venv full suite reported; deploy Dockerfiles still install pre-existing `requirements-platform.lock`), while A14 reliability, A18 secret-history/dependency-audit and A21 adversarial backend review lanes are still pending/claimed separately. | **Open / partly pending A14, A18, A21 (A19 declaration done; deploy lock mismatch flagged).** `docs/ops-monitoring-runbook.md` sections 8–12 and audit gap list; runbooks are procedure only; A19 DONE in [AGENT-COMMS.md](AGENT-COMMS.md). | A14 reliability/operability lane + A18/A21 security/dependency lanes + deploy-lock reconciliation + security/release reviewer + founder approval for tooling/network. |
+| P0-1 | **Production deployment, TLS and live pilot-only configuration unverified.** No deployment was performed by A15/A28. The last documented live service is a paid Render instance, but its configured `ATLASIQ_PILOT_ONLY` value/behavior, HTTPS proxy/header passthrough and live route gating are unknown; the stdlib server speaks plain HTTP behind a reverse proxy. Previous atlasiqco.com TLS/hostname checks failed. | **Open / not verified.** A14 `ed122de` hardened local/cloud startup config validation and `/api/ready`; A26 `bb00081` rejects loopback Host/Origin in cloud HTTPS mode unless explicit local development; neither deploys or verifies live. `docs/pilot-deployment-checklist.md` is a checklist only; `docs/operations-runbook.md` records no deployment authorization. | Release/ops owner (Bianca + founder approval) with deployment lane; do not deploy from A28. |
+| P0-2 | **Encrypted offsite backup + tested restore for all pilot state.** Cloud state spans `auth.sqlite3`, `pilot.sqlite3`, `mining.sqlite3` and JSON state/locks. No automated offsite backup, key/retention schedule, RPO/RTO or cloud restore rehearsal is evidenced. | **Partially addressed; still open for real data.** A14 `ed122de` added `corridor_lifeline/pilot_backup.py` (new): coherent local combined auth+pilot (+mining if present) backup/restore CLI using SQLite online backup API, integrity/hash checks, 0600 files, structural-only mode-0600 manifest (`encrypted: false`), refuses overwrite/tamper/missing DB; `tests/test_a14_pilot_backup.py` **3/3** and a disposable synthetic local backup→restore→`ops_check.py` healthy→isolated login/readings/audit drill recorded in A14 DONE. **Still open:** encryption at rest, automated offsite destination/keys/retention, measured RPO/RTO and cloud restore rehearsal. | Ops/founder for encrypted offsite storage/keys/retention + cloud restore rehearsal; local tested helper is not an offsite backup. |
+| P0-3 | **Customer-data lifecycle, retention and privacy gates.** Only one site's readings can be deleted per tenant; there is no tenant/user/account closure, no retention/offboarding job/policy, and deleted reading snapshots remain in append-only audit rows (disclosed). No application-level encryption at rest/field-level protection, data-residency decision, processor/model-access/legal review, or audit tamper-evidence/log shipping. | **Open.** Disclosed in `docs/pilot-api-wiring.md` and `CONTINUATION-ACCEPTANCE.md`; not implemented by A15/A28. (A21 P2-8 audit tamper-evidence/rejected-write/retention is in the separate A27 claimed lane, not verified at this head.) | Backend lifecycle lane + Bianca/founder/legal; do not enter real customer data until accepted. |
+| P0-4 | **Release security and operations evidence.** No live uptime/error/cost/backup alerts or log shipping are configured (runbooks are prepared only); no independent production security acceptance recorded; dependency vulnerability audit (`pip-audit`/OSV) and base-image digest pin remain open because no network/package-install approval was given. Deploy Dockerfiles/Makefile still install `requirements-platform.lock`, not A19's new `requirements.txt`/`requirements-dev.txt`. | **Partially addressed; still open.** A14 `ed122de` added read-only `/api/ready` (SQLite required-table checks), graceful local shutdown/timeouts, 15s body-read deadline and protocol-error/log hardening; A18 `87f0600` full-history secret scan (0 actual secrets) + dependency audit; A19 `b21ad86` declarations + A22 `6d562c2` drift guard; A21 `651b1c3` independent review (no P0, 1 P1, 9 P2); A23 `7e98a3d` log-route redaction; A24 `b18e90a` Unicode-prefix CSV formula defence; A26 `bb00081` cloud loopback Host/Origin policy; A28 `29e5752` bounded body drain/logout/OpenAPI (see P1s). **Still open:** live alerts/log shipping, CVE/pip-audit/base-image digest, deploy-lock reconciliation decision, A27 residual P2s (claimed, not verified at this head), independent production security acceptance and live verification. | Security/release reviewer + ops + founder approval for tooling/network and deploy-lock decision. |
 
 ### P1 — close during first pilot or before scaling / broader integration
 
-Note: one P1 item from the initial A15 inspection (P1-3: header-only CSV
-returned `201 imported:0`) was fixed by A13 (`2f8b45f`) before the final
-rebase; header-only CSV now rejects atomically with `422` (covered by
-`tests/test_ingestion_runway_integrity.py`) and is not an open gap below.
-The open gaps are:
+Note: **P1-3 (header-only CSV returned `201 imported:0`) was fixed by A13**
+(`2f8b45f0c2035f9cfce47c3940fbbff6477f7629`) before A15's final rebase:
+header-only CSV now rejects atomically with `422` (covered by
+`tests/test_ingestion_runway_integrity.py`) and is **closed**. The status of
+the remaining P1 gaps at A28 is:
 
 | ID | Gap | Honest status / evidence | Proposed lane |
 | --- | --- | --- | --- |
-| P1-1 | **HTTP method semantics are non-standard.** `PUT`/`PATCH`/`OPTIONS` return `501 {"error":"Method not allowed"}` without an `Allow` header; `HEAD` returns 501 with no client-visible JSON body. `tests/test_backend_contract.py::test_unsupported_methods_return_json_501` and `tests/test_security_headers_logging.py` pin 501 today. | **Open; tests document current behavior.** | A15 API-contract follow-up (or integration lane) coordinating updates to security-header tests and docs. |
-| P1-2 | **Very large actual bodies can fail before the JSON error is read.** The server rejects on declared `Content-Length` before draining the request body. Declared >1,000,000 CSV and an actual >32,768-byte JSON request return the expected 400 JSON, but an actual 1,000,001-byte CSV upload through a standard Python HTTP client hit a client-side `BrokenPipeError` instead of reading the 400 (observed during A15 probing). | **Open; contract test uses declared oversize for CSV to assert server behavior.** No data was imported; integration clients may see a connection error. | A14 reliability/HTTP-hardening lane (bounded drain or documented 413/close semantics) or A15 follow-up. |
-| P1-4 | **Pilot API is absent from the OpenAPI contract and lacks machine-client bootstrap/pagination.** `docs/api/openapi.json` contains **0** `/api/pilot` paths; integrations rely on markdown. `X-AtlasIQ-Token` is only embedded in `/pilot` HTML (no JSON bootstrap), so non-browser clients must scrape it; readings have `limit` but no cursor/offset, and audit limits are fixed. | **Open.** Discovered during A15 route inventory and machine-client walkthrough. | API/docs lane (A15 follow-up or A16 docs/CLI) coordinating with A10 CLI documentation. |
-| P1-5 | **Logout requires a JSON object body.** A valid logout with `{}` and `application/json` works, but a body-less/bare POST or wrong content type returns 400 rather than treating logout as body-optional/idempotent. Docs call logout idempotent without requiring a body. | **Open; contract test pins current `{}` requirement.** | A15/A14 route-handling follow-up to special-case empty logout body and update docs/tests. |
-| P1-6 | **Role enforcement is absent.** `users.role` is `admin`/`member`, but every pilot route gives both roles identical tenant access; a `member` can export/audit and `DELETE` all site readings. | **Open / documented.** `docs/pilot-api-wiring.md` states both roles have the same access. | Auth/tenant lane (A12 or A13) with founder decision on role policy; add route tests. |
-| P1-7 | **Ingestion is manual/CSV only with coarse correction semantics.** No cross-upload duplicate detection/idempotency (re-uploading a CSV duplicates readings), no reading edit/correction, no bulk/tenant delete, no unit conversion; deleting a mistaken site removes all readings for that site only. User-entered values are unverified by design. (A13 fixed runway unknown-result/export/record-count/header-only-CSV integrity issues; cross-upload duplicate re-imports remain allowed by the documented contract and are a product decision.) | **Open / documented.** `docs/pilot-api-wiring.md` “Limits, known gaps and next steps”; A13 DONE in [AGENT-COMMS.md](AGENT-COMMS.md). | Ingestion/data-lifecycle lane (A1 or A12) after first-pilot feedback; keep synthetic tests. |
-| P1-8 | **Rate limiting and abuse controls are minimal.** Only pilot login (in-process 20/min/IP) and legacy demo routes have limiters; login lockout can be abused to deny a known account; no per-tenant or per-route limits on readings/import/export/audit/delete; in-memory limits/sessions reset on restart; no edge/WAF/alerting evidenced. | **Open.** `mining_server.py` (`limited`, `pilot_login`), `docs/pilot-api-wiring.md`; A14 reliability lane scope includes request limits. | A14 reliability/operability lane + deployment/edge ops. |
-| P1-9 | **Single-process reliability and readiness.** SQLite single-writer stores + JSON state + in-process sessions/rate limits cannot safely run multiple replicas; there is no readiness probe for SQLite writability/disk/collectors; hosted 512 MB load/soak is untested (A9 local loopback only); graceful shutdown/health-vs-readiness work is claimed by A14 but not verified at this head. | **Open / partly pending A14.** `docs/ops-monitoring-runbook.md` and `tests/test_load_check.py` limits; `MiningService` life cycle in `mining_server.py`. | A14 reliability/operability lane; first pilot remains single-instance with documented limits. |
-| P1-10 | **Account lifecycle operations are CLI/manual only.** Provisioning uses `pilot_admin create-tenant/create-user` with hidden password prompts; no password change/reset, user disable/delete, tenant delete, session listing/revoke-all or admin UI/API. Acceptable for a small manually onboarded first pilot only with an operator procedure. | **Open / documented.** `docs/pilot-api-wiring.md` “Account provisioning CLI”; no admin console/pilot-admin gate. | Auth/lifecycle lane (A12/A13) + ops procedure; frontend/admin UI deferred to Codex lane if approved. |
+| P1-1 | **HTTP method semantics are non-standard.** `PUT`/`PATCH`/`OPTIONS` return `501 {"error":"Method not allowed"}` without an `Allow` header; `HEAD` returns 501 with no client-visible JSON body. `tests/test_backend_contract.py::test_unsupported_methods_return_json_501` and `tests/test_security_headers_logging.py` pin 501 today. | **Open; unchanged by A28.** A27 has claimed the remaining A21 P2 hardening including unsupported-method gate ordering; A28 deliberately did not alter 501/Allow to avoid overlapping that active lane. | A15/A27 follow-up coordinating 405/Allow/HEAD semantics, security-header tests and docs. |
+| P1-2 | **Very large actual bodies can fail before the JSON error is read.** The server previously rejected on declared `Content-Length` before draining; an actual 1,000,001-byte CSV upload through a standard Python client hit client-side `BrokenPipeError` instead of reading the 400. | **FIXED by A28** (`29e575222bc9f874d1f98ca5f43330703053c487`). `mining_server.py` now drains rejected bodies up to 2,000,000 bytes under a short bounded deadline before replying (CSV/JSON POST and DELETE); actual >1,000,000-byte CSV returns the 400 JSON envelope to a Python client with nothing imported, covered by `test_oversized_payloads_rejected`. Honest limit: declared bodies larger than the drain cap still close the connection rather than reading/draining the whole body; no 413 semantics added. | Closed for the observed 1 MB CSV case; residual huge-body close semantics documented. |
+| P1-3 | Header-only CSV returned `201 imported:0`. | **FIXED by A13** (`2f8b45f0c2035f9cfce47c3940fbbff6477f7629`); atomically rejects with `422`, covered in `tests/test_ingestion_runway_integrity.py`. | Closed (recorded by A28 with commit evidence). |
+| P1-4 | **Pilot API absent from OpenAPI and lacks machine-client bootstrap/pagination.** `docs/api/openapi.json` (generated legacy typed demo API) has 0 `/api/pilot` paths; `X-AtlasIQ-Token` is only embedded in `/pilot` HTML (no JSON bootstrap), so non-browser clients must scrape it; readings have `limit` but no cursor/offset, and audit limits are fixed. | **Partially FIXED by A28** (`29e575222bc9f874d1f98ca5f43330703053c487`): new hand-maintained OpenAPI 3.1 contract `docs/api/pilot-openapi.json` covers 13 pilot route-methods + `/api/health` + `/api/ready` (14 paths / 15 operations, schemas, auth/CSRF/error envelopes, documented readiness-503 exception and open gaps), checked by `test_pilot_openapi_contract_covers_all_routes`. **Still open:** `docs/api/openapi.json` remains the generated legacy typed-API document only; no JSON CSRF token-bootstrap route; no cursor/offset pagination; audit limits remain fixed. | API/CLI lane for token bootstrap and pagination if needed; pilot OpenAPI contract is now discoverable. |
+| P1-5 | **Logout required a JSON object body.** A valid logout with `{}` and `application/json` worked, but body-less/bare POST returned 400 even though docs call logout body-optional/idempotent. | **FIXED by A28** (`29e575222bc9f874d1f98ca5f43330703053c487`). `POST /api/pilot/logout` now accepts a bare/empty POST and clears the cookie/revokes the session idempotently while retaining the Host/Origin/CSRF gate, rejecting non-JSON/oversized/malformed supplied bodies with 400 and storage failure with 503; covered by updated `test_login_and_logout_input_validation` (empty JSON and bare POST both 200 `signed_out`, old session 401). | Closed; existing browser client `{}` body remains compatible. |
+| P1-6 | **Role enforcement is absent.** `users.role` is `admin`/`member`, but every pilot route gives both roles identical tenant access; a `member` can export/audit and `DELETE` all site readings. | **Open / documented.** `docs/pilot-api-wiring.md` states both roles have the same access; requires a founder role-policy decision (no policy invented by A28). | Auth/tenant lane with founder decision on role policy; add route tests. |
+| P1-7 | **Ingestion is manual/CSV only with coarse correction semantics.** No cross-upload duplicate detection/idempotency (re-uploading a CSV duplicates readings), no reading edit/correction, no bulk/tenant delete, no unit conversion; deleting a mistaken site removes all readings for that site only. User-entered values are unverified by design. | **Open product decision / documented.** A13 fixed runway unknown-result/export/record-count/header-only-CSV/Unicode-export integrity; cross-upload duplicate re-imports remain allowed by the documented contract. | Ingestion/data-lifecycle lane after first-pilot feedback; keep synthetic tests. |
+| P1-8 | **Rate limiting and abuse controls are minimal.** Only pilot login (in-process 20/min/IP) and legacy demo routes have limiters; login lockout can be abused to deny a known account; no per-tenant or per-route limits on readings/import/export/audit/delete; in-memory limits/sessions reset on restart; no edge/WAF/alerting evidenced. | **Open; unchanged by A28.** A27 has claimed A21 P2-5 (per-tenant quotas/rate limits and missing-reading audit spam) and P2-6 (login limiter/PBKDF2); not verified at this head. | A27 lane + deployment/edge ops. |
+| P1-9 | **Single-process reliability and readiness.** SQLite single-writer stores + JSON state + in-process sessions/rate limits cannot safely run multiple replicas; hosted 512 MB load/soak is untested (A9 local loopback only). | **Partially addressed; still open for hosted/multi-process.** A14 `ed122de` added read-only `/api/ready` (required-table checks, 200/503, no writes/paths/provider calls), cooperative local SIGTERM/SIGINT shutdown/idempotent close, 15s body-read deadline/408, fixed protocol errors and structured-log hardening; `tests/test_a14_server_operability.py` **17/17**, local load harness 408 req/0 errors recorded in A14 DONE. A28 added contract test `test_readiness_probe_contract` and documented the readiness 503 schema. **Still open:** hosted load/soak, multi-process SQLite contention, worker/disk/freshness readiness beyond required SQLite tables, deployed-revision verification. | A14/ops follow-up; first pilot remains single-instance with documented limits. |
+| P1-10 | **Account lifecycle operations are CLI/manual only.** Provisioning uses `pilot_admin create-tenant/create-user` with hidden password prompts; no password change/reset, user disable/delete, tenant delete, session listing/revoke-all or admin UI/API. Acceptable for a small manually onboarded first pilot only with an operator procedure. | **Open / documented.** `docs/pilot-api-wiring.md` “Account provisioning CLI”; no admin console/pilot-admin gate. | Auth/lifecycle lane + ops procedure; frontend/admin UI deferred to Codex lane if approved. |
 
 ---
 
@@ -267,12 +295,16 @@ release/contract gate sequence that ties them to the A15 evidence.
   `git rev-parse 'HEAD^{tree}'`) and record it; confirm no untracked/private
   drafts are included.
 - [ ] Run the full Python suite with empty provider keys and Node on PATH:
-  `python -m unittest discover -s tests` — require **0 failures/errors**; run
-  `tests.test_backend_contract` explicitly (currently **17/17**) and, if any
+  `python -m unittest discover -s tests` — require **0 failures/errors** (A28
+  tree: **705 OK, skipped=1** in 100.188s; note sparse checkouts may lack the
+  tracked `research/sissingue-acquisition/daily_rainfall_regional.csv` fixture);
+  run `tests.test_backend_contract` explicitly (currently **19/19**) and, if any
   frontend file changed, `node --test tests/frontend-*.test.cjs`.
-- [ ] Run `scripts/export_openapi.py --check` if API code changed; run
-  `git diff --check`, `py_compile` and JS syntax checks as applicable; confirm
-  no secret patterns in the diff/artifacts.
+- [ ] Run `scripts/export_openapi.py --check` if typed demo API code changed
+  (the pilot OpenAPI contract in `docs/api/pilot-openapi.json` is separate and
+  cover-checked by `tests.test_backend_contract`); run `git diff --check`,
+  `py_compile` and JS syntax checks as applicable; confirm no secret patterns
+  in the diff/artifacts.
 - [ ] Close P0-4 tooling items with approval: dependency vulnerability scan
   (`pip-audit`) and pinned base-image digest, or record an explicit founder
   risk acceptance with expiry.
@@ -303,6 +335,9 @@ release/contract gate sequence that ties them to the A15 evidence.
 
 - [ ] `GET /api/health` → `200` exact JSON `{service,status:"ok",mode:"synthetic"}`
   with expected security headers; foreign `Host` → `403` JSON error shape.
+  `GET /api/ready` → `200` `{service:"AtlasIQ",status:"ready",mode:"pilot",
+  checks:{auth_store:"ok",pilot_store:"ok",ledger:"not_checked"}}` (A14), and
+  returns `503` while closing or if a required store table is missing.
 - [ ] `GET /pilot` (and `/` if used) → `200` pilot login shell; static pilot
   assets load; `GET /api/pilot/session` without cookie → `401` JSON envelope
   with matching `X-Request-ID`/`request_id`.
@@ -316,8 +351,8 @@ release/contract gate sequence that ties them to the A15 evidence.
   same-origin `X-AtlasIQ-Token` from the served page, POST `/api/pilot/login`
   with `Origin` and JSON credentials, verify `200` principal and cookie flags
   `HttpOnly; SameSite=Strict; Path=/; Max-Age=43200; Secure`; `GET
-  /api/pilot/session` → `200`; `POST /api/pilot/logout` with `{}` → `200`
-  clearing cookie and old cookie → `401`.
+  /api/pilot/session` → `200`; `POST /api/pilot/logout` with `{}` (or a
+  body-less POST since A28) → `200` clearing cookie and old cookie → `401`.
 - [ ] Using synthetic non-customer readings, exercise the full contract:
   `POST /api/pilot/readings` `201`; `POST /api/pilot/readings/import` valid CSV
   `201`; `GET /api/pilot/sites`, `/readings`, `/readings/{id}`,
@@ -367,9 +402,10 @@ release/contract gate sequence that ties them to the A15 evidence.
 - [ ] Re-uploading a CSV creates new readings (no cross-upload dedupe yet);
   site deletion removes all readings for that site in the tenant and retains
   prior audit snapshots (disclose per policy).
-- [ ] Mutating requests need the same-origin token and JSON body; logout
-  currently sends `{}`; keep pilot credentials and cookies out of logs/tickets
-  and rotate credentials through the operator if exposure is suspected.
+- [ ] Mutating requests need the same-origin token and JSON body; logout accepts
+  a body-less POST or `{}` (existing browser client still sends `{}`); keep
+  pilot credentials and cookies out of logs/tickets and rotate credentials
+  through the operator if exposure is suspected.
 
 ---
 
@@ -382,10 +418,20 @@ release/contract gate sequence that ties them to the A15 evidence.
   DONE). No frontend/UI/styles/templates, no deployment/DNS/secrets/spend/
   signup/provider calls/buyer contact/package installs. The rebased A15
   code/test commit is `684a100` (full-suite tests run on identical code/test
-  tree `5b1a46c`; A22 added 4 tests after it, all pass); final pushed-tree counts/SHA are in
-  [AGENT-COMMS.md](AGENT-COMMS.md) A15 DONE.
-- **Next owner:** Bianca/lead verifies on GitHub; P0-1..P0-4 go to
-  release/ops + A14/A12/A13 + founder/legal as listed; P1 items can be scheduled
-  after first-pilot feedback or in the API-contract follow-up. Green tests here
-  do not close `CONTINUATION-ACCEPTANCE.md` gates or authorise real customer
-  data.
+  tree `5b1a46c`; A22 added 4 tests after it, all pass).
+- **Files added/changed by A28 (reconciliation):** `corridor_lifeline/mining_server.py`
+  (narrow P1-2 bounded `discard_body`/drain and P1-5 body-optional logout;
+  shared file, disclosed against A27's claimed lane), `tests/test_backend_contract.py`
+  (now 19 tests: updated logout/oversize assertions + `test_readiness_probe_contract`
+  + `test_pilot_openapi_contract_covers_all_routes`), new `docs/api/pilot-openapi.json`,
+  and this document; plus required `AGENT-COMMS.md`/`TASK-BOARD.md`. A28 feature
+  commit is `29e575222bc9f874d1f98ca5f43330703053c487`; final pushed-tree counts/SHA
+  are in [AGENT-COMMS.md](AGENT-COMMS.md) A28 DONE. No frontend/UI/styles/templates,
+  deployment/DNS/secrets/spend/signups/provider calls/package installs or buyer
+  contact; synthetic local data only.
+- **Next owner:** Bianca/lead verifies on GitHub; P0-1..P0-4 go to release/ops +
+  founder/legal as listed (P0-2 local helper done, encrypted offsite/cloud restore
+  open; P0-4 partial evidence mapped above); P1-6/P1-7/P1-10 need founder/product
+  decisions; P1-1/P1-8 overlap A27's claimed lane; P1-4 bootstrap/pagination and
+  P1-9 hosted load remain open. Green tests here do not close
+  `CONTINUATION-ACCEPTANCE.md` gates or authorise real customer data.
