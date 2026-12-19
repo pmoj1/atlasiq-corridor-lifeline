@@ -35,6 +35,16 @@ class MiningMonitorTests(unittest.TestCase):
                 monitor.condition.wait(.05)
         self.assertGreaterEqual(len(monitor.history), count)
 
+    def disable_and_settle(self, monitor):
+        # Disabling does not cancel a check already in flight; wait for that
+        # worker cycle to finish before asserting on derived status/history.
+        monitor.configure(False)
+        deadline = time.monotonic()+15
+        with monitor.condition:
+            while monitor.checking and time.monotonic()<deadline:
+                monitor.condition.wait(.05)
+            self.assertFalse(monitor.checking, 'Monitor check did not settle after disabling')
+
     def test_real_source_units_and_partial_fields(self):
         now = datetime.now(timezone.utc)
         rows = [self.row(s, now) for s in mm.SITES]
@@ -77,7 +87,7 @@ class MiningMonitorTests(unittest.TestCase):
             self.assertEqual(calls,[])
             monitor.configure(True)
             self.wait_checks(monitor,2)
-            monitor.configure(False)
+            self.disable_and_settle(monitor)
             count=len(calls)
             time.sleep(.08)
             self.assertEqual(len(calls),count)
@@ -98,7 +108,7 @@ class MiningMonitorTests(unittest.TestCase):
             monitor=mm.Monitor(Path(tmp)/'monitor.json',fetch,.03)
             monitor.configure(True)
             self.wait_checks(monitor,2)
-            monitor.configure(False)
+            self.disable_and_settle(monitor)
             result=monitor.status()
             self.assertEqual(result['status'],'stale')
             self.assertEqual(result['weather']['fetched_at'],original['fetched_at'])
@@ -115,7 +125,7 @@ class MiningMonitorTests(unittest.TestCase):
             monitor=mm.Monitor(Path(tmp)/'monitor.json',failed,900)
             monitor.configure(True)
             self.wait_checks(monitor,1)
-            monitor.configure(False)
+            self.disable_and_settle(monitor)
             self.assertEqual(monitor.status()['status'],'error')
             self.assertIsNone(monitor.status()['weather'])
             monitor.stop()
