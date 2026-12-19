@@ -130,6 +130,11 @@ read-only and anonymous.
 curl -fsS -w '\nHTTP %{http_code}\n' "$CLOUD_ORIGIN/api/health"
 # Expected: {"service": "AtlasIQ mining demo", "status": "ok", "mode": "synthetic"}
 
+# 1b. Readiness of the SQLite stores this process serves (A14)
+curl -fsS "$CLOUD_ORIGIN/api/ready"
+# Expected: {"service":"AtlasIQ","status":"ready","mode":"pilot"|"synthetic","checks":{...}}
+# Pilot-only mode: auth_store ok, pilot_store ok, ledger not_checked; demo also checks ledger.
+
 # 2. Protected dashboard is gated without a session
 curl -sS -o /dev/null -w 'office HTTP %{http_code}\n' "$CLOUD_ORIGIN/office/"
 # Expected: 401
@@ -150,17 +155,21 @@ curl -sS -o /dev/null -w 'foreign host HTTP %{http_code}\n' -H 'Host: foreign.ex
 | Check | What it proves | What it does **not** prove |
 | --- | --- | --- |
 | `GET /api/health` → 200 | Listener and HTTP handler answer with the allowed Host; platform health check passes. | SQLite open/writable, free disk space, auth correctness, collectors running, workflow scheduler alive, model budget state. |
+| `GET /api/ready` → 200 `status: ready` | A14 read-only check of required tables in `auth.sqlite3` and `pilot.sqlite3` (pilot-only mode) plus the `mining.sqlite3` ledger schema in demo mode; returns 503 `not_ready` while shutting down or on failure. No writes, migrations, provider calls or paths exposed. Public, Host-validated. | Workers/collectors, source freshness, disk free space, alerting, model budget, multi-instance health or the deployed Render revision. In pilot-only mode `ledger` is intentionally `not_checked` and legacy `/api/v1/health/ready` remains 404. |
 | `/office/` → 401, `/api/mining/network` → 401 | Shared-token gate rejects anonymous legacy access. A `200` here is a **critical** misconfiguration signal (for example an empty access token in a local/non-cloud run). | Pilot tenant isolation, CSRF on mutations, or that the configured token is strong/private. |
 | `/api/pilot/session` → 401 | Pilot routes require a pilot session cookie. | That any account exists or that lockout/rate limits work. |
 | Foreign `Host` → 403 | Host allowlist applied. | Proxy/TLS configuration upstream (verified by the platform contract, not by this probe). |
 | Authenticated `/office/` and `/api/mining/live-agents` | With an operator-obtained session: demo data loads, model settings/attempt counts visible. | Real customer use, correctness of AI output, or approval for a paid call. |
 
-**Readiness (proposed, not implemented as an endpoint):** there is no readiness
-route. Until one is approved, treat a service as ready only after the health,
-gate and version checks above **plus** operator observation of the authenticated
-office/agent dashboard (collector timestamps, failures, workflow heartbeat,
-model attempts) and storage checks. A `warn`/`fail` on any single check is
-reported as unknown/partial, never as all-clear.
+**Readiness (A14, 19 Dec 2026):** `GET /api/ready` is now implemented and
+read-only as described above; `/api/health` remains a process-liveness probe.
+Treat a service as pilot-ready only after `/api/health` 200, `/api/ready` 200
+with expected `mode`/`checks`, the pilot-only gate checks, and version checks
+**plus** operator observation of storage, worker/collector timestamps,
+failures, workflow heartbeat and model attempts where those surfaces are
+available; in pilot-only mode legacy office/agent surfaces are intentionally
+404. A `warn`/`fail` on any single check is reported as unknown/partial, never
+as all-clear.
 
 Scheduler/collector identities are not the same as paid activity: an alive
 scheduler waiting for changed evidence is not an actively reasoning model.
@@ -275,7 +284,25 @@ Back up the **complete application data directory as one logical set**:
 
 ### 5.2 Consistent snapshot using the existing helper
 
-The existing entry point is `python -m corridor_lifeline.mining_admin
+**Preferred coherent pilot-set helper (A14, 19 Dec 2026):** `python -m
+corridor_lifeline.pilot_backup backup --data-dir <data-dir> --backup-dir
+<new-directory>` snapshots `pilot.sqlite3` and `auth.sqlite3` (required) plus
+`mining.sqlite3` when present, all from one invocation, via SQLite's online
+backup API. It requires a new destination directory, integrity-checks and
+hashes each file, writes a mode-0600 `manifest.json` with structural metadata
+only (`encrypted: false`; no emails/passwords/readings/audit rows) and cleans up
+partial output on ordinary failure (`SnapshotPublishedError` keeps the verified
+published file and exits nonzero, inspect before retrying). Restore through
+`python -m corridor_lifeline.pilot_backup restore --backup-dir <snapshot-dir>
+--target-dir <new-isolated-directory>` verifies hashes/integrity before
+creating anything and refuses existing targets. Exact commands, synthetic
+restore proof and limits are in
+[ops-monitoring-runbook.md](ops-monitoring-runbook.md#5-backups--what-exists-and-what-is-not-backed-up);
+snapshots are still unencrypted and no automated/cloud backup is implemented.
+For a coherent set, quiesce/suspend writers while the snapshot command runs;
+the helper does not stop the service.
+
+The single-file entry point is `python -m corridor_lifeline.mining_admin
 backup --database <source.sqlite3> --file <new-target.sqlite3>`. It delegates
 to `corridor_lifeline.sqlite_backup.backup_database`, which uses SQLite's
 online backup API, verifies structural integrity (`PRAGMA integrity_check`),
@@ -433,13 +460,21 @@ set -euo pipefail
 # Choose a brand-new rehearsal directory and a fresh target path.
 export REHEARSAL=/secure/rehearsal/$(date -u +%Y%m%dT%H%M%SZ)
 SNAP=/secure/backup/atlasiq/REPLACE_WITH_VERIFIED_SNAPSHOT_STAMP   # verified snapshot set
-mkdir -p "$REHEARSAL"
 
-for DB in mining auth pilot; do
-  python -m corridor_lifeline.mining_admin restore \
-    --database "$REHEARSAL/$DB.sqlite3" \
-    --file "$SNAP/$DB.sqlite3" | tee "$REHEARSAL/$DB.restore-receipt.json"
-done
+# Preferred coherent set restore (A14): verifies manifest hashes/integrity and
+# refuses any existing target directory.
+python -m corridor_lifeline.pilot_backup restore \
+  --backup-dir "$SNAP" --target-dir "$REHEARSAL"
+python scripts/ops_check.py --data-dir "$REHEARSAL"
+
+# Single-file fallback (use a separate empty directory; restore all three from
+# the same snapshot set):
+# mkdir -p "$REHEARSAL"
+# for DB in mining auth pilot; do
+#   python -m corridor_lifeline.mining_admin restore \
+#     --database "$REHEARSAL/$DB.sqlite3" \
+#     --file "$SNAP/$DB.sqlite3" | tee "$REHEARSAL/$DB.restore-receipt.json"
+# done
 ```
 
 `set -euo pipefail` stops on the first failed restore instead of letting tee

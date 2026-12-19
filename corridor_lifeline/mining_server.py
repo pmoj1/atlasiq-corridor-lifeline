@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import signal
 import sqlite3
 import sys
 import threading
@@ -21,11 +22,13 @@ from datetime import datetime, timezone
 from . import fuel_ingestion, mining
 from .mining_ai import configuration, investigate_with_ai
 from .pilot_data import PilotStore, observation_cutoff, utc_instant
+from .runtime_config import validate_public_origin
 from .tenant_auth import AuthError, TenantAuthStore
 
 ASSETS = Path(__file__).parent / 'dashboard_assets'
 MAX_BODY = 32768
 MAX_CSV_BODY = 1_000_000
+REQUEST_TIMEOUT = 15
 PILOT_COOKIE = 'atlasiq_pilot_session'
 # Root scope lets the gateway deny legacy routes even in tokenless demo mode.
 PILOT_COOKIE_PATH = '/'
@@ -37,8 +40,8 @@ PERMISSIONS_POLICY = ("accelerometer=(), autoplay=(), camera=(), geolocation=(),
 HSTS_VALUE = 'max-age=31536000; includeSubDomains'
 ERROR_CLASS_BY_STATUS = {
     400: 'BadRequest', 401: 'AuthenticationRequired', 403: 'Forbidden', 404: 'NotFound',
-    405: 'MethodNotAllowed', 409: 'Conflict', 422: 'ValidationError', 429: 'RateLimited',
-    500: 'InternalServerError', 503: 'StorageUnavailable',
+    405: 'MethodNotAllowed', 408: 'RequestTimeout', 409: 'Conflict', 422: 'ValidationError',
+    429: 'RateLimited', 500: 'InternalServerError', 503: 'StorageUnavailable',
 }
 
 
@@ -81,7 +84,7 @@ def route_for_log(path):
         return prefix + '{unmatched}'
     if path in {
         '/', '/mining', '/pilot', '/pilot/', '/office', '/office/',
-        '/api/health', '/api/login', '/api/historical-replays',
+        '/api/health', '/api/ready', '/api/login', '/api/historical-replays',
         '/api/v1', '/api/v1/', '/api/v1/sites', '/api/v1/health/ready',
         '/api/v1/operations/network', '/api/v1/sources/health',
         '/api/v1/intelligence/briefing', '/api/v1/ai/connection',
@@ -116,6 +119,10 @@ def route_for_log(path):
     return '/{unmatched}'
 
 
+class BodyReadTimeout(Exception):
+    """The bounded request-body read deadline expired."""
+
+
 def parse_pilot_only(value):
     """Strict flag: only literal 'true' or 'false' is accepted.
 
@@ -125,6 +132,50 @@ def parse_pilot_only(value):
     if value not in ('true', 'false'):
         raise ValueError('ATLASIQ_PILOT_ONLY must be true or false')
     return value == 'true'
+
+
+def validate_local_config(host, token, origin):
+    """Validate local/nonloopback startup config and return canonical origin.
+
+    Loopback development may run tokenless with no public origin or with an
+    exact public HTTPS origin. Any non-loopback bind requires a 32-1024 char
+    printable shared token and a valid public HTTPS origin, matching the cloud
+    origin rules. Raises ValueError before any service or listener is created.
+    """
+    if not isinstance(host, str) or not host or any(ord(c) < 33 for c in host):
+        raise ValueError('Configure a valid bind host')
+    if not isinstance(token, str):
+        token = ''
+    if not isinstance(origin, str):
+        origin = ''
+    if host in ('127.0.0.1', 'localhost'):
+        return validate_public_origin(origin) if origin else ''
+    if not 32 <= len(token) <= 1024 or any(ord(c) < 33 or ord(c) > 126 for c in token):
+        raise ValueError('Nonloopback requires a 32-1024 character printable ATLASIQ_ACCESS_TOKEN')
+    if not origin:
+        raise ValueError('Nonloopback requires an exact HTTPS ATLASIQ_PUBLIC_ORIGIN')
+    return validate_public_origin(origin)
+
+
+class GracefulHTTPServer(ThreadingHTTPServer):
+    """Thread-per-request server that waits for in-flight requests on close."""
+
+    daemon_threads = False
+
+
+def _required_tables(path, required):
+    try:
+        uri = Path(path).resolve().as_uri() + '?mode=ro'
+        db = sqlite3.connect(uri, uri=True, timeout=2)
+        try:
+            db.execute('PRAGMA query_only=ON')
+            names = {row[0] for row in db.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'")}
+        finally:
+            db.close()
+        return set(required) <= names
+    except (OSError, ValueError, TypeError, sqlite3.Error):
+        return False
 
 
 def stamp():
@@ -202,17 +253,22 @@ class MiningService:
     def __init__(self, data_dir, access_token='', public_origin='', pilot_only=False, auth_iterations=None):
         if not isinstance(pilot_only, bool):
             raise ValueError('pilot_only must be true or false')
-        self.store = Store(Path(data_dir) / 'mining.sqlite3')
+        self.data_dir = Path(data_dir)
+        self.store = Store(self.data_dir / 'mining.sqlite3')
         self.pilot_only = pilot_only
         auth_kwargs = {} if auth_iterations is None else {'iterations': int(auth_iterations)}
-        self.auth = TenantAuthStore(str(Path(data_dir) / 'auth.sqlite3'), **auth_kwargs)
-        self.pilot_store = PilotStore(Path(data_dir) / 'pilot.sqlite3')
+        self.auth = TenantAuthStore(str(self.data_dir / 'auth.sqlite3'), **auth_kwargs)
+        self.pilot_store = PilotStore(self.data_dir / 'pilot.sqlite3')
         self.access_token = access_token
         self.public_origin = public_origin.rstrip('/')
         self.csrf = secrets.token_urlsafe(32)
         self.sessions = {}
         self.lock = threading.Lock()
         self.limits = {}
+        self.closing = threading.Event()
+        self.request_timeout = REQUEST_TIMEOUT
+        self._closed = False
+        self._close_lock = threading.Lock()
         self.source_state = {'status': 'not_fetched', 'evidence': [],
                              'error': None, 'notice': 'No real source check yet. The flood scenario remains synthetic.'}
         from .mining_jobs import JobManager
@@ -239,6 +295,11 @@ class MiningService:
             return self._monitor
 
     def close(self):
+        self.closing.set()
+        with self._close_lock:
+            if self._closed:
+                return
+            self._closed = True
         if self._chief_monitor is not None:
             self._chief_monitor.close()
         if self._chief is not None:
@@ -266,6 +327,33 @@ class MiningService:
             self.auth.close()
         except sqlite3.Error:
             pass
+
+    def readiness_status(self):
+        """Read-only readiness for the stores this process actually serves.
+
+        Never creates or migrates a database, performs provider work or exposes
+        filesystem paths. Pilot-only mode checks auth + pilot stores (the legacy
+        ledger is not exposed there); demo mode also checks the ledger schema.
+        """
+        mode = 'pilot' if self.pilot_only else 'synthetic'
+        checks = {'auth_store': 'failed', 'pilot_store': 'failed',
+                  'ledger': 'not_checked' if self.pilot_only else 'failed'}
+        if self.closing.is_set():
+            return {'service': 'AtlasIQ', 'status': 'not_ready', 'mode': mode,
+                    'checks': checks}, 503
+        if _required_tables(self.data_dir / 'auth.sqlite3',
+                            ('tenants', 'users', 'sessions', 'auth_audit')):
+            checks['auth_store'] = 'ok'
+        if _required_tables(self.data_dir / 'pilot.sqlite3',
+                            ('pilot_readings', 'pilot_audit')):
+            checks['pilot_store'] = 'ok'
+        if not self.pilot_only:
+            from .mining_schema import ledger_schema_status
+            checks['ledger'] = 'ok' if ledger_schema_status(self.data_dir / 'mining.sqlite3')['ready'] else 'failed'
+        required = ('auth_store', 'pilot_store') if self.pilot_only else ('auth_store', 'pilot_store', 'ledger')
+        ready = all(checks[name] == 'ok' for name in required)
+        return {'service': 'AtlasIQ', 'status': 'ready' if ready else 'not_ready',
+                'mode': mode, 'checks': checks}, 200 if ready else 503
 
     @property
     def global_intelligence(self):
@@ -586,7 +674,35 @@ class MiningService:
             def setup(self):
                 super().setup()
                 self._request_id = None
-                self.connection.settimeout(15)
+                self.connection.settimeout(service.request_timeout)
+
+            def read_body(self, size):
+                """Read exactly size bytes under one total per-request deadline."""
+                if size < 0:
+                    raise ValueError('Invalid body size')
+                deadline = time.monotonic() + service.request_timeout
+                chunks = []
+                remaining = size
+                try:
+                    while remaining > 0:
+                        left = deadline - time.monotonic()
+                        if left <= 0:
+                            raise BodyReadTimeout()
+                        self.connection.settimeout(left)
+                        try:
+                            chunk = self.rfile.read1(min(remaining, 65536))
+                        except TimeoutError:
+                            raise BodyReadTimeout() from None
+                        if not chunk:
+                            raise ValueError('Incomplete body')
+                        chunks.append(chunk)
+                        remaining -= len(chunk)
+                finally:
+                    try:
+                        self.connection.settimeout(service.request_timeout)
+                    except OSError:
+                        pass
+                return b''.join(chunks)
 
             def handle_one_request(self):
                 self._request_id = None
@@ -631,17 +747,30 @@ class MiningService:
                     pass
 
             def send_error(self, code, message=None, explain=None):
-                # Protocol-level errors (e.g. 501 unsupported method) use the same
-                # headers, request ID and structured log as application errors.
+                # Protocol-level errors use fixed messages: stdlib parse errors
+                # can include the raw request line, which must never be echoed.
                 try:
-                    error_message = 'Method not allowed' if code == 501 else (message or 'Request error')
-                    self.reply({'error': error_message}, code,
+                    try:
+                        code = int(code)
+                    except (TypeError, ValueError):
+                        code = 500
+                    if not getattr(self, 'request_version', None) or self.request_version == 'HTTP/0.9':
+                        self.request_version = self.protocol_version
+                    if not hasattr(self, 'path') or self.path is None:
+                        self.path = ''
+                    fixed = {400: 'Bad request', 404: 'Not found', 408: 'Request timed out',
+                             414: 'Request URI too long', 431: 'Request headers too large',
+                             501: 'Method not allowed', 505: 'HTTP version not supported'}
+                    self.reply({'error': fixed.get(code, 'Request error')}, code,
                                error_class='UnsupportedMethod' if code == 501 else None)
                 except Exception:
-                    super().send_error(code, message, explain)
+                    try:
+                        super().send_error(code, 'Request error', 'Request could not be parsed.')
+                    except Exception:
+                        pass
 
             def reply(self, value, status=200, mime='application/json', cookie=None, headers=None, error_class=None):
-                path = urlsplit(self.path).path
+                path = urlsplit(getattr(self, 'path', '') or '').path
                 if status >= 400 and mime == 'application/json' and isinstance(value, dict):
                     value = {**value, 'request_id': self.request_id}
                 raw = json.dumps(value, allow_nan=False).encode() if mime == 'application/json' else value
@@ -664,6 +793,12 @@ class MiningService:
             def _serve(self, action):
                 try:
                     action()
+                except BodyReadTimeout:
+                    self.close_connection = True
+                    try:
+                        self.reply({'error': 'Request timed out'}, 408)
+                    except Exception:
+                        pass
                 except (BrokenPipeError, ConnectionResetError):
                     pass
                 except Exception as exc:
@@ -725,10 +860,13 @@ class MiningService:
                     self.send_header(key, val)
                 self.end_headers()
                 deadline = time.monotonic() + 25
+                closing = getattr(service, 'closing', None)
                 try:
                     self.wfile.write(b'retry: 3000\n\n')
                     self.wfile.flush()
-                    while time.monotonic() < deadline and not service.workflows.closed:
+                    while (time.monotonic() < deadline
+                           and (closing is None or not closing.is_set())
+                           and not service.workflows.closed):
                         if not self.authenticated():
                             break
                         for event in service.workflows.events(execution_id, cursor):
@@ -808,6 +946,9 @@ class MiningService:
                     return self.reply({'error': 'Not found'}, 404)
                 if path == '/api/health':
                     return self.reply({'service': 'AtlasIQ mining demo', 'status': 'ok', 'mode': 'synthetic'})
+                if path == '/api/ready':
+                    result, status = service.readiness_status()
+                    return self.reply(result, status)
                 if path in ('/', '/mining'):
                     html = (ASSETS / 'mining.html').read_text().replace('__MINING_TOKEN__', service.csrf)
                     return self.reply(html.encode(), mime='text/html; charset=utf-8')
@@ -955,7 +1096,7 @@ class MiningService:
                         size = int(self.headers.get('Content-Length', '0'))
                         if not 0 < size <= MAX_CSV_BODY:
                             return self.reply({'error': 'CSV must be 1–1000000 bytes'}, 400)
-                        raw = self.rfile.read(size)
+                        raw = self.read_body(size)
                         if len(raw) != size:
                             raise ValueError('Incomplete body')
                         try:
@@ -974,7 +1115,7 @@ class MiningService:
                     size = int(self.headers.get('Content-Length', '0'))
                     if not 0 < size <= MAX_BODY:
                         raise ValueError('Request must be 1–32768 bytes')
-                    raw = self.rfile.read(size)
+                    raw = self.read_body(size)
                     if len(raw) != size:
                         raise ValueError('Incomplete body')
                     def unique_object(pairs):
@@ -1132,7 +1273,7 @@ class MiningService:
                     size = int(self.headers.get('Content-Length', '0'))
                     if size < 0 or size > MAX_BODY:
                         raise ValueError('Request must be 1–32768 bytes')
-                    raw = self.rfile.read(size) if size else b''
+                    raw = self.read_body(size) if size else b''
                     if len(raw) != size:
                         raise ValueError('Incomplete body')
                     if raw and self.headers.get_content_type() != 'application/json':
@@ -1170,6 +1311,59 @@ class MiningService:
         return Handler
 
 
+def run_local_service(service, host, port, monitor=False, stop_event=None, server_factory=None):
+    """Run the local HTTP server with cooperative shutdown and cleanup.
+
+    Returns 0 after a requested/signal shutdown, or 1 if the HTTP loop exits
+    unexpectedly. The service is always closed exactly once (idempotently).
+    """
+    if server_factory is None:
+        class LocalServer(ThreadingHTTPServer):
+            daemon_threads = False
+        server_factory = LocalServer
+    stop = stop_event or threading.Event()
+    server = None
+    thread = None
+    failure = []
+    try:
+        server = server_factory((host, port), service.handler())
+        if monitor:
+            service.monitor.configure(True)
+            service.global_intelligence.start()
+            service.hazard_intelligence.start()
+            service.open_operations.start()
+            service.news_intelligence.start()
+        print(f'AtlasIQ synthetic mining demo: http://{host}:{port}', flush=True)
+
+        def serve():
+            try:
+                server.serve_forever(poll_interval=.2)
+                if not stop.is_set():
+                    failure.append('http')
+            except Exception:
+                failure.append('http')
+            finally:
+                stop.set()
+
+        thread = threading.Thread(target=serve, name='AtlasIQ-local-http', daemon=True)
+        thread.start()
+        while not stop.wait(.2):
+            if not thread.is_alive():
+                break
+        return 1 if failure else 0
+    finally:
+        stop.set()
+        if getattr(service, 'closing', None) is not None:
+            service.closing.set()
+        if server is not None:
+            if thread is not None and thread.is_alive():
+                server.shutdown()
+            server.server_close()
+        if thread is not None:
+            thread.join(timeout=10)
+        service.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--host', default='127.0.0.1')
@@ -1177,36 +1371,35 @@ def main():
     parser.add_argument('--monitor', action='store_true', help='Enable real point-weather checks every 15 minutes while this service runs')
     args = parser.parse_args()
     token = os.environ.get('ATLASIQ_ACCESS_TOKEN', '')
-    origin = os.environ.get('ATLASIQ_PUBLIC_ORIGIN', '').rstrip('/')
+    raw_origin = os.environ.get('ATLASIQ_PUBLIC_ORIGIN', '')
     try:
         pilot_only = parse_pilot_only(os.environ.get('ATLASIQ_PILOT_ONLY', 'false'))
+        origin = validate_local_config(args.host, token, raw_origin)
     except ValueError as exc:
         parser.error(str(exc))
-    if args.host not in ('127.0.0.1', 'localhost'):
-        parsed = urlsplit(origin)
-        if len(token) < 32 or parsed.scheme != 'https' or not parsed.netloc or parsed.path or parsed.query or parsed.fragment or parsed.username:
-            parser.error('Nonloopback requires a 32+ character ATLASIQ_ACCESS_TOKEN and HTTPS ATLASIQ_PUBLIC_ORIGIN; use a TLS reverse proxy.')
+    stop = threading.Event()
+
+    def halt(_signum, _frame):
+        stop.set()
+
+    for name in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(name, halt)
     from .mining_credentials import load_credentials
     load_credentials()
-    service = MiningService(os.environ.get('ATLASIQ_DATA_DIR', 'output/mining'), token, origin, pilot_only=pilot_only)
-    service.chief.start()
-    service.live_agents.start()
-    service.chief_monitor.start()
-    with ThreadingHTTPServer((args.host, args.port), service.handler()) as server:
-        if args.monitor:
-            service.monitor.configure(True)
-            service.global_intelligence.start()
-            service.hazard_intelligence.start()
-            service.open_operations.start()
-            service.news_intelligence.start()
-        print(f'AtlasIQ synthetic mining demo: http://{args.host}:{args.port}', flush=True)
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
-        finally:
+    service = None
+    try:
+        service = MiningService(os.environ.get('ATLASIQ_DATA_DIR', 'output/mining'), token, origin, pilot_only=pilot_only)
+        service.chief.start()
+        service.live_agents.start()
+        service.chief_monitor.start()
+        return run_local_service(service, args.host, args.port, args.monitor, stop)
+    except (OSError, sqlite3.Error, ValueError):
+        print('AtlasIQ local service could not start; check configuration and data directory permissions.', flush=True)
+        return 2
+    finally:
+        if service is not None:
             service.close()
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

@@ -2,14 +2,13 @@
 from contextlib import contextmanager
 from dataclasses import dataclass
 import fcntl
-from http.server import ThreadingHTTPServer
-import ipaddress
 import os
 from pathlib import Path
-import re
 import signal
 import threading
 from urllib.parse import urlsplit
+
+from .runtime_config import validate_public_origin
 
 
 @dataclass(frozen=True)
@@ -27,30 +26,7 @@ class CloudConfig:
 
 def load_config(environ=None):
     env = os.environ if environ is None else environ
-    origin = env.get('ATLASIQ_PUBLIC_ORIGIN') or env.get('RENDER_EXTERNAL_URL', '')
-    if not isinstance(origin, str) or origin != origin.strip() or any(ord(c) < 33 for c in origin):
-        raise ValueError('Configure an exact HTTPS public origin')
-    parsed = urlsplit(origin)
-    try:
-        port = parsed.port
-    except ValueError:
-        raise ValueError('Configure an exact HTTPS public origin') from None
-    hostname = parsed.hostname or ''
-    if (parsed.scheme != 'https' or not hostname or parsed.username is not None or parsed.password is not None
-            or parsed.path not in ('', '/') or parsed.query or parsed.fragment or port not in (None, 443)
-            or hostname == 'localhost' or hostname.endswith(('.local', '.localhost', '.internal', '.test', '.invalid', '.localdomain'))):
-        raise ValueError('Configure an exact HTTPS public origin')
-    try:
-        address = ipaddress.ip_address(hostname)
-    except ValueError:
-        labels = hostname.split('.')
-        if (len(labels) < 2 or len(hostname) > 253 or not hostname.isascii()
-                or not any(c.isalpha() for c in labels[-1])
-                or any(not re.fullmatch(r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?', label) for label in labels)):
-            raise ValueError('Use a public HTTPS hostname') from None
-    else:
-        if not address.is_global:
-            raise ValueError('Use a public HTTPS hostname')
+    origin = validate_public_origin(env.get('ATLASIQ_PUBLIC_ORIGIN') or env.get('RENDER_EXTERNAL_URL', ''))
     token = env.get('ATLASIQ_ACCESS_TOKEN', '')
     if not isinstance(token, str) or not 32 <= len(token) <= 1024 or any(ord(c) < 33 or ord(c) > 126 for c in token):
         raise ValueError('Configure a private access token of at least 32 characters')
@@ -72,19 +48,17 @@ def load_config(environ=None):
     if mode == 'true' and not (env.get('OPENAI_API_KEY', '').strip() and env.get('OPENAI_MODEL', '').strip()):
         raise ValueError('Cloud automatic AI requires model credentials in the host secret manager')
     directory = env.get('ATLASIQ_DATA_DIR', '/var/data/atlasiq')
-    if not isinstance(directory, str) or not directory or not Path(directory).is_absolute():
+    if (not isinstance(directory, str) or not directory or '\x00' in directory
+            or '..' in Path(directory).parts or not Path(directory).is_absolute()):
         raise ValueError('ATLASIQ_DATA_DIR must be an absolute persistent directory')
-    canonical_host = '[' + hostname + ']' if ':' in hostname else hostname
-    return CloudConfig(
-        'https://' + canonical_host, token, directory, int(raw_port),
-        mode == 'true', int(raw_cap), pilot_only_raw == 'true',
-        local_dev_raw == 'true')
+    return CloudConfig(origin, token, directory, int(raw_port), mode == 'true', int(raw_cap), pilot_only_raw == 'true', local_dev_raw == 'true')
 
 
 def prepare_data_directory(path):
     """Bootstrap only the fixed mounted app folder, then run without root."""
     directory = Path(path)
-    if not directory.is_absolute() or any(p.is_symlink() for p in (directory, *directory.parents)):
+    if (not directory.is_absolute() or '..' in directory.parts
+            or any(p.is_symlink() for p in (directory, *directory.parents))):
         raise ValueError('Persistent data must use a nonsymlink absolute path')
     if os.geteuid() == 0:
         if str(directory) != '/var/data/atlasiq':
@@ -197,7 +171,9 @@ def run_cloud(config, stop_event=None, service_factory=None, server_factory=None
     if workflow_runner is None:
         from .workflow_worker import run_worker
         workflow_runner = run_worker
-    server_factory = server_factory or ThreadingHTTPServer
+    if server_factory is None:
+        from .mining_server import GracefulHTTPServer
+        server_factory = GracefulHTTPServer
     stop = stop_event or threading.Event()
     service = server = None
     workers = []
@@ -244,6 +220,8 @@ def run_cloud(config, stop_event=None, service_factory=None, server_factory=None
             return 1 if failures else 0
         finally:
             stop.set()
+            if service is not None and getattr(service, 'closing', None) is not None:
+                service.closing.set()
             if server is not None:
                 http_thread = next((t for t in workers if t.name == 'AtlasIQ-cloud-http'), None)
                 if http_thread and http_thread.is_alive():
