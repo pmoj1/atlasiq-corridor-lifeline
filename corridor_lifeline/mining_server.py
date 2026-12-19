@@ -1042,7 +1042,10 @@ class MiningService:
                 except AuthError:
                     return self.reply({'error': 'Not authorised'}, 403)
                 except (ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError):
-                    return self.reply({'error': 'Invalid request. Check numeric inputs, required fields and assessment selection.'}, 400)
+                    message = ('Invalid request. Check required fields and send one bounded JSON object.'
+                               if path.startswith('/api/pilot/') else
+                               'Invalid request. Check numeric inputs, required fields and assessment selection.')
+                    return self.reply({'error': message}, 400)
                 except (OSError, sqlite3.Error):
                     return self.reply({'error': 'Storage unavailable; no successful save confirmed'}, 503)
 
