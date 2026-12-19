@@ -23,7 +23,9 @@
 # Fresh-venv verification (19 Dec 2026, Python 3.12.16, new venv outside repo):
 # pip install -r requirements.txt -r requirements-dev.txt resolved fastapi
 # 0.168.3, pydantic 2.14.4, starlette 1.11.1, httpx 0.29.0 and passed
-# `unittest discover -s tests -p 'test_*.py'` -> 625 tests OK (110.164s).
+# `unittest discover -s tests -p 'test_*.py'` -> 625 tests OK (110.164s)
+# before the final rebase onto A13, then 650 tests OK (191.606s) on the final
+# tree with A13's 25 additional ingestion/runway tests. See AGENT-COMMS A19 DONE.
 #
 # Deploy note (not changed here): deploy/render/Dockerfile,
 # deploy/mining-demo/Dockerfile, deploy/workflows/Dockerfile and Makefile install

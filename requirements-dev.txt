@@ -22,7 +22,8 @@
 #   TestClient. Fresh-venv verification (19 Dec 2026, Python 3.12.16) installed
 #   httpx 0.29.0 alongside fastapi 0.168.3 / starlette 1.11.1; Starlette emits a
 #   non-fatal deprecation warning suggesting httpx2, and all 9 TestClient test
-#   modules + the full suite (625 tests OK, 110.164s) passed. See
+#   modules + the full suite passed (625 tests OK / 110.164s pre-A13 rebase;
+#   650 tests OK / 191.606s on the final tree with A13's 25 new tests). See
 #   AGENT-COMMS A19 DONE for exact counts.
 # - The existing repo requirements-platform.lock also pins httpx==0.29.0;
 #   deploy configs do not use this dev file (and do not need TestClient at
