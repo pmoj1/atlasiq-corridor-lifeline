@@ -199,7 +199,8 @@ class TenantAuthStore:
                 email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
                 role TEXT NOT NULL DEFAULT 'member',
                 failed_attempts INTEGER NOT NULL DEFAULT 0,
-                locked_until REAL NOT NULL DEFAULT 0, created_at REAL NOT NULL);
+                locked_until REAL NOT NULL DEFAULT 0,
+                disabled INTEGER NOT NULL DEFAULT 0, created_at REAL NOT NULL);
             CREATE TABLE IF NOT EXISTS sessions(
                 token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id),
                 expires_at REAL NOT NULL, revoked INTEGER NOT NULL DEFAULT 0);
@@ -208,8 +209,14 @@ class TenantAuthStore:
                 event TEXT NOT NULL, user_id TEXT, tenant_id TEXT, detail TEXT,
                 prev_hash TEXT NOT NULL DEFAULT '', entry_hash TEXT NOT NULL DEFAULT '');
         """)
+        self._ensure_user_lifecycle_columns()
         self._ensure_audit_chain()
         self._db.commit()
+
+    def _ensure_user_lifecycle_columns(self):
+        columns = {row[1] for row in self._db.execute("PRAGMA table_info(users)")}
+        if "disabled" not in columns:
+            self._db.execute("ALTER TABLE users ADD COLUMN disabled INTEGER NOT NULL DEFAULT 0")
 
     @staticmethod
     def _audit_fields(row_id, at, event, user_id, tenant_id, detail):
@@ -305,6 +312,128 @@ class TenantAuthStore:
         self._audit("user_created", user_id, tenant_id)
         return user_id
 
+    @staticmethod
+    def _operator_target(tenant_id, email):
+        if (not isinstance(tenant_id, str) or not tenant_id or tenant_id != tenant_id.strip()
+                or len(tenant_id) > 200):
+            raise AuthError("User not found")
+        clean_email = _email(email)
+        if not clean_email:
+            raise AuthError("User not found")
+        return tenant_id, clean_email
+
+    def _revoke_user_sessions_locked(self, user_id):
+        cursor = self._db.execute(
+            "UPDATE sessions SET revoked=1 WHERE user_id=? AND revoked=0", (user_id,))
+        return cursor.rowcount
+
+    def reset_password(self, tenant_id, email, new_password):
+        """Operator password reset: change hash, unlock, revoke all user sessions.
+
+        Targets only a user in the supplied tenant; missing and other-tenant
+        emails raise the same generic AuthError. PBKDF2 hashing runs before the
+        write transaction so no read/write lock is held across the hash.
+        """
+        if (not isinstance(new_password, str) or not _password_valid(new_password)
+                or len(new_password) < 12):
+            raise AuthError("Password must be 12 characters or more and at most 4096 bytes")
+        tenant_id, email = self._operator_target(tenant_id, email)
+        with self._lock:
+            target = self._db.execute(
+                "SELECT id, tenant_id, email FROM users WHERE tenant_id=? AND email=?",
+                (tenant_id, email)).fetchone()
+        if target is None:
+            raise AuthError("User not found")
+        new_hash = _hash_password(new_password, self._iterations)
+        with self._lock:
+            try:
+                self._db.execute("BEGIN IMMEDIATE")
+                row = self._db.execute(
+                    "SELECT id, tenant_id, email FROM users WHERE id=? AND tenant_id=?",
+                    (target["id"], tenant_id)).fetchone()
+                if row is None:
+                    self._db.rollback()
+                    raise AuthError("User not found")
+                revoked = self._revoke_user_sessions_locked(row["id"])
+                self._db.execute(
+                    "UPDATE users SET password_hash=?, failed_attempts=0, locked_until=0"
+                    " WHERE id=? AND tenant_id=?",
+                    (new_hash, row["id"], row["tenant_id"]))
+                self._audit("password_reset", row["id"], row["tenant_id"],
+                            detail=json.dumps({"sessions_revoked": revoked}, sort_keys=True))
+                self._db.commit()
+                return {"status": "password_reset", "user_id": row["id"],
+                        "tenant_id": row["tenant_id"], "email": row["email"],
+                        "sessions_revoked": revoked}
+            except AuthError:
+                raise
+            except Exception:
+                self._db.rollback()
+                raise
+
+    def disable_user(self, tenant_id, email):
+        """Operator disable: block login generically and revoke all sessions."""
+        tenant_id, email = self._operator_target(tenant_id, email)
+        with self._lock:
+            try:
+                self._db.execute("BEGIN IMMEDIATE")
+                row = self._db.execute(
+                    "SELECT id, tenant_id, email, disabled FROM users WHERE tenant_id=? AND email=?",
+                    (tenant_id, email)).fetchone()
+                if row is None:
+                    self._db.rollback()
+                    raise AuthError("User not found")
+                already = bool(row["disabled"])
+                revoked = self._revoke_user_sessions_locked(row["id"])
+                self._db.execute(
+                    "UPDATE users SET disabled=1, failed_attempts=0, locked_until=0"
+                    " WHERE id=? AND tenant_id=?", (row["id"], row["tenant_id"]))
+                self._audit("user_disabled", row["id"], row["tenant_id"],
+                            detail=json.dumps({"already_disabled": already,
+                                               "sessions_revoked": revoked}, sort_keys=True))
+                self._db.commit()
+                return {"status": "disabled", "user_id": row["id"],
+                        "tenant_id": row["tenant_id"], "email": row["email"],
+                        "already_disabled": already, "sessions_revoked": revoked}
+            except AuthError:
+                raise
+            except Exception:
+                self._db.rollback()
+                raise
+
+    def enable_user(self, tenant_id, email):
+        """Operator re-enable: clear disabled/lockout state, keep sessions revoked."""
+        tenant_id, email = self._operator_target(tenant_id, email)
+        with self._lock:
+            try:
+                self._db.execute("BEGIN IMMEDIATE")
+                row = self._db.execute(
+                    "SELECT id, tenant_id, email, disabled FROM users WHERE tenant_id=? AND email=?",
+                    (tenant_id, email)).fetchone()
+                if row is None:
+                    self._db.rollback()
+                    raise AuthError("User not found")
+                already = not bool(row["disabled"])
+                # For a disabled account revoke any residual row so a pre-disable
+                # token can never revive; an idempotent enable of an active user
+                # must not log that user out.
+                revoked = 0 if already else self._revoke_user_sessions_locked(row["id"])
+                self._db.execute(
+                    "UPDATE users SET disabled=0, failed_attempts=0, locked_until=0"
+                    " WHERE id=? AND tenant_id=?", (row["id"], row["tenant_id"]))
+                self._audit("user_enabled", row["id"], row["tenant_id"],
+                            detail=json.dumps({"already_enabled": already,
+                                               "sessions_revoked": revoked}, sort_keys=True))
+                self._db.commit()
+                return {"status": "enabled", "user_id": row["id"],
+                        "tenant_id": row["tenant_id"], "email": row["email"],
+                        "already_enabled": already, "sessions_revoked": revoked}
+            except AuthError:
+                raise
+            except Exception:
+                self._db.rollback()
+                raise
+
     def authenticate(self, email, password):
         """Return (session_token, principal) or raise AuthError generically.
 
@@ -320,6 +449,11 @@ class TenantAuthStore:
             if row is None:
                 stored = self._dummy_hash
                 user_id = None
+            elif row["disabled"]:
+                # Equalize work with the dummy hash; never verify a disabled
+                # account's real hash or reveal disabled state in the error.
+                stored = self._dummy_hash
+                user_id = row["id"]
             else:
                 stored = row["password_hash"]
                 user_id = row["id"]
@@ -332,6 +466,13 @@ class TenantAuthStore:
                            if user_id is not None else None)
                 if current is None:
                     self._audit("login_failed", detail="unknown_email")
+                    self._db.commit()
+                    raise AuthError("Invalid email or password")
+                if current["disabled"]:
+                    # Generic failure, no lockout mutation, no enumeration in
+                    # the exception/response; audit uses a neutral detail.
+                    self._audit("login_failed", current["id"], current["tenant_id"],
+                                detail="credentials_rejected")
                     self._db.commit()
                     raise AuthError("Invalid email or password")
                 if current["locked_until"] > self._now():
@@ -376,7 +517,7 @@ class TenantAuthStore:
             raise AuthError("Not signed in")
         row = self._db.execute(
             "SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id"
-            " WHERE s.token_hash=? AND s.revoked=0 AND s.expires_at>?",
+            " WHERE s.token_hash=? AND s.revoked=0 AND s.expires_at>? AND u.disabled=0",
             (hashlib.sha256(token.encode()).hexdigest(), self._now())).fetchone()
         if row is None:
             raise AuthError("Session expired or revoked")
@@ -401,9 +542,10 @@ class TenantAuthStore:
         """The isolation guard: call before touching any tenant-scoped record."""
         principal = principal if isinstance(principal, dict) else {}
         user = self._db.execute(
-            "SELECT tenant_id FROM users WHERE id=?", (principal.get("user_id"),)).fetchone()
+            "SELECT tenant_id, disabled FROM users WHERE id=?",
+            (principal.get("user_id"),)).fetchone()
         if (not tenant_id or principal.get("tenant_id") != tenant_id
-                or user is None or user["tenant_id"] != tenant_id):
+                or user is None or user["tenant_id"] != tenant_id or user["disabled"]):
             self._audit("tenant_access_denied",
                         (principal or {}).get("user_id"),
                         (principal or {}).get("tenant_id"),
