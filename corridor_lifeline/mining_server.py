@@ -43,24 +43,77 @@ ERROR_CLASS_BY_STATUS = {
 
 
 def route_for_log(path):
-    """Route template for structured error logs; never query strings or IDs."""
-    if path == '/api/pilot/readings/import':
+    """Route template for structured error logs; never query strings or IDs.
+
+    Recognised routes keep fixed templates. Unrecognised paths collapse to a
+    fixed placeholder instead of echoing caller-supplied path segments, which
+    could contain customer site/reading IDs or other sensitive identifiers.
+    """
+    try:
+        path = urlsplit(str(path or '')).path or '/'
+    except (TypeError, ValueError):
+        return '/{unmatched}'
+    if path in {'/api/pilot/login', '/api/pilot/logout', '/api/pilot/session',
+                '/api/pilot/sites', '/api/pilot/readings', '/api/pilot/audit',
+                '/api/pilot/export.csv', '/api/pilot/readings/import'}:
         return path
     if path.startswith('/api/pilot/readings/'):
         rest = path[len('/api/pilot/readings/'):]
         if rest and '/' not in rest:
             return '/api/pilot/readings/{reading_id}'
+        return '/api/pilot/readings/{unmatched}'
     if path.startswith('/api/pilot/sites/'):
         parts = path[len('/api/pilot/sites/'):].split('/')
         if len(parts) == 2 and parts[0] and parts[1] in ('runway', 'export.csv', 'readings'):
             return '/api/pilot/sites/{site_id}/' + parts[1]
+        if len(parts) >= 2 and parts[0]:
+            return '/api/pilot/sites/{site_id}/{unmatched}'
+        return '/api/pilot/sites/{unmatched}'
+    if path == '/api/pilot' or path.startswith('/api/pilot/'):
+        return '/api/pilot/{unmatched}'
     prefix = '/api/v1/workflows/executions/'
     if path.startswith(prefix):
         parts = path[len(prefix):].split('/')
-        if parts and parts[0]:
-            parts[0] = '{execution_id}'
-            return (prefix + '/'.join(parts))[:160]
-    return path[:160]
+        if len(parts) == 2 and parts[0] and parts[1] in ('stream', 'approve', 'cancel'):
+            return prefix + '{execution_id}/' + parts[1]
+        if len(parts) >= 2 and parts[0]:
+            return prefix + '{execution_id}/{unmatched}'
+        return prefix + '{unmatched}'
+    if path in {
+        '/', '/mining', '/pilot', '/pilot/', '/office', '/office/',
+        '/api/health', '/api/login', '/api/historical-replays',
+        '/api/v1', '/api/v1/', '/api/v1/sites', '/api/v1/health/ready',
+        '/api/v1/operations/network', '/api/v1/sources/health',
+        '/api/v1/intelligence/briefing', '/api/v1/ai/connection',
+        '/api/v1/office/state', '/api/v1/continuity/scenarios',
+        '/api/v1/workflows/registry', '/api/v1/workflows/executions',
+        '/api/mining', '/api/mining/demo', '/api/mining/jobs',
+        '/api/mining/monitor', '/api/mining/history', '/api/mining/network',
+        '/api/mining/live-agents', '/api/mining/ai/connection',
+        '/api/mining/calculate', '/api/mining/approval', '/api/mining/sources',
+        '/api/mining/investigate', '/evidence-replays', '/sissingue-replay',
+        '/reroute-demo',
+    }:
+        return path
+    if path.startswith('/office/'):
+        return '/office/{asset}'
+    if path.startswith('/assets/'):
+        return '/assets/{asset}'
+    if path.startswith('/api/mining/jobs/') and path.count('/') == 4:
+        return '/api/mining/jobs/{job_id}'
+    if path.startswith('/api/mining/assessments/') and path.count('/') == 4:
+        return '/api/mining/assessments/{assessment_id}'
+    if path.startswith('/api/mining/incidents/'):
+        parts = path[len('/api/mining/incidents/'):].split('/')
+        if len(parts) == 2 and parts[0] and parts[1] == 'transition':
+            return '/api/mining/incidents/{incident_id}/transition'
+    if path.startswith('/api/mining/'):
+        return '/api/mining/{unmatched}'
+    if path.startswith('/api/v1/'):
+        return '/api/v1/{unmatched}'
+    if path.startswith('/api/'):
+        return '/api/{unmatched}'
+    return '/{unmatched}'
 
 
 def parse_pilot_only(value):

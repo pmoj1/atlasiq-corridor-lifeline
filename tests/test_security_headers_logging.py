@@ -241,5 +241,121 @@ class SecurityHeadersRequestIDTests(_ServerBase):
         self.assertNotIn('super-secret-boom', output.getvalue())
 
 
+class PilotLogRedactionTests(_ServerBase):
+    """A23: unrecognised pilot paths must never leak IDs or query strings to logs."""
+
+    def test_route_for_log_keeps_templates_and_redacts_unrecognised_paths(self):
+        recognised = {
+            '/api/health': '/api/health',
+            '/api/pilot/login': '/api/pilot/login',
+            '/api/pilot/logout': '/api/pilot/logout',
+            '/api/pilot/session': '/api/pilot/session',
+            '/api/pilot/sites': '/api/pilot/sites',
+            '/api/pilot/readings': '/api/pilot/readings',
+            '/api/pilot/readings/import': '/api/pilot/readings/import',
+            '/api/pilot/readings/rd_fake123': '/api/pilot/readings/{reading_id}',
+            '/api/pilot/audit': '/api/pilot/audit',
+            '/api/pilot/export.csv': '/api/pilot/export.csv',
+            '/api/pilot/sites/site-a/runway': '/api/pilot/sites/{site_id}/runway',
+            '/api/pilot/sites/site-a/export.csv': '/api/pilot/sites/{site_id}/export.csv',
+            '/api/pilot/sites/site-a/readings': '/api/pilot/sites/{site_id}/readings',
+            '/api/v1/workflows/executions/exec-secret-999/stream':
+                '/api/v1/workflows/executions/{execution_id}/stream',
+            '/api/mining/demo': '/api/mining/demo',
+            '/api/mining/jobs/secret-job-id': '/api/mining/jobs/{job_id}',
+            '/api/mining/incidents/secret-incident-id/transition':
+                '/api/mining/incidents/{incident_id}/transition',
+            '/api/pilot/session?token=secret-query-value': '/api/pilot/session',
+        }
+        for path, expected in recognised.items():
+            with self.subTest(path=path):
+                self.assertEqual(route_for_log(path), expected)
+
+        redacted = {
+            '/api/pilot/sites/SECRET-SITE-ID/unknown':
+                '/api/pilot/sites/{site_id}/{unmatched}',
+            '/api/pilot/sites/SECRET-SITE-ID/runway/extra':
+                '/api/pilot/sites/{site_id}/{unmatched}',
+            '/api/pilot/sites/SECRET-SITE-ID/unknown?token=SECRET-QUERY':
+                '/api/pilot/sites/{site_id}/{unmatched}',
+            '/api/pilot/readings/SECRET-READING-ID/extra':
+                '/api/pilot/readings/{unmatched}',
+            '/api/pilot/readings/SECRET-READING-ID/extra?token=SECRET-QUERY':
+                '/api/pilot/readings/{unmatched}',
+            '/api/pilot/unknown/SECRET-ID': '/api/pilot/{unmatched}',
+            '/api/pilot/': '/api/pilot/{unmatched}',
+            '/api/pilot/sites/SECRET-SITE-ID': '/api/pilot/sites/{unmatched}',
+            '/api/unknown/SECRET-ID': '/api/{unmatched}',
+            '/api/v1/workflows/executions/SECRET-EXEC/unknown':
+                '/api/v1/workflows/executions/{execution_id}/{unmatched}',
+            '/office/SECRET-ASSET': '/office/{asset}',
+            '/assets/SECRET-ASSET': '/assets/{asset}',
+            '/totally-unrecognised-SECRET': '/{unmatched}',
+        }
+        for path, expected in redacted.items():
+            with self.subTest(path=path):
+                result = route_for_log(path)
+                self.assertEqual(result, expected)
+                for secret in ('SECRET-SITE-ID', 'SECRET-READING-ID', 'SECRET-ID',
+                               'SECRET-QUERY', 'SECRET-EXEC', 'SECRET-ASSET'):
+                    self.assertNotIn(secret, result)
+
+    def test_unrecognised_pilot_paths_do_not_leak_ids_or_queries_to_logs_or_json(self):
+        service, _, base = self.start()
+        tenant = service.auth.create_tenant('Operator Log')
+        service.auth.create_user(tenant, 'pilot@example.com', PASSWORD_A, 'member')
+        status, _, headers = self.request(
+            base, service, '/api/pilot/login',
+            {'email': 'pilot@example.com', 'password': PASSWORD_A}, cookie='')
+        self.assertEqual(status, 200)
+        cookie = headers['Set-Cookie'].split(';', 1)[0]
+        secret_site = 'SECRET-SITE-ID-8172'
+        secret_reading = 'rd_SECRET_READING_8172'
+        secret_query = 'SECRET-QUERY-VALUE-8172'
+        calls = [
+            ('GET', f'/api/pilot/sites/{secret_site}/unknown?token={secret_query}', None, '', 401),
+            ('GET', f'/api/pilot/readings/{secret_reading}/extra?token={secret_query}', None, '', 401),
+            ('GET', f'/api/pilot/sites/{secret_site}/runway/extra?token={secret_query}', None, cookie, 404),
+            ('POST', f'/api/pilot/sites/{secret_site}/unknown?token={secret_query}', {}, cookie, 404),
+            ('DELETE', f'/api/pilot/sites/{secret_site}/unknown?token={secret_query}', {}, cookie, 404),
+            ('POST', f'/api/pilot/readings/{secret_reading}/extra?token={secret_query}', {}, cookie, 404),
+        ]
+        output = io.StringIO()
+        responses = []
+        with redirect_stderr(output):
+            for method, path, body, call_cookie, expected_status in calls:
+                response = self.request(base, service, path, body=body,
+                                        cookie=call_cookie, method=method)
+                responses.append((method, path, body, call_cookie, expected_status, response))
+        raw_log = output.getvalue()
+        for secret in (secret_site, secret_reading, secret_query):
+            self.assertNotIn(secret, raw_log)
+        lines = [line for line in raw_log.splitlines() if line.strip()]
+        self.assertEqual(len(lines), len(calls), raw_log)
+        records = [json.loads(line) for line in lines]
+        expected_routes = [
+            '/api/pilot/sites/{site_id}/{unmatched}',
+            '/api/pilot/readings/{unmatched}',
+            '/api/pilot/sites/{site_id}/{unmatched}',
+            '/api/pilot/sites/{site_id}/{unmatched}',
+            '/api/pilot/sites/{site_id}/{unmatched}',
+            '/api/pilot/readings/{unmatched}',
+        ]
+        for record, route, call in zip(records, expected_routes, calls):
+            self.assertEqual(set(record), {'request_id', 'route', 'status', 'error_class'})
+            self.assertEqual(record['route'], route)
+            self.assertEqual(record['status'], call[4])
+            self.assertEqual(record['error_class'],
+                             {401: 'AuthenticationRequired', 404: 'NotFound'}[call[4]])
+        for method, path, body, call_cookie, expected_status, (status, payload, _headers) in responses:
+            with self.subTest(method=method, path=path.split('?', 1)[0]):
+                self.assertEqual(status, expected_status)
+                self.assertIsInstance(payload, dict)
+                self.assertNotIn('SECRET', json.dumps(payload))
+                self.assertNotIn(secret_site, json.dumps(payload))
+                self.assertNotIn(secret_reading, json.dumps(payload))
+                self.assertNotIn(secret_query, json.dumps(payload))
+
+
 if __name__ == '__main__':
     unittest.main()
