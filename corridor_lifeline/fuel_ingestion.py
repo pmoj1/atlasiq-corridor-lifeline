@@ -191,6 +191,7 @@ def _confirmed_flag(value):
 
 def _unknown_runway(reading, reason):
     source = reading if isinstance(reading, dict) else {}
+    measured_at = source.get("measured_at")
     return {
         "hours_to_reserve": None,
         "hours_to_empty": None,
@@ -198,10 +199,12 @@ def _unknown_runway(reading, reason):
         "unknown": True,
         "reason": reason,
         "assumptions": {
-            "fuel_level_l": source.get("fuel_level_l"),
-            "burn_lph": source.get("burn_lph"),
-            "reserve_l": source.get("reserve_l"),
-            "measured_at": source.get("measured_at"),
+            # Keep unknown/degraded payloads strict-JSON safe: non-finite or
+            # non-numeric raw values never leak NaN/Infinity into assumptions.
+            "fuel_level_l": _finite_number(source.get("fuel_level_l")),
+            "burn_lph": _finite_number(source.get("burn_lph")),
+            "reserve_l": _finite_number(source.get("reserve_l")),
+            "measured_at": measured_at if isinstance(measured_at, str) else None,
             "confirmed_delivery_counted": False,
         },
     }
