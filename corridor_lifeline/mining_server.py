@@ -19,7 +19,7 @@ import threading
 import time
 from urllib.parse import urlsplit, parse_qs, unquote
 from datetime import datetime, timezone
-from . import fuel_ingestion, mining
+from . import fuel_ingestion, mining, pilot_options
 from .mining_ai import configuration, investigate_with_ai
 from .pilot_data import (MAX_LIST_LIMIT, MAX_LIST_OFFSET, PilotQuotaExceeded, PilotStore,
                          observation_cutoff, utc_instant)
@@ -763,7 +763,7 @@ class MiningService:
             return {'error': 'Reading not found'}, 404
         return record, 200
 
-    def pilot_runway(self, principal, site_id):
+    def pilot_runway(self, principal, site_id, options_params=None):
         self.auth.require_tenant(principal, principal.get('tenant_id'))
         record = self.pilot_store.latest_reading(principal['tenant_id'], site_id)
         if not record:
@@ -783,12 +783,16 @@ class MiningService:
                 stale = future or age > 24 * 3600
         except (TypeError, ValueError):
             stale = True
+        analysis = pilot_options.build_runway_options(
+            record, stale=stale, future_clock_skew=future, parameters=options_params)
         return {'site_id': site_id, 'tenant_id': record['tenant_id'],
                 'reading_id': record.get('id'), 'measured_at': measured,
                 'imported_at': record.get('imported_at'), 'measured_by': record.get('actor'),
                 'source': record.get('source'), 'stale': stale,
                 'future_clock_skew': future, 'as_of': stamp(),
-                'runway': fuel_ingestion.runway(record)}, 200
+                'runway': fuel_ingestion.runway(record),
+                'headline': analysis['headline'],
+                'options': analysis['options']}, 200
 
     def pilot_export(self, principal, site_id=None):
         self.auth.require_tenant(principal, principal.get('tenant_id'))
@@ -1155,7 +1159,13 @@ class MiningService:
                         if len(site_id) > 128 or any(ord(c) < 32 for c in site_id):
                             return self.reply({'error': 'No ingested readings for this site'}, 404)
                         if parts[1] == 'runway':
-                            result, status = service.pilot_runway(principal, site_id)
+                            query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
+                            try:
+                                options_params = pilot_options.parse_options_query(query)
+                            except pilot_options.OptionsParameterError as error:
+                                return self.reply({'error': str(error)}, 422)
+                            result, status = service.pilot_runway(
+                                principal, site_id, options_params)
                             return self.reply(result, status)
                         result, status = service.pilot_export(principal, site_id)
                         if status != 200:

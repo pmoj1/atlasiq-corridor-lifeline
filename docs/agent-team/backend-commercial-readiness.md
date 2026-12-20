@@ -85,7 +85,7 @@ one (or with an invalid/expired/shared-token cookie). The shared
 | 6 | `GET /api/pilot/readings/{reading_id}` | Host + valid pilot session; id ≤128 chars, no `/` | `200` own-tenant reading record | `401`; `403` Host; `404` missing, foreign-tenant or malformed id (`Reading not found`) |
 | 7 | `POST /api/pilot/readings` | Host + same-origin + CSRF; pilot session; JSON single reading object ≤ 32,768 bytes; session-derived tenant/actor | `201` `{reading:{...id,tenant_id,imported_at,actor,source:"manual",runway},audit}` | `400` malformed JSON / non-object / duplicate keys / non-finite / oversized / wrong content type; `401`; `403`; `422` `{error:"Reading validation failed",errors:[...]}` including future > 5 min |
 | 8 | `POST /api/pilot/readings/import` | Host + same-origin + CSRF; pilot session; raw UTF-8 CSV (`text/csv` or `application/csv`) ≤ 1,000,000 bytes, ≤ 500 data rows, AtlasIQ template header | `201` `{imported,sites,readings,row_errors:[],duplicates:[]}`; all rows atomic in one transaction; exact duplicates already stored for the same tenant/site/UTC instant/values are skipped and reported in `duplicates` without double-counting, and when any are skipped one `csv_import_duplicates_skipped` audit summary records the outcome (only new rows increment `imported`/`sites`/`readings`) | `400` wrong content type / invalid UTF-8 / empty or oversized declared body / malformed request; `401`; `403`; `422` `{error:"CSV contains row errors; no rows imported",row_errors:[{row,errors}],imported:0}` (nothing stored; in-file duplicate site_id+measured_at rows remain row errors); `503` storage unavailable |
-| 9 | `GET /api/pilot/sites/{site_id}/runway` | Host + valid pilot session; site id ≤128 chars | `200` latest own-tenant reading for site with `{site_id,tenant_id,reading_id,measured_at,imported_at,measured_by,source,stale,future_clock_skew,as_of,runway}` | `401`; `403` Host; `404` no reading or foreign-tenant site (`No ingested readings for this site`) |
+| 9 | `GET /api/pilot/sites/{site_id}/runway` | Host + valid pilot session; site id ≤128 chars; optional bounded options query parameters `delivery_advance_hours` (0–720), `safety_buffer_hours` (0–168), `topup_litres` (1–10000000, omitted = litres for target), `target_runway_hours` (1–8760), `burn_reduction_pct` (1–90) | `200` latest own-tenant reading for site with `{site_id,tenant_id,reading_id,measured_at,imported_at,measured_by,source,stale,future_clock_skew,as_of,runway,headline,options}` — runway-first `headline` plus deterministic options (do nothing, bring delivery forward with latest safe arrival, capacity-checked top-up, burn curtailment, combined); each with hours gained, new reserve-breach time, assumptions and data still needed; no invented suppliers/prices/costs (`cost/feasibility not modelled — operator to confirm`) | `401`; `403` Host; `404` no reading or foreign-tenant site (`No ingested readings for this site`, indistinguishable); `422 {error,request_id}` invalid/duplicate/out-of-range options parameter (static generic message) |
 | 10 | `GET /api/pilot/sites/{site_id}/export.csv` | Host + valid pilot session | `200` `text/csv; charset=utf-8`, `Content-Disposition: attachment; filename="atlasiq-<safe-site>-readings.csv"`; writes `data_export` audit | `401`; `403` Host; `404` no own-tenant readings (`No ingested readings found for export`) |
 | 11 | `GET /api/pilot/export.csv` | Host + valid pilot session | `200` all own-tenant readings as template CSV, `atlasiq-all-sites-readings.csv`; writes `data_export_all` audit | `401`; `403` Host; `404` no own-tenant readings (`No ingested readings found for export`) |
 | 12 | `GET /api/pilot/audit` | Host + valid pilot session | `200` `{items:[pilot audit rows newest first],auth_entries:[tenant auth audit rows]}`, tenant-scoped; no passwords/raw tokens | `401`; `403` Host |
@@ -142,6 +142,35 @@ behavior unchanged. No status, shape or success behavior changed; existing
 tests did not pin the old wording.
 
 ---
+
+### Runway-first headline and options (A68, 20 December 2026)
+
+`GET /api/pilot/sites/{site_id}/runway` now returns a runway-first `headline`
+and deterministic `options` computed from the same latest stored pilot reading
+(A68, `corridor_lifeline/pilot_options.py`). The headline leads with the pain
+(`"<hours> hours of fuel left before reserve (from reading at <time>). Options: ..."`)
+with explicit stale, future-clock-skew and at/below-reserve variants. Options
+cover do nothing, bring the reading's next delivery forward by X hours (with
+latest safe arrival = breach time minus the safety buffer), emergency/top-up
+of Y litres (or litres needed for a target runway), capacity-checked against
+tank headroom, burn reduction by Z% (operational curtailment framing), and a
+combined delivery + burn reduction where composable. Every option carries
+hours gained, new reserve-breach time, assumptions and data still needed. No
+supplier names, prices, costs or feasibility claims are generated: unknown
+cost/feasibility is reported as `cost/feasibility not modelled — operator to
+confirm`; unconfirmed deliveries are labelled conditional; deliveries at/after
+breach or at/below reserve do not remove the initial breach; top-ups beyond
+headroom return `capacity_exceeded`; zero/negative/missing burn returns an
+explicit unknown headline with no numeric options. The existing `runway`
+arithmetic is unchanged and no 0–100 score appears in the runway response,
+pilot UI or `scripts/atlasiq runway` output (headline printed first). Tests:
+`tests/test_pilot_options.py` (synthetic fixtures only) covers every option
+type, edge cases, parameter bounds, tenant isolation, HTTP validation and CLI
+output; `tests/frontend-pilot-portal.test.cjs` covers the minimal plain/aria
+display in the `/pilot` portal. Query parameters are additive on the existing
+route, so the published OpenAPI contract remains 15 paths / 16 operations
+with updated `RunwayResponse`, `RunwayOption`, `RunwayOptions` and
+`RunwayOptionsParameters` schemas and documented 422 error envelope.
 
 ## 2. What is proven by tests (exact counts)
 

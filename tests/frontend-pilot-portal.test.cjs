@@ -537,3 +537,48 @@ test('portal CSS keeps responsive wrapping, 44px targets, reduced motion and AA 
     ['placeholder','surface',4.5],['disabled-ink','disabled-bg',4.5],['line','surface',3],['focus','surface',3],['focus','bg',3],
   ])assert.ok(contrast(foreground,background)>=minimum,`${foreground} on ${background} meets ${minimum}:1`);
 });
+
+test('runway headline and options from the reading render under the hero and clear on logout',async()=>{
+  const optionsPayload={
+    engine:'pilot_runway_options_v1',unknown:false,
+    parameters:{delivery_advance_hours:12,safety_buffer_hours:6,topup_litres:50000,target_runway_hours:48,burn_reduction_pct:20},
+    cost_feasibility_note:'cost/feasibility not modelled — operator to confirm',
+    items:[
+      {id:'do_nothing',summary:'do nothing: reserve breach in 10.0 h from measurement',data_still_needed:['None for this baseline']},
+      {id:'emergency_topup',summary:'top up 50000 L: reserve breach 20.0 h (+10.0 h)',data_still_needed:['Confirm a supplier, price and delivery lead time (cost/feasibility not modelled — operator to confirm)']},
+    ],
+  };
+  const headline='10.0 hours of fuel left before reserve (from reading at 2026-12-18T00:00:00+08:00). Options: do nothing: reserve breach in 10.0 h from measurement; top up 50000 L: reserve breach 20.0 h (+10.0 h).';
+  const h=harness(signedHandler(url=>{
+    if(url==='/api/pilot/logout')return response(200,{status:'signed_out'});
+    if(url.endsWith('/runway'))return response(200,reading('site-a','tenant-a',{headline,options:optionsPayload}));
+    return response(404,{error:'missing'});
+  }));
+  await h.portal.start();await h.portal.selectSite('site-a');
+  assert.equal(h.$('runway-headline').textContent,headline);
+  assert.equal(h.$('runway-headline').hidden,false);
+  assert.equal(h.$('runway-options').hidden,false);
+  assert.equal(h.$('runway-options-list').children.length,2);
+  assert.match(h.$('runway-options-list').children[0].textContent,/do nothing: reserve breach in 10.0 h/);
+  assert.match(h.$('runway-options-list').children[1].textContent,/top up 50000 L/);
+  assert.match(h.$('runway-options-list').children[1].textContent,/Data still needed: Confirm a supplier/);
+  assert.match(h.$('runway-options-parameters').textContent,/delivery advance 12 h/);
+  assert.match(h.$('runway-options-parameters').textContent,/burn reduction 20%/);
+  assert.match(h.$('runway-options-parameters').textContent,/cost\/feasibility not modelled/);
+  await h.portal.logout();
+  assert.equal(h.$('runway-headline').textContent,'');
+  assert.equal(h.$('runway-headline').hidden,true);
+  assert.equal(h.$('runway-options').hidden,true);
+  assert.equal(h.$('runway-options-list').children.length,0);
+  assert.equal(h.$('runway-options-parameters').textContent,'');
+});
+
+test('legacy reading without headline or options keeps the new hero sections hidden',async()=>{
+  const h=harness(signedHandler(()=>response(200,reading())));
+  await h.portal.start();await h.portal.selectSite('site-a');
+  assert.equal(h.$('runway-headline').textContent,'');
+  assert.equal(h.$('runway-headline').hidden,true);
+  assert.equal(h.$('runway-options').hidden,true);
+  assert.equal(h.$('runway-options-list').children.length,0);
+  assert.equal(h.$('runway-hours').textContent,'10 hours');
+});

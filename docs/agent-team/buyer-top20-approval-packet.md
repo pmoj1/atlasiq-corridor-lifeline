@@ -4,7 +4,7 @@
 
 **Date:** 19 December 2026 (AWST). **Owner:** OpenCode (A11). **Decision owner:** Jaydeane (founder).
 
-**Honest baseline — keep in every conversation:** AtlasIQ is a solo-built working prototype for remote WA fuel runway (hours of fuel before reserve, with options). The demo uses **synthetic operational data**. There are **no customers, pilots or revenue yet**. The 0–100 score is supporting context only; it is not a prediction or a calibrated probability. Proposed pilot pricing is a starting proposal for a later founder-led conversation, not a claim or first-touch message.
+**Honest baseline — keep in every conversation:** AtlasIQ is a solo-built working prototype for remote WA fuel runway: it leads with hours of fuel before reserve from a supplied reading and computed, deterministic options from that same reading (bring a delivery forward, emergency top-up, reduce burn, with assumptions and data still needed). Supplier names, prices, costs, lead times and feasibility are **not modelled** — operator to confirm. The demo uses **synthetic operational data**. There are **no customers, pilots or revenue yet**. The 0–100 score is supporting context only and never the headline; it is not a prediction or a calibrated probability. Proposed pilot pricing is a starting proposal for a later founder-led conversation, not a claim or first-touch message.
 
 ## 1. Purpose and authority
 
@@ -79,7 +79,7 @@ Score each cleared candidate 0–3 or 0–2 on the four axes; total **0–10**. 
 
 ## 5. DRAFT outreach variants — DRAFT — NOT SENT
 
-**Do not send. Do not paste into a sending tool until section 6 is completed.** These are three wording variants in the listen-first style from Travis's feedback: lead with the fuel-runway pain, ask one question about a real or table-driven shutdown/delay, no deck, no CV, no 0–100 score, no attachments, no pricing, no outcome promises, no invented facts.
+**Do not send. Do not paste into a sending tool until section 6 is completed.** These are three wording variants in the listen-first style from Travis's feedback: lead with the fuel-runway pain and "here are your options" from a real reading, ask one question about a real or table-driven shutdown/delay, no deck, no CV, no 0–100 score, no attachments, no pricing, no outcome promises, no invented facts, no invented supplier names/costs/feasibility claims (cost/feasibility not modelled — operator to confirm).
 
 **Placeholder rule:** Because the repo has no recorded candidate names, companies, sites or corridors, the slots in `[BRACKETS]` are deliberately unfilled. The operator may replace them only with exact values from a founder-approved, verified private-vault row; never invent a site/corridor, infer a shutdown, or send with brackets. If no verified site/corridor is recorded, ask the founder before using the variant.
 

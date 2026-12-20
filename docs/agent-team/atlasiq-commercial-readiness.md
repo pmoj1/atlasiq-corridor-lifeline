@@ -7,8 +7,10 @@ operator can run a paid pilot on, without over-building.
 ## Known facts (do not re-litigate)
 
 - Solo-built working prototype for WA mining/freight fuel-supply corridor risk.
-- Core output: risk score 0–100 and a "runway view" (e.g. hours of fuel left
-  before reserve, with options).
+- Core output: a runway-first view (hours of fuel left before reserve from a
+  supplied reading, with deterministic options from that reading: delivery
+  timing, top-up, burn curtailment; cost/feasibility not modelled — operator
+  to confirm) with the 0–100 score as supporting context only.
 - Intended users: site supply / logistics / fuel managers.
 - Demo currently uses **synthetic data**. **No customers, no pilots yet.**
 - Site: atlasiqco.com. Accelerator applications in flight; several replies

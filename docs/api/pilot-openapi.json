@@ -700,6 +700,256 @@
         ],
         "type": "object"
       },
+      "RunwayOption": {
+        "properties": {
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "burn_reduction_pct": {
+            "type": "number"
+          },
+          "capacity_headroom_l": {
+            "type": "number"
+          },
+          "conditional_on_unconfirmed_delivery": {
+            "type": "boolean"
+          },
+          "cost_feasibility": {
+            "type": "string"
+          },
+          "data_still_needed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "delivery_confirmed": {
+            "type": "boolean"
+          },
+          "delivery_effect_applied": {
+            "type": "boolean"
+          },
+          "delivery_litres": {
+            "type": "number"
+          },
+          "excess_litres": {
+            "type": "number"
+          },
+          "fits_capacity": {
+            "type": "boolean"
+          },
+          "hours_gained": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "hours_to_reserve": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "latest_safe_arrival_already_passed": {
+            "type": "boolean"
+          },
+          "latest_safe_arrival_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "latest_safe_arrival_hours": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "litres": {
+            "type": "number"
+          },
+          "litres_needed_for_target": {
+            "type": "number"
+          },
+          "litres_source": {
+            "type": "string"
+          },
+          "modelled_arrival_at": {
+            "type": "string"
+          },
+          "modelled_arrival_hours": {
+            "type": "number"
+          },
+          "modelled_burn_lph": {
+            "type": "number"
+          },
+          "new_reserve_breach_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scheduled_delivery_hours": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "target_already_met": {
+            "type": "boolean"
+          },
+          "target_fits_capacity": {
+            "type": "boolean"
+          },
+          "target_runway_hours": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "available",
+          "status",
+          "summary",
+          "hours_to_reserve",
+          "hours_gained",
+          "new_reserve_breach_at",
+          "cost_feasibility",
+          "assumptions",
+          "data_still_needed"
+        ],
+        "type": "object"
+      },
+      "RunwayOptions": {
+        "properties": {
+          "baseline": {
+            "properties": {
+              "already_below_reserve": {
+                "type": "boolean"
+              },
+              "hours_to_empty": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "hours_to_reserve": {
+                "type": "number"
+              },
+              "reserve_breach_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "hours_to_reserve",
+              "hours_to_empty",
+              "already_below_reserve",
+              "reserve_breach_at"
+            ],
+            "type": "object"
+          },
+          "cost_feasibility_note": {
+            "type": "string"
+          },
+          "engine": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RunwayOption"
+            },
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/RunwayOptionsParameters"
+          },
+          "reading": {
+            "properties": {
+              "future_clock_skew": {
+                "type": "boolean"
+              },
+              "measured_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "stale": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "measured_at",
+              "stale",
+              "future_clock_skew"
+            ],
+            "type": "object"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "unknown": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "engine",
+          "unknown",
+          "parameters",
+          "reading",
+          "cost_feasibility_note",
+          "items"
+        ],
+        "type": "object"
+      },
+      "RunwayOptionsParameters": {
+        "properties": {
+          "burn_reduction_pct": {
+            "type": "number"
+          },
+          "delivery_advance_hours": {
+            "type": "number"
+          },
+          "safety_buffer_hours": {
+            "type": "number"
+          },
+          "target_runway_hours": {
+            "type": "number"
+          },
+          "topup_litres": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "delivery_advance_hours",
+          "safety_buffer_hours",
+          "target_runway_hours",
+          "burn_reduction_pct",
+          "topup_litres"
+        ],
+        "type": "object"
+      },
       "RunwayResponse": {
         "properties": {
           "as_of": {
@@ -707,6 +957,9 @@
           },
           "future_clock_skew": {
             "type": "boolean"
+          },
+          "headline": {
+            "type": "string"
           },
           "imported_at": {
             "type": "string"
@@ -716,6 +969,9 @@
           },
           "measured_by": {
             "type": "string"
+          },
+          "options": {
+            "$ref": "#/components/schemas/RunwayOptions"
           },
           "reading_id": {
             "type": "string"
@@ -747,7 +1003,9 @@
           "stale",
           "future_clock_skew",
           "as_of",
-          "runway"
+          "runway",
+          "headline",
+          "options"
         ],
         "type": "object"
       },
@@ -1780,6 +2038,7 @@
     },
     "/api/pilot/sites/{site_id}/runway": {
       "get": {
+        "description": "Returns the latest own-tenant reading runway plus a runway-first headline and deterministic options computed from that reading: do nothing, bring next delivery forward, emergency/top-up litres (capacity-checked), reduce burn and combined delivery + burn reduction. Each option reports hours gained, new reserve-breach time, assumptions and data still needed. Cost and feasibility are not modelled — operator to confirm; no suppliers, prices or feasibility claims are invented. Parameters are bounded optional numbers; invalid values return the standard 422 error envelope.",
         "parameters": [
           {
             "in": "path",
@@ -1788,6 +2047,65 @@
             "schema": {
               "maxLength": 128,
               "type": "string"
+            }
+          },
+          {
+            "description": "Hours to bring the reading's next delivery forward (0–720; default 12).",
+            "in": "query",
+            "name": "delivery_advance_hours",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 720,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Safety buffer before reserve breach used for latest safe arrival (0–168; default 6).",
+            "in": "query",
+            "name": "safety_buffer_hours",
+            "required": false,
+            "schema": {
+              "default": 6,
+              "maximum": 168,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Emergency/top-up litres (1–10000000). Omit to use litres needed for target_runway_hours.",
+            "in": "query",
+            "name": "topup_litres",
+            "required": false,
+            "schema": {
+              "maximum": 10000000,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Target runway hours for sizing the default top-up (1–8760; default 48).",
+            "in": "query",
+            "name": "target_runway_hours",
+            "required": false,
+            "schema": {
+              "default": 48,
+              "maximum": 8760,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Operational burn curtailment percent (1–90; default 20).",
+            "in": "query",
+            "name": "burn_reduction_pct",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 90,
+              "minimum": 1,
+              "type": "number"
             }
           }
         ],
@@ -1831,6 +2149,16 @@
               }
             },
             "description": "No readings or foreign-tenant site"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid or out-of-range options query parameter (generic error envelope)"
           }
         },
         "security": [
@@ -1838,7 +2166,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Latest own-tenant runway for a site",
+        "summary": "Latest own-tenant runway with runway-first headline and deterministic options",
         "tags": [
           "pilot-readings"
         ]

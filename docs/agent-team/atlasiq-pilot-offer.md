@@ -15,10 +15,10 @@ AtlasIQ gives site supply, logistics, and fuel managers a single **runway view**
 
 - **Hours of fuel left before reserve**, based on current stock, burn rate, and confirmed inbound deliveries
 - **What changes the number** — a delayed tanker, a road closure, a burn-rate spike — shown as scenarios, not surprises
-- **Options with lead times** — what you can still do, and by when you have to decide
+- **Options computed from the same reading** — bring a delivery forward, emergency top-up, or reduce burn, each with hours gained, a new reserve-breach time, assumptions and data still needed. Supplier names, prices, lead times and feasibility are **not modelled — operator to confirm**.
 - A supporting corridor risk score (0–100) so teams can compare sites and corridors at a glance
 
-The runway view leads. The score is context, not the product.
+The runway and its options lead. The score is context, not the product.
 
 ## Where we are — honestly
 

@@ -47,11 +47,17 @@
         <p id="stale-badge" class="notice" hidden></p>
         <p class="runway-number" id="runway-hours" aria-describedby="runway-sr-summary"></p>
         <p>Hours from measured reading to minimum reserve at supplied constant burn, without delivery.</p>
+        <p id="runway-headline" class="runway-headline" hidden></p>
         <p id="reserve-at"></p>
         <p id="below-reserve" class="notice" hidden>Reading is at or below the minimum reserve.</p>
         <p class="notice">Not remaining fuel time now. No elapsed-time decrement is applied. Stock errors and changed burn can change the result; verify the reading and assumptions with the site team.</p>
         <dl id="runway-assumptions"></dl>
         <p id="delivery-extension"></p>
+        <section id="runway-options" hidden aria-labelledby="runway-options-title">
+          <h3 id="runway-options-title">Options from this reading</h3>
+          <p id="runway-options-parameters"></p>
+          <ul id="runway-options-list"></ul>
+        </section>
         <p id="reading-source"></p>
         <p id="imported-at"></p>
         <button id="export-site" type="button" disabled>Download site readings CSV</button>

@@ -316,7 +316,8 @@ class PilotAPIContractTests(unittest.TestCase):
             (status, runway, headers), 200,
             exact_keys={'site_id', 'tenant_id', 'reading_id', 'measured_at',
                         'imported_at', 'measured_by', 'source', 'stale',
-                        'future_clock_skew', 'as_of', 'runway'})
+                        'future_clock_skew', 'as_of', 'runway',
+                        'headline', 'options'})
         self.assertEqual(runway['site_id'], 'site-a')
         self.assertEqual(runway['tenant_id'], self.tenant_a)
         self.assertEqual(runway['reading_id'], csv_site_a['id'])

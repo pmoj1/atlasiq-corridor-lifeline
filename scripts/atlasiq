@@ -473,13 +473,51 @@ def cmd_runway(args):
     client = Client(base_url_from_env())
     site = args.site
     path = '/api/pilot/sites/' + urllib.parse.quote(site, safe='') + '/runway'
+    query = {}
+    for arg_name, query_name in (
+            ('delivery_advance_hours', 'delivery_advance_hours'),
+            ('safety_buffer_hours', 'safety_buffer_hours'),
+            ('topup_litres', 'topup_litres'),
+            ('target_runway_hours', 'target_runway_hours'),
+            ('burn_reduction_pct', 'burn_reduction_pct')):
+        value = getattr(args, arg_name, None)
+        if value is not None:
+            query[query_name] = value
+    if query:
+        path += '?' + urllib.parse.urlencode(query)
     _s, _h, payload = client.json_request('GET', path, auth=True)
     emit(args, payload, lambda: _print_runway(payload))
     return EXIT_OK
 
 
+def _fallback_headline(payload, runway):
+    measured = payload.get('measured_at') or 'unavailable'
+    qualifier = ''
+    if payload.get('future_clock_skew'):
+        qualifier = '; reading timestamp is in the future — verify the timestamp'
+    elif payload.get('stale'):
+        qualifier = '; stale reading (>24 h old) — verify or add a newer reading'
+    hours = runway.get('hours_to_reserve')
+    if runway.get('already_below_reserve'):
+        return (f'Fuel is at or below reserve (0.0 hours of fuel left before reserve) '
+                f'from reading at {measured}{qualifier}.')
+    if hours is None:
+        reason = runway.get('reason') or 'unavailable'
+        return f'Fuel runway unavailable from reading at {measured}: {reason}.'
+    try:
+        hours_text = f'{float(hours):.1f}'
+    except (TypeError, ValueError):
+        return f'Fuel runway unavailable from reading at {measured}: out-of-range result.'
+    return (f'{hours_text} hours of fuel left before reserve '
+            f'(from reading at {measured}{qualifier}).')
+
+
 def _print_runway(payload):
     runway = payload.get('runway') if isinstance(payload.get('runway'), dict) else {}
+    headline = payload.get('headline')
+    if not isinstance(headline, str) or not headline.strip():
+        headline = _fallback_headline(payload, runway)
+    print(headline)
     print(f'Site: {payload.get("site_id")}')
     print(f'Measured at: {payload.get("measured_at")} (stale: '
           f'{"yes" if payload.get("stale") else "no"})')
@@ -495,6 +533,23 @@ def _print_runway(payload):
     if runway.get('hours_to_reserve_with_confirmed_delivery') is not None:
         print('Hours to reserve with confirmed delivery: '
               f'{runway.get("hours_to_reserve_with_confirmed_delivery")} h')
+    options = payload.get('options') if isinstance(payload.get('options'), dict) else {}
+    items = options.get('items') if isinstance(options.get('items'), list) else []
+    if items:
+        print('Options detail:')
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            print(f'  - {item.get("summary") or item.get("id")}')
+            if item.get('new_reserve_breach_at') is not None:
+                print(f'      New reserve breach: {item.get("new_reserve_breach_at")} '
+                      f'(hours gained: {item.get("hours_gained")})')
+            needed = item.get('data_still_needed')
+            if isinstance(needed, list) and needed:
+                print('      Data still needed: ' + '; '.join(str(value) for value in needed))
+        note = options.get('cost_feasibility_note')
+        if note:
+            print(f'  Note: {note}')
     if payload.get('reading_id'):
         print(f'Reading: {payload.get("reading_id")} (source: {payload.get("source")})')
 
@@ -736,8 +791,18 @@ def build_parser():
                        help='Read the password from stdin instead of a hidden prompt')
     command('logout', 'Revoke the server session and remove the local session file')
     command('sites', 'List own-tenant sites with ingested readings')
-    runway = command('runway', 'Show the latest reading runway for one site')
+    runway = command('runway', 'Show the runway-first headline and options for one site')
     runway.add_argument('site', help='Site id')
+    runway.add_argument('--delivery-advance-hours', dest='delivery_advance_hours',
+                        help='Hours to bring next delivery forward (0-720; server default 12)')
+    runway.add_argument('--safety-buffer-hours', dest='safety_buffer_hours',
+                        help='Safety buffer before reserve breach (0-168; server default 6)')
+    runway.add_argument('--topup-litres', dest='topup_litres',
+                        help='Emergency top-up litres (1-10000000; default: litres for target)')
+    runway.add_argument('--target-runway-hours', dest='target_runway_hours',
+                        help='Target runway hours for top-up sizing (1-8760; server default 48)')
+    runway.add_argument('--burn-reduction-pct', dest='burn_reduction_pct',
+                        help='Operational burn curtailment percent (1-90; server default 20)')
     readings = sub.add_parser('readings', help='List or add pilot readings')
     add_json_flag(readings, default=argparse.SUPPRESS)
     readings_sub = readings.add_subparsers(dest='readings_command', required=True, metavar='ACTION')

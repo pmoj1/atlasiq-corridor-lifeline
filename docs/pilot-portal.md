@@ -89,6 +89,15 @@ It is **not remaining time now**. No elapsed-time decrement is calculated.
 - A confirmed-delivery extension is separate and shown only if returned.
   Confirmation is a supplied flag, not supplier verification. An absent
   extension does not imply continuous supply or a confirmed delivery.
+- The server's runway-first **headline** is displayed in `#runway-headline`
+  under the hours hero, and the deterministic **options** list is displayed in
+  `#runway-options` / `#runway-options-list` with the active parameter summary
+  and the cost/feasibility note in `#runway-options-parameters`. Each option
+  shows its summary and data still needed; no supplier names, prices, costs or
+  feasibility claims are invented (`cost/feasibility not modelled — operator to
+  confirm`). Stale, future-timestamp and at/below-reserve headline variants are
+  rendered as returned text. Both sections stay hidden when an older server
+  response omits them, and both clear immediately on logout.
 - Import time, source, reading ID, stock, reserve and supplied constant burn
   remain visible. Importing does not refresh a reading's measurement clock.
 

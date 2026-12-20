@@ -71,8 +71,11 @@
       state.reading=null;
       clearTimeout(staleTimer);
       $('runway-panel').hidden=true;
-      ['runway-site','measured-at','runway-sr-summary','stale-badge','runway-hours','reserve-at','delivery-extension','reading-source','imported-at'].forEach(id=>text(id,''));
+      ['runway-site','measured-at','runway-sr-summary','stale-badge','runway-hours','runway-headline','reserve-at','delivery-extension','runway-options-parameters','reading-source','imported-at'].forEach(id=>text(id,''));
       $('runway-assumptions').replaceChildren();
+      $('runway-options-list').replaceChildren();
+      $('runway-headline').hidden=true;
+      $('runway-options').hidden=true;
       $('export-site').disabled=true;
     }
     function clearTenant(){
@@ -159,6 +162,29 @@
       const runway=data.runway||{},value=runway.hours_to_reserve,absolute=reserveTime(data.measured_at,value);
       const hoursText=Number.isFinite(value)&&value>=0?`${number(value)} hours`:'Unavailable';
       text('runway-hours',hoursText);
+      const headline=typeof data.headline==='string'?data.headline:'';
+      text('runway-headline',headline);
+      $('runway-headline').hidden=!headline;
+      const options=data.options&&typeof data.options==='object'?data.options:null;
+      const optionItems=options&&Array.isArray(options.items)?options.items:[];
+      const optionsList=$('runway-options-list');optionsList.replaceChildren();
+      optionItems.forEach(item=>{
+        if(!item||typeof item!=='object')return;
+        const li=document.createElement('li');
+        const needed=Array.isArray(item.data_still_needed)?item.data_still_needed.filter(value=>typeof value==='string'&&value):[];
+        li.textContent=String(item.summary||item.label||item.id||'Option')+(needed.length?` Data still needed: ${needed.join('; ')}`:'');
+        optionsList.append(li);
+      });
+      const parameters=options&&options.parameters&&typeof options.parameters==='object'?options.parameters:{};
+      const parameterParts=[];
+      if(Number.isFinite(parameters.delivery_advance_hours))parameterParts.push(`delivery advance ${number(parameters.delivery_advance_hours)} h`);
+      if(Number.isFinite(parameters.safety_buffer_hours))parameterParts.push(`safety buffer ${number(parameters.safety_buffer_hours)} h`);
+      if(Number.isFinite(parameters.topup_litres))parameterParts.push(`top-up ${number(parameters.topup_litres)} L`);
+      if(Number.isFinite(parameters.target_runway_hours))parameterParts.push(`target ${number(parameters.target_runway_hours)} h`);
+      if(Number.isFinite(parameters.burn_reduction_pct))parameterParts.push(`burn reduction ${number(parameters.burn_reduction_pct)}%`);
+      const optionNote=options&&typeof options.cost_feasibility_note==='string'?options.cost_feasibility_note:'';
+      text('runway-options-parameters',optionItems.length?[parameterParts.length?`Parameters: ${parameterParts.join(' · ')}`:'',optionNote].filter(Boolean).join(' · '):'');
+      $('runway-options').hidden=!optionItems.length;
       const reserveText=absolute?`Modelled reserve threshold: ${stamp(absolute)} (${absolute}), from measured_at — not the current clock.`:'Reserve time unavailable: missing or invalid reading timestamp/result.';
       text('reserve-at',reserveText);
       const measuredForSr=typeof data.measured_at==='string'&&data.measured_at.trim()?data.measured_at:'unavailable';
