@@ -140,6 +140,33 @@
         ],
         "type": "object"
       },
+      "DuplicateRow": {
+        "description": "Exact duplicate CSV row skipped on re-import (same tenant, site, UTC measured instant, values and normalized delivery fields); no new reading or reading_csv_import audit row is created.",
+        "properties": {
+          "existing_reading_id": {
+            "description": "ID of the existing stored reading that matched the duplicate row.",
+            "type": "string"
+          },
+          "measured_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "row": {
+            "description": "Physical CSV start row number (header row is 1; same numbering as row_errors).",
+            "type": "integer"
+          },
+          "site_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "site_id",
+          "measured_at",
+          "existing_reading_id"
+        ],
+        "type": "object"
+      },
       "Error": {
         "properties": {
           "error": {
@@ -178,6 +205,13 @@
       },
       "ImportResponse": {
         "properties": {
+          "duplicates": {
+            "description": "Exact duplicate rows skipped during this import; each references the already-stored reading. Duplicates are not double-counted and no new reading_csv_import audit rows are written for them; if non-empty, one csv_import_duplicates_skipped summary audit row records imported/duplicates/duplicate_rows.",
+            "items": {
+              "$ref": "#/components/schemas/DuplicateRow"
+            },
+            "type": "array"
+          },
           "imported": {
             "type": "integer"
           },
@@ -204,7 +238,8 @@
           "imported",
           "sites",
           "readings",
-          "row_errors"
+          "row_errors",
+          "duplicates"
         ],
         "type": "object"
       },
@@ -1290,7 +1325,7 @@
                 }
               }
             },
-            "description": "{imported,sites,readings,row_errors:[]}"
+            "description": "{imported,sites,readings,row_errors:[],duplicates:[]}; exact duplicate rows are skipped and reported without double-counting"
           },
           "400": {
             "content": {
@@ -1349,7 +1384,7 @@
             "csrfHeader": []
           }
         ],
-        "summary": "Atomic CSV import (template header, <=1,000,000 bytes, <=500 rows)",
+        "summary": "Atomic CSV import (template header, <=1,000,000 bytes, <=500 rows; exact duplicates skipped on re-import)",
         "tags": [
           "pilot-readings"
         ]

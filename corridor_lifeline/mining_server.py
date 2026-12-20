@@ -725,13 +725,16 @@ class MiningService:
         if self.limited(('pilot-rows', tenant_id), self.pilot_rows_limit, cost=max(1, len(readings))):
             return {'error': 'Pilot row limit reached; wait one minute'}, 429
         try:
-            stored = self.pilot_store.insert_readings(principal['tenant_id'], readings,
-                                                      actor=principal['email'], source='csv_import')
+            outcome = self.pilot_store.insert_csv_readings(
+                principal['tenant_id'], readings, actor=principal['email'],
+                row_numbers=row_starts)
         except PilotQuotaExceeded:
             return {'error': 'Pilot storage quota reached; no rows imported'}, 429
+        stored = outcome['stored']
         return {'imported': len(stored),
                 'sites': sorted({item['reading']['site_id'] for item in stored}),
-                'readings': [item['reading'] for item in stored], 'row_errors': []}, 201
+                'readings': [item['reading'] for item in stored], 'row_errors': [],
+                'duplicates': outcome['duplicates']}, 201
 
     def pilot_list_readings(self, principal, site_id=None, limit=100, offset=0):
         self.auth.require_tenant(principal, principal.get('tenant_id'))

@@ -11,6 +11,7 @@ or deletions inside SQLite; it is not an external immutable log) and per-tenant
 row/byte caps enforced inside the same write transaction.
 """
 import json
+import math
 import os
 import secrets
 import sqlite3
@@ -52,6 +53,60 @@ def observation_cutoff():
 
 def _stamp(value=None):
     return (value or datetime.now(timezone.utc)).isoformat(timespec='microseconds')
+
+
+def _finite_float(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def reading_duplicate_identity(reading):
+    """Canonical identity for an exact duplicate reading row (A49).
+
+    Tenant scoping is applied by the SQL query; the identity covers site_id, the
+    UTC instant of measured_at, numeric values and normalized optional delivery
+    fields. Formatting-only differences (for example ``+08:00`` versus ``Z`` or
+    ``185000`` versus ``185000.0``) identify the same row. Excludes derived
+    runway and storage metadata (id/imported_at/actor/source). Returns None for
+    malformed/legacy payloads so they never falsely match a valid import.
+    """
+    if not isinstance(reading, dict):
+        return None
+    site_id = reading.get('site_id')
+    if not isinstance(site_id, str) or not site_id:
+        return None
+    measured = utc_instant(reading.get('measured_at'))
+    if measured is None:
+        return None
+    numbers = []
+    for field in ('tank_capacity_l', 'fuel_level_l', 'burn_lph', 'reserve_l'):
+        number = _finite_float(reading.get(field))
+        if number is None:
+            return None
+        numbers.append(number)
+    delivery_at_raw = reading.get('next_delivery_at')
+    if delivery_at_raw is None:
+        delivery_at = None
+    else:
+        delivery_at = utc_instant(delivery_at_raw)
+        if delivery_at is None:
+            return None
+    delivery_l_raw = reading.get('next_delivery_l')
+    if delivery_l_raw is None:
+        delivery_l = None
+    else:
+        delivery_l = _finite_float(delivery_l_raw)
+        if delivery_l is None:
+            return None
+    confirmed = reading.get('delivery_confirmed')
+    if not isinstance(confirmed, bool):
+        return None
+    return (site_id, measured, *numbers, delivery_at, delivery_l, confirmed)
 
 
 class PilotStore:
@@ -223,6 +278,111 @@ class PilotStore:
                 self._db.rollback()
                 raise
         return stored
+
+    def insert_csv_readings(self, tenant_id, readings, *, actor, row_numbers=None):
+        """Store validated CSV readings, skipping exact duplicate rows (A49).
+
+        A row is an exact duplicate when this tenant already stores the same
+        site_id, UTC measured instant, values and normalized delivery fields.
+        Existing rows are checked inside the same BEGIN IMMEDIATE transaction
+        as the inserts, so concurrent duplicate imports skip rather than
+        double-insert. Duplicates consume no reading/audit-row quota and do not
+        create new reading_csv_import rows; when any are skipped, one
+        csv_import_duplicates_skipped summary audit row records the outcome.
+        Returns {'stored': [...], 'duplicates': [...]} where each duplicate
+        has row/site_id/measured_at/existing_reading_id.
+        """
+        if not tenant_id or not actor:
+            raise ValueError("Tenant and authenticated actor are required")
+        if readings is None:
+            raise ValueError("At least one reading is required")
+        readings = list(readings)
+        if not readings:
+            raise ValueError("At least one reading is required")
+        if row_numbers is None:
+            row_numbers = list(range(2, len(readings) + 2))
+        else:
+            row_numbers = list(row_numbers)
+            if len(row_numbers) != len(readings):
+                raise ValueError("row_numbers must match readings")
+        now_dt = datetime.now(timezone.utc)
+        now = _stamp(now_dt)
+        prepared = []
+        duplicates = []
+        summary_detail_json = None
+        stored = []
+        with self._lock:
+            try:
+                self._db.execute("BEGIN IMMEDIATE")
+                existing = {}
+                rows = self._db.execute(
+                    "SELECT id, payload FROM pilot_readings WHERE tenant_id=?"
+                    " ORDER BY rowid ASC", (tenant_id,)).fetchall()
+                for row in rows:
+                    try:
+                        payload_reading = json.loads(row["payload"])
+                    except (TypeError, ValueError):
+                        continue
+                    identity = reading_duplicate_identity(payload_reading)
+                    if identity is not None and identity not in existing:
+                        existing[identity] = row["id"]
+                for reading, row_number in zip(readings, row_numbers):
+                    identity = reading_duplicate_identity(reading)
+                    if identity is None:
+                        raise ValueError("validated reading required for CSV duplicate detection")
+                    if identity in existing:
+                        duplicates.append({
+                            'row': int(row_number),
+                            'site_id': reading['site_id'],
+                            'measured_at': reading['measured_at'],
+                            'existing_reading_id': existing[identity],
+                        })
+                        continue
+                    record_id = "rd_" + secrets.token_hex(12)
+                    payload = json.dumps(reading, sort_keys=True, allow_nan=False)
+                    audit = audit_record(reading, actor=actor, source='csv', now=now_dt)
+                    audit["reading_id"] = record_id
+                    detail_json = json.dumps(audit, sort_keys=True, allow_nan=False)
+                    prepared.append((record_id, reading, payload, audit, detail_json))
+                    existing[identity] = record_id
+                if duplicates:
+                    summary_detail_json = json.dumps({
+                        'imported': len(prepared),
+                        'duplicates': len(duplicates),
+                        'duplicate_rows': duplicates,
+                    }, sort_keys=True, allow_nan=False)
+                incoming_count = len(prepared)
+                incoming_bytes = (sum(len(item[2]) for item in prepared)
+                                  + sum(len(item[4]) for item in prepared))
+                if summary_detail_json is not None:
+                    incoming_bytes += len(summary_detail_json)
+                reading_count, reading_bytes, audit_count, audit_bytes = (
+                    self._quota_snapshot_locked(tenant_id))
+                extra_audit_rows = 1 if summary_detail_json is not None else 0
+                if (reading_count + incoming_count > self.max_readings_per_tenant
+                        or audit_count + incoming_count + extra_audit_rows > self.max_audit_per_tenant
+                        or reading_bytes + audit_bytes + incoming_bytes > self.max_bytes_per_tenant):
+                    raise PilotQuotaExceeded("Pilot storage quota reached; no rows written")
+                for record_id, reading, payload, audit, detail_json in prepared:
+                    self._db.execute(
+                        "INSERT INTO pilot_readings VALUES (?,?,?,?,?,?,?,?)",
+                        (record_id, tenant_id, reading["site_id"], reading["measured_at"],
+                         now, actor, "csv_import", payload))
+                    self._append_audit_locked(now, tenant_id, actor, "reading_csv_import",
+                                              record_id, detail_json)
+                    stored.append({"reading": {**reading, "id": record_id, "tenant_id": tenant_id,
+                                               "imported_at": now, "actor": actor,
+                                               "source": "csv_import"},
+                                   "audit": audit})
+                if summary_detail_json is not None:
+                    self._append_audit_locked(now, tenant_id, actor,
+                                              "csv_import_duplicates_skipped", None,
+                                              summary_detail_json)
+                self._db.commit()
+            except Exception:
+                self._db.rollback()
+                raise
+        return {'stored': stored, 'duplicates': duplicates}
 
     def add_audit(self, tenant_id, actor, action, entity_id=None, detail=None):
         at = _stamp()

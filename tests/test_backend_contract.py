@@ -264,10 +264,11 @@ class PilotAPIContractTests(unittest.TestCase):
             headers={'Content-Type': 'text/csv'})
         imported = self.assert_json_success(
             (status, imported, headers), 201,
-            exact_keys={'imported', 'sites', 'readings', 'row_errors'})
+            exact_keys={'imported', 'sites', 'readings', 'row_errors', 'duplicates'})
         self.assertEqual(imported['imported'], 2)
         self.assertEqual(imported['sites'], ['site-a', 'site-b'])
         self.assertEqual(imported['row_errors'], [])
+        self.assertEqual(imported['duplicates'], [])
         self.assertEqual(len(imported['readings']), 2)
         for row in imported['readings']:
             self.assertEqual(row['tenant_id'], self.tenant_a)
