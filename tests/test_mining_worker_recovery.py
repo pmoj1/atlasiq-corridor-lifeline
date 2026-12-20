@@ -40,19 +40,23 @@ class WorkerRecoveryTests(unittest.TestCase):
 
     def test_preprovider_run_write_failure_keeps_thread_alive_and_recovers(self):
         agent = self.agent()
-        with patch.object(agent, '_save_run', side_effect=sqlite3.OperationalError('private outage')):
-            agent.configure(True)
-            self.wait(agent, lambda: agent.state == 'storage_error' and not agent.checking)
-            self.assertTrue(agent.status()['worker_alive'])
-            self.assertTrue(agent.status()['persistence_pending'])
-            self.assertEqual(self.calls, [])
-            agent.configure(False)
-        now = utcnow() + timedelta(seconds=61)
+        # Anchor to midday UTC so the 61-second retry cannot cross the UTC day
+        # boundary counted by the daily attempt cap when tests run near midnight.
+        base = utcnow().replace(hour=12, minute=0, second=0, microsecond=0)
+        with patch('corridor_lifeline.mining_live_agents.utcnow', return_value=base):
+            with patch.object(agent, '_save_run', side_effect=sqlite3.OperationalError('private outage')):
+                agent.configure(True)
+                self.wait(agent, lambda: agent.state == 'storage_error' and not agent.checking)
+                self.assertTrue(agent.status()['worker_alive'])
+                self.assertTrue(agent.status()['persistence_pending'])
+                self.assertEqual(self.calls, [])
+                agent.configure(False)
+        now = base + timedelta(seconds=61)
         with patch('corridor_lifeline.mining_live_agents.utcnow', return_value=now):
             agent.configure(True)
             self.wait(agent, lambda: len(self.calls) == 1 and not agent.checking)
             agent.configure(False)
-        state = agent.status()
+            state = agent.status()
         self.assertFalse(state['persistence_pending'])
         self.assertEqual(state['used_today'], 2)  # Failed durable attempt remains accounted.
         self.assertNotIn('private outage', json.dumps(state))
