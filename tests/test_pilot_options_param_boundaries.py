@@ -105,8 +105,17 @@ class PilotOptionsParamBoundaryTests(unittest.TestCase):
         self.assertEqual(payload['error'], expected)
         self.assertLess(len(raw), 512)
         low = raw.decode('utf-8', errors='replace')
-        for marker in ('Traceback', 'File "', 'sqlite', '<', '>', self.session_token,
-                       PASSWORD, 'secret-marker', 'query-secret'):
+        stable_payload = {key: value for key, value in payload.items()
+                          if key not in ('request_id', 'as_of')}
+        stable_text = json.dumps(stable_payload, sort_keys=True)
+        sanitized_raw = low.replace(payload['request_id'], '<request_id>')
+        for marker in ('Traceback', 'File "', 'sqlite', 'NaN', 'Infinity', '1e999'):
+            self.assertNotIn(marker, stable_text)
+            # Volatile request_id/as_of are excluded; the rest of the serialized
+            # body must still contain no stack/internal/numeric-token leak.
+            self.assertNotIn(marker, sanitized_raw)
+        for marker in ('<', '>', self.session_token, PASSWORD,
+                       'secret-marker', 'query-secret'):
             self.assertNotIn(marker, low)
         return payload
 
@@ -151,8 +160,6 @@ class PilotOptionsParamBoundaryTests(unittest.TestCase):
         raw_log = output.getvalue()
         for secret in (self.session_token, PASSWORD, 'query-secret', 'secret-marker'):
             self.assertNotIn(secret, raw_log)
-        for marker in ('Traceback', 'File "', 'sqlite', 'NaN', 'Infinity', '1e999'):
-            self.assertNotIn(marker, raw_log)
         lines = [line for line in raw_log.splitlines() if line.strip()]
         self.assertEqual(len(lines), len(cases))
         records = [json.loads(line) for line in lines]
@@ -163,6 +170,13 @@ class PilotOptionsParamBoundaryTests(unittest.TestCase):
             self.assertEqual(record['route'], '/api/pilot/sites/{site_id}/runway')
             self.assertEqual(record['status'], 422)
             self.assertEqual(record['error_class'], 'ValidationError')
+            # Scope leak-marker checks to stable log fields, excluding volatile
+            # request_id/as_of whose random hex can contain substrings like 1e999.
+            stable_record = {key: value for key, value in record.items()
+                             if key not in ('request_id', 'as_of')}
+            stable_record_text = json.dumps(stable_record, sort_keys=True)
+            for marker in ('Traceback', 'File "', 'sqlite', 'NaN', 'Infinity', '1e999'):
+                self.assertNotIn(marker, stable_record_text)
             self.assertNotIn('?', json.dumps(record))
             self.assertNotIn('sites/site-a87', json.dumps(record))
 
