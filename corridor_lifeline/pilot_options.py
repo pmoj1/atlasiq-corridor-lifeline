@@ -30,6 +30,15 @@ import re
 from . import fuel_ingestion
 
 COST_FEASIBILITY_NOTE = "cost/feasibility not modelled — operator to confirm"
+CLOSURE_TIMING_NOTE = (
+    "Corridor/road closure status, route availability and actual transport "
+    "timing are not modelled; delivery timing is conditional on "
+    "supplier/transporter confirmation"
+)
+CLOSURE_TIMING_NEEDED = (
+    "Confirm corridor/road closure status, route availability and delivery "
+    "timing with the supplier/transporter (not modelled)"
+)
 ENGINE = "pilot_runway_options_v1"
 
 # Bounded parameters accepted by GET /api/pilot/sites/{site_id}/runway.
@@ -348,8 +357,10 @@ def build_runway_options(reading, *, stale=False, future_clock_skew=False, param
         "stock at arrival is still strictly above reserve; delivery quantity is capped by tank capacity",
         f"Latest safe arrival = baseline reserve-breach time minus {_fmt_number(buffer_hours)} h safety buffer "
         "(operator risk buffer; not a transport guarantee)",
+        CLOSURE_TIMING_NOTE,
     ]
-    bring["data_still_needed"] = list(freshness_needed) + [COST_FEASIBILITY_NOTE]
+    bring["data_still_needed"] = list(freshness_needed) + [
+        COST_FEASIBILITY_NOTE, CLOSURE_TIMING_NEEDED]
     if not delivery_available:
         bring["status"] = "unavailable_missing_delivery"
         bring["summary"] = (
@@ -570,10 +581,11 @@ def build_runway_options(reading, *, stale=False, future_clock_skew=False, param
         "Combines the bring-delivery-forward arrival time with the reduced-burn assumption",
         "Existing runway policy: delivery only extends runway when projected stock at arrival is above reserve",
         "No production, cost or saving effect is modelled",
+        CLOSURE_TIMING_NOTE,
     ]
     combined["data_still_needed"] = list(freshness_needed) + [
         "Confirm delivery timing/quantity with the supplier/transporter and curtailment with operations",
-        COST_FEASIBILITY_NOTE,
+        COST_FEASIBILITY_NOTE, CLOSURE_TIMING_NEEDED,
     ]
     if not delivery_available:
         combined["status"] = "unavailable_missing_delivery"
