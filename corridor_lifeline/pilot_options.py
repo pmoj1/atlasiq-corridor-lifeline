@@ -433,21 +433,17 @@ def build_runway_options(reading, *, stale=False, future_clock_skew=False, param
     topup = _option_base(
         "emergency_topup", "Emergency / top-up delivery", "")
     target_litres_raw = max(0.0, reserve + burn * target_hours - level)
+    target_finite = math.isfinite(target_litres_raw)
     if params["topup_litres_supplied"]:
         litres_raw = params["topup_litres"]
         litres_source = "provided"
     else:
-        litres_raw = target_litres_raw
+        litres_raw = target_litres_raw if target_finite else None
         litres_source = "computed_for_target"
     topup.update({
-        "litres": _round(litres_raw),
         "litres_source": litres_source,
         "target_runway_hours": _round(target_hours),
-        "litres_needed_for_target": _round(target_litres_raw),
-        "target_already_met": bool(target_litres_raw <= 0),
         "capacity_headroom_l": _round(headroom),
-        "fits_capacity": bool(litres_raw <= headroom + 1e-9),
-        "excess_litres": _round(max(0.0, litres_raw - headroom)),
         "assumptions": list(shared_assumptions) + [
             "Top-up is assumed added at measured_at (no delivery lead time, transport cost or "
             "supplier availability modelled)",
@@ -460,13 +456,35 @@ def build_runway_options(reading, *, stale=False, future_clock_skew=False, param
             "Operator to confirm receiving/transfer capacity and operational timing",
         ],
     })
-    topup["target_fits_capacity"] = bool(target_litres_raw <= headroom + 1e-9)
-    if not topup["target_fits_capacity"]:
+    if litres_raw is not None:
+        topup.update({
+            "litres": _round(litres_raw),
+            "fits_capacity": bool(litres_raw <= headroom + 1e-9),
+            "excess_litres": _round(max(0.0, litres_raw - headroom)),
+        })
+    if target_finite:
+        topup.update({
+            "litres_needed_for_target": _round(target_litres_raw),
+            "target_already_met": bool(target_litres_raw <= 0),
+            "target_fits_capacity": bool(target_litres_raw <= headroom + 1e-9),
+        })
+        if not topup["target_fits_capacity"]:
+            topup["data_still_needed"].append(
+                f"Target {_fmt_number(target_hours)} h needs {_fmt_number(_round(target_litres_raw))} L, "
+                f"exceeding tank headroom by {_fmt_number(_round(target_litres_raw - headroom))} L; "
+                "split deliveries are not modelled")
+    else:
         topup["data_still_needed"].append(
-            f"Target {_fmt_number(target_hours)} h needs {_fmt_number(_round(target_litres_raw))} L, "
-            f"exceeding tank headroom by {_fmt_number(_round(target_litres_raw - headroom))} L; "
-            "split deliveries are not modelled")
-    if litres_raw > headroom + 1e-9:
+            f"Target {_fmt_number(target_hours)} h sizing exceeds tank headroom "
+            f"{_fmt_number(_round(headroom))} L and the representable range; "
+            "target litres not computed (not modelled)")
+    if litres_raw is None:
+        topup["available"] = False
+        topup["status"] = "out_of_range"
+        topup["summary"] = (
+            f"top up: target {_fmt_number(target_hours)} h needs more litres than can be represented "
+            f"and exceeds tank headroom {_fmt_number(_round(headroom))} L (not modelled)")
+    elif litres_raw > headroom + 1e-9:
         topup["available"] = False
         topup["status"] = "capacity_exceeded"
         topup["summary"] = (
