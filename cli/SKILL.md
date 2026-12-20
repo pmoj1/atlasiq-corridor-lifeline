@@ -80,7 +80,7 @@ Every command accepts `--json` (before or after the command/options).
 
 | Command | Real route | Auth | Notes |
 |---|---|---|---|
-| `scripts/atlasiq doctor --json` | `GET /api/health`, then `GET /api/pilot/session` if a session exists | optional | Reports `server.reachable/status` and `auth.authenticated`. Exit `0` when the server is reachable even if not signed in; inspect `auth`. Exit `3` if unreachable. |
+| `scripts/atlasiq doctor --json` | `GET /api/health`, then `GET /api/pilot/session` if a session exists | optional | Reports `server.reachable/status` and `auth.authenticated`. Exit `0` when the server is reachable even if not signed in; inspect `auth`. Exit `3` if unreachable; on unreachable, `doctor` still prints its diagnostic report on **stdout** (JSON object with `base_url`, `server.reachable:false`, `server.error`, `auth.authenticated:false`, `auth.reason:"server unreachable"`, or two human lines) with empty stderr — the one exit-nonzero command that does not use the stderr error envelope. |
 | `scripts/atlasiq health --json` | `GET /api/health` | no | Liveness only (`status`, `mode`). Does not prove auth, data, or deployment health. |
 | `scripts/atlasiq login --email EMAIL [--password-stdin] --json` | `GET /api/pilot/csrf` (JSON CSRF token; fallback `GET /pilot` meta) then `POST /api/pilot/login` | no | Hidden password prompt by default. `--password-stdin` reads one line from stdin for automation; never pass a password as an argument or env var. Stores `atlasiq_pilot_session` in the `0600` session file. Never prints the cookie. Exit `4` on bad credentials. |
 | `scripts/atlasiq logout --json` | `GET /api/pilot/csrf` (JSON CSRF token; fallback `GET /pilot` meta) then `POST /api/pilot/logout` | session | Revokes the server session and removes the local session file. Idempotent if no local session. |
@@ -112,11 +112,17 @@ retry writes blindly.
 
 ## Output and exit codes
 
-- `--json` success: JSON on **stdout**.
+- `--json` success: JSON on **stdout** with empty stderr.
 - `--json` failure: JSON object on **stderr** with `error`, `exit_code`, and
-  when present `status`, `errors`, `row_errors`, `detail`, `request_id`.
-- Human mode prints concise text; errors go to stderr. Never parse human text
-  from an agent; always `--json`.
+  when present `status`, `errors`, `row_errors`, `detail`, `request_id`, and
+  empty stdout. Single exception: `doctor` when the server is unreachable exits
+  `3` but prints its diagnostic report JSON on **stdout** (no top-level
+  `error`/`exit_code` keys) with empty stderr; `health` and other commands use
+  the stderr error contract.
+- Human mode prints concise text to stdout (errors go to stderr with empty
+  stdout; `doctor` unreachable likewise prints its two-line diagnostic report
+  to stdout with exit `3` and empty stderr). Never parse human text from an
+  agent; always `--json`.
 - Exit codes:
 
 | Code | Meaning | Agent action |
