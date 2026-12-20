@@ -246,6 +246,7 @@ class PilotContentionSoakTests(_PilotLoadBase):
         active_lock = threading.Lock()
         active_workers = [0]
         done_event = threading.Event()
+        first_probe_done = threading.Event()
         probes = []
         probe_errors = []
 
@@ -257,6 +258,7 @@ class PilotContentionSoakTests(_PilotLoadBase):
             # Release with workers so the first /api/ready sample is taken while
             # the synthetic workload is actually in flight.
             barrier.wait(timeout=WORKLOAD_JOIN_SECONDS)
+            first = True
             while not done_event.is_set():
                 try:
                     status, payload, _headers, elapsed = _request(
@@ -264,6 +266,10 @@ class PilotContentionSoakTests(_PilotLoadBase):
                     probes.append((status, payload, elapsed, active_count() > 0))
                 except Exception as exc:
                     probe_errors.append(type(exc).__name__)
+                finally:
+                    if first:
+                        first_probe_done.set()
+                        first = False
                 time.sleep(0.02)
 
         def tenant_worker(label, worker_index):
@@ -273,6 +279,11 @@ class PilotContentionSoakTests(_PilotLoadBase):
                 active_workers[0] += 1
             try:
                 barrier.wait(timeout=WORKLOAD_JOIN_SECONDS)
+                # Keep every worker counted active until the first /api/ready
+                # probe completes, not merely until the barrier releases.
+                self.assertTrue(
+                    first_probe_done.wait(timeout=WORKLOAD_JOIN_SECONDS),
+                    'worker started before an overlapping /api/ready probe completed')
                 tenant_index = labels.index(label)
                 for round_index in range(self.ROUNDS):
                     offset = 10000 + tenant_index * 10000 + worker_index * 100 + round_index * 2
@@ -482,6 +493,7 @@ class PilotContentionSoakTests(_PilotLoadBase):
         active_workers = [0]
         done_event = threading.Event()
         start_probes = threading.Event()
+        first_probe_done = threading.Event()
         probes = []
         probe_errors = []
 
@@ -491,6 +503,7 @@ class PilotContentionSoakTests(_PilotLoadBase):
 
         def poll_ready():
             start_probes.wait(timeout=WORKLOAD_JOIN_SECONDS)
+            first = True
             while not done_event.is_set():
                 try:
                     status, payload, _headers, elapsed = _request(
@@ -500,6 +513,10 @@ class PilotContentionSoakTests(_PilotLoadBase):
                                    active_count() > 0 or child_running))
                 except Exception as exc:
                     probe_errors.append(type(exc).__name__)
+                finally:
+                    if first:
+                        first_probe_done.set()
+                        first = False
                 time.sleep(0.02)
 
         def worker(label, worker_index):
@@ -508,6 +525,10 @@ class PilotContentionSoakTests(_PilotLoadBase):
             with active_lock:
                 active_workers[0] += 1
             try:
+                # Keep workers active until one /api/ready probe has completed.
+                self.assertTrue(
+                    first_probe_done.wait(timeout=WORKLOAD_JOIN_SECONDS),
+                    'worker started before an overlapping /api/ready probe completed')
                 site_a, site_b = context['sites']
                 for round_index in range(rounds):
                     offset = 20000 + worker_index * 100 + round_index * 2
@@ -564,6 +585,13 @@ class PilotContentionSoakTests(_PilotLoadBase):
                     pool.submit(worker, label, worker_index)
                     for label in labels for worker_index in range(workers_per_tenant)
                 ]
+                deadline = time.monotonic() + WORKLOAD_JOIN_SECONDS
+                while active_count() < total_workers and time.monotonic() < deadline:
+                    time.sleep(0.01)
+                self.assertEqual(active_count(), total_workers,
+                                 'workers did not all become active before probing')
+                # Workers wait on first_probe_done, so the first /api/ready probe
+                # runs with the full worker pool active.
                 start_probes.set()
                 wait(futures, timeout=WORKLOAD_JOIN_SECONDS)
                 self.assertTrue(all(future.done() for future in futures),
