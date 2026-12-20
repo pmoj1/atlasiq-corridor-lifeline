@@ -727,9 +727,24 @@ def cmd_export(args):
     output_path = None
     if args.output:
         output_path = Path(args.output).expanduser()
+        temporary = None
         try:
-            output_path.write_bytes(raw)
+            fd, temp_name = tempfile.mkstemp(
+                prefix='.atlasiq-export-', suffix='.tmp',
+                dir=str(output_path.parent))
+            temporary = Path(temp_name)
+            with os.fdopen(fd, 'wb') as handle:
+                handle.write(raw)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary, output_path)
+            temporary = None
         except OSError as error:
+            if temporary is not None:
+                try:
+                    temporary.unlink(missing_ok=True)
+                except OSError:
+                    pass
             raise CliError(
                 f'Cannot write export to {output_path}: {error.strerror or error}', EXIT_ERROR) from None
         meta['output'] = str(output_path)
