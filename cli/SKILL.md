@@ -64,13 +64,13 @@ scripts/atlasiq doctor --json                 # server reachable? signed in?
 scripts/atlasiq login --email you@example.com --json   # hidden password prompt
 scripts/atlasiq sites --json
 scripts/atlasiq runway SITE_ID --json      # headline first, then options; optional bounded flags
-scripts/atlasiq readings list --site SITE_ID --limit 50 --json
+scripts/atlasiq readings list --site SITE_ID --limit 50 --offset 0 --json
 scripts/atlasiq readings add ... --dry-run --json      # inspect first
 scripts/atlasiq readings add ... --json                # real write
 scripts/atlasiq import data.csv --dry-run --json       # inspect first
 scripts/atlasiq import data.csv --json                 # real atomic import
 scripts/atlasiq export --site SITE_ID -o export.csv --json
-scripts/atlasiq audit --json
+scripts/atlasiq audit --limit 200 --offset 0 --json
 scripts/atlasiq logout --json
 ```
 
@@ -86,11 +86,11 @@ Every command accepts `--json` (before or after the command/options).
 | `scripts/atlasiq logout --json` | `GET /api/pilot/csrf` (JSON CSRF token; fallback `GET /pilot` meta) then `POST /api/pilot/logout` | session | Revokes the server session and removes the local session file. Idempotent if no local session. |
 | `scripts/atlasiq sites --json` | `GET /api/pilot/sites` | session | Own-tenant sites with reading counts and latest timestamps. |
 | `scripts/atlasiq runway SITE [--delivery-advance-hours N] [--safety-buffer-hours N] [--topup-litres N] [--target-runway-hours N] [--burn-reduction-pct N] --json` | `GET /api/pilot/sites/{site_id}/runway` | session | Prints the runway-first `headline` first (never a score), then latest own-tenant reading + `stale`, `measured_at`, `runway.hours_to_reserve`, `hours_to_empty`, assumptions, and `options` (do nothing, bring delivery forward, capacity-checked top-up, burn curtailment, combined) with hours gained, new reserve-breach time, assumptions and data still needed. Flags forward bounded query parameters; `422` → exit `5`. `404` → exit `5`. |
-| `scripts/atlasiq readings list [--site SITE] [--limit 1-500] --json` | `GET /api/pilot/readings?site_id=&limit=` | session | Own-tenant readings. Server default limit `100`, max `500`. |
+| `scripts/atlasiq readings list [--site SITE] [--limit 1-500] [--offset 0-100000] --json` | `GET /api/pilot/readings?site_id=&limit=&offset=` | session | Own-tenant readings. Server defaults limit `100`, offset `0`; max limit `500`, max offset `100000`. Flags validate strict ASCII unsigned integers locally; invalid/out-of-range values fail with exit `2` and send no request. |
 | `scripts/atlasiq readings add --site-id S --measured-at ISO --tank-capacity-l N --fuel-level-l N --burn-lph N --reserve-l N [--next-delivery-at ISO --next-delivery-l N --delivery-confirmed] [--dry-run] --json` | `POST /api/pilot/readings` | session | Canonical units only (litres, L/h). ISO timestamp **must include timezone**, e.g. `2026-12-18T06:00:00+08:00`. Actor comes from the session, never from the payload. `--dry-run` shows `payload` and sends nothing. Server validates; `422` → exit `5` with `errors`. |
 | `scripts/atlasiq import CSV [--dry-run] --json` | `POST /api/pilot/readings/import` | session | CSV must be UTF-8, 1–1,000,000 bytes, template header: `site_id,measured_at,tank_capacity_l,fuel_level_l,burn_lph,reserve_l,next_delivery_at,next_delivery_l,delivery_confirmed`. Import is **atomic**: any row error rejects the whole file, nothing stored; `422` includes `row_errors` with row numbers. `--dry-run` only summarises header/bytes/rows locally and sends nothing. |
 | `scripts/atlasiq export [--site SITE] [-o FILE] --json` | `GET /api/pilot/export.csv` or `GET /api/pilot/sites/{site_id}/export.csv` | session | Without `-o`, streams CSV to stdout (in non-JSON mode). With `--json` returns metadata (`filename`, `bytes`, `sha256`, `row_count`; plus `csv` only when no `-o`). With `-o`, writes the file. **Export is not read-only:** the server appends a `data_export`/`data_export_all` audit row. |
-| `scripts/atlasiq audit --json` | `GET /api/pilot/audit` | session | Own-tenant pilot audit `items` (newest first) and `auth_entries`. |
+| `scripts/atlasiq audit [--limit 1-500] [--offset 0-100000] --json` | `GET /api/pilot/audit?limit=&offset=` | session | Own-tenant pilot audit `items` (newest first; server defaults limit `200`, offset `0`; max limit `500`, max offset `100000`; strict ASCII unsigned integer flags validated locally, usage error sends no request) and recent `auth_entries` (not paginated). |
 
 `GET /api/pilot/csrf` is the public, Host-validated JSON CSRF bootstrap
 documented in `docs/api/pilot-openapi.json`; it returns the same origin-bound

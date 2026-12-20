@@ -195,14 +195,24 @@ def _error_message(status, raw):
     return f'Server returned HTTP {status}.', {}
 
 
-def _limit_type(value):
-    try:
-        number = int(value)
-    except ValueError:
-        raise argparse.ArgumentTypeError('limit must be an integer from 1 to 500') from None
-    if not 1 <= number <= 500:
-        raise argparse.ArgumentTypeError('limit must be an integer from 1 to 500')
+def _bounded_int_type(value, name, minimum, maximum):
+    if (not isinstance(value, str) or not value or len(value) > 12
+            or not value.isascii() or not value.isdigit()):
+        raise argparse.ArgumentTypeError(
+            f'{name} must be an integer from {minimum} to {maximum}')
+    number = int(value)
+    if not minimum <= number <= maximum:
+        raise argparse.ArgumentTypeError(
+            f'{name} must be an integer from {minimum} to {maximum}')
     return number
+
+
+def _limit_type(value):
+    return _bounded_int_type(value, 'limit', 1, 500)
+
+
+def _offset_type(value):
+    return _bounded_int_type(value, 'offset', 0, 100000)
 
 
 class Client:
@@ -561,6 +571,8 @@ def cmd_readings_list(args):
         query['site_id'] = args.site_id
     if args.limit is not None:
         query['limit'] = str(args.limit)
+    if args.offset is not None:
+        query['offset'] = str(args.offset)
     path = '/api/pilot/readings'
     if query:
         path += '?' + urllib.parse.urlencode(query)
@@ -762,7 +774,15 @@ def cmd_export(args):
 
 def cmd_audit(args):
     client = Client(base_url_from_env())
-    _s, _h, payload = client.json_request('GET', '/api/pilot/audit', auth=True)
+    query = {}
+    if args.limit is not None:
+        query['limit'] = str(args.limit)
+    if args.offset is not None:
+        query['offset'] = str(args.offset)
+    path = '/api/pilot/audit'
+    if query:
+        path += '?' + urllib.parse.urlencode(query)
+    _s, _h, payload = client.json_request('GET', path, auth=True)
     emit(args, payload, lambda: _print_audit(payload))
     return EXIT_OK
 
@@ -826,6 +846,8 @@ def build_parser():
     readings_list.add_argument('--site', dest='site_id', help='Filter by site id')
     readings_list.add_argument('--limit', type=_limit_type,
                                help='Limit 1-500 (server default 100)')
+    readings_list.add_argument('--offset', type=_offset_type,
+                               help='Offset 0-100000 (server default 0)')
     readings_add = readings_sub.add_parser('add', help='Add one manual reading')
     add_json_flag(readings_add, default=argparse.SUPPRESS)
     readings_add.add_argument('--site-id', dest='site_id', required=True)
@@ -848,7 +870,11 @@ def build_parser():
     export = command('export', 'Export own-tenant readings as CSV')
     export.add_argument('--site', help='Export one site instead of all sites')
     export.add_argument('-o', '--output', help='Write CSV to this file instead of stdout')
-    command('audit', 'Show own-tenant pilot and account audit events')
+    audit = command('audit', 'Show own-tenant pilot and account audit events')
+    audit.add_argument('--limit', type=_limit_type,
+                       help='Limit 1-500 (server default 200)')
+    audit.add_argument('--offset', type=_offset_type,
+                       help='Offset 0-100000 (server default 0)')
     return parser
 
 
