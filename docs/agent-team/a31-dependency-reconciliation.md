@@ -109,3 +109,16 @@ files were edited; no new packages were installed.
 - Future dependency changes must update `requirements-platform.lock` deliberately
   and keep direct declarations in `requirements.txt`/`requirements-dev.txt`
   satisfied; the extended guard will fail otherwise.
+
+## A46 follow-up (20 December 2026)
+
+[docs/agent-team/a46-dependency-vulnerability-scan.md](a46-dependency-vulnerability-scan.md)
+adds the no-credential, stdlib-only OSV PyPI scan
+(`python scripts/check_dependency_vulnerabilities.py --lock requirements-platform.lock`,
+also wired into `.github/workflows/atlas-demo.yml`) and pins all three deploy
+Dockerfiles to the registry-verified `python:3.12-slim` OCI index digest
+`sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14`.
+`requirements-platform.lock` remains 19 exact pins **without hashes**; container/OS
+and npm/frontend scans, CI-green verification after the `b2fd51e` failure,
+continuous monitoring and founder/security acceptance remain open as recorded in
+the A46 doc. This follow-up does not change the A31 lock pins or deploy commands.
