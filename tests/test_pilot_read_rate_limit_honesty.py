@@ -26,7 +26,6 @@ import json
 import re
 import tempfile
 import threading
-import time
 import unittest
 from http.server import ThreadingHTTPServer
 from unittest.mock import patch
@@ -207,7 +206,13 @@ class PilotReadRateLimitHonestyTests(unittest.TestCase):
     def test_fixed_window_boundary_resets_at_60_seconds_and_again_after(self):
         self.service.pilot_read_limit = 1
         self.service.limits.clear()
-        t0 = time.monotonic()
+        # Use a deterministic binary-exact base, not the runtime monotonic
+        # value. MiningService.limited() prunes with `now - since < 60`; an
+        # arbitrary t0 plus 60.0 can round to 59.99999999999999 in IEEE-754
+        # subtraction and behave as if still inside the first window. With
+        # 1024.0 both t0 + 60.0 and t0 + 120.0 are exact and subtract to 60.0,
+        # while 59.999/119.999 remain strictly inside their windows.
+        t0 = 1024.0
 
         def at(offset):
             with patch('corridor_lifeline.mining_server.time.monotonic',
