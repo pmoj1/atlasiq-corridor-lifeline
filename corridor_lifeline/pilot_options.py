@@ -524,11 +524,6 @@ def build_runway_options(reading, *, stale=False, future_clock_skew=False, param
     reduce_burn.update({
         "burn_reduction_pct": _round(burn_pct),
         "modelled_burn_lph": _round(reduced_burn),
-        "available": True,
-        "status": "modelled",
-        "hours_to_reserve": _round(reduced_baseline_raw),
-        "hours_gained": _round(reduced_baseline_raw - baseline_raw),
-        "new_reserve_breach_at": _breach_iso(measured_dt, reduced_baseline_raw),
         "assumptions": list(shared_assumptions) + [
             f"Burn falls from {_fmt_number(burn)} L/h to {_fmt_number(_round(reduced_burn))} L/h "
             f"from measured_at ({_fmt_number(burn_pct)}% operational curtailment assumption)",
@@ -540,15 +535,31 @@ def build_runway_options(reading, *, stale=False, future_clock_skew=False, param
             f"({COST_FEASIBILITY_NOTE})",
         ],
     })
-    if already_below:
+    if not math.isfinite(reduced_baseline_raw):
+        reduce_burn["available"] = False
+        reduce_burn["status"] = "out_of_range"
         reduce_burn["summary"] = (
-            f"reduce burn by {_fmt_number(burn_pct)}%: +0.0 h — fuel is already at/below reserve")
+            f"reduce burn by {_fmt_number(burn_pct)}%: calculation out of range for these "
+            "inputs (not modelled)")
+        reduce_burn["data_still_needed"].append(
+            "Reduced-burn runway exceeds the representable range for these inputs; not modelled")
     else:
-        reduce_burn["summary"] = (
-            f"reduce burn by {_fmt_number(burn_pct)}%: reserve breach "
-            f"{_fmt_hours(_round(reduced_baseline_raw))} h "
-            f"(+{_fmt_hours(max(0.0, reduced_baseline_raw - baseline_raw))} h; "
-            "curtailment, no savings modelled)")
+        reduce_burn.update({
+            "available": True,
+            "status": "modelled",
+            "hours_to_reserve": _round(reduced_baseline_raw),
+            "hours_gained": _round(reduced_baseline_raw - baseline_raw),
+            "new_reserve_breach_at": _breach_iso(measured_dt, reduced_baseline_raw),
+        })
+        if already_below:
+            reduce_burn["summary"] = (
+                f"reduce burn by {_fmt_number(burn_pct)}%: +0.0 h — fuel is already at/below reserve")
+        else:
+            reduce_burn["summary"] = (
+                f"reduce burn by {_fmt_number(burn_pct)}%: reserve breach "
+                f"{_fmt_hours(_round(reduced_baseline_raw))} h "
+                f"(+{_fmt_hours(max(0.0, reduced_baseline_raw - baseline_raw))} h; "
+                "curtailment, no savings modelled)")
     items.append(reduce_burn)
 
     # (e) Combined brought-forward delivery + burn reduction if composable.
@@ -578,7 +589,7 @@ def build_runway_options(reading, *, stale=False, future_clock_skew=False, param
             delivery_effect = new_raw > reduced_baseline_raw
         else:
             new_raw = reduced_baseline_raw
-        if not math.isfinite(new_raw):
+        if not math.isfinite(new_raw) or not math.isfinite(reduced_baseline_raw):
             combined["status"] = "out_of_range"
             combined["summary"] = "combined option: calculation out of range for these inputs"
         else:
