@@ -172,6 +172,8 @@ route, so the published OpenAPI contract remains 15 paths / 16 operations
 with updated `RunwayResponse`, `RunwayOption`, `RunwayOptions` and
 `RunwayOptionsParameters` schemas and documented 422 error envelope.
 
+**A68 verification (final rebased feature tree `cb6cb6f`, synthetic local only; Node v24.22.1 on PATH, project Python 3.12.16, empty provider env):** focused 9 modules (`test_pilot_options`, `test_backend_contract`, `test_pilot_http`, `test_pilot_http_wiring`, `test_atlasiq_cli`, `test_pilot_openapi_schema_completeness`, `test_cli_openapi_coverage`, `test_pilot_http_error_contract`, `test_csv_reimport_idempotency`) **120 tests in 51.542s, OK** (0 failures/errors/skips); full Python suite `unittest discover -s tests -p 'test_*.py'` **842 tests in 136.247s, OK** (0 failures/errors/skips); frontend `node --test tests/frontend-*.test.cjs` **90 pass, 0 fail, 0 skipped** (88 existing + 2 new portal tests); `git diff --check` clean. Limits: local synthetic loopback/temp SQLite only; not deployed, no real customer data, provider calls, package installs, buyer sending, spend or signups; cost/supplier lead-time/price/feasibility remain unmodelled and operator-confirmed; the separate legacy synthetic demo's 0–100 corridor score is unchanged and not part of the pilot runway response/UI/CLI.
+
 ## 2. What is proven by tests (exact counts)
 
 `tests/test_backend_contract.py` is a standalone loopback-server contract
