@@ -50,6 +50,12 @@ PILOT_WRITE_LIMIT = 240
 PILOT_ROWS_LIMIT = 4000
 PILOT_EXPORT_LIMIT = 240
 PILOT_READING_LOOKUP_LIMIT = 240
+# Per-tenant shared read bucket: documented max-load harness can issue up to
+# 480 pilot GETs per tenant (session + runway + export across 8x20 worker rounds);
+# 600 leaves bounded headroom while capping rapid read bursts. Public CSRF
+# bootstrap is Host-validated and unauthenticated, so it uses a socket-peer bucket.
+PILOT_READ_LIMIT = 600
+PILOT_READ_PEER_LIMIT = 240
 _COOKIE_NAME_RE = re.compile(r"^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$")
 
 
@@ -356,6 +362,8 @@ class MiningService:
         self.pilot_rows_limit = PILOT_ROWS_LIMIT
         self.pilot_export_limit = PILOT_EXPORT_LIMIT
         self.pilot_lookup_limit = PILOT_READING_LOOKUP_LIMIT
+        self.pilot_read_limit = PILOT_READ_LIMIT
+        self.pilot_read_peer_limit = PILOT_READ_PEER_LIMIT
         self.pilot_login_local_peer_limit = 20
         self.pilot_login_proxy_peer_limit = 240
         self.pilot_login_account_limit = 20
@@ -1103,6 +1111,10 @@ class MiningService:
                 principal = service.pilot_principal(self.headers.get('Cookie', ''))
                 if not principal:
                     return self.reply({'error': 'Sign in with a pilot account to continue.'}, 401)
+                if service.limited(('pilot-read', principal['tenant_id']),
+                                   service.pilot_read_limit):
+                    return self.reply(
+                        {'error': 'Too many pilot read requests; wait one minute'}, 429)
                 if path == '/api/pilot/session':
                     return self.reply({'principal': principal})
                 if path == '/api/pilot/sites':
@@ -1243,6 +1255,10 @@ class MiningService:
                     # Public Host-validated CSRF bootstrap for API clients; same
                     # origin-bound token as the /pilot HTML meta tag, no cookie,
                     # no session/CSRF required, no-store security headers.
+                    if service.limited(('pilot-csrf-peer', self.client_address[0]),
+                                       service.pilot_read_peer_limit):
+                        return self.reply(
+                            {'error': 'Too many pilot read requests; wait one minute'}, 429)
                     return self.reply({'csrf_token': service.csrf})
                 if path.startswith('/api/pilot/'):
                     try:
