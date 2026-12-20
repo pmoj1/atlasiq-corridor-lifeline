@@ -13,6 +13,7 @@ import csv
 import getpass
 import hashlib
 import io
+import ipaddress
 import json
 import os
 from pathlib import Path
@@ -87,15 +88,41 @@ def add_json_flag(parser, *, default=argparse.SUPPRESS):
         help='Emit machine-readable JSON (always use this from agents).')
 
 
+def _invalid_url_error(message=None):
+    return CliError(
+        message or f'Invalid {ENV_URL} value. Expected an origin such as {DEFAULT_URL}.',
+        EXIT_USAGE)
+
+
+def _is_loopback_host(hostname):
+    if hostname == 'localhost':
+        return True
+    try:
+        return ipaddress.ip_address(hostname).is_loopback
+    except ValueError:
+        return False
+
+
 def base_url_from_env():
     raw = (os.environ.get(ENV_URL) or DEFAULT_URL).strip()
-    parsed = urllib.parse.urlsplit(raw)
-    if (parsed.scheme not in ('http', 'https') or not parsed.netloc
+    if any(ord(char) <= 32 or ord(char) >= 127 for char in raw):
+        raise _invalid_url_error() from None
+    try:
+        parsed = urllib.parse.urlsplit(raw)
+        port = parsed.port
+        hostname = parsed.hostname
+    except ValueError:
+        raise _invalid_url_error() from None
+    netloc = parsed.netloc
+    if (parsed.scheme not in ('http', 'https') or not netloc
+            or not hostname or (port is None and netloc.endswith(':'))
             or parsed.path not in ('', '/') or parsed.query or parsed.fragment
-            or parsed.username or parsed.password):
-        raise CliError(
-            f'Invalid {ENV_URL} value. Expected an origin such as {DEFAULT_URL}.',
-            EXIT_USAGE)
+            or parsed.username or parsed.password
+            or any(char in netloc for char in '%\\/?#@')):
+        raise _invalid_url_error()
+    if parsed.scheme == 'http' and not _is_loopback_host(hostname):
+        raise _invalid_url_error(
+            f'Invalid {ENV_URL} value. Use https:// for non-loopback hosts.')
     return f'{parsed.scheme}://{parsed.netloc}'
 
 

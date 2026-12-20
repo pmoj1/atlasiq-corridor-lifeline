@@ -48,8 +48,10 @@ DNS, spend money, contact buyers, or handle real customer data.
 - **Server URL:** read from `ATLASIQ_URL`, e.g.
   `ATLASIQ_URL=http://127.0.0.1:8780 scripts/atlasiq health --json`.
   Default is `http://127.0.0.1:8780` (the repo's local `mining_server` port).
-  Use an origin only (scheme + host + optional port, no path/query).
-  For a public HTTPS deployment use that configured origin.
+  Use an origin only (scheme + host + optional port, no path/query); malformed
+  origins are refused with a generic exit-2 usage error before any request.
+  Plain `http://` is accepted only for loopback hosts (`localhost`, `127.0.0.0/8`,
+  `::1`); for a public deployment use the configured `https://` origin.
 - **Session file:** defaults to `~/.config/atlasiq/session.json` (`0600`),
   outside the repository. Override with `ATLASIQ_SESSION_FILE=/private/path`
   when needed; the CLI refuses paths inside the repo. The file remembers the
