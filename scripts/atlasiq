@@ -232,6 +232,19 @@ class Client:
     def _csrf_token(self):
         if self._csrf is not None:
             return self._csrf
+        # Primary: documented public JSON bootstrap (no session/cookie/auth).
+        try:
+            status, _headers, raw = self._perform(
+                'GET', '/api/pilot/csrf', headers={'Accept': 'application/json'})
+            if status == 200:
+                payload = json.loads(raw.decode('utf-8'))
+                token = payload.get('csrf_token') if isinstance(payload, dict) else None
+                if isinstance(token, str) and token and token != '__MINING_TOKEN__':
+                    self._csrf = token
+                    return token
+        except (CliError, UnicodeDecodeError, ValueError, TypeError):
+            pass
+        # Fallback for older servers: public page-embedded meta token (non-API).
         status, _headers, raw = self._perform(
             'GET', '/pilot', headers={'Accept': 'text/html'})
         if status != 200:
@@ -244,7 +257,8 @@ class Client:
         token = parser.token
         if not token or token == '__MINING_TOKEN__':
             raise CliError(
-                'AtlasIQ did not expose a CSRF token on /pilot; check ATLASIQ_URL.', EXIT_SERVER)
+                'AtlasIQ did not expose a CSRF token on /api/pilot/csrf or /pilot; check ATLASIQ_URL.',
+                EXIT_SERVER)
         self._csrf = token
         return token
 

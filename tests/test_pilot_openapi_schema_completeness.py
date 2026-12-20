@@ -4,7 +4,7 @@ This test treats `corridor_lifeline/mining_server.py` as server truth and checks
 that `docs/api/pilot-openapi.json` is complete and honest:
 
 - every documented operation exists with the method/route implemented by the
-  server (exact 14-path / 15-operation contract; no invented operation), has
+  server (exact 15-path / 16-operation contract; no invented operation), has
   summary/tags/responses, and has path parameters matching route placeholders;
 - every requestBody has a media schema, every 2xx response that carries a body
   has a media schema, and every `$ref` in the document resolves internally;
@@ -14,7 +14,8 @@ that `docs/api/pilot-openapi.json` is complete and honest:
   `GET /api/ready` 503 readiness probe is the only exception (uses `Ready`,
   carries `request_id` and no `error` key);
 - security requirements match the real route code:
-  * public Host-validated probes `/api/health` and `/api/ready`: no security;
+  * public Host-validated probes/bootstrap `/api/health`, `/api/ready` and
+    `GET /api/pilot/csrf`: no security;
   * GET pilot data/session routes: `cookieAuth`;
   * POST `/api/pilot/login` and `/api/pilot/logout`: `csrfHeader` required (and
     same-origin Origin enforced by the gateway), no session cookie required
@@ -54,6 +55,7 @@ ERROR_ENVELOPE_EXCEPTIONS = {
 EXPECTED_OPERATIONS = {
     ('get', '/api/health'),
     ('get', '/api/ready'),
+    ('get', '/api/pilot/csrf'),
     ('post', '/api/pilot/login'),
     ('post', '/api/pilot/logout'),
     ('get', '/api/pilot/session'),
@@ -74,6 +76,7 @@ EXPECTED_OPERATIONS = {
 EXPECTED_SECURITY = {
     ('get', '/api/health'): [],
     ('get', '/api/ready'): [],
+    ('get', '/api/pilot/csrf'): [],
     ('post', '/api/pilot/login'): [{'csrfHeader': []}],
     ('post', '/api/pilot/logout'): [{'csrfHeader': []}],
     ('get', '/api/pilot/session'): [{'cookieAuth': []}],
@@ -94,6 +97,7 @@ EXPECTED_SECURITY = {
 SERVER_ROUTE_MARKERS = {
     ('get', '/api/health'): ("path == '/api/health'",),
     ('get', '/api/ready'): ("path == '/api/ready'",),
+    ('get', '/api/pilot/csrf'): ("path == '/api/pilot/csrf'",),
     ('post', '/api/pilot/login'): ("path == '/api/pilot/login'",),
     ('post', '/api/pilot/logout'): ("path == '/api/pilot/logout'",),
     ('get', '/api/pilot/session'): ("path == '/api/pilot/session'",),
@@ -177,8 +181,8 @@ class PilotOpenApiSchemaCompletenessTests(unittest.TestCase):
         self.assertTrue(self.spec.get('openapi', '').startswith('3.1'))
         actual = {(method, path) for method, path, _op in _operations(self.spec)}
         self.assertEqual(actual, EXPECTED_OPERATIONS)
-        self.assertEqual(len(self.spec['paths']), 14)
-        self.assertEqual(len(actual), 15)
+        self.assertEqual(len(self.spec['paths']), 15)
+        self.assertEqual(len(actual), 16)
         # Every documented route/method has a corresponding server handler marker.
         for operation in sorted(actual):
             with self.subTest(operation=operation):
@@ -344,7 +348,7 @@ class PilotOpenApiSchemaCompletenessTests(unittest.TestCase):
                     self.assertTrue(security, f'{method.upper()} must require csrfHeader')
                     for requirement in security:
                         self.assertIn('csrfHeader', requirement)
-                elif path in ('/api/health', '/api/ready'):
+                elif path in ('/api/health', '/api/ready', '/api/pilot/csrf'):
                     self.assertEqual(security, [])
                 else:
                     self.assertTrue(any('cookieAuth' in requirement for requirement in security))

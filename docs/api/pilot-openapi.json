@@ -55,6 +55,18 @@
         ],
         "type": "object"
       },
+      "CsrfResponse": {
+        "properties": {
+          "csrf_token": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "csrf_token"
+        ],
+        "type": "object"
+      },
       "CsvRowError": {
         "properties": {
           "errors": {
@@ -795,7 +807,7 @@
         "type": "apiKey"
       },
       "csrfHeader": {
-        "description": "Same-origin CSRF token embedded in the served pilot page (no JSON bootstrap yet).",
+        "description": "Same-origin CSRF token from the public GET /api/pilot/csrf JSON bootstrap (or the served /pilot HTML meta tag fallback); required as X-AtlasIQ-Token on mutating requests alongside the exact Origin header.",
         "in": "header",
         "name": "X-AtlasIQ-Token",
         "type": "apiKey"
@@ -803,7 +815,7 @@
     }
   },
   "info": {
-    "description": "Hand-maintained OpenAPI 3.1 contract for the stdlib HTTP pilot API served by corridor_lifeline.mining_server (A15 route inventory, published by A28; schema completeness guard A39). The legacy typed demo API remains documented separately in docs/api/openapi.json. Security requirements below express the pilot session cookie (cookieAuth = atlasiq_pilot_session) and the X-AtlasIQ-Token CSRF header (csrfHeader); every POST/DELETE also requires the same-origin Origin header and a Host-allowlisted request, enforced by the gateway. GET pilot data/session routes require cookieAuth; POST /api/pilot/login and POST /api/pilot/logout require csrfHeader but not a session cookie (logout is idempotent and revokes a supplied cookie when present); readings POST/import and site-reading DELETE require both cookieAuth and csrfHeader; /api/health and /api/ready are Host-validated public probes with no cookie/CSRF requirement. Success bodies never include request_id; JSON errors carry error + request_id (matching X-Request-ID). GET /api/ready is the documented exception: its 503 probe body carries readiness checks + request_id but no error key. Known open gaps: no JSON token-bootstrap endpoint (token is page-embedded), readings have limit but no cursor/offset pagination, audit limits are fixed, and role enforcement is not implemented.",
+    "description": "Hand-maintained OpenAPI 3.1 contract for the stdlib HTTP pilot API served by corridor_lifeline.mining_server (A15 route inventory, published by A28; schema completeness guard A39). The legacy typed demo API remains documented separately in docs/api/openapi.json. GET /api/pilot/csrf is the public Host-validated JSON CSRF token bootstrap for API clients (same origin-bound service token as the /pilot HTML meta tag fallback; no session cookie or CSRF header required, no cookie set). Security requirements below express the pilot session cookie (cookieAuth = atlasiq_pilot_session) and the X-AtlasIQ-Token CSRF header (csrfHeader); every POST/DELETE also requires the same-origin Origin header and a Host-allowlisted request, enforced by the gateway. GET pilot data/session routes require cookieAuth; POST /api/pilot/login and POST /api/pilot/logout require csrfHeader but not a session cookie (logout is idempotent and revokes a supplied cookie when present); readings POST/import and site-reading DELETE require both cookieAuth and csrfHeader; /api/health and /api/ready are Host-validated public probes with no cookie/CSRF requirement. Success bodies never include request_id; JSON errors carry error + request_id (matching X-Request-ID). GET /api/ready is the documented exception: its 503 probe body carries readiness checks + request_id but no error key. Known open gaps: no JSON token-bootstrap endpoint (token is page-embedded), readings have limit but no cursor/offset pagination, audit limits are fixed, and role enforcement is not implemented.",
     "title": "AtlasIQ pilot API contract",
     "version": "1.0.0"
   },
@@ -918,6 +930,37 @@
         "summary": "Tenant-scoped pilot audit items (configurable limit/offset) + latest 100 tenant auth audit entries",
         "tags": [
           "pilot-audit"
+        ]
+      }
+    },
+    "/api/pilot/csrf": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsrfResponse"
+                }
+              }
+            },
+            "description": "{csrf_token} (same origin-bound service token as /pilot HTML meta; no cookie set)"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host not allowed"
+          }
+        },
+        "security": [],
+        "summary": "Public Host-validated JSON CSRF token bootstrap for API clients",
+        "tags": [
+          "pilot-auth"
         ]
       }
     },

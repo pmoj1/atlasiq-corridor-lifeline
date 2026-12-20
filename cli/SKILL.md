@@ -7,12 +7,16 @@ description: Drive the AtlasIQ pilot API from a terminal with scripts/atlasiq â€
 
 `scripts/atlasiq` is a stdlib-only Python CLI for the **real** AtlasIQ API
 operations in `docs/api/pilot-openapi.json` (`/api/health` and `/api/pilot/*`,
-served by `corridor_lifeline/mining_server.py`). For mutating commands it also
-reads the public `/pilot` HTML page's embedded `atlasiq-token` meta tag for the
-CSRF token; `/pilot` is a non-API page bootstrap, **not an API operation** in
-`docs/api/pilot-openapi.json`, and no credentials or session cookie are sent to
-it. It replaces clicking the pilot UI or guessing request shapes. It does not
-deploy, change DNS, spend money, contact buyers, or handle real customer data.
+served by `corridor_lifeline/mining_server.py`). For mutating commands it first
+fetches the public `GET /api/pilot/csrf` JSON bootstrap (`{"csrf_token":"..."}`,
+a documented API operation; no session, cookie, or CSRF header required, and no
+cookie is set). If an older server does not expose that JSON endpoint, it falls
+back to the public `/pilot` HTML page's embedded `atlasiq-token` meta tag; that
+`/pilot` page is a non-API fallback bootstrap, **not an API operation** in
+`docs/api/pilot-openapi.json`. No credentials or session cookie are sent to
+either bootstrap, and the CSRF token is never printed or logged. It replaces
+clicking the pilot UI or guessing request shapes. It does not deploy, change
+DNS, spend money, contact buyers, or handle real customer data.
 
 ## Hard limits (read first)
 
@@ -78,8 +82,8 @@ Every command accepts `--json` (before or after the command/options).
 |---|---|---|---|
 | `scripts/atlasiq doctor --json` | `GET /api/health`, then `GET /api/pilot/session` if a session exists | optional | Reports `server.reachable/status` and `auth.authenticated`. Exit `0` when the server is reachable even if not signed in; inspect `auth`. Exit `3` if unreachable. |
 | `scripts/atlasiq health --json` | `GET /api/health` | no | Liveness only (`status`, `mode`). Does not prove auth, data, or deployment health. |
-| `scripts/atlasiq login --email EMAIL [--password-stdin] --json` | `GET /pilot` (CSRF token) then `POST /api/pilot/login` | no | Hidden password prompt by default. `--password-stdin` reads one line from stdin for automation; never pass a password as an argument or env var. Stores `atlasiq_pilot_session` in the `0600` session file. Never prints the cookie. Exit `4` on bad credentials. |
-| `scripts/atlasiq logout --json` | `GET /pilot` (CSRF) then `POST /api/pilot/logout` | session | Revokes the server session and removes the local session file. Idempotent if no local session. |
+| `scripts/atlasiq login --email EMAIL [--password-stdin] --json` | `GET /api/pilot/csrf` (JSON CSRF token; fallback `GET /pilot` meta) then `POST /api/pilot/login` | no | Hidden password prompt by default. `--password-stdin` reads one line from stdin for automation; never pass a password as an argument or env var. Stores `atlasiq_pilot_session` in the `0600` session file. Never prints the cookie. Exit `4` on bad credentials. |
+| `scripts/atlasiq logout --json` | `GET /api/pilot/csrf` (JSON CSRF token; fallback `GET /pilot` meta) then `POST /api/pilot/logout` | session | Revokes the server session and removes the local session file. Idempotent if no local session. |
 | `scripts/atlasiq sites --json` | `GET /api/pilot/sites` | session | Own-tenant sites with reading counts and latest timestamps. |
 | `scripts/atlasiq runway SITE --json` | `GET /api/pilot/sites/{site_id}/runway` | session | Latest own-tenant reading + `stale`, `measured_at`, `runway.hours_to_reserve`, `hours_to_empty`, assumptions. `404` â†’ exit `5`. |
 | `scripts/atlasiq readings list [--site SITE] [--limit 1-500] --json` | `GET /api/pilot/readings?site_id=&limit=` | session | Own-tenant readings. Server default limit `100`, max `500`. |
@@ -88,11 +92,15 @@ Every command accepts `--json` (before or after the command/options).
 | `scripts/atlasiq export [--site SITE] [-o FILE] --json` | `GET /api/pilot/export.csv` or `GET /api/pilot/sites/{site_id}/export.csv` | session | Without `-o`, streams CSV to stdout (in non-JSON mode). With `--json` returns metadata (`filename`, `bytes`, `sha256`, `row_count`; plus `csv` only when no `-o`). With `-o`, writes the file. **Export is not read-only:** the server appends a `data_export`/`data_export_all` audit row. |
 | `scripts/atlasiq audit --json` | `GET /api/pilot/audit` | session | Own-tenant pilot audit `items` (newest first) and `auth_entries`. |
 
-`GET /pilot` in the login/logout rows is the public HTML page used only to read
-the page-embedded CSRF meta token; it is not an API operation in
-`docs/api/pilot-openapi.json`. No credentials or session cookie are sent to
-`/pilot`; only mutating commands (`login`, `logout`, `readings add`, `import`)
-fetch it automatically.
+`GET /api/pilot/csrf` is the public, Host-validated JSON CSRF bootstrap
+documented in `docs/api/pilot-openapi.json`; it returns the same origin-bound
+service token as the `/pilot` HTML meta tag and sets no cookie. No credentials,
+session cookie, or CSRF header are sent to it. The `/pilot` HTML page (embedded
+`atlasiq-token` meta) remains as an automatic fallback for older servers where
+the JSON endpoint is unavailable; it is a non-API bootstrap, not an operation in
+`docs/api/pilot-openapi.json`. Only mutating commands (`login`, `logout`,
+`readings add`, `import`) fetch a CSRF token automatically; the token is never
+printed or logged.
 
 Commands that require an existing session file are shown in the Auth column:
 `sites`, `runway`, `readings list`, real `readings add`/`import`, `export`, and
@@ -123,12 +131,16 @@ retry writes blindly.
 
 ## Auth handling details
 
-- `login` fetches the CSRF token from `/pilot`, posts JSON `{email,password}`
-  to `/api/pilot/login` with `Origin` and `X-AtlasIQ-Token`, parses
-  `Set-Cookie`, and writes the session file atomically with mode `0600`.
+- `login` fetches the CSRF token from the public `GET /api/pilot/csrf` JSON
+  bootstrap (falling back to the `/pilot` HTML meta only if that endpoint is
+  unavailable), posts JSON `{email,password}` to `/api/pilot/login` with
+  `Origin` and `X-AtlasIQ-Token`, parses `Set-Cookie`, and writes the session
+  file atomically with mode `0600`.
 - Write commands (`login`, `logout`, `readings add`, `import`) automatically
-  fetch a fresh CSRF token from `/pilot` and send `Origin` plus
-  `X-AtlasIQ-Token`; you do not need to manage CSRF headers yourself.
+  fetch a fresh CSRF token from `/api/pilot/csrf` (JSON primary; `/pilot` HTML
+  meta fallback) and send `Origin` plus `X-AtlasIQ-Token`; you do not need to
+  manage CSRF headers yourself. The token is public, origin-bound bootstrap
+  material, not a session credential; never print or log it.
 - `ATLASIQ_SESSION_FILE` must resolve outside the repo. Keep it private; do not
   copy it between machines or into logs/artifacts.
 - No package installation is required or permitted for this CLI; it uses only

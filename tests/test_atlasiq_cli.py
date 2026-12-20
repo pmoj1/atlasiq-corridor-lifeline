@@ -149,6 +149,8 @@ class FakeAtlasIQHandler(BaseHTTPRequestHandler):
         if path == '/pilot':
             html = f'<html><head><meta name="atlasiq-token" content="{CSRF}"></head></html>'
             return self._send(200, raw=html.encode(), content_type='text/html; charset=utf-8')
+        if path == '/api/pilot/csrf' and not getattr(self.fake, 'csrf_endpoint_disabled', False):
+            return self._send(200, {'csrf_token': CSRF})
         if path.startswith('/api/pilot/'):
             if not self._authorized():
                 return self._send(401, {'error': 'Sign in with a pilot account to continue.'})
@@ -253,6 +255,7 @@ class FakeAtlasIQServer:
         self.requests = []
         self.writes = []
         self.tokens = set()
+        self.csrf_endpoint_disabled = False
         self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
         self.thread.start()
 
@@ -371,6 +374,42 @@ class AtlasIQCliTests(unittest.TestCase):
         self.assertFalse(report['server']['reachable'])
         self.assertFalse(report['auth']['authenticated'])
         self.assertNotIn('Traceback', result.stderr)
+
+    def test_csrf_bootstrap_uses_json_primary_and_html_fallback(self):
+        # Primary: documented public JSON endpoint; no cookie/CSRF/Origin sent,
+        # and no /pilot HTML scrape occurs.
+        result = self.run_cli(
+            'login', '--email', EMAIL, '--password-stdin', '--json',
+            input_text=PASSWORD + '\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn(CSRF, result.stdout + result.stderr)
+        requests = [(item['method'], item['path']) for item in self.server.requests]
+        self.assertIn(('GET', '/api/pilot/csrf'), requests)
+        self.assertNotIn(('GET', '/pilot'), requests)
+        csrf_request = next(item for item in self.server.requests
+                            if item['path'] == '/api/pilot/csrf')
+        self.assertFalse(csrf_request['has_cookie'])
+        self.assertFalse(csrf_request['has_csrf'])
+        self.assertIsNone(csrf_request['origin'])
+
+        # Fallback: an older server without the JSON bootstrap falls back to the
+        # public /pilot HTML meta token and still completes login.
+        self.server.requests.clear()
+        self.server.csrf_endpoint_disabled = True
+        result = self.run_cli(
+            'login', '--email', EMAIL, '--password-stdin', '--json',
+            input_text=PASSWORD + '\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn(CSRF, result.stdout + result.stderr)
+        requests = [(item['method'], item['path']) for item in self.server.requests]
+        self.assertIn(('GET', '/api/pilot/csrf'), requests)
+        self.assertIn(('GET', '/pilot'), requests)
+        fallback = next(item for item in self.server.requests
+                        if item['path'] == '/pilot')
+        self.assertEqual(fallback['method'], 'GET')
+        self.assertFalse(fallback['has_cookie'])
+        self.assertFalse(fallback['has_csrf'])
+        self.assertIsNone(fallback['origin'])
 
     def test_login_failure_exit_4_and_no_session_file(self):
         result = self.run_cli(

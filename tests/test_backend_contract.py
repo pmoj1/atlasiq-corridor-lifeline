@@ -957,7 +957,7 @@ class PilotAPIContractTests(unittest.TestCase):
         actual = {(method, route) for route, item in doc['paths'].items()
                   for method in item if method in methods}
         expected = {
-            ('get', '/api/health'), ('get', '/api/ready'),
+            ('get', '/api/health'), ('get', '/api/ready'), ('get', '/api/pilot/csrf'),
             ('post', '/api/pilot/login'), ('post', '/api/pilot/logout'),
             ('get', '/api/pilot/session'), ('get', '/api/pilot/sites'),
             ('get', '/api/pilot/readings'), ('post', '/api/pilot/readings'),
@@ -969,7 +969,7 @@ class PilotAPIContractTests(unittest.TestCase):
             ('delete', '/api/pilot/sites/{site_id}/readings'),
         }
         self.assertEqual(actual, expected)
-        self.assertEqual(len([1 for m, _ in actual if m and _.startswith('/api/pilot/')]), 13)
+        self.assertEqual(len([1 for m, _ in actual if m and _.startswith('/api/pilot/')]), 14)
         for route, item in doc['paths'].items():
             for method in methods & set(item):
                 operation = item[method]

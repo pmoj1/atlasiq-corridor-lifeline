@@ -1,11 +1,12 @@
 """A37 drift guard: AtlasIQ CLI routes vs the published pilot OpenAPI contract.
 
 This test ties the real CLI (`scripts/atlasiq`) to the published contract
-(`docs/api/pilot-openapi.json`, 14 paths / 15 operations) in both directions:
+(`docs/api/pilot-openapi.json`, 15 paths / 16 operations) in both directions:
 
 - Every HTTP path literal the CLI source contains must be a documented OpenAPI
   path template, an explicitly listed dynamic-path prefix used by a mapped
-  command, or the one justified non-API CSRF bootstrap below.
+  command, or the one justified non-API `/pilot` HTML CSRF *fallback* below (the
+  primary CSRF bootstrap `GET /api/pilot/csrf` is a documented API operation).
 - Every CLI command/subcommand discovered from the live argparse parser must map
   to one or more documented OpenAPI operations; adding a CLI command without
   updating this mapping fails.
@@ -15,14 +16,14 @@ This test ties the real CLI (`scripts/atlasiq`) to the published contract
   `doctor` is NOT local-only: it calls documented `GET /api/health` and, when a
   session file exists, `GET /api/pilot/session`.
 
-Known mismatch handled honestly here: `scripts/atlasiq` `Client._csrf_token`
-performs `GET /pilot` to read the public HTML page's embedded `atlasiq-token`
-meta tag before mutating commands. `/pilot` is a UI/HTML page route in
+Legacy fallback handled honestly here: `scripts/atlasiq` `Client._csrf_token`
+first calls the documented public JSON bootstrap `GET /api/pilot/csrf` and only
+falls back to `GET /pilot` (embedded `atlasiq-token` meta tag) when the JSON
+endpoint is unavailable on an older server. `/pilot` is a UI/HTML page route in
 `corridor_lifeline/mining_server.py`, not an `/api/*` operation in
-`docs/api/pilot-openapi.json`; the CLI behaviour is correct and unchanged in
-A37, the test allowlists only that GET bootstrap (and checks it is not POST and
-sends no Cookie/auth headers), and `cli/SKILL.md` wording was corrected to state
-this non-API bootstrap and the actual session requirements.
+`docs/api/pilot-openapi.json`; the test allowlists only that GET fallback (and
+checks it is not POST and sends no Cookie/auth headers), and `cli/SKILL.md`
+documents the JSON primary, fallback and actual session requirements.
 
 Synthetic/local only: this is a static source/spec/parser guard; it makes no
 network requests, installs nothing and changes no backend route.
@@ -43,22 +44,22 @@ SKILL = ROOT / 'cli' / 'SKILL.md'
 
 HTTP_METHODS = {'get', 'post', 'put', 'patch', 'delete', 'head', 'options'}
 
-EXPECTED_OPENAPI_PATHS = 14
-EXPECTED_OPENAPI_OPERATIONS = 15
+EXPECTED_OPENAPI_PATHS = 15
+EXPECTED_OPENAPI_OPERATIONS = 16
 
 # Dynamic path prefixes used by CLI route construction (site id is URL-quoted
 # and inserted between these literals). Only prefixes of documented paths are
 # accepted.
 DYNAMIC_PATH_PREFIXES = {'/api/pilot/sites/'}
 
-# The one non-API HTML page the CLI fetches: public `/pilot` page meta CSRF
-# token bootstrap. `Client._csrf_token` uses GET, no credentials/cookie/auth,
-# and docs/api/pilot-openapi.json intentionally documents API operations only.
+# The one non-API HTML page the CLI may fetch as a CSRF fallback: public
+# `/pilot` page meta token. `Client._csrf_token` uses GET, no credentials/cookie/
+# auth; primary is the documented `GET /api/pilot/csrf` JSON bootstrap.
 NON_API_CSRF_BOOTSTRAP = {
     ('GET', '/pilot'): (
-        'public HTML page embedding the page CSRF meta token; used only by '
-        'Client._csrf_token before mutating commands; not an OpenAPI API '
-        'operation and no credentials/cookie are sent'
+        'public HTML page embedding the page CSRF meta token; fallback only '
+        'when documented GET /api/pilot/csrf is unavailable; Client._csrf_token '
+        'uses GET with no credentials/cookie/auth'
     )
 }
 
@@ -74,13 +75,13 @@ LOCAL_ONLY_JUSTIFICATIONS = {
 COMMAND_OPERATIONS = {
     'health': {('GET', '/api/health')},
     'doctor': {('GET', '/api/health'), ('GET', '/api/pilot/session')},
-    'login': {('POST', '/api/pilot/login')},
-    'logout': {('POST', '/api/pilot/logout')},
+    'login': {('POST', '/api/pilot/login'), ('GET', '/api/pilot/csrf')},
+    'logout': {('POST', '/api/pilot/logout'), ('GET', '/api/pilot/csrf')},
     'sites': {('GET', '/api/pilot/sites')},
     'runway': {('GET', '/api/pilot/sites/{site_id}/runway')},
     'readings list': {('GET', '/api/pilot/readings')},
-    'readings add': {('POST', '/api/pilot/readings')},
-    'import': {('POST', '/api/pilot/readings/import')},
+    'readings add': {('POST', '/api/pilot/readings'), ('GET', '/api/pilot/csrf')},
+    'import': {('POST', '/api/pilot/readings/import'), ('GET', '/api/pilot/csrf')},
     'export': {('GET', '/api/pilot/export.csv'), ('GET', '/api/pilot/sites/{site_id}/export.csv')},
     'audit': {('GET', '/api/pilot/audit')},
 }
@@ -208,6 +209,7 @@ class CliOpenApiCoverageTests(unittest.TestCase):
         # Spot-check the core operations the CLI is allowed to rely on.
         for operation in (
             ('GET', '/api/health'),
+            ('GET', '/api/pilot/csrf'),
             ('POST', '/api/pilot/login'),
             ('POST', '/api/pilot/logout'),
             ('GET', '/api/pilot/session'),
@@ -281,8 +283,11 @@ class CliOpenApiCoverageTests(unittest.TestCase):
                     break
         self.assertEqual(set(functions_with_pilot_literal), {'_csrf_token'})
         csrf_source = _function_source(self.source_text, self.tree, '_csrf_token')
+        self.assertRegex(csrf_source, r"_perform\(\s*'GET',\s*'/api/pilot/csrf'")
         self.assertRegex(csrf_source, r"_perform\(\s*'GET',\s*'/pilot'")
+        self.assertIn("'Accept': 'application/json'", csrf_source)
         self.assertIn("'Accept': 'text/html'", csrf_source)
+        self.assertLess(csrf_source.index("'/api/pilot/csrf'"), csrf_source.index("'/pilot'"))
         self.assertNotIn("'POST'", csrf_source)
         self.assertNotIn('auth=True', csrf_source)
         self.assertNotIn('Cookie', csrf_source)

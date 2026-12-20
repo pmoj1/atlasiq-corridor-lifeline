@@ -120,7 +120,7 @@ def route_for_log(path):
         path = urlsplit(str(path or '')).path or '/'
     except (TypeError, ValueError):
         return '/{unmatched}'
-    if path in {'/api/pilot/login', '/api/pilot/logout', '/api/pilot/session',
+    if path in {'/api/pilot/csrf', '/api/pilot/login', '/api/pilot/logout', '/api/pilot/session',
                 '/api/pilot/sites', '/api/pilot/readings', '/api/pilot/audit',
                 '/api/pilot/export.csv', '/api/pilot/readings/import'}:
         return path
@@ -1229,6 +1229,11 @@ class MiningService:
                 if path in names:
                     folder = ASSETS / 'vendor' if path.startswith('/assets/vendor/') else ASSETS
                     return self.reply((folder / Path(path).name).read_bytes(), mime=names[path])
+                if path == '/api/pilot/csrf':
+                    # Public Host-validated CSRF bootstrap for API clients; same
+                    # origin-bound token as the /pilot HTML meta tag, no cookie,
+                    # no session/CSRF required, no-store security headers.
+                    return self.reply({'csrf_token': service.csrf})
                 if path.startswith('/api/pilot/'):
                     try:
                         return self.pilot_get(path)
