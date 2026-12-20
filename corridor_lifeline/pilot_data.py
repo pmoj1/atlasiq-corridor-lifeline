@@ -23,6 +23,8 @@ from .tenant_auth import (AUDIT_GENESIS, audit_entry_hash, prepare_private_sqlit
                           verify_chain_rows)
 
 MAX_OBSERVATION_CLOCK_SKEW_SECONDS = 300
+MAX_LIST_LIMIT = 500
+MAX_LIST_OFFSET = 100000
 DEFAULT_MAX_READINGS_PER_TENANT = 5000
 DEFAULT_MAX_AUDIT_PER_TENANT = 20000
 DEFAULT_MAX_BYTES_PER_TENANT = 8 * 1024 * 1024
@@ -285,17 +287,20 @@ class PilotStore:
             row = self._db.execute("SELECT * FROM pilot_readings WHERE id=?", (record_id,)).fetchone()
         return self._reading(row) if row else None
 
-    def list_readings(self, tenant_id, site_id=None, limit=100):
-        limit = max(1, min(int(limit), 500))
+    def list_readings(self, tenant_id, site_id=None, limit=100, offset=0):
+        limit = max(1, min(int(limit), MAX_LIST_LIMIT))
+        offset = max(0, min(int(offset), MAX_LIST_OFFSET))
         with self._lock:
             if site_id is None:
                 rows = self._db.execute(
                     "SELECT * FROM pilot_readings WHERE tenant_id=?"
-                    " ORDER BY utc_instant(measured_at) DESC, rowid DESC LIMIT ?", (tenant_id, limit)).fetchall()
+                    " ORDER BY utc_instant(measured_at) DESC, rowid DESC LIMIT ? OFFSET ?",
+                    (tenant_id, limit, offset)).fetchall()
             else:
                 rows = self._db.execute(
                     "SELECT * FROM pilot_readings WHERE tenant_id=? AND site_id=?"
-                    " ORDER BY utc_instant(measured_at) DESC, rowid DESC LIMIT ?", (tenant_id, site_id, limit)).fetchall()
+                    " ORDER BY utc_instant(measured_at) DESC, rowid DESC LIMIT ? OFFSET ?",
+                    (tenant_id, site_id, limit, offset)).fetchall()
         return [self._reading(row) for row in rows]
 
     def latest_reading(self, tenant_id, site_id):
@@ -334,12 +339,14 @@ class PilotStore:
                  "latest_measured_at": row["latest_measured_at"],
                  "latest_imported_at": row["latest_imported_at"]} for row in rows]
 
-    def list_audit(self, tenant_id, limit=200):
-        limit = max(1, min(int(limit), 500))
+    def list_audit(self, tenant_id, limit=200, offset=0):
+        limit = max(1, min(int(limit), MAX_LIST_LIMIT))
+        offset = max(0, min(int(offset), MAX_LIST_OFFSET))
         with self._lock:
             rows = self._db.execute(
                 "SELECT id, at, tenant_id, actor, action, entity_id, detail FROM pilot_audit"
-                " WHERE tenant_id=? ORDER BY id DESC LIMIT ?", (tenant_id, limit)).fetchall()
+                " WHERE tenant_id=? ORDER BY id DESC LIMIT ? OFFSET ?",
+                (tenant_id, limit, offset)).fetchall()
         result = []
         for row in rows:
             result.append({"id": row["id"], "at": row["at"], "tenant_id": row["tenant_id"],

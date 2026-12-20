@@ -807,6 +807,32 @@
     },
     "/api/pilot/audit": {
       "get": {
+        "parameters": [
+          {
+            "description": "Maximum number of newest pilot audit items to return (default 200; hard max 500). auth_entries remains the latest 100 tenant auth audit rows.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Number of newest pilot audit items to skip before returning items (default 0; hard max 100000). Applies to items only; auth_entries is not paginated.",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -816,7 +842,7 @@
                 }
               }
             },
-            "description": "{items:[pilot audit rows],auth_entries:[tenant auth audit rows]}"
+            "description": "{items:[pilot audit rows newest first, paginated by limit/offset],auth_entries:[latest 100 tenant auth audit rows newest first, fixed]}"
           },
           "401": {
             "content": {
@@ -837,6 +863,16 @@
               }
             },
             "description": "Host"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid limit or offset query parameter"
           }
         },
         "security": [
@@ -844,7 +880,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Tenant-scoped pilot + auth audit entries (fixed limit)",
+        "summary": "Tenant-scoped pilot audit items (configurable limit/offset) + latest 100 tenant auth audit entries",
         "tags": [
           "pilot-audit"
         ]
@@ -1061,6 +1097,7 @@
       "get": {
         "parameters": [
           {
+            "description": "Maximum number of newest matching readings to return (default 100; hard max 500).",
             "in": "query",
             "name": "limit",
             "required": false,
@@ -1072,6 +1109,19 @@
             }
           },
           {
+            "description": "Number of newest matching readings to skip before returning items (default 0; hard max 100000).",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Optional own-tenant site filter; blank is treated as omitted (all own-tenant sites).",
             "in": "query",
             "name": "site_id",
             "required": false,
@@ -1130,7 +1180,7 @@
                 }
               }
             },
-            "description": "Invalid limit"
+            "description": "Invalid limit or offset query parameter"
           }
         },
         "security": [
@@ -1138,7 +1188,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Tenant-scoped readings ordered by UTC measured_at descending",
+        "summary": "Tenant-scoped readings ordered by UTC measured_at descending (limit/offset pagination)",
         "tags": [
           "pilot-readings"
         ]

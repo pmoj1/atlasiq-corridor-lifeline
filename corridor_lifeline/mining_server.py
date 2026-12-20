@@ -21,7 +21,8 @@ from urllib.parse import urlsplit, parse_qs, unquote
 from datetime import datetime, timezone
 from . import fuel_ingestion, mining
 from .mining_ai import configuration, investigate_with_ai
-from .pilot_data import PilotQuotaExceeded, PilotStore, observation_cutoff, utc_instant
+from .pilot_data import (MAX_LIST_LIMIT, MAX_LIST_OFFSET, PilotQuotaExceeded, PilotStore,
+                         observation_cutoff, utc_instant)
 from .runtime_config import validate_public_origin
 from .tenant_auth import AuthError, TenantAuthStore, prepare_private_directory
 
@@ -184,6 +185,28 @@ def route_for_log(path):
 
 class BodyReadTimeout(Exception):
     """The bounded request-body read deadline expired."""
+
+
+def pilot_query_int(query, name, default, minimum, maximum):
+    """Strict bounded integer query-param parser for pilot list endpoints.
+
+    Accepts only one ASCII-decimal value with no sign/whitespace; duplicate,
+    blank, non-numeric or out-of-range values raise ValueError (callers return
+    one static generic 422 message without echoing the raw input).
+    """
+    values = query.get(name)
+    if values is None:
+        return default
+    if not isinstance(values, list) or len(values) != 1:
+        raise ValueError(name)
+    raw = values[0]
+    if (not isinstance(raw, str) or not raw or len(raw) > 12
+            or not raw.isascii() or not raw.isdigit()):
+        raise ValueError(name)
+    value = int(raw)
+    if not minimum <= value <= maximum:
+        raise ValueError(name)
+    return value
 
 
 def parse_pilot_only(value):
@@ -710,9 +733,10 @@ class MiningService:
                 'sites': sorted({item['reading']['site_id'] for item in stored}),
                 'readings': [item['reading'] for item in stored], 'row_errors': []}, 201
 
-    def pilot_list_readings(self, principal, site_id=None, limit=100):
+    def pilot_list_readings(self, principal, site_id=None, limit=100, offset=0):
         self.auth.require_tenant(principal, principal.get('tenant_id'))
-        items = self.pilot_store.list_readings(principal['tenant_id'], site_id, limit)
+        items = self.pilot_store.list_readings(
+            principal['tenant_id'], site_id, limit, offset)
         return {'items': items, 'count': len(items)}, 200
 
     def pilot_list_sites(self, principal):
@@ -802,10 +826,10 @@ class MiningService:
         return {'status': 'deleted', 'site_id': site_id,
                 'deleted_count': deleted}, 200
 
-    def pilot_audit(self, principal, limit=200):
+    def pilot_audit(self, principal, limit=200, offset=0):
         self.auth.require_tenant(principal, principal.get('tenant_id'))
         tenant_id = principal['tenant_id']
-        return {'items': self.pilot_store.list_audit(tenant_id, limit),
+        return {'items': self.pilot_store.list_audit(tenant_id, limit, offset),
                 'auth_entries': self.auth.audit_for_tenant(tenant_id, 100)}, 200
 
     def handler(self):
@@ -1078,17 +1102,22 @@ class MiningService:
                     result, status = service.pilot_list_sites(principal)
                     return self.reply(result, status)
                 if path == '/api/pilot/readings':
-                    query = parse_qs(urlsplit(self.path).query)
+                    query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
                     try:
-                        limit = int(query.get('limit', ['100'])[0])
-                        if not 1 <= limit <= 500:
-                            raise ValueError
-                    except (TypeError, ValueError):
+                        limit = pilot_query_int(query, 'limit', 100, 1, MAX_LIST_LIMIT)
+                    except ValueError:
                         return self.reply({'error': 'Invalid limit; use an integer from 1 to 500'}, 422)
+                    try:
+                        offset = pilot_query_int(query, 'offset', 0, 0, MAX_LIST_OFFSET)
+                    except ValueError:
+                        return self.reply(
+                            {'error': f'Invalid offset; use an integer from 0 to {MAX_LIST_OFFSET}'}, 422)
                     site_id = query.get('site_id', [None])[0]
+                    if site_id == '':
+                        site_id = None  # preserve previous blank-site_id behaviour (all sites)
                     if site_id is not None and (len(site_id) > 128 or any(ord(c) < 32 for c in site_id)):
                         return self.reply({'error': 'Site not found'}, 404)
-                    result, status = service.pilot_list_readings(principal, site_id, limit)
+                    result, status = service.pilot_list_readings(principal, site_id, limit, offset)
                     return self.reply(result, status)
                 if path.startswith('/api/pilot/readings/'):
                     record_id = unquote(path[len('/api/pilot/readings/'):])
@@ -1097,7 +1126,17 @@ class MiningService:
                     result, status = service.pilot_get_reading(principal, record_id)
                     return self.reply(result, status)
                 if path == '/api/pilot/audit':
-                    result, status = service.pilot_audit(principal)
+                    query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
+                    try:
+                        limit = pilot_query_int(query, 'limit', 200, 1, MAX_LIST_LIMIT)
+                    except ValueError:
+                        return self.reply({'error': 'Invalid limit; use an integer from 1 to 500'}, 422)
+                    try:
+                        offset = pilot_query_int(query, 'offset', 0, 0, MAX_LIST_OFFSET)
+                    except ValueError:
+                        return self.reply(
+                            {'error': f'Invalid offset; use an integer from 0 to {MAX_LIST_OFFSET}'}, 422)
+                    result, status = service.pilot_audit(principal, limit, offset)
                     return self.reply(result, status)
                 if path == '/api/pilot/export.csv':
                     result, status = service.pilot_export(principal, None)
