@@ -11,12 +11,18 @@ Audit of existing capabilities before adding this module (2026-12-21):
   rejections with actor/action/at/tenant_id/entity_id/detail and a hash chain;
   ``list_audit`` is tenant-scoped. ``GET /api/pilot/audit`` merges own-tenant
   pilot items with own-tenant auth entries.
-- No feedback module or feedback-status-change hook exists in the current
-  tree. Existing live records remain in the two domain-specific tables; this
-  module adds the reusable generic security audit trail (with explicit actor,
-  action, UTC timestamp and tenant id, secret redaction, append-only SQLite
-  triggers and a tenant-only query) for wiring at the exact call sites listed
-  in the A293 handoff without mutating existing auth/pilot tables.
+- The merged feedback backend (``feedback_loop.py``) owns tenant-scoped
+  feedback/status workflows; its HTTP call site
+  ``mining_server.pilot_update_feedback_status`` already appends a
+  ``feedback_status_changed`` row to ``pilot_audit`` via ``_audit_feedback``
+  with the new status (no previous status). This module's
+  ``record_feedback_status_change`` helper is ready for that hook/previous+new
+  status wiring without editing merged feedback files. Existing live records
+  remain in the two domain-specific tables; this module adds the reusable
+  generic security audit trail (with explicit actor, action, UTC timestamp and
+  tenant id, secret redaction, append-only SQLite triggers and a tenant-only
+  query) for wiring at the exact call sites listed in the A293 handoff without
+  mutating existing auth/pilot/feedback files.
 
 Stdlib only. Follows the existing private-SQLite + SHA-256 chain patterns
 (``prepare_private_sqlite``/``audit_entry_hash``/``verify_chain_rows``). It is
