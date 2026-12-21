@@ -33,6 +33,8 @@ remain open in [founder-gates.md](founder-gates.md).
   `tests/test_ingestion_runway_integrity.py` had 25 tests; current file has 27
   because A24 added 2 Unicode-prefix export-defence tests at `:281,305`).
 
+**A213 citation-fix refresh (docs-only, 21 December 2026 AWST):** corrected the A209-flagged minor range finding against current `origin/main`: `corridor_lifeline/pilot_options.py:251-697` is the full `build_runway_options` span (`:251` def through final `return` at `:697`), replacing `:251-694` in the entry-point table and source citations in this document; claims and limits are unchanged. A213 ran no tests; code/test tree is unchanged since `00b1667` (`git diff --name-only 00b1667..origin/main` contains no `corridor_lifeline/`, `tests/`, `scripts/` or `docs/api/` changes); assignment-verified baseline: Tendai suite **1021 tests OK, skipped=1 at `00b1667`**. Corrected citation verified against current `origin/main` at snapshot baseline `372967067df8a838fdb6ab93e22c3d95c2046105`; `git diff --check` clean; **NOT YET READY FOR PILOTS**.
+
 ## Source entry points mapped
 
 | Area | Current source entry points |
@@ -43,7 +45,7 @@ remain open in [founder-gates.md](founder-gates.md).
 | Runway arithmetic / unknown output | `corridor_lifeline/fuel_ingestion.py:213-299` (`runway`) |
 | CSV parse/format/limits/row errors | `corridor_lifeline/fuel_ingestion.py:300-362` (`parse_csv`; current lines after A128's +3 shift) |
 | CSV export + spreadsheet neutralisation + audit snapshot | `corridor_lifeline/fuel_ingestion.py:365-403` (`export_csv`, `_spreadsheet_safe`), `:405-426` (`audit_record`) |
-| Runway-first options engine + parameter bounds + caveats | `corridor_lifeline/pilot_options.py:32-127` (`COST_FEASIBILITY_NOTE`, `CLOSURE_TIMING_NOTE`, `PARAMETER_BOUNDS`, `parse_options_query`), `:251-694` (`build_runway_options`), overflow/reduced-burn guards at `:435-499,519-570,592` |
+| Runway-first options engine + parameter bounds + caveats | `corridor_lifeline/pilot_options.py:32-127` (`COST_FEASIBILITY_NOTE`, `CLOSURE_TIMING_NOTE`, `PARAMETER_BOUNDS`, `parse_options_query`), `:251-697` (`build_runway_options`), overflow/reduced-burn guards at `:435-499,519-570,592` |
 | Tenant-scoped persistence, duplicate identity, ordering, atomic quota/audit | `corridor_lifeline/pilot_data.py:38-56` (`utc_instant`, `observation_cutoff`, `_stamp`), `:68-109` (`reading_duplicate_identity`), `:227-280` (`insert_readings`), `:282-385` (`insert_csv_readings`), `:387-443` (`add_audit`/deletion transaction), `:450-515` (`list_readings`/`latest_reading`/`export_readings`/`list_audit`) |
 | HTTP ingestion/runway/options/export/audit wiring and strict errors | `corridor_lifeline/mining_server.py:30-31,196-216,641-656,673-745,747-848,1110-1159,1340-1646` (`MAX_BODY`, `MAX_CSV_BODY`, query parsing, manual/CSV handlers, `pilot_runway`, `pilot_export`, `pilot_audit`, strict protocol guards) |
 | Deliberately out-of-model caveats/notes | `corridor_lifeline/pilot_options.py:32-41` (`COST_FEASIBILITY_NOTE`, `CLOSURE_TIMING_NOTE`, `CLOSURE_TIMING_NEEDED`), `corridor_lifeline/fuel_ingestion.py:22-28` (pilot template has no corridor-closure/provider field) |
@@ -73,7 +75,7 @@ than crash, negative, or invented numbers.
   scalar-shape violations, validation errors and future observations with
   `reading_rejected` bounded audit rows; `corridor_lifeline/pilot_data.py:227-280` stores reading
   rows + per-reading audit records in one transaction with quota/cap rollback.
-- `corridor_lifeline/pilot_options.py:130-203,251-694` validates finite inputs/delivery fields and
+- `corridor_lifeline/pilot_options.py:130-203,251-697` validates finite inputs/delivery fields and
   emits `unknown`/unavailable options with `data_still_needed` rather than
   invented cost/supplier/price/feasibility values; `COST_FEASIBILITY_NOTE` and
   `CLOSURE_TIMING_NOTE` at `:32-41` state unmodelled cost/feasibility and
@@ -235,7 +237,7 @@ feasibility are explicitly not modelled.
 - `corridor_lifeline/fuel_ingestion.py:213-299` `runway` arithmetic/unknown/finite checks;
   `corridor_lifeline/pilot_options.py:47-127` parameter ranges, strict query parsing
   (unsigned decimals, no duplicates/blank/NaN/Infinity/out-of-range), defaults;
-  `:251-694` baseline, bring-delivery-forward, emergency top-up, reduce-burn,
+  `:251-697` baseline, bring-delivery-forward, emergency top-up, reduce-burn,
   combined options with capacity/finite guards, `cost_feasibility` and
   closure/route timing notes; `:435-499,519-570,592` overflow/reduced-burn target
   safeguards (A100/A111); `corridor_lifeline/pilot_data.py:466-485` latest/export source.
