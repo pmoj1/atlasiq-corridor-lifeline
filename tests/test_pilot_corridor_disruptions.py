@@ -203,6 +203,14 @@ class PilotCorridorDisruptionRegistryTests(unittest.TestCase):
         self.assertEqual(second_closure['disruption_type_label'], 'closure')
         self.assertNotEqual(second_closure['disruption_id'], disruption_id)
         self.assertEqual(len(self.store.list_disruptions('ten_a')), 4)
+        created_rows = [created, flood, fire, second_closure]
+        self.assertEqual(
+            [row['disruption_id'] for row in
+             self.store.list_disruptions('ten_a')],
+            [row['disruption_id'] for row in sorted(
+                created_rows,
+                key=lambda row: (row['reported_at'], row['disruption_id']),
+                reverse=True)])
         # Past reported_at with future effective_at: stored, not active at now.
         future_effect = self._create(
             route='Corridor South', dtype='fire', reported_at=T0 - 3600,
@@ -236,8 +244,13 @@ class PilotCorridorDisruptionRegistryTests(unittest.TestCase):
         self.assertNotEqual(other_tenant['disruption_id'], disruption_id)
         self.assertEqual(len(self.store.list_disruptions('ten_b')), 1)
         self.assertEqual(len(self.store.list_history('ten_b')), 1)
-        self.assertEqual(self.store.list_disruptions('ten_a')[0]
-                         ['disruption_id'], second_closure['disruption_id'])
+        self.assertEqual(
+            [row['disruption_id'] for row in
+             self.store.list_disruptions('ten_a')],
+            [row['disruption_id'] for row in sorted(
+                [created, flood, fire, second_closure, future_effect],
+                key=lambda row: (row['reported_at'], row['disruption_id']),
+                reverse=True)])
         self.assertTrue(all(row['tenant_id'] == 'ten_a'
                             for row in self.store.list_history('ten_a')))
         self.assertTrue(all(row['tenant_id'] == 'ten_b'
