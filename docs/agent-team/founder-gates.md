@@ -1,13 +1,16 @@
 # Founder gates register — remaining Jaydeane-only decisions before pilots
 
 **Prepared:** 19 December 2026 (AWST) by OpenCode for A17.
+**Refreshed:** 21 December 2026 (AWST) by OpenCode for A198 (founder-gates refresh; evidence base `610b31a`; docs-only refresh of this file only; no gate actioned).
 **Scope:** one consolidated list of every remaining blocker in the repository evidence
 that only **Jaydeane (founder)** can clear before AtlasIQ can run a real pilot or
 onboard real customer data. This is a decision register, not an approval, a legal
 opinion or a production-readiness certificate.
 
 **Evidence boundary:** compiled from repository documents on `main` as observed
-during A17. A17 performed **no** deployment, DNS/TLS probe, secret access, spend,
+during A17, then refreshed by A198 at base `610b31a` (see the **A198 refresh**
+section below, which supersedes stale A17 preparation-time status text where dates
+differ). Neither A17 nor A198 performed any deployment, DNS/TLS probe, secret access, spend,
 sign-up, provider call, mailbox/account check or buyer contact. Dated observations
 from earlier lanes are cited as dated observations; where current live state was
 not verified, this register says **unknown** rather than guessing. A repository
@@ -23,22 +26,126 @@ claim beyond that baseline is authorised.
 
 | Gate | Blocker | Current status (evidence as recorded) |
 |---|---|---|
-| G01 | Buyer list + exact drafts approval before any sending | **BLOCKED — NOT APPROVED — NOT SENT.** Candidate table has **0 rows populated from repo evidence**; private-vault shortlist review and preflight pending. |
-| G02 | Production deployment approval + `ATLASIQ_PILOT_ONLY=true` on the real host | **NOT APPROVED / NOT EXECUTED.** Live Render flag value and current deployed commit are **unknown/unverified**; last documented app deploy is 14 Dec 2026 (`13aa631`). |
-| G03 | DNS/TLS and approved public HTTPS origin | **OPEN / UNKNOWN CURRENT STATE.** As observed 18 Dec 2026: custom apex TLS handshake failed, `www` certificate hostname validation failed, while the provider HTTPS origin responded. No DNS/certificate change made. |
-| G04 | Host secrets and environment configuration | **NOT VERIFIED.** No secrets in repo; live Render secret values **unknown**; blueprint defaults `ATLASIQ_PILOT_ONLY=false`, `ATLASIQ_CLOUD_AUTO_AI=false`. |
-| G05 | Pricing and commercial terms confirmation | **PROPOSAL ONLY.** Prices, 50/50 payment, four-week scope and success criteria are proposed; no signed pilot, revenue or customer. |
-| G06 | Public legal/privacy pages and website claims | **DRAFT / NOT PUBLISHED.** Local draft has `[brackets]` for entity/ABN/contact/hosting; tested policy paths on Netlify target returned 404 on 18 Dec; custom domain unverified. |
-| G07 | Frontend UI via Codex / UI acceptance | **UNKNOWN / OPEN.** No Codex frontend deliverable or assignment is recorded in repo; existing `/pilot` portal has local Chromium QA + bounded independent review, but Safari/WebKit + axe are unverified and A2 Codex review report is absent. |
+| G01 | Buyer list + exact drafts approval before any sending | **BLOCKED — PAUSED — NOT APPROVED — NOT SENT.** Jaydeane paused outreach sending **2026-12-21 02:08 AWST**; do not resume. Candidate table has **0 rows populated from repo evidence**; private-vault shortlist review, preflight and exact approval remain pending. |
+| G02 | Production deployment approval + `ATLASIQ_PILOT_ONLY=true` on the real host | **NOT APPROVED / NOT EXECUTED.** No real deployment was executed or verified by A182-A198; live Render flag value and deployed commit remain **unknown/unverified**; last documented app deploy is 14 Dec 2026 (`13aa631`). |
+| G03 | DNS/TLS and approved public HTTPS origin | **OPEN / UNKNOWN CURRENT STATE.** A198 performed no DNS/TLS probes and made no DNS/certificate change; 18 Dec observations (apex TLS failure, `www` hostname mismatch, provider HTTPS origin responding) remain the last recorded state. |
+| G04 | Host secrets and environment configuration | **NOT VERIFIED.** No secrets in repo; A198 did not read or change host secrets; live Render secret values **unknown**; blueprint defaults `ATLASIQ_PILOT_ONLY=false`, `ATLASIQ_CLOUD_AUTO_AI=false`. |
+| G05 | Pricing and commercial terms confirmation | **PROPOSAL ONLY — FOUNDER DECISION OPEN.** Prices, 50/50 payment, four-week scope and success criteria remain proposals; no signed pilot, revenue or customer; Jaydeane must decide/record final pricing and terms. |
+| G06 | Public legal/privacy pages and website claims | **DRAFT / NOT PUBLISHED.** Local draft has `[brackets]` for entity/ABN/contact/hosting; tested policy paths on Netlify target returned 404 on 18 Dec; custom domain unverified; no publication by A182-A198. |
+| G07 | Frontend UI via Codex / UI acceptance | **UNKNOWN / OPEN — CODEX FRONTEND PARKED.** No Codex frontend deliverable or assignment is recorded; A182-A198 lanes are backend/docs-only and did not touch frontend/UI/styles/templates; existing `/pilot` portal local QA remains, Safari/WebKit + axe unverified, A2 Codex review absent. |
 | G08 | Provider data rights and attribution | **NOT CLEARED.** Open-Meteo, VicEmergency and legacy BOM are blocked; several feeds are Needs review; no approver has signed any row; only permissive vendored notices are recorded as cleared subject to founder sign-off. |
-| G09 | Backup destination, encryption/keys, RPO/RTO and restore rehearsal | **NOT IMPLEMENTED / UNVERIFIED.** Per-database helper is unencrypted; no schedule, offsite encrypted copy, key custody, retention job or cloud restore rehearsal exists. |
+| G09 | Backup destination, encryption/keys, RPO/RTO and restore rehearsal | **LOCAL SYNTHETIC PROOF ONLY — PRODUCTION NOT IMPLEMENTED / UNVERIFIED.** Local `pilot_backup` restores a coherent `encrypted:false` set into a new directory and local synthetic integrity/negative proofs pass (A14/A42/A73/A98 and later proof lanes); no schedule, offsite encrypted copy, key custody, retention job, production restore rehearsal or deletion propagation exists. |
 | G10 | Monitoring, alert routing and on-call ownership | **NOT CONFIGURED.** No uptime/error/cost alerts, status page, error tracker or access log; alerts need founder-selected tools/accounts and named owners. |
-| G11 | Model/AI spending policy and automatic AI | **DEFAULT OFF / LIVE STATE UNKNOWN.** No paid model key in reviewed checkout; `ATLASIQ_CLOUD_AUTO_AI=false` default; daily attempt cap is not a monetary budget. |
-| G12 | Retention, deletion, offboarding, processors and residency policy | **NOT RESOLVED.** No automated retention, bulk/tenant deletion, password reset or session-revocation procedure; per-site deletion leaves prior audit snapshots; policy/legal decisions open. |
+| G11 | Model/AI spending policy and automatic AI | **DEFAULT OFF / LIVE STATE UNKNOWN.** No paid model key in reviewed checkout; `ATLASIQ_CLOUD_AUTO_AI=false` default; daily attempt cap is not a monetary budget; founder policy decision open. |
+| G12 | Retention, deletion, offboarding, processors and residency policy | **NOT RESOLVED.** No automated retention, bulk/tenant/account/backup deletion, audit redaction or tenant-wide revocation; per-user lifecycle reset/disable/enable and per-site readings deletion exist and local deletion/audit proofs are strong (A43/A72/A184/A186/A190/A192), but prior audit snapshots/auth/backups remain and policy/legal decisions stay open. |
 | G13 | Support contact and escalation expectations | **NOT PROVIDED.** Support contact/escalation placeholders remain unfilled; cannot be invented in customer-facing material. |
 | G14 | Disk headroom, capacity and hosting budget owner | **OPEN.** 1 GB persistent disk on a 0.5c-512mb Render instance; resize thresholds, alerts and emergency budget authority not set; hosted load/soak unverified. |
-| G15 | Qualified pilot site, founder-led discovery and data permissions | **NOT ESTABLISHED.** No qualified pilot, interested buyer or reachable contact is recorded; no real customer/data permission exists; demo is synthetic. |
-| G16 | Final security acceptance and residual-risk sign-off | **OPEN / UNKNOWN.** Bounded local reviews exist, but independent security acceptance, A2 Codex review and several engineering/ops items remain open; production state unverified. |
+| G15 | Qualified pilot site, founder-led discovery and data permissions | **NOT ESTABLISHED — OUTREACH PAUSED.** No qualified pilot, interested buyer or reachable contact is recorded; no real customer/data permission exists; demo is synthetic; do not resume buyer contact/sending while paused. |
+| G16 | Final security acceptance and residual-risk sign-off | **OPEN / UNKNOWN.** Bounded local tests/reviews through A193 exist (including audit immutability, deletion, delivery and local backup proofs), but independent security acceptance, A2 Codex review, production state verification and founder residual-risk sign-off remain open. |
+
+## A198 refresh — 21 December 2026 (AWST), evidence base `610b31a`
+
+**Prepared:** 21 December 2026 (AWST) by OpenCode for A198 (founder-gates refresh;
+docs-only; this file plus required comms/board row only; frontend/UI/styles/
+templates untouched; no gate actioned by any agent). **Verified base:**
+`origin/main` `610b31a` (A188-A190, A192 and A193 recorded Done and verified;
+full Python suite recorded 1017 tests OK, skipped=1; A191 was claimed on row 192
+and running in another session at assignment and is not counted or touched here).
+A198 performed **no** deployment, DNS/TLS probe, secret access/change, spend,
+sign-up, provider call, mailbox/account action, buyer contact, email sending or
+real-customer-data change. Repository/local synthetic evidence does not prove
+production/deployment/DNS/secrets state; live production state remains
+**unknown/unverified**.
+
+**Current verdict: NOT YET READY FOR PILOTS.** All Jaydeane-only founder gates
+G01-G16 remain **OPEN / NOT CLEARED**; backend proof lanes do not replace founder
+approval. **Buyer outreach is HARD PAUSED:** Jaydeane stopped/paused outreach
+sending on **2026-12-21 02:08 AWST**. Do not resume sending, follow up, contact
+any buyer or create new outreach until Jaydeane gives explicit written direction
+to resume and approves the exact list/drafts (G01). G01 remains **BLOCKED —
+PAUSED — NOT APPROVED — NOT SENT**.
+
+**What A182-A193 lanes since A17 recorded/closed (backend/evidence lanes only;
+none clears a founder gate):** A182 independent evidence-citation review of
+A175-A178; A183 pilot CLI audit-export/export flags honesty proof; A184 pilot CLI
+readings-deletion flags honesty proof; A185 post-A175 CI observation; A186
+delivery-bearing tenant data-deletion cascade honesty proof; A187 independent
+review of A179-A181 DONE evidence; A188 CI observation after `0a704ce`; A189
+pilot CLI sites-deletion flags honesty proof; A190 pilot audit-log immutability
+proof (read-only copy, copied/exported audit never mutates source); A192
+evidence-only delivery-deletion honest finding (no standalone delivery record or
+delivery-delete API exists; only per-site readings deletion); A193 corridor
+reopening runway-recovery honesty proof. These strengthen local synthetic
+regression evidence for deletion/audit/CLI/CI/runway behavior but **close no
+Jaydeane-only gate**: deployment/DNS/TLS/host secrets, pricing decision, Codex
+frontend, buyer outreach, provider rights, backup destination/encryption/keys/
+RPO-RTO/production restore, monitoring/on-call, AI spending policy, retention/
+offboarding/legal policy, support contact, hosting budget, qualified pilot/data
+permission and final residual-risk sign-off all remain open/unknown. A195/A196/
+A197/A198 concurrent lanes are outside this `610b31a` evidence snapshot and are
+not counted here; A191 row 192 is active and untouched.
+
+### Exact Jaydeane-only action required per gate (one action each)
+
+- **G01 — Buyer list + drafts (PAUSED):** Keep outreach sending paused and do not
+  authorise any contact unless you personally review and approve the exact
+  recipient rows and exact draft texts in the private vault and record a dated
+  written approval/unpause.
+- **G02 — Production deployment:** Give written approval naming the exact
+  reviewed commit/tree, change window, operator and pilot scope for a real paid
+  Render deployment with `ATLASIQ_PILOT_ONLY=true`, including the rollback
+  revision/rule.
+- **G03 — DNS/TLS origin:** Choose the approved public HTTPS origin (provider
+  hostname or a specific custom hostname), and if custom, verify/attest DNS and
+  certificate control and approve the exact DNS/TLS records yourself.
+- **G04 — Host secrets/env:** Enter and confirm the production Render environment
+  and secret values directly in Render's secret manager (including
+  `ATLASIQ_PILOT_ONLY=true` and the approved `ATLASIQ_PUBLIC_ORIGIN`), keeping
+  values out of the repo, chat, logs and agent output.
+- **G05 — Pricing decision:** Decide and record the final pilot price(s),
+  founder-discount conditions, contracting entity/tax/invoice/liability position
+  and approved external offer wording; no price or term is authorised until then.
+- **G06 — Legal/privacy pages + claims:** Supply the legal entity/ABN/contact/
+  hosting-region facts, approve honest lawyer-reviewed terms/privacy and public
+  claims wording, and authorise publication on the chosen host.
+- **G07 — Codex frontend:** Decide and record whether Codex will build/redesign/
+  review the frontend or whether the existing `/pilot` portal is accepted for
+  the pilot (with any required Safari/axe/A2 review); if Codex is to act, prompt
+  and scope it yourself.
+- **G08 — Provider data rights:** For every provider row decide approve with
+  terms version/date, attribution and caching/export conditions or authorise
+  disabling its fetch/display/export, including any funded commercial licence.
+- **G09 — Backup/recovery:** Choose and authorise the encrypted offsite
+  destination/region, client-side encryption/key custody/custodians, Render
+  execution path with writer quiescing, schedule/retention/RPO/RTO and an
+  isolated production-like restore rehearsal.
+- **G10 — Monitoring/on-call:** Choose and authorise the monitoring/alerting/
+  error-tracking tools and accounts/spend (or explicitly accept manual-only
+  monitoring), alert recipients and thresholds, and name primary/backup on-call
+  and security incident owners.
+- **G11 — AI/model spending:** Record whether paid AI/model use stays off for
+  the pilot or is approved with a real account-level budget/usage limit, agreed
+  OpenAI terms/retention/residency position, permitted features and customer-data
+  policy.
+- **G12 — Retention/offboarding/legal:** Approve the written retention and
+  redaction periods per data class, tenant/account deletion or closure policy,
+  backup deletion exceptions, processor/residency terms and customer-facing
+  privacy/terms wording (with legal review), then authorise any resulting
+  tooling or one-off procedure.
+- **G13 — Support contact:** Provide the monitored support channel/escalation
+  route, sustainable support hours/response expectation and approved public
+  wording, and authorise any alias/website update.
+- **G14 — Hosting budget/capacity:** Set and approve the monthly hosting/backup/
+  monitoring budget, disk usage thresholds and resize trigger/emergency spend
+  authority, capacity owner and whether any hosted load/soak test is funded.
+- **G15 — Qualified pilot/data permission:** Only after G01 is explicitly
+  unpaused/approved, personally lead and qualify a specific pilot site/corridor
+  and obtain written data permission, agreement scope and privacy/retention terms
+  before any real customer data is entered.
+- **G16 — Final residual-risk sign-off:** Decide whether the absent A2 Codex
+  review or any other independent review is required, review the final evidence
+  set and record a written dated residual-risk acceptance (scope, conditions,
+  approver) before real pilot data.
 
 ## Gate details
 
@@ -86,10 +193,13 @@ claim beyond that baseline is authorised.
   outcomes; keep every other row on HOLD; treat any reply, referral, follow-up,
   later batch, other channel, price/date quote or real-data request as requiring
   separate approval.
-- **Current status:** **BLOCKED — NOT APPROVED — NOT SENT.** The packet has 0
-  candidate rows from repo evidence; private-vault review, reconciliation,
-  suppression/contactability verification and founder approval are pending. No
-  qualified pilot or reachable contact has been established.
+- **Current status:** **BLOCKED — PAUSED — NOT APPROVED — NOT SENT.** Jaydeane
+  paused outreach sending on 2026-12-21 02:08 AWST; no agent may resume/send/
+  follow up or contact buyers without explicit written direction to resume and
+  approval of the exact list/drafts. The packet has 0 candidate rows from repo
+  evidence; private-vault review, reconciliation, suppression/contactability
+  verification and founder approval are pending. No qualified pilot or reachable
+  contact has been established.
 - **Evidence:** [buyer-top20-approval-packet.md](buyer-top20-approval-packet.md),
   [buyer-top20-readiness.md](buyer-top20-readiness.md),
   [atlasiq-pilot-pipeline.md](atlasiq-pilot-pipeline.md),
@@ -134,9 +244,10 @@ claim beyond that baseline is authorised.
   pilot login/session/sites/readings/runway/export/audit/logout/manual/CSV
   import; verify the deployed commit and flag observation and record dated
   results. Until observed, keep stating live pilot-only state as unverified.
-- **Current status:** **NOT APPROVED / NOT EXECUTED.** Live flag value, deployed
-  commit and hosted pilot-route behaviour are unknown/unverified; local gating
-  and checklist tests are the only evidence.
+- **Current status:** **NOT APPROVED / NOT EXECUTED.** A198 at `610b31a` did not
+  deploy or verify the host; live flag value, deployed commit and hosted
+  pilot-route behaviour remain unknown/unverified; local gating and checklist
+  tests are the only evidence.
 - **Evidence:** [pilot-deployment-checklist.md](../pilot-deployment-checklist.md),
   [deploy/render/README.md](../../deploy/render/README.md),
   [operations-runbook.md](../operations-runbook.md) section 10 gate 1,
@@ -179,10 +290,11 @@ claim beyond that baseline is authorised.
   against the approved origin and record dated results; update deployment/claims
   docs; use the provider HTTPS origin in any interim statement and never claim
   the custom domain works until verified.
-- **Current status:** **OPEN / UNKNOWN CURRENT STATE.** 18 Dec observations show
-  custom-domain TLS validation failing and provider HTTPS origin responding;
-  no DNS or certificate change has been made or is authorised. The tested
-  Netlify target served the site but its policy routes returned 404 (see G06).
+- **Current status:** **OPEN / UNKNOWN CURRENT STATE.** A198 performed no DNS/TLS
+  probes or changes; 18 Dec observations show custom-domain TLS validation
+  failing and provider HTTPS origin responding; no DNS or certificate change
+  has been made or is authorised. The tested Netlify target served the site but
+  its policy routes returned 404 (see G06).
 - **Evidence:** [claims-continuation.md](claims-continuation.md) read-only
   website verification, [ops-monitoring-runbook.md](../ops-monitoring-runbook.md)
   failure modes and gaps, [deploy/render/README.md](../../deploy/render/README.md),
@@ -223,9 +335,10 @@ claim beyond that baseline is authorised.
   states and never secret values; verify the chosen Host/Origin, pilot-only
   responses and cookie flags over HTTPS per G02; check no secret appears in
   repo/logs/docs; update the deployment checklist with dated observations.
-- **Current status:** **NOT VERIFIED.** Live Render env/secrets unknown; blueprint
-  defaults are demo-safe (`PILOT_ONLY=false`, `AUTO_AI=false`); repo secret scan
-  records and review are historical and do not prove current host values.
+- **Current status:** **NOT VERIFIED.** A198 did not read or change host secrets;
+  live Render env/secrets remain unknown; blueprint defaults are demo-safe
+  (`PILOT_ONLY=false`, `AUTO_AI=false`); repo secret scan records and review are
+  historical and do not prove current host values.
 - **Evidence:** [deploy/render/README.md](../../deploy/render/README.md),
   [pilot-deployment-checklist.md](../pilot-deployment-checklist.md),
   [ops-monitoring-runbook.md](../ops-monitoring-runbook.md) sections 2/4/10,
@@ -266,9 +379,10 @@ claim beyond that baseline is authorised.
   packet and correct unsupported wording in drafts; keep outreach free of price,
   dates and outcome promises; do not sign, invoice, charge or send a proposal
   without separate founder authorisation.
-- **Current status:** **PROPOSAL ONLY / NOT CONFIRMED.** No signed contract,
-  customer, pilot or revenue; entity/ABN/GST/insurance/legal review not recorded
-  in repo; willingness to pay unvalidated.
+- **Current status:** **PROPOSAL ONLY / NOT CONFIRMED — PRICING DECISION OPEN.**
+  No signed contract, customer, pilot or revenue; entity/ABN/GST/insurance/legal
+  review not recorded in repo; willingness to pay unvalidated; Jaydeane must
+  decide and record final pricing/terms (no agent may quote or change price).
 - **Evidence:** [atlasiq-pilot-offer.md](atlasiq-pilot-offer.md),
   [atlasiq-commercial-readiness.md](atlasiq-commercial-readiness.md),
   [pilot-claims-register.md](../pilot-claims-register.md) C07/C09/C10,
@@ -353,9 +467,10 @@ claim beyond that baseline is authorised.
   the bounded acceptance and limitations; continue local frontend tests/browser
   checks only when assigned; do not claim Codex UI work or A2 review exists
   until a report/commit is on main.
-- **Current status:** **UNKNOWN / OPEN.** No Codex frontend deliverable in repo;
-  existing portal locally tested and bounded-reviewed; Safari/WebKit, axe and A2
-  Codex review outstanding.
+- **Current status:** **UNKNOWN / OPEN — CODEX FRONTEND PARKED.** No Codex
+  frontend deliverable in repo; A182-A198 lanes are backend/docs-only and did
+  not touch frontend/UI/styles/templates; existing portal locally tested and
+  bounded-reviewed; Safari/WebKit, axe and A2 Codex review outstanding.
 - **Evidence:**
   [portal-independent-review.md](reviews/portal-independent-review.md),
   [pilot-portal-browser-qa.md](../pilot-portal-browser-qa.md),
@@ -413,10 +528,14 @@ claim beyond that baseline is authorised.
 
 - **What it is:** An approved, tested backup/recovery programme for all pilot
   state. Cloud state spans `mining.sqlite3`, `auth.sqlite3` and `pilot.sqlite3`
-  plus JSON state on the 1 GB Render disk. The repository helper backs up **one**
-  SQLite database at a time, checks integrity, refuses overwrite and reports
-  `"encrypted": false`; there is no schedule, offsite storage, encryption/key
-  management, retention job, alerting or cloud restore rehearsal. The operations
+  plus JSON state on the 1 GB Render disk. The repository `pilot_backup` helper snapshots a coherent local set
+  (`auth.sqlite3`, `pilot.sqlite3`, optional `mining.sqlite3`) into a new
+  directory using SQLite online backup, records SHA-256/size/integrity metadata
+  in a manifest, verifies every snapshot/hash/integrity before creating a new
+  restore target and reports `"encrypted": false`; local synthetic integrity and
+  negative proofs exist (A14/A42/A73/A98 and later local proof lanes). There is
+  no schedule, offsite storage, encryption/key management, retention job,
+  deletion propagation, alerting or cloud/production restore rehearsal. The operations
   runbook proposes daily full sets, client-side-encrypted offsite storage with
   keys outside repo/bucket and at least two custodians, least-privilege access,
   retention of 7 daily / 4 weekly / 3 monthly, RPO ≤24 h and RTO ≤4 h, periodic
@@ -442,9 +561,11 @@ claim beyond that baseline is authorised.
   destination/key identifiers (not key material) and measured restore results
   outside the repo; update runbook/claims only with observed evidence. Until
   then state that pilot data is not backed up.
-- **Current status:** **NOT IMPLEMENTED / UNVERIFIED.** No automated cloud
-  backup, encryption, keys, retention or restore evidence; local synthetic
-  drill/helper only.
+- **Current status:** **LOCAL SYNTHETIC PROOF ONLY — PRODUCTION NOT IMPLEMENTED
+  / UNVERIFIED.** No automated cloud backup, encryption, keys, retention,
+  offsite copy or production restore rehearsal; local synthetic `pilot_backup`
+  helper/negative proofs only (`encrypted:false`, does not quiesce writers and a
+  pre-deletion snapshot can retain deleted data).
 - **Evidence:** [operations-runbook.md](../operations-runbook.md) sections 5–6
   and 10 gates 2–4, [ops-monitoring-runbook.md](../ops-monitoring-runbook.md)
   sections 5–6/10, [backup-history-continuation.md](backup-history-continuation.md),
@@ -536,9 +657,13 @@ claim beyond that baseline is authorised.
   is no automated retention job; the proposed schedule (pilot active, audit
   retained pilot term + 90 days, backup expiry aligned) is unapproved. A
   session-authenticated confirmed route can delete one site's readings in one
-  transaction with a `data_deletion` audit row, but earlier audit rows retain
+  transaction with a `data_deletion` audit row; operator per-user lifecycle
+  `reset-password`/`disable-user`/`enable-user` exists (A43, tenant-scoped,
+  revoking that user's sessions) and later local deletion/audit/re-creation
+  proofs exist (A72/A184/A186/A190/A192). Earlier audit rows still retain
   reading snapshots, and there is no bulk/tenant/account deletion route,
-  password-reset flow, bulk session revocation or offboarding script. Hosting is
+  tenant-wide force-logout-all, audit redaction/retention job or offboarding
+  erasure/backup-destruction script. Hosting is
   recorded as Render Singapore (a dated checkpoint, not proof of every
   backup/processor location); backup residency, processor/model access,
   customer data ownership, deletion exceptions and privacy wording are open.
@@ -563,10 +688,12 @@ claim beyond that baseline is authorised.
   site deletion disclosure accurate (prior audit snapshots remain); verify
   offboarding on disposable data before production use; do not delete live data
   without explicit authorisation.
-- **Current status:** **NOT RESOLVED.** Only per-site readings deletion is
-  present; no automated retention/bulk deletion/recovery tooling; privacy draft
-  placeholders and policy publication open (G06); residency beyond dated
-  hosting note unknown.
+- **Current status:** **NOT RESOLVED.** Only per-site readings deletion (operator
+  API; CLI has no delete command) and per-user A43 lifecycle operations exist;
+  no automated retention/bulk/tenant/account/audit/backup deletion or tenant-wide
+  revocation tooling; privacy draft placeholders and policy publication open
+  (G06); residency beyond dated hosting note unknown; founder policy decision
+  required.
 - **Evidence:** [operations-runbook.md](../operations-runbook.md) sections 9–10
   gates 6/8/9, [ops-monitoring-runbook.md](../ops-monitoring-runbook.md)
   sections 4/10, [CONTINUATION-ACCEPTANCE.md](CONTINUATION-ACCEPTANCE.md)
@@ -669,8 +796,10 @@ claim beyond that baseline is authorised.
   all gates is recorded, provision the tenant/user on the approved host, load
   only the permitted data, keep synthetic vs real labels clear, keep customer
   data out of repo/tests, and log scope decisions without pasting PII into Git.
-- **Current status:** **NOT ESTABLISHED.** No customer/pilot/qualified site;
-  synthetic demo only; proposed calls/pricing/success criteria are proposals.
+- **Current status:** **NOT ESTABLISHED — OUTREACH PAUSED.** No customer/pilot/
+  qualified site; synthetic demo only; proposed calls/pricing/success criteria
+  are proposals; buyer outreach is paused by Jaydeane 2026-12-21 and must not be
+  resumed or contacted.
 - **Evidence:** [buyer-top20-readiness.md](buyer-top20-readiness.md),
   [atlasiq-pilot-pipeline.md](atlasiq-pilot-pipeline.md),
   [atlasiq-pilot-offer.md](atlasiq-pilot-offer.md),
@@ -683,18 +812,14 @@ claim beyond that baseline is authorised.
   and any residual risk before real customer data. Bounded local reviews exist
   (independent HTTP review, portal review, security continuation, backup review;
   extensive local test runs), but production security acceptance is not
-  established. A2 Codex independent security review of auth + ingestion is
-  assigned in AGENT-COMMS but its report file is absent; A12 auth/tenancy
-  hardening (`e2d8d93`) and A16 onboarding checklist (`2ffdb20`) are now DONE on
-  main (A12 reported 9 new tests and a full Python run of 613 total / 603
-  passed / 10 skipped); A13 data/runway hardening code also landed as `2f8b45f`
-  (new `tests/test_ingestion_runway_integrity.py`; its DONE/comms entry was not
-  yet posted at this writing), while A14 (reliability/backup) and A15 (API
-  contract) remained in progress/claimed at preparation time, so the final
-  evidence set is not complete. Engineering/ops items still open include base
-  image digest pin, dependency audit/pip-audit, richer health/readiness,
-  hosted load/soak, pre-A6 rollback hazard, and live production verification of
-  headers/HSTS/pilot-only behavior. The claims register marks “secure /
+  established. A2 Codex independent security review of auth + ingestion remains
+  absent from the repo. Local backend/evidence lanes through A193 are recorded
+  DONE (including auth/tenancy, ingestion/runway, reliability/backup local
+  proofs, API/OpenAPI contracts, log redaction, deletion/audit immutability
+  and local backup proofs; full local synthetic suite recorded 1017 OK
+  skipped=1 at `610b31a`), but independent security acceptance, Codex/A2 review,
+  live production verification of deployment/flag/headers/HSTS/secret state and
+  founder residual-risk acceptance are still open. The claims register marks “secure /
   production ready / compliant” **Blocked**.
 - **Why only Jaydeane:** founder decides whether to require the independent
   Codex review or any paid external review, whether residual risks are accepted
@@ -716,10 +841,10 @@ claim beyond that baseline is authorised.
   fix/review tasks; record the founder's dated acceptance and limitations in
   AGENT-COMMS/claims register; keep pilot data synthetic/local until written
   acceptance and the other gates are recorded.
-- **Current status:** **OPEN / UNKNOWN.** Local bounded tests/reviews exist and
-  A12/A16 are DONE; A2 report absent; A13 code landed (`2f8b45f`, DONE pending at
-  this writing), A14/A15 in progress at preparation time; production state
-  unverified; no residual-risk acceptance recorded.
+- **Current status:** **OPEN / UNKNOWN.** Substantial local bounded tests/reviews
+  and evidence lanes through A193 are DONE, but A2 report is absent, production
+  state/deployment/flag/secrets are unverified, and no founder residual-risk
+  acceptance is recorded.
 - **Evidence:** [AGENT-COMMS.md](AGENT-COMMS.md) A2 and current claims,
   [TASK-BOARD.md](TASK-BOARD.md) rows 15–20 and log,
   [CONTINUATION-ACCEPTANCE.md](CONTINUATION-ACCEPTANCE.md) gate 1,
@@ -731,15 +856,16 @@ claim beyond that baseline is authorised.
 
 These are tracked elsewhere and do not reduce the founder gates above:
 
-- Lane deliverables: A12 auth/tenancy hardening **DONE** (`e2d8d93`, 9 new
-  auth-hardening tests; residual limits include no session list/revoke-all, no
-  idle timeout, no expired-session pruning and an in-process login limiter) and
-  A16 onboarding backend checklist **DONE** (`2ffdb20`,
-  `docs/pilot-onboarding-backend-checklist.md`). A13 data/runway integrity code
-  landed as `2f8b45f` with `tests/test_ingestion_runway_integrity.py` (DONE/comms
-  entry pending at this writing); A14 reliability/operability and A15 API
-  contract verification remained in progress/claimed at preparation time (see
-  [TASK-BOARD.md](TASK-BOARD.md) and [AGENT-COMMS.md](AGENT-COMMS.md)).
+- Lane deliverables at the A198 `610b31a` base: many backend/evidence lanes
+  A10-A190 are recorded DONE in [TASK-BOARD.md](TASK-BOARD.md) and
+  [AGENT-COMMS.md](AGENT-COMMS.md) (including A12 auth/tenancy, A13
+  ingestion/runway, A14 reliability/local backup helper, A16 onboarding
+  checklist, A43 per-user lifecycle operations, A73 backup/restore integrity,
+  A182-A190 reviews/CLI/CI/deletion/audit/runway proofs); A191 row 192 is active
+  in another session and untouched; A182-A193 backend/evidence DONE entries do
+  not clear any founder gate and their local limits remain recorded in their
+  DONE entries. A2 Codex report is absent; hosted/production checks are not
+  performed or claimed here.
 - A2 Codex independent auth + ingestion security review (assigned, report not
   present in repo; founder prompt/choice covered in G07/G16).
 - Engineering/ops follow-ups recorded as open: dependency audit/pip-audit,
@@ -758,6 +884,10 @@ These are tracked elsewhere and do not reduce the founder gates above:
   post-approval action in a separate assigned lane, update the dated evidence in
   the linked documents, and never claim a gate is cleared until the evidence is
   observed and recorded.
-- **This register:** evidence and status consolidation only. No code, frontend,
-  deployment, DNS, secret, spend, sign-up, provider call, buyer contact or real
-  customer data was changed by A17.
+- **This register:** evidence and status consolidation only. A17 prepared the
+  original register; A198 refreshed it at base `610b31a` (docs-only, this file
+  only) without touching frontend/UI/styles/templates, active lanes or upstream
+  DONE entries. No code, deployment, DNS, secret, spend, sign-up, provider call,
+  buyer contact, email sending or real customer data was changed by A17 or A198;
+  buyer outreach remains paused by Jaydeane (2026-12-21 02:08 AWST) and must not
+  be resumed by agents. **Verdict remains NOT YET READY FOR PILOTS.**
