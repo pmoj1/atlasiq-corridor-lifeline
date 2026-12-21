@@ -1,0 +1,62 @@
+# Board/comms consistency sweep: TASK-BOARD rows 204–226 vs AGENT-COMMS and origin/main (A229)
+
+**Reviewer:** OpenCode for A229, BACKEND/DOCS ONLY, 21 December 2026 (AWST).
+**Review snapshot:** fetched/rebased `origin/main` **`3ee4424b9ad21d7bfb92a4c2cb836bbd69df51c3`** (contains A229 claim **`c8ccee1b81ee84d9012fb65dcbe2b22fd14a4160`**; includes concurrent DONE records through A222/A225/A226). All checks below are at that snapshot.
+**Scope:** TASK-BOARD rows **204–226 only** — cross-check each row's status against `AGENT-COMMS.md` CLAIM/DONE entries and `origin/main` commit ancestry. **Flag-only:** A229 did not edit any other lane's row, entry, file, or upstream record; A229 adds only this new report, the `AGENT-COMMS.md` A229 DONE entry and TASK-BOARD row 229 Done. Active/excluded lanes A222/A225/A226/A227/A228 rows/files were not modified.
+**Hard limits:** BACKEND/DOCS ONLY, 0 production/test/frontend/UI/styles/templates/workflow/deploy changes; no secrets/PII in diffs; no email sending or buyer contact of any kind (outreach PAUSED since 2026-12-21 02:08 AWST); no deployment/DNS/secrets/spending/signups/provider calls/package installs; synthetic/local evidence only; honest claims; no invented customers/licences/prices; **NOT YET READY FOR PILOTS** retained.
+
+## Method and counts
+
+- Parsed every TASK-BOARD row numbered 204–226 at snapshot `3ee4424`: **24 row instances / 23 unique row numbers**. All target rows have 6 pipe characters (7 table fields) consistent with the board schema; no target number is missing; **row 226 is duplicated** at `TASK-BOARD.md:276` and `TASK-BOARD.md:277`. The 23 unique rows map to 23 lanes: A204–A226 except that rows are ordered non-numerically and row 213 carries A215 while row 215 carries A213; row 222 carries A223 while row 223 carries A222.
+- Parsed all top-level `AGENT-COMMS.md` CLAIM/DONE/BLOCKED records for lanes A204–A226 including malformed-heading detection: **46 target records = 23 CLAIM + 23 DONE + 0 BLOCKED**. Every lane has exactly one CLAIM and one DONE record; no duplicate or orphan CLAIM/DONE record. **44 of 46** target entries start with the standard `- ` list marker; **2 DONE entries do not** (A208 at `AGENT-COMMS.md:2195`; A224 at `AGENT-COMMS.md:2243`) — see Finding 2.
+- **Status alignment:** every one of the 23 unique target rows has Done primary status matching its CLAIM+DONE records (including A208/A224, whose DONE content exists but is missing the leading bullet marker). The only Working target row instance is the duplicate `TASK-BOARD.md:277` row 226, which conflicts with `TASK-BOARD.md:276` Done row 226 and A226's DONE record — see Finding 1.
+- **Commit ancestry:** all **130 unique backticked commit-form tokens** in target rows 204–226 resolve as commits and are ancestors of `origin/main` (0 missing/0 non-ancestors); remaining 20 unique target-row hex tokens are CI workflow/run IDs (not commit refs). All **205 unique commit-form backticked tokens** in target AGENT-COMMS entries resolve as commits and are ancestors (0 missing/0 non-ancestors); remaining 41 unique entry hex tokens are CI workflow/run IDs plus four already-documented non-origin/prose tokens in A208/A211 prose (not origin commit refs). Commit-form checks include every named claim, review/fix doc, row-renumber and DONE record SHA; all verified commits are docs-only where they change repository content relevant to these lanes.
+- **Baseline:** no code/test/frontend/UI/workflow changes by A229; code/test tree unchanged since `00b1667` (`git diff --name-only 00b1667..3ee4424` has 0 non-`docs/` paths). A229 ran **no full Python suite** (docs-only); Tendai-verified suite **1021 tests OK, skipped=1 at `00b1667`** is cited as the baseline.
+
+## Per-row cross-check (rows 204–226)
+
+| Row / line | Lane | TASK-BOARD status | AGENT-COMMS CLAIM / DONE lines | Result |
+|---|---|---|---|---|
+| 204 / 254 | A207 | Done | 2109 / 2124 | PASS — status aligns; claim+docs+DONE ancestors |
+| 205 / 255 | A206 | Done | 2111 / 2118 | PASS — status aligns; claim+snapshot ancestors |
+| 206 / 256 | A204 | Done | 2114 / 2157 | PASS — status aligns; claim+DONE ancestors (cosmetic timestamp note) |
+| 207 / 257 | A205 | Done | 2113 / 2139 | PASS — status aligns; claim+row correction+DONE ancestors |
+| 208 / 258 | A208 | Done | 2116 / 2195 | **FLAG (formatting only)** — DONE content aligns and ancestors valid; DONE heading at :2195 lacks leading `- ` |
+| 209 / 259 | A209 | Done | 2130 / 2148 | PASS — status aligns; claim+review+DONE ancestors |
+| 210 / 260 | A210 | Done | 2132 / 2154 | PASS — status aligns; claim+CI/DONE record valid |
+| 211 / 261 | A211 | Done | 2144 / 2173 | PASS — status aligns; claim+review+DONE ancestors (snapshot wording historical) |
+| 212 / 262 | A212 | Done | 2146 / 2168 | PASS — status aligns; claim+map+DONE ancestors (1-min timestamp note) |
+| 215 / 263 | A213 | Done | 2162 / 2177 | PASS — status aligns; claim+row-move+docs ancestors (cosmetic timestamp note) |
+| 214 / 264 | A214 | Done | 2159 / 2164 | PASS — status aligns; claim+CI/DONE record valid |
+| 213 / 265 | A215 | Done | 2161 / 2181 | PASS — status aligns; assignment label/row 213 renumber documented consistently |
+| 216 / 266 | A216 | Done | 2179 / 2215 | PASS — status aligns; claim+review/DONE ancestors |
+| 217 / 267 | A217 | Done | 2187 / 2233 | PASS — status aligns; claim+review+DONE ancestors |
+| 219 / 268 | A219 | Done | 2189 / 2213 | PASS — status aligns; claim+review/DONE ancestors (cosmetic timestamp note) |
+| 218 / 269 | A218 | Done | 2191 / 2208 | PASS — status aligns; claim+docs+DONE ancestors (1-min timestamp note) |
+| 220 / 270 | A220 | Done | 2193 / 2203 | PASS — status aligns; claim+docs+DONE ancestors |
+| 222 / 271 | A223 | Done | 2224 / 2229 | PASS — status aligns; claim+docs+row-renumber+DONE ancestors |
+| 221 / 272 | A221 | Done | 2222 / 2242 | PASS — status aligns; claim+review+DONE ancestors |
+| 223 / 273 | A222 | Done | 2226 / 2270 | PASS — status aligns after 222→223 renumber; claim+review+DONE ancestors |
+| 224 / 274 | A224 | Done | 2227 / 2243 | **FLAG (formatting only)** — DONE content aligns and ancestors valid; DONE heading at :2243 lacks leading `- ` |
+| 225 / 275 | A225 | Done | 2238 / 2262 | PASS — status aligns; claim+report+DONE ancestors |
+| 226 / 276 | A226 | Done | 2240 / 2256 | PASS — Done row aligns with single CLAIM/DONE records; claim+review+DONE ancestors |
+| duplicate 226 / 277 | A226 | **Working — claimed 09:05** | same lane 2240 / 2256 | **FLAG (duplicate + stale Working row)** — duplicate row 226 remains Working although A226 DONE record exists and row 226 at :276 is Done; see Finding 1 |
+
+## Findings (flag-only, not edited upstream)
+
+1. **HIGH — duplicate row 226 with conflicting Done vs Working status.** `TASK-BOARD.md:276` is the completed A226 row: status `Done + pushed 2026-12-21 09:13 AWST`, review doc commit `555fe57539d572b26ec76c4e32572154415f302b`, claim `52930cd5e4c0f8bfae02bb1a43babaa7ec6de2bb`; its AGENT-COMMS A226 DONE record is `AGENT-COMMS.md:2256` (09:13 AWST), and actual DONE commit `2a760e90819efe1e6704237a64480c0e18183bc7` exists on `origin/main`. Immediately below, `TASK-BOARD.md:277` repeats the same A226 task description with stale status `Working — claimed 2026-12-21 09:05 AWST` and old claim-plan result text. This single stale duplicate makes the target range have 24 row instances for 23 unique row numbers and contradicts A226's DONE entry; the A226 owner should reconcile/remove the stale duplicate (A229 did not edit it). No other duplicate row number exists in 204–226.
+2. **MEDIUM — two target AGENT-COMMS DONE headings lack the leading list marker `- `.** `AGENT-COMMS.md:2195` (A208 DONE, 08:53 AWST) and `AGENT-COMMS.md:2243` (A224 DONE, 09:06 AWST) begin directly with `2026-12-21 ... — OpenCode DONE (...)` instead of `- 2026-12-21 ... — OpenCode DONE (...)`. All 23 target CLAIM entries and the other 21 target DONE entries use the standard `- ` prefix. The A208/A224 board rows are Done and their DONE content, claim/commit SHAs and ancestry are valid, so this is a structural Markdown/record-format defect rather than missing record content; line-oriented checks expecting `^- .*OpenCode DONE` see only 21/23 target DONE entries and can misclassify A208/A224. The two owners should restore the leading `- ` marker (A229 did not edit upstream entries).
+3. **LOW — stale row-number references remain in copied assignment/claim wording after renumbering (not status failures).** Examples: row 205 description still says `row 204` for its claim/DONE row although the final row is 205 (A206 records the correction); row 206 description says new row 205 although final row is 206 (A204 claim records the 206 result); row 223 description says `new TASK-BOARD.md row 222` and `own row 222 Done` although final row is 223 (A222 claim/status records 222→223); AGENT-COMMS A222 CLAIM at line 2226 ends `own row 222 Done` while its header correctly says row 223; AGENT-COMMS A224 CLAIM at line 2227 contains stale `own row 221`/`row 221 Done` wording while its header/status/DONE row are 224. These are wording remnants from concurrent claim races; the final status/records for all three lanes are consistent. Owners may clean up when convenient.
+4. **LOW — cosmetic timestamp/formatting inconsistencies in target rows.** Rows 206, 208, 215 and 219 contain duplicated timezone text `AWST AWST` in status; row 212 status says pushed `08:48 AWST` while its AGENT-COMMS DONE entry timestamp is `08:47 AWST` (actual DONE commit `e24139282edb8263e9ffd98121872e3ca432fed5` is 08:48:08), and row 218 status says pushed `08:58 AWST` while its DONE entry timestamp is `08:57 AWST` (actual DONE commit `278e2759c305ea67ec4bd6fcd8d414451303251e` is 08:57:59); these look like minute/push-time rounding differences, not missing records or ancestry failures. The old duplicate row 226 at line 277 also lacks a base SHA/result update, covered by Finding 1.
+
+## Other consistency observations (no status/ancestry failure)
+
+- **All 23 unique lane statuses match their CLAIM/DONE records in substance:** no Done row lacks a CLAIM or DONE record, no CLAIM-only row has a DONE record, no lane has duplicate CLAIM/DONE records, and no BLOCKED entry exists for A204–A226.
+- **All cited commit-form hashes are valid `origin/main` ancestors at snapshot `3ee4424`:** 130/130 unique commit-form tokens in rows 204–226 and 205/205 in target AGENT-COMMS entries resolve as commits and pass `git merge-base --is-ancestor <sha> origin/main`; no missing commits or non-ancestors found.
+- **Historical/snapshot wording is not a current status mismatch:** row 211's status text says A204 had no A204 DONE entry / row 206 still Working “at snapshot”; that was accurate for A211's snapshot and current `origin/main` now has A204 DONE `c95d51f159dd5e5d470a7e80b0d179a52bd90199` plus row 206 Done. Rows 204/205 results still show pre-A213 doc sizes/citations (A207 map 408 lines/27,408 bytes; A206 map 35 lines/9,072 bytes and old citation refs) matching their original DONE records; later A213 citation fixes changed those docs to 410 lines/28,256 bytes and 36 lines/10,589 bytes, respectively, without those other-lane rows being updated. These are historical content notes, not status/ancestry mismatches.
+- **Out-of-scope duplicate row numbers:** the whole board has older duplicate row numbers outside 204–226 (25, 133, 134, 140, 144, 158, 164, 166); A229 did not audit or touch them per row 204–226 scope.
+
+## A229 verification and limits
+
+- A229 wrote only new `docs/agent-team/board-comms-consistency-204-226.md` + required `AGENT-COMMS.md` DONE entry + own TASK-BOARD row 229 Done; all other lane rows/entries/files untouched. Docs-only 0 production/test/frontend/UI/styles/templates/workflow changes; `git diff --check` clean; code/test tree unchanged since `00b1667`; Tendai-verified baseline **1021 tests OK, skipped=1 at `00b1667`**; A229 ran no full Python suite.
+- Static docs/board consistency sweep only at snapshot `3ee4424`; not a code/security/legal/hosted/real-data review or test execution, and not an audit of rows outside 204–226. Findings recorded unedited for owners; no email sending or buyer contact of any kind (outreach PAUSED since 2026-12-21 02:08 AWST), no deployment/DNS/secrets/spending/signups/provider calls/package installs; synthetic/local evidence only; honest claims; no invented customers/licences/prices; **NOT YET READY FOR PILOTS** retained.
