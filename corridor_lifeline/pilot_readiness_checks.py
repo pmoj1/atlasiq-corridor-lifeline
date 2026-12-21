@@ -55,6 +55,8 @@ DEFAULT_REQUIRED_TABLES = {
     "pilot.sqlite3": ("pilot_readings", "pilot_audit"),
 }
 DEFAULT_TIMEOUT_SECONDS = 1.0
+# Bounded SQLite busy wait for transient rollback-journal writer commits.
+DEFAULT_STORE_BUSY_TIMEOUT_SECONDS = 1.0
 
 _MAX_NAME_LENGTH = 128
 _MAX_CODE_LENGTH = 128
@@ -362,7 +364,8 @@ def store_check(data_dir: Any, *, required_databases: Any = None,
             connection = None
             try:
                 connection = sqlite3.connect(
-                    path.resolve(strict=True).as_uri() + "?mode=ro", uri=True, timeout=0.1)
+                    path.resolve(strict=True).as_uri() + "?mode=ro", uri=True,
+                    timeout=DEFAULT_STORE_BUSY_TIMEOUT_SECONDS)
                 rows = [row[0] for row in connection.execute("PRAGMA integrity_check").fetchall()]
                 if rows != ["ok"]:
                     failures.append(db + ": integrity_failed")
@@ -437,6 +440,7 @@ def disk_space_check(path: Any, minimum_free_bytes: int, *,
 __all__ = [
     "CHECK_STATUSES",
     "DEFAULT_REQUIRED_TABLES",
+    "DEFAULT_STORE_BUSY_TIMEOUT_SECONDS",
     "DEFAULT_TIMEOUT_SECONDS",
     "DependencyCheck",
     "PROBE_STATUSES",

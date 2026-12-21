@@ -207,6 +207,46 @@ class StoreCheckTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 checks.store_check(root, timeout_seconds=0)
 
+    def test_store_check_waits_through_transient_write_lock(self):
+        # CI contention soak regression: a concurrent SQLite write/commit can
+        # briefly hold an exclusive lock longer than the old 0.1s busy wait.
+        # The read-only probe must wait within its bounded busy timeout and
+        # still return ready once the transient lock releases.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_default_stores(root)
+            lock = sqlite3.connect(
+                root / 'pilot.sqlite3', isolation_level=None,
+                check_same_thread=False)
+            locked = threading.Event()
+            release = threading.Event()
+
+            def hold_write_lock():
+                try:
+                    lock.execute('BEGIN EXCLUSIVE')
+                    locked.set()
+                    release.wait(timeout=5.0)
+                    lock.execute('COMMIT')
+                finally:
+                    lock.close()
+
+            holder = threading.Thread(target=hold_write_lock, daemon=True)
+            holder.start()
+            self.assertTrue(locked.wait(timeout=2.0))
+            timer = threading.Timer(0.3, release.set)
+            timer.start()
+            try:
+                report = checks.run_readiness_checks(
+                    [checks.store_check(root)], timeout_seconds=2.0)
+            finally:
+                release.set()
+                timer.cancel()
+                holder.join(timeout=5.0)
+            self.assertFalse(holder.is_alive())
+            self.assertEqual(report['verdict'], checks.VERDICT_READY)
+            self.assertEqual(report['checks'][0]['status'], checks.STATUS_OK)
+            self.assertEqual(report['checks'][0]['code'], 'store_ok')
+
 
 class DiskSpaceCheckTests(unittest.TestCase):
     def test_threshold_boundaries_and_injectable_usage(self):
