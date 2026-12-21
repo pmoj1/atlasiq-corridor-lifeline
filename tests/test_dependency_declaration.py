@@ -8,9 +8,9 @@ Stdlib-only checks over the real files in the repo:
 - Every direct requirement is present in the lock and its locked version
   satisfies its floor/pin.
 - A31: every actual install path (Makefile setup and deploy/render,
-  deploy/mining-demo, deploy/workflows Dockerfiles) COPYs/installs only that
-  canonical exact-pin lock and never a direct-declaration manifest or unpinned
-  package argument; a Dockerignore allowlist must allow the lock through.
+  deploy/mining-demo, deploy/workflows, deploy/fly Dockerfiles) COPYs/installs
+  only that canonical exact-pin lock and never a direct-declaration manifest or
+  unpinned package argument; a Dockerignore allowlist must allow the lock through.
 
 The guard intentionally does not install packages or edit any file. If a
 declaration, lock or install path disagrees, the test fails with the exact
@@ -31,6 +31,7 @@ DOCKERFILES = (
     ROOT / 'deploy/render/Dockerfile',
     ROOT / 'deploy/mining-demo/Dockerfile',
     ROOT / 'deploy/workflows/Dockerfile',
+    ROOT / 'deploy/fly/Dockerfile',
 )
 CANONICAL_LOCK_NAME = 'requirements-platform.lock'
 DIRECT_REQUIREMENT_NAMES = ('requirements.txt', 'requirements-dev.txt')
@@ -447,8 +448,10 @@ def validate_install_paths(root=ROOT):
         'deploy/render/Dockerfile': validate_dockerfile(root / 'deploy/render/Dockerfile'),
         'deploy/mining-demo/Dockerfile': validate_dockerfile(root / 'deploy/mining-demo/Dockerfile'),
         'deploy/workflows/Dockerfile': validate_dockerfile(root / 'deploy/workflows/Dockerfile'),
+        'deploy/fly/Dockerfile': validate_dockerfile(root / 'deploy/fly/Dockerfile'),
     }
-    for relative in ('deploy/render/Dockerfile', 'deploy/mining-demo/Dockerfile', 'deploy/workflows/Dockerfile'):
+    for relative in ('deploy/render/Dockerfile', 'deploy/mining-demo/Dockerfile', 'deploy/workflows/Dockerfile',
+                     'deploy/fly/Dockerfile'):
         validate_dockerignore(root / (relative + '.dockerignore'))
     return result
 
@@ -460,7 +463,7 @@ class DependencyInstallPathTests(unittest.TestCase):
         installed = validate_install_paths(ROOT)
         self.assertEqual(installed['Makefile'], [CANONICAL_LOCK_NAME])
         for relative in ('deploy/render/Dockerfile', 'deploy/mining-demo/Dockerfile',
-                         'deploy/workflows/Dockerfile'):
+                         'deploy/workflows/Dockerfile', 'deploy/fly/Dockerfile'):
             self.assertEqual(installed[relative], [f'/app/{CANONICAL_LOCK_NAME}'])
         # The lock installed by every path must still be exact pins and satisfy
         # every direct runtime/dev declaration.

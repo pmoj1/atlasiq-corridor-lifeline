@@ -1,0 +1,10 @@
+# Allowlist build context for deploy/fly/Dockerfile (repository root context):
+# only the canonical lock, application source and the required config fixture enter the image.
+*
+!requirements-platform.lock
+!corridor_lifeline/
+!corridor_lifeline/**
+!config/
+!config/locations.json
+**/__pycache__/
+**/*.pyc

@@ -1,0 +1,64 @@
+# AtlasIQ Fly.io pilot deployment template — PREP ONLY, NOT DEPLOYED.
+# Fly.io setup path approved by Jaydeane 21 Dec 2026 (founder gate; setup only);
+# no production deployment, DNS change, secret entry or spend is performed by agents.
+# Run from the repository root with:
+#   fly deploy --config deploy/fly/fly.toml --dockerfile deploy/fly/Dockerfile --app atlasiq-pilot
+# Keep the build context at the repository root (the Dockerfile COPYs repository paths).
+# See docs/agent-team/fly-pilot-runbook.md for exact founder steps, rollback,
+# backup/restore hookup, cost ceiling note and gates.
+
+app = "atlasiq-pilot"
+primary_region = "syd"
+
+[build]
+  dockerfile = "deploy/fly/Dockerfile"
+
+[env]
+  # Non-secret runtime configuration only. Secret values are never stored here.
+  PORT = "10000"
+  ATLASIQ_DATA_DIR = "/var/data/atlasiq"
+  ATLASIQ_PUBLIC_ORIGIN = "https://app.atlasiqco.com"
+  ATLASIQ_PILOT_ONLY = "true"
+  ATLASIQ_CLOUD_AUTO_AI = "false"
+  ATLASIQ_CLOUD_DAILY_ATTEMPTS = "8"
+
+  # Secret environment variable NAMES (set values only with `fly secrets set`
+  # by the founder; see docs/agent-team/fly-pilot-runbook.md):
+  #   ATLASIQ_ACCESS_TOKEN
+  #   OPENAI_API_KEY
+  #   OPENAI_MODEL
+  #   SMTP_HOST
+  #   SMTP_PORT
+  #   SMTP_USERNAME
+  #   SMTP_PASSWORD
+  #   SMTP_FROM
+
+[http_service]
+  internal_port = 10000
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = false
+  min_machines_running = 1
+  processes = ["app"]
+
+  [[http_service.checks]]
+    grace_period = "30s"
+    interval = "30s"
+    method = "GET"
+    path = "/api/health"
+    timeout = "5s"
+
+    [http_service.checks.headers]
+      # The cloud entrypoint enforces the exact public Host header
+      # (corridor_lifeline/cloud_server.py:127-128); Fly checks run on the
+      # private network, so the check must send the approved public host.
+      Host = "app.atlasiqco.com"
+
+[[mounts]]
+  source = "atlasiq_data"
+  destination = "/var/data"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory = "512mb"
