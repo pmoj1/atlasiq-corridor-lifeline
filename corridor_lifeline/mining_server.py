@@ -19,7 +19,7 @@ import threading
 import time
 from urllib.parse import urlsplit, parse_qs, unquote
 from datetime import datetime, timezone
-from . import feedback_loop, fuel_ingestion, mining, pilot_options
+from . import feedback_loop, fuel_ingestion, mining, pilot_options, tenant_audit
 from .mining_ai import configuration, investigate_with_ai
 from .pilot_data import (MAX_LIST_LIMIT, MAX_LIST_OFFSET, PilotQuotaExceeded, PilotStore,
                          observation_cutoff, utc_instant)
@@ -56,6 +56,7 @@ PILOT_READING_LOOKUP_LIMIT = 240
 # bootstrap is Host-validated and unauthenticated, so it uses a socket-peer bucket.
 PILOT_READ_LIMIT = 600
 PILOT_READ_PEER_LIMIT = 240
+PILOT_BACKUP_DRILL_LIMIT = 2
 _COOKIE_NAME_RE = re.compile(r"^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$")
 
 
@@ -371,6 +372,10 @@ class MiningService:
         self.pilot_store = PilotStore(self.data_dir / 'pilot.sqlite3')
         self.feedback_store = feedback_loop.FeedbackStore(
             self.data_dir / 'pilot.sqlite3')
+        # Tenant-scoped generic security audit shares the existing private
+        # pilot.sqlite3 backup/restore set (same pattern as FeedbackStore).
+        self.tenant_audit = tenant_audit.TenantAuditLog(
+            self.data_dir / 'pilot.sqlite3')
         self.access_token = access_token
         self.public_origin = public_origin.rstrip('/')
         self.csrf = secrets.token_urlsafe(32)
@@ -383,6 +388,9 @@ class MiningService:
         self.pilot_lookup_limit = PILOT_READING_LOOKUP_LIMIT
         self.pilot_read_limit = PILOT_READ_LIMIT
         self.pilot_read_peer_limit = PILOT_READ_PEER_LIMIT
+        self.pilot_backup_drill_limit = PILOT_BACKUP_DRILL_LIMIT
+        self._backup_drill_run_lock = threading.Lock()
+        self._backup_drill_states = {}
         self.pilot_login_local_peer_limit = 20
         self.pilot_login_proxy_peer_limit = 240
         self.pilot_login_account_limit = 20
@@ -442,6 +450,10 @@ class MiningService:
             self._monitor.stop()
         try:
             self.feedback_store.close()
+        except sqlite3.Error:
+            pass
+        try:
+            self.tenant_audit.close()
         except sqlite3.Error:
             pass
         try:
@@ -658,7 +670,78 @@ class MiningService:
             self.auth.revoke_session(token)
 
     def pilot_login(self, email, password):
-        return self.auth.authenticate(email, password)
+        token, principal = self.auth.authenticate(email, password)
+        self._audit_tenant_login_success(principal)
+        return token, principal
+
+    def _audit_tenant_event(self, principal, action, *, entity_id=None, detail=None):
+        """Best-effort tenant-scoped security audit row; never stores raw payloads/secrets."""
+        if not isinstance(principal, dict):
+            return False
+        try:
+            self.auth.require_tenant(principal, principal.get('tenant_id'))
+            actor = principal.get('email')
+            if not isinstance(actor, str) or not actor:
+                return False
+            self.tenant_audit.append(
+                principal['tenant_id'], actor, action,
+                entity_id=entity_id, detail=detail)
+            return True
+        except (AuthError, tenant_audit.TenantAuditQuotaExceeded, ValueError,
+                TypeError, OSError, sqlite3.Error):
+            return False
+
+    def _audit_tenant_login_success(self, principal):
+        if not isinstance(principal, dict):
+            return False
+        try:
+            self.auth.require_tenant(principal, principal.get('tenant_id'))
+            actor = principal.get('email')
+            if not isinstance(actor, str) or not actor:
+                return False
+            detail = {'role': principal.get('role')} if principal.get('role') else None
+            self.tenant_audit.record_login_success(
+                principal['tenant_id'], actor,
+                entity_id=principal.get('user_id'), detail=detail)
+            return True
+        except (AuthError, tenant_audit.TenantAuditQuotaExceeded, ValueError,
+                TypeError, OSError, sqlite3.Error):
+            return False
+
+    def _audit_tenant_data_import(self, principal, *, source, row_count,
+                                  entity_id=None, detail=None):
+        if not isinstance(principal, dict):
+            return False
+        try:
+            self.auth.require_tenant(principal, principal.get('tenant_id'))
+            actor = principal.get('email')
+            if not isinstance(actor, str) or not actor:
+                return False
+            self.tenant_audit.record_data_import(
+                principal['tenant_id'], actor, entity_id=entity_id,
+                source=source, row_count=int(row_count), detail=detail)
+            return True
+        except (AuthError, tenant_audit.TenantAuditQuotaExceeded, ValueError,
+                TypeError, OSError, sqlite3.Error):
+            return False
+
+    def _audit_tenant_feedback_status(self, principal, record, previous_status):
+        if not isinstance(principal, dict):
+            return False
+        try:
+            self.auth.require_tenant(principal, principal.get('tenant_id'))
+            actor = principal.get('email')
+            if not isinstance(actor, str) or not actor:
+                return False
+            detail = {'category': record.get('category')} if record.get('category') else None
+            self.tenant_audit.record_feedback_status_change(
+                principal['tenant_id'], actor, entity_id=record.get('id'),
+                previous_status=previous_status, status=record.get('status'),
+                detail=detail)
+            return True
+        except (AuthError, tenant_audit.TenantAuditQuotaExceeded, ValueError,
+                TypeError, OSError, sqlite3.Error):
+            return False
 
     @staticmethod
     def _normalise_manual_reading(body):
@@ -685,10 +768,14 @@ class MiningService:
             detail = {'reason': str(reason)[:40]}
             if count is not None:
                 detail['count'] = max(0, int(count))
+        except (AuthError, ValueError, TypeError, OSError, sqlite3.Error):
+            return
+        try:
             self.pilot_store.add_audit(principal['tenant_id'], principal['email'],
                                        action, entity_id=None, detail=detail)
         except (AuthError, PilotQuotaExceeded, ValueError, TypeError, OSError, sqlite3.Error):
             pass
+        self._audit_tenant_event(principal, action, entity_id=None, detail=detail)
 
     def pilot_record_rejection(self, principal, action, reason):
         self._reject_pilot_action(principal, action, reason)
@@ -720,6 +807,9 @@ class MiningService:
                                                       actor=principal['email'], source='manual')
         except PilotQuotaExceeded:
             return {'error': 'Pilot storage quota reached; no rows written'}, 429
+        self._audit_tenant_data_import(
+            principal, source='manual', row_count=1,
+            entity_id=stored[0]['reading'].get('id'))
         return {'reading': stored[0]['reading'], 'audit': stored[0]['audit']}, 201
 
     def pilot_import_csv(self, principal, text):
@@ -762,6 +852,9 @@ class MiningService:
         except PilotQuotaExceeded:
             return {'error': 'Pilot storage quota reached; no rows imported'}, 429
         stored = outcome['stored']
+        self._audit_tenant_data_import(
+            principal, source='csv', row_count=len(stored),
+            detail={'duplicates': len(outcome['duplicates'])})
         return {'imported': len(stored),
                 'sites': sorted({item['reading']['site_id'] for item in stored}),
                 'readings': [item['reading'] for item in stored], 'row_errors': [],
@@ -861,6 +954,9 @@ class MiningService:
             return {'error': 'Audit storage quota reached; nothing deleted'}, 429
         if not deleted:
             return {'error': 'No ingested readings for this site'}, 404
+        self._audit_tenant_event(
+            principal, 'data_deletion', entity_id=site_id,
+            detail={'deleted_count': int(deleted)})
         return {'status': 'deleted', 'site_id': site_id,
                 'deleted_count': deleted}, 200
 
@@ -869,6 +965,96 @@ class MiningService:
         tenant_id = principal['tenant_id']
         return {'items': self.pilot_store.list_audit(tenant_id, limit, offset),
                 'auth_entries': self.auth.audit_for_tenant(tenant_id, 100)}, 200
+
+    @staticmethod
+    def _backup_drill_public(state):
+        if state is None:
+            return {
+                'status': 'not_run', 'synthetic_only': True,
+                'started_at': None, 'finished_at': None,
+                'run_count': 0, 'last_report': None, 'error': None,
+            }
+        return copy.deepcopy({
+            'status': state.get('status', 'not_run'),
+            'synthetic_only': True,
+            'started_at': state.get('started_at'),
+            'finished_at': state.get('finished_at'),
+            'run_count': int(state.get('run_count', 0)),
+            'last_report': state.get('last_report'),
+            'error': state.get('error'),
+        })
+
+    def pilot_backup_drill_status(self, principal):
+        """Authenticated tenant-scoped in-process synthetic drill status.
+
+        The state is per-tenant inside this service process (no real customer
+        data crosses tenants); HTTP wiring is intentionally deferred to a lane
+        allowed to update the exact OpenAPI route-inventory contract tests.
+        """
+        principal = principal if isinstance(principal, dict) else {}
+        self.auth.require_tenant(principal, principal.get('tenant_id'))
+        tenant_id = principal['tenant_id']
+        with self.lock:
+            state = self._backup_drill_states.get(tenant_id)
+        return self._backup_drill_public(state), 200
+
+    def pilot_backup_drill_run(self, principal, body=None):
+        """Run the synthetic backup/restore proof drill for this tenant call.
+
+        Authenticated pilot principal + tenant scope required; bounded request
+        rate and single-flight lock; structural/checksum-only report returned
+        (A292 report has no tenant identifiers, paths, secrets or real data).
+        """
+        principal = principal if isinstance(principal, dict) else {}
+        self.auth.require_tenant(principal, principal.get('tenant_id'))
+        tenant_id = principal['tenant_id']
+        if body is not None and not isinstance(body, dict):
+            return {'error': 'Send a bounded JSON body'}, 400
+        if body:
+            return {'error': 'Backup drill takes no parameters'}, 400
+        if self.limited(('pilot-backup-drill', tenant_id), self.pilot_backup_drill_limit):
+            return {'error': 'Too many backup drill requests; wait one minute'}, 429
+        if not self._backup_drill_run_lock.acquire(blocking=False):
+            return {'error': 'Backup drill already running; retry shortly'}, 409
+        try:
+            started = datetime.now(timezone.utc).isoformat(timespec='microseconds')
+            with self.lock:
+                prior = self._backup_drill_states.get(tenant_id, {})
+                prior_runs = int(prior.get('run_count', 0))
+                self._backup_drill_states[tenant_id] = {
+                    'status': 'running', 'synthetic_only': True,
+                    'started_at': started, 'finished_at': None,
+                    'run_count': prior_runs, 'last_report': None, 'error': None,
+                }
+            report = None
+            status = 'pass'
+            error = None
+            try:
+                from . import pilot_backup_drill
+                report = pilot_backup_drill.run_backup_restore_drill()
+                if (not isinstance(report, dict) or report.get('status') != 'pass'
+                        or report.get('synthetic_only') is not True):
+                    raise ValueError('unexpected drill report')
+            except Exception:
+                report = None
+                status = 'fail'
+                error = 'Synthetic backup drill failed'
+            finished = datetime.now(timezone.utc).isoformat(timespec='microseconds')
+            state = {
+                'status': status, 'synthetic_only': True,
+                'started_at': started, 'finished_at': finished,
+                'run_count': prior_runs + 1,
+                'last_report': copy.deepcopy(report) if report is not None else None,
+                'error': error,
+            }
+            with self.lock:
+                self._backup_drill_states[tenant_id] = copy.deepcopy(state)
+            self._audit_tenant_event(
+                principal, 'backup_drill_run', entity_id=None,
+                detail={'status': status})
+            return self._backup_drill_public(state), 200 if status == 'pass' else 503
+        finally:
+            self._backup_drill_run_lock.release()
 
     def _audit_feedback(self, principal, action, entity_id, detail):
         """Best-effort bounded feedback audit row; never stores message text."""
@@ -896,6 +1082,9 @@ class MiningService:
             return {'error': 'Feedback storage quota reached; no feedback saved'}, 429
         self._audit_feedback(principal, 'feedback_created', record['id'],
                              {'category': record['category'], 'status': record['status']})
+        self._audit_tenant_event(
+            principal, 'feedback_created', entity_id=record['id'],
+            detail={'category': record['category'], 'status': record['status']})
         return {'feedback': record}, 201
 
     def pilot_list_feedback(self, principal, *, status=None, category=None,
@@ -934,6 +1123,7 @@ class MiningService:
             self._reject_pilot_action(principal, 'feedback_status_rejected',
                                       'validation_failed', len(errors))
             return {'error': 'Feedback validation failed', 'errors': errors}, 422
+        previous_feedback = self.feedback_store.get_feedback(tenant_id, feedback_id)
         try:
             record = self.feedback_store.update_feedback_status(
                 tenant_id, feedback_id, new_status, actor=principal['email'])
@@ -946,6 +1136,8 @@ class MiningService:
             return {'error': 'Feedback not found'}, 404
         self._audit_feedback(principal, 'feedback_status_changed', record['id'],
                              {'status': record['status']})
+        previous_status = previous_feedback['status'] if previous_feedback else None
+        self._audit_tenant_feedback_status(principal, record, previous_status)
         return {'feedback': record}, 200
 
     def handler(self):
