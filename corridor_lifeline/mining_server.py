@@ -19,9 +19,11 @@ import threading
 import time
 from urllib.parse import urlsplit, parse_qs, unquote
 from datetime import datetime, timezone
-from . import (feedback_loop, fuel_ingestion, mining, pilot_credential_rotation,
-               pilot_error_envelope, pilot_options, pilot_rate_limit,
-               pilot_readiness_checks, pilot_usage_metering, tenant_audit)
+from . import (feedback_loop, fuel_ingestion, mining, pilot_audit_integrity,
+               pilot_credential_rotation, pilot_deletion_requests,
+               pilot_error_envelope, pilot_export_requests, pilot_options,
+               pilot_rate_limit, pilot_readiness_checks, pilot_usage_metering,
+               tenant_audit)
 from .mining_ai import configuration, investigate_with_ai
 from .pilot_data import (MAX_LIST_LIMIT, MAX_LIST_OFFSET, PilotQuotaExceeded, PilotStore,
                          observation_cutoff, utc_instant)
@@ -484,6 +486,14 @@ class MiningService:
         # Quotas are operational unit limits only; no pricing/billing fields.
         self.usage_metering = pilot_usage_metering.UsageMeteringStore(
             str(self.data_dir / 'pilot.sqlite3'))
+        # A336 wiring: A326 deletion-request workflow and A330 export-request
+        # registry share the existing private pilot.sqlite3 backup/restore set
+        # (no extra database file); both remain tenant-scoped via callers that
+        # derive tenant_id only from the authenticated principal.
+        self.deletion_requests = pilot_deletion_requests.PilotDeletionRequestStore(
+            str(self.data_dir / 'pilot.sqlite3'))
+        self.export_requests = pilot_export_requests.PilotExportRequestRegistry(
+            str(self.data_dir / 'pilot.sqlite3'))
         self.pilot_usage_limits = dict(
             pilot_usage_metering.DEFAULT_QUOTA_LIMITS)
         self.pilot_usage_warning_percent = (
@@ -590,6 +600,14 @@ class MiningService:
         try:
             self.usage_metering.close()
         except (sqlite3.Error, pilot_usage_metering.UsageMeteringError):
+            pass
+        try:
+            self.deletion_requests.close()
+        except (sqlite3.Error, pilot_deletion_requests.DeletionRequestError):
+            pass
+        try:
+            self.export_requests.close()
+        except (sqlite3.Error, pilot_export_requests.ExportRequestError):
             pass
         try:
             self.pilot_store.close()
@@ -1224,7 +1242,8 @@ class MiningService:
                 'headline': analysis['headline'],
                 'options': analysis['options']}, 200
 
-    def pilot_export(self, principal, site_id=None, *, request_id=None):
+    def pilot_export(self, principal, site_id=None, *, request_id=None,
+                     export_request_id=None):
         self.auth.require_tenant(principal, principal.get('tenant_id'))
         tenant_id = principal['tenant_id']
         if self.limited(('pilot-export', tenant_id), self.pilot_export_limit):
@@ -1233,6 +1252,15 @@ class MiningService:
         quota = self.pilot_quota_status(principal)
         if 'exports' in quota.get('exceeded_metrics', ()):
             return {'error': 'Pilot export quota reached; no export written'}, 429
+        # A336/A330 optional opt-in gate: legacy requests without
+        # export_request_id remain byte-for-byte compatible; callers that opt in
+        # must present an own-tenant ready unexpired request covering readings.
+        export_record = None
+        if export_request_id is not None:
+            export_record, error_payload, error_status = (
+                self._pilot_export_request_gate(principal, export_request_id))
+            if export_record is None:
+                return error_payload, error_status
         readings = self.pilot_store.export_readings(tenant_id, site_id)
         if not readings:
             return {'error': 'No ingested readings found for export'}, 404
@@ -1243,10 +1271,13 @@ class MiningService:
                 return {'error': 'No ingested readings found for export'}, 404
         csv_text = fuel_ingestion.export_csv(readings)
         action = 'data_export' if site_id is not None else 'data_export_all'
+        audit_detail = {'format': 'csv', 'row_count': len(readings), 'site_id': site_id}
+        if export_record is not None:
+            audit_detail['export_request_id'] = export_record['request_id']
         try:
             self.pilot_store.add_audit(tenant_id, principal['email'], action,
                                        entity_id=site_id or 'all',
-                                       detail={'format': 'csv', 'row_count': len(readings), 'site_id': site_id})
+                                       detail=audit_detail)
         except PilotQuotaExceeded:
             return {'error': 'Audit storage quota reached; export not recorded'}, 429
         # A307 usage wiring: successful export counts as one export unit and
@@ -1284,6 +1315,401 @@ class MiningService:
         tenant_id = principal['tenant_id']
         return {'items': self.pilot_store.list_audit(tenant_id, limit, offset),
                 'auth_entries': self.auth.audit_for_tenant(tenant_id, 100)}, 200
+
+    # ---- A336 wiring: A326 deletion requests, A330 export requests, A331 audit integrity ----
+    def _pilot_require_tenant_principal(self, principal):
+        if not isinstance(principal, dict):
+            raise AuthError('Not authorised')
+        self.auth.require_tenant(principal, principal.get('tenant_id'))
+        return principal
+
+    def _pilot_require_admin_principal(self, principal):
+        principal = self._pilot_require_tenant_principal(principal)
+        if principal.get('role') != 'admin':
+            raise AuthError('Not authorised')
+        return principal
+
+    @staticmethod
+    def _pilot_actor_from_principal(principal):
+        actor = principal.get('email') if isinstance(principal, dict) else None
+        if not isinstance(actor, str) or not actor:
+            raise AuthError('Not authorised')
+        return actor
+
+    @staticmethod
+    def _pilot_deletion_error_response(error):
+        status = int(getattr(error, 'status', 400) or 400)
+        return {'error': str(error)}, status
+
+    @staticmethod
+    def _pilot_export_error_response(error):
+        if isinstance(error, pilot_export_requests.ExportRequestNotFoundError):
+            return {'error': str(error)}, 404
+        if isinstance(error, pilot_export_requests.ExportRequestStateError):
+            return {'error': str(error)}, 409
+        if isinstance(error, pilot_export_requests.ExportRequestValidationError):
+            return {'error': 'Invalid export request'}, 422
+        if isinstance(error, pilot_export_requests.ExportRequestStorageError):
+            return {'error': 'Storage unavailable'}, 503
+        return {'error': 'Invalid export request'}, 400
+
+    def _pilot_mirror_request_event(self, principal, action, record):
+        if not isinstance(record, dict):
+            return
+        detail = {'status': record.get('status')}
+        for key in ('categories', 'datasets'):
+            value = record.get(key)
+            if isinstance(value, (list, tuple)):
+                detail[key] = list(value)
+        self._audit_tenant_event(
+            principal, action, entity_id=record.get('request_id'), detail=detail)
+
+    def pilot_submit_deletion_request(self, principal, *, categories=None,
+                                      reason=None, request_id=None):
+        """A326 authenticated own-tenant service wiring (no HTTP route added)."""
+        principal = self._pilot_require_tenant_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        try:
+            record = self.deletion_requests.submit_request(
+                principal['tenant_id'], categories=categories, reason=reason,
+                actor=actor, request_id=request_id)
+        except pilot_deletion_requests.DeletionRequestError as error:
+            return self._pilot_deletion_error_response(error)
+        self._pilot_mirror_request_event(
+            principal, 'deletion_request_submitted', record)
+        return record, 201
+
+    def pilot_approve_deletion_request(self, principal, request_id):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        try:
+            record = self.deletion_requests.approve_request(
+                principal['tenant_id'], request_id, actor=actor)
+        except pilot_deletion_requests.DeletionRequestError as error:
+            return self._pilot_deletion_error_response(error)
+        self._pilot_mirror_request_event(
+            principal, 'deletion_request_approved', record)
+        return record, 200
+
+    def pilot_deny_deletion_request(self, principal, request_id, *, reason):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        try:
+            record = self.deletion_requests.deny_request(
+                principal['tenant_id'], request_id, actor=actor, reason=reason)
+        except pilot_deletion_requests.DeletionRequestError as error:
+            return self._pilot_deletion_error_response(error)
+        self._pilot_mirror_request_event(
+            principal, 'deletion_request_denied', record)
+        return record, 200
+
+    def pilot_schedule_deletion_window(self, principal, request_id, *,
+                                       window_start, window_end):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        try:
+            record = self.deletion_requests.schedule_execution_window(
+                principal['tenant_id'], request_id, actor=actor,
+                window_start=window_start, window_end=window_end)
+        except pilot_deletion_requests.DeletionRequestError as error:
+            return self._pilot_deletion_error_response(error)
+        self._pilot_mirror_request_event(
+            principal, 'deletion_request_window_scheduled', record)
+        return record, 200
+
+    def pilot_place_deletion_legal_hold(self, principal, request_id, *, reason):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        try:
+            record = self.deletion_requests.place_legal_hold(
+                principal['tenant_id'], request_id, actor=actor, reason=reason)
+        except pilot_deletion_requests.DeletionRequestError as error:
+            return self._pilot_deletion_error_response(error)
+        self._pilot_mirror_request_event(
+            principal, 'deletion_request_legal_hold_placed', record)
+        return record, 200
+
+    def pilot_release_deletion_legal_hold(self, principal, request_id, *,
+                                          reason):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        try:
+            record = self.deletion_requests.release_legal_hold(
+                principal['tenant_id'], request_id, actor=actor, reason=reason)
+        except pilot_deletion_requests.DeletionRequestError as error:
+            return self._pilot_deletion_error_response(error)
+        self._pilot_mirror_request_event(
+            principal, 'deletion_request_legal_hold_released', record)
+        return record, 200
+
+    def pilot_deletion_request_status(self, principal, request_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        try:
+            status = self.deletion_requests.execution_status(
+                principal['tenant_id'], request_id)
+        except pilot_deletion_requests.DeletionRequestError as error:
+            return self._pilot_deletion_error_response(error)
+        return status, 200
+
+    def pilot_get_deletion_request(self, principal, request_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        try:
+            record = self.deletion_requests.get_request(
+                principal['tenant_id'], request_id)
+        except pilot_deletion_requests.DeletionRequestError as error:
+            return self._pilot_deletion_error_response(error)
+        if record is None:
+            return {'error': 'Deletion request not found'}, 404
+        return record, 200
+
+    def pilot_list_deletion_requests(self, principal, *, status=None,
+                                     limit=200, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        try:
+            rows = self.deletion_requests.list_requests(
+                principal['tenant_id'], status=status, limit=limit,
+                offset=offset)
+        except pilot_deletion_requests.DeletionRequestError as error:
+            return self._pilot_deletion_error_response(error)
+        return {'items': rows, 'count': len(rows)}, 200
+
+    def pilot_list_deletion_events(self, principal, *, request_id=None,
+                                   limit=200, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        try:
+            rows = self.deletion_requests.list_audit_events(
+                principal['tenant_id'], request_id=request_id, limit=limit,
+                offset=offset)
+        except pilot_deletion_requests.DeletionRequestError as error:
+            return self._pilot_deletion_error_response(error)
+        return {'items': rows, 'count': len(rows)}, 200
+
+    def pilot_request_export(self, principal, *, datasets, duration_seconds):
+        """A330 authenticated own-tenant request registry service wiring."""
+        principal = self._pilot_require_tenant_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        try:
+            record = self.export_requests.request_export(
+                principal['tenant_id'], requested_by=actor,
+                datasets=datasets, duration_seconds=duration_seconds)
+        except pilot_export_requests.ExportRequestError as error:
+            return self._pilot_export_error_response(error)
+        self._pilot_mirror_request_event(
+            principal, 'export_request_requested', record)
+        return record, 201
+
+    def pilot_approve_export_request(self, principal, request_id):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        try:
+            record = self.export_requests.approve_request(
+                principal['tenant_id'], request_id, approver=actor)
+        except pilot_export_requests.ExportRequestError as error:
+            return self._pilot_export_error_response(error)
+        self._pilot_mirror_request_event(
+            principal, 'export_request_approved', record)
+        return record, 200
+
+    def pilot_mark_export_request_ready(self, principal, request_id):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        try:
+            record = self.export_requests.mark_ready(
+                principal['tenant_id'], request_id, actor=actor)
+        except pilot_export_requests.ExportRequestError as error:
+            return self._pilot_export_error_response(error)
+        self._pilot_mirror_request_event(
+            principal, 'export_request_ready', record)
+        return record, 200
+
+    def pilot_cancel_export_request(self, principal, request_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        try:
+            record = self.export_requests.cancel_request(
+                principal['tenant_id'], request_id, actor=actor)
+        except pilot_export_requests.ExportRequestError as error:
+            return self._pilot_export_error_response(error)
+        self._pilot_mirror_request_event(
+            principal, 'export_request_cancelled', record)
+        return record, 200
+
+    def pilot_get_export_request(self, principal, request_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        try:
+            record = self.export_requests.get_request(
+                principal['tenant_id'], request_id)
+        except pilot_export_requests.ExportRequestError as error:
+            return self._pilot_export_error_response(error)
+        if record is None:
+            return {'error': 'Export request not found'}, 404
+        return record, 200
+
+    def pilot_list_export_requests(self, principal, *, status=None,
+                                   dataset=None, limit=200, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        try:
+            result = self.export_requests.list_requests(
+                principal['tenant_id'], status=status, dataset=dataset,
+                limit=limit, offset=offset)
+        except pilot_export_requests.ExportRequestError as error:
+            return self._pilot_export_error_response(error)
+        return result, 200
+
+    def pilot_list_export_request_events(self, principal, *, limit=200,
+                                         offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        try:
+            result = self.export_requests.list_events(
+                principal['tenant_id'], limit=limit, offset=offset)
+        except pilot_export_requests.ExportRequestError as error:
+            return self._pilot_export_error_response(error)
+        return result, 200
+
+    def _pilot_export_request_gate(self, principal, request_id):
+        try:
+            record = self.export_requests.get_request(
+                principal['tenant_id'], request_id)
+        except pilot_export_requests.ExportRequestValidationError:
+            return None, {'error': 'Invalid export request id'}, 422
+        except pilot_export_requests.ExportRequestError:
+            return None, {'error': 'Storage unavailable'}, 503
+        if record is None:
+            return None, {'error': 'Export request not found'}, 404
+        if record.get('status') == 'expired':
+            return None, {'error': 'Export request has expired'}, 409
+        if record.get('status') != 'ready':
+            return None, {'error': 'Export request is not ready'}, 409
+        if 'readings' not in record.get('datasets', ()):
+            return None, {'error': 'Export request does not cover readings'}, 409
+        return record, None, None
+
+    def _pilot_tenant_audit_records(self, tenant_id):
+        """Export own-tenant audit-style records for A331 verification."""
+        max_records = pilot_audit_integrity.DEFAULT_MAX_RECORDS
+        page_size = 500
+        pilot_rows = []
+        offset = 0
+        while len(pilot_rows) < max_records:
+            batch = self.pilot_store.list_audit(tenant_id, page_size, offset)
+            if not batch:
+                break
+            pilot_rows.extend(batch)
+            if len(batch) < page_size:
+                break
+            offset += len(batch)
+            if offset > MAX_LIST_OFFSET:
+                break
+        pilot_rows = list(reversed(pilot_rows[:max_records]))
+        tenant_rows = []
+        offset = 0
+        while len(tenant_rows) < max_records:
+            batch = self.tenant_audit.query(
+                tenant_id, limit=page_size, offset=offset)
+            if not batch:
+                break
+            tenant_rows.extend(batch)
+            if len(batch) < page_size:
+                break
+            offset += len(batch)
+            if offset > MAX_LIST_OFFSET:
+                break
+        tenant_rows = list(reversed(tenant_rows[:max_records]))
+        auth_rows = list(reversed(
+            self.auth.audit_for_tenant(tenant_id, 500)))
+        return {
+            'pilot_audit': [{
+                'tenant_id': tenant_id,
+                'sequence': index,
+                'at': row.get('at'),
+                'actor': row.get('actor'),
+                'action': row.get('action'),
+                'entity_id': row.get('entity_id'),
+                'detail': row.get('detail'),
+            } for index, row in enumerate(pilot_rows, 1)],
+            'tenant_audit': [{
+                'tenant_id': tenant_id,
+                'sequence': index,
+                'at': row.get('at'),
+                'actor': row.get('actor'),
+                'action': row.get('action'),
+                'entity_id': row.get('entity_id'),
+                'detail': row.get('detail'),
+            } for index, row in enumerate(tenant_rows, 1)],
+            'auth_audit': [{
+                'tenant_id': tenant_id,
+                'sequence': index,
+                'at': row.get('at'),
+                'actor': row.get('user_id') or 'system',
+                'action': row.get('event'),
+                'entity_id': None,
+                'detail': row.get('detail'),
+            } for index, row in enumerate(auth_rows, 1)],
+        }
+
+    def pilot_audit_integrity(self, principal):
+        """A331 own-tenant audit-integrity projection/verification wiring."""
+        principal = self._pilot_require_tenant_principal(principal)
+        tenant_id = principal['tenant_id']
+        try:
+            records_by_source = self._pilot_tenant_audit_records(tenant_id)
+            sources = {}
+            total_checked = 0
+            first_failure = None
+            for name in ('pilot_audit', 'tenant_audit', 'auth_audit'):
+                chain = pilot_audit_integrity.build_tenant_audit_chain(
+                    tenant_id, records_by_source[name])
+                verdict = pilot_audit_integrity.verify_tenant_audit_chain(
+                    tenant_id, chain)
+                sources[name] = verdict
+                total_checked += int(verdict.get('checked', 0))
+                if not verdict.get('ok') and first_failure is None:
+                    first_failure = verdict
+            stored_chains = {}
+            stored_reasons = {}
+            for name, verify in (
+                    ('pilot_audit', self.pilot_store.verify_audit_chain),
+                    ('tenant_audit', self.tenant_audit.verify_chain),
+                    ('auth_audit', self.auth.verify_audit_chain)):
+                try:
+                    stored_verdict = verify()
+                except Exception:
+                    stored_verdict = {'ok': False,
+                                      'reason': 'entry_hash_mismatch'}
+                stored_chains[name] = bool(stored_verdict.get('ok'))
+                stored_reasons[name] = stored_verdict.get('reason')
+            stored_chain_ok = all(stored_chains.values())
+            if first_failure is not None:
+                integrity = {
+                    'ok': False,
+                    'checked': total_checked,
+                    'broken_at': first_failure.get('broken_at'),
+                    'reason': first_failure.get('reason'),
+                }
+            elif not stored_chain_ok:
+                reason = next(
+                    (value for name, value in stored_reasons.items()
+                     if not stored_chains[name]
+                     and value in pilot_audit_integrity.FAILURE_REASONS),
+                    'entry_hash_mismatch')
+                integrity = {'ok': False, 'checked': total_checked,
+                             'broken_at': None, 'reason': reason}
+            else:
+                integrity = {'ok': True, 'checked': total_checked,
+                             'broken_at': None, 'reason': None}
+            return {
+                'integrity': integrity,
+                'integrity_sources': {
+                    name: {'ok': bool(item['ok']),
+                           'checked': int(item['checked']),
+                           'broken_at': item['broken_at'],
+                           'reason': item['reason']}
+                    for name, item in sources.items()},
+                'stored_chain_ok': stored_chain_ok,
+                'stored_chains': stored_chains,
+            }, 200
+        except pilot_audit_integrity.AuditIntegrityError:
+            return {'error': 'Audit integrity check unavailable'}, 503
 
     @staticmethod
     def _backup_drill_public(state):
@@ -1824,11 +2250,35 @@ class MiningService:
                     except ValueError:
                         return self.reply(
                             {'error': f'Invalid offset; use an integer from 0 to {MAX_LIST_OFFSET}'}, 422)
+                    integrity_requested = False
+                    if 'integrity' in query or 'verify' in query:
+                        values = (query.get('integrity', []) +
+                                  query.get('verify', []))
+                        if (len(values) != 1 or
+                                values[0].strip().lower() not in ('1', 'true', 'yes')):
+                            return self.reply(
+                                {'error': 'Invalid integrity flag; use integrity=1'}, 422)
+                        integrity_requested = True
                     result, status = service.pilot_audit(principal, limit, offset)
+                    if integrity_requested:
+                        integrity_payload, integrity_status = (
+                            service.pilot_audit_integrity(principal))
+                        if integrity_status != 200:
+                            return self.reply(
+                                integrity_payload, integrity_status)
+                        result = {**result, **integrity_payload}
                     return self.reply(result, status)
                 if path == '/api/pilot/export.csv':
+                    query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
+                    export_request_id = None
+                    if 'export_request_id' in query:
+                        values = query['export_request_id']
+                        if len(values) != 1 or not values[0] or len(values[0]) > 80:
+                            return self.reply({'error': 'Invalid export request id'}, 422)
+                        export_request_id = values[0]
                     result, status = service.pilot_export(
-                        principal, None, request_id=self.request_id)
+                        principal, None, request_id=self.request_id,
+                        export_request_id=export_request_id)
                     if status != 200:
                         return self.reply(result, status)
                     return self.reply(result['csv'].encode('utf-8'), 200, mime='text/csv; charset=utf-8',
@@ -1849,8 +2299,16 @@ class MiningService:
                             result, status = service.pilot_runway(
                                 principal, site_id, options_params)
                             return self.reply(result, status)
+                        query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
+                        export_request_id = None
+                        if 'export_request_id' in query:
+                            values = query['export_request_id']
+                            if len(values) != 1 or not values[0] or len(values[0]) > 80:
+                                return self.reply({'error': 'Invalid export request id'}, 422)
+                            export_request_id = values[0]
                         result, status = service.pilot_export(
-                            principal, site_id, request_id=self.request_id)
+                            principal, site_id, request_id=self.request_id,
+                            export_request_id=export_request_id)
                         if status != 200:
                             return self.reply(result, status)
                         return self.reply(result['csv'].encode('utf-8'), 200, mime='text/csv; charset=utf-8',
