@@ -19,7 +19,8 @@ import threading
 import time
 from urllib.parse import urlsplit, parse_qs, unquote
 from datetime import datetime, timezone
-from . import feedback_loop, fuel_ingestion, mining, pilot_options, tenant_audit
+from . import (feedback_loop, fuel_ingestion, mining, pilot_credential_rotation,
+               pilot_error_envelope, pilot_options, tenant_audit)
 from .mining_ai import configuration, investigate_with_ai
 from .pilot_data import (MAX_LIST_LIMIT, MAX_LIST_OFFSET, PilotQuotaExceeded, PilotStore,
                          observation_cutoff, utc_instant)
@@ -57,7 +58,59 @@ PILOT_READING_LOOKUP_LIMIT = 240
 PILOT_READ_LIMIT = 600
 PILOT_READ_PEER_LIMIT = 240
 PILOT_BACKUP_DRILL_LIMIT = 2
+PILOT_ERROR_ENVELOPE_HEADER = 'X-AtlasIQ-Error-Envelope'
+PILOT_ERROR_ENVELOPE_MODE = 'structured'
+_PILOT_ERROR_CATEGORY_BY_STATUS = {
+    400: 'validation', 401: 'authentication', 403: 'forbidden', 404: 'not_found',
+    405: 'forbidden', 408: 'validation', 409: 'conflict', 413: 'validation',
+    415: 'validation', 422: 'validation', 429: 'rate_limit', 500: 'internal',
+    501: 'forbidden', 503: 'storage_unavailable',
+}
 _COOKIE_NAME_RE = re.compile(r"^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$")
+
+
+class PilotCredentialRotationRequired(Exception):
+    """Valid login credential is blocked until forced rotation completes.
+
+    No session token is issued or stored on this error; safe identity fields
+    are carried only so a future rotation route can derive tenant scope from a
+    trusted proof without accepting caller-supplied tenant ids.
+    """
+
+    def __init__(self, outcome=None):
+        super().__init__('Credential rotation required before sign-in')
+        outcome = outcome if isinstance(outcome, dict) else {}
+        self.tenant_id = outcome.get('tenant_id')
+        self.user_id = outcome.get('user_id')
+        self.email = outcome.get('email')
+        self.role = outcome.get('role')
+        self.rotation_required = True
+
+
+def pilot_structured_error_requested(headers, path):
+    """True only for opt-in structured pilot error envelope requests.
+
+    Existing pilot clients/tests pin the legacy two-field error body, so the
+    A302 four-field envelope is enabled per request for pilot paths via
+    ``X-AtlasIQ-Error-Envelope: structured`` while request-id handling is
+    always active. Non-pilot paths and absent/other header values stay legacy.
+    """
+    if not isinstance(path, str) or not path.startswith('/api/pilot/'):
+        return False
+    try:
+        value = headers.get(PILOT_ERROR_ENVELOPE_HEADER, '') if headers is not None else ''
+    except Exception:
+        return False
+    return isinstance(value, str) and value.strip().lower() == PILOT_ERROR_ENVELOPE_MODE
+
+
+def pilot_envelope_category_for_status(status):
+    try:
+        status = int(status)
+    except (TypeError, ValueError, OverflowError):
+        return 'internal'
+    return _PILOT_ERROR_CATEGORY_BY_STATUS.get(
+        status, 'validation' if 400 <= status < 500 else 'internal')
 
 
 def parse_unique_cookies(header):
@@ -376,6 +429,15 @@ class MiningService:
         # pilot.sqlite3 backup/restore set (same pattern as FeedbackStore).
         self.tenant_audit = tenant_audit.TenantAuditLog(
             self.data_dir / 'pilot.sqlite3')
+        # A301 forced first-login credential rotation shares the existing
+        # private auth.sqlite3 backup/restore set; states are flags only.
+        self.credential_rotation = pilot_credential_rotation.CredentialRotationStore(
+            self.data_dir, auth_iterations=auth_iterations)
+        # Reuse the service's existing TenantAuthStore connection so login
+        # lockout/session clock behavior and transaction visibility match the
+        # pre-existing pilot routes (one auth.sqlite3 connection, existing
+        # backup set, no new database file).
+        self.credential_rotation._auth = self.auth
         self.access_token = access_token
         self.public_origin = public_origin.rstrip('/')
         self.csrf = secrets.token_urlsafe(32)
@@ -448,6 +510,10 @@ class MiningService:
         self.jobs.shutdown()
         if self._monitor is not None:
             self._monitor.stop()
+        try:
+            self.credential_rotation.close()
+        except sqlite3.Error:
+            pass
         try:
             self.feedback_store.close()
         except sqlite3.Error:
@@ -670,9 +736,25 @@ class MiningService:
             self.auth.revoke_session(token)
 
     def pilot_login(self, email, password):
-        token, principal = self.auth.authenticate(email, password)
+        outcome = self.credential_rotation.authenticate(email, password)
+        if not isinstance(outcome, dict):
+            raise AuthError('Invalid email or password')
+        if outcome.get('status') == 'rotation_required':
+            raise PilotCredentialRotationRequired(outcome)
+        token = outcome.get('token')
+        principal = outcome.get('principal')
+        if (outcome.get('status') != 'authenticated'
+                or not isinstance(token, str) or not token
+                or not isinstance(principal, dict)):
+            raise AuthError('Invalid email or password')
         self._audit_tenant_login_success(principal)
         return token, principal
+
+    def pilot_rotate_credential(self, tenant_id, email, current_credential,
+                                new_credential):
+        """Service-level rotation wiring; no HTTP route added by this lane."""
+        return self.credential_rotation.rotate_credential(
+            tenant_id, email, current_credential, new_credential)
 
     def _audit_tenant_event(self, principal, action, *, entity_id=None, detail=None):
         """Best-effort tenant-scoped security audit row; never stores raw payloads/secrets."""
@@ -1227,7 +1309,14 @@ class MiningService:
             @property
             def request_id(self):
                 if not self._request_id:
-                    self._request_id = secrets.token_hex(16)
+                    supplied = None
+                    try:
+                        headers = getattr(self, 'headers', None)
+                        if headers is not None:
+                            supplied = headers.get('X-Request-ID')
+                    except Exception:
+                        supplied = None
+                    self._request_id = pilot_error_envelope.resolve_request_id(supplied)
                 return self._request_id
 
             def log_message(self, *_args):
@@ -1295,7 +1384,13 @@ class MiningService:
             def reply(self, value, status=200, mime='application/json', cookie=None, headers=None, error_class=None):
                 path = urlsplit(getattr(self, 'path', '') or '').path
                 if status >= 400 and mime == 'application/json' and isinstance(value, dict):
-                    value = {**value, 'request_id': self.request_id}
+                    if pilot_structured_error_requested(getattr(self, 'headers', None), path):
+                        category = pilot_envelope_category_for_status(status)
+                        value = pilot_error_envelope.build_error_envelope(
+                            category=category, request_id=self.request_id)
+                        status = int(value['status'])
+                    else:
+                        value = {**value, 'request_id': self.request_id}
                 raw = json.dumps(value, allow_nan=False).encode() if mime == 'application/json' else value
                 self.send_response(status)
                 for key, val in {'Content-Type': mime, 'Content-Length': str(len(raw)),
@@ -1799,6 +1894,16 @@ class MiningService:
                             return self.reply({'error': 'Too many sign-in attempts; wait one minute'}, 429)
                         try:
                             token, principal = service.pilot_login(email, password)
+                        except PilotCredentialRotationRequired:
+                            envelope = pilot_error_envelope.build_error_envelope(
+                                category='forbidden', request_id=self.request_id)
+                            return self.reply(
+                                envelope, envelope['status'],
+                                error_class='CredentialRotationRequired')
+                        except pilot_credential_rotation.CredentialRotationError:
+                            return self.reply(
+                                {'error': 'Sign-in is temporarily unavailable'}, 503,
+                                error_class='CredentialRotationUnavailable')
                         except AuthError:
                             return self.reply({'error': 'Invalid email or password'}, 401)
                         return self.reply({'status': 'authenticated', 'principal': principal},
