@@ -20,8 +20,11 @@ import time
 from urllib.parse import urlsplit, parse_qs, unquote
 from datetime import datetime, timezone
 from . import (feedback_loop, fuel_ingestion, mining, pilot_audit_integrity,
-               pilot_credential_rotation, pilot_deletion_requests,
-               pilot_error_envelope, pilot_export_requests, pilot_options,
+               pilot_consent_registry, pilot_credential_rotation,
+               pilot_data_residency, pilot_deletion_requests,
+               pilot_error_envelope, pilot_export_requests,
+               pilot_integration_health, pilot_notification_prefs,
+               pilot_onboarding_progress, pilot_options, pilot_quota_policy,
                pilot_rate_limit, pilot_readiness_checks, pilot_usage_metering,
                tenant_audit)
 from .mining_ai import configuration, investigate_with_ai
@@ -494,6 +497,30 @@ class MiningService:
             str(self.data_dir / 'pilot.sqlite3'))
         self.export_requests = pilot_export_requests.PilotExportRequestRegistry(
             str(self.data_dir / 'pilot.sqlite3'))
+        # A344 wiring: A332/A333/A334/A335/A337/A338 tenant registries share
+        # the existing private pilot.sqlite3 backup/restore set (no extra DB
+        # file). All tenant/actor/user identity is derived by service methods
+        # from the authenticated principal only. Data-residency allowlist
+        # defaults to clearly-labelled synthetic example regions until a
+        # founder/legal-approved allowlist is configured in a later lane.
+        self.onboarding_progress = (
+            pilot_onboarding_progress.PilotOnboardingProgressStore(
+                str(self.data_dir / 'pilot.sqlite3')))
+        self.integration_health = (
+            pilot_integration_health.IntegrationHealthStore(
+                str(self.data_dir / 'pilot.sqlite3')))
+        self.data_residency = (
+            pilot_data_residency.PilotDataResidencyRegistry(
+                str(self.data_dir / 'pilot.sqlite3')))
+        self.consent_registry = (
+            pilot_consent_registry.PilotConsentRegistry(
+                str(self.data_dir / 'pilot.sqlite3')))
+        self.quota_policies = (
+            pilot_quota_policy.PilotQuotaPolicyRegistry(
+                str(self.data_dir / 'pilot.sqlite3')))
+        self.notification_prefs = (
+            pilot_notification_prefs.PilotNotificationPreferenceStore(
+                str(self.data_dir / 'pilot.sqlite3')))
         self.pilot_usage_limits = dict(
             pilot_usage_metering.DEFAULT_QUOTA_LIMITS)
         self.pilot_usage_warning_percent = (
@@ -609,6 +636,13 @@ class MiningService:
             self.export_requests.close()
         except (sqlite3.Error, pilot_export_requests.ExportRequestError):
             pass
+        for store in (self.onboarding_progress, self.integration_health,
+                      self.data_residency, self.consent_registry,
+                      self.quota_policies, self.notification_prefs):
+            try:
+                store.close()
+            except (sqlite3.Error, ValueError, OSError):
+                pass
         try:
             self.pilot_store.close()
         except sqlite3.Error:
@@ -1710,6 +1744,658 @@ class MiningService:
             }, 200
         except pilot_audit_integrity.AuditIntegrityError:
             return {'error': 'Audit integrity check unavailable'}, 503
+
+    # ---- A344 wiring: A332 onboarding, A333 integration health, A334 residency,
+    # A335 consent, A337 quota policy, A338 notification preferences ----
+    @staticmethod
+    def _pilot_user_id_from_principal(principal):
+        user_id = principal.get('user_id') if isinstance(principal, dict) else None
+        if not isinstance(user_id, str) or not user_id:
+            raise AuthError('Not authorised')
+        return user_id
+
+    @staticmethod
+    def _pilot_call_store(operation, error_type, mapper):
+        try:
+            return operation(), None
+        except error_type as error:
+            return None, mapper(error)
+        except sqlite3.Error:
+            return None, ({'error': 'Storage unavailable'}, 503)
+
+    @staticmethod
+    def _pilot_status_error_response(error, *, default_status=400,
+                                      storage_message='Storage unavailable'):
+        status = int(getattr(error, 'status', default_status) or default_status)
+        message = storage_message if status == 503 else str(error)
+        return {'error': message}, status
+
+    @staticmethod
+    def _pilot_onboarding_error_response(error):
+        if isinstance(error, pilot_onboarding_progress.OnboardingValidationError):
+            return {'error': str(error)}, 422
+        if isinstance(error, pilot_onboarding_progress.OnboardingNotFound):
+            return {'error': str(error)}, 404
+        if isinstance(error, pilot_onboarding_progress.OnboardingStorageError):
+            return {'error': 'Storage unavailable'}, 503
+        if isinstance(error, (
+                pilot_onboarding_progress.OnboardingConflict,
+                pilot_onboarding_progress.OnboardingStateError,
+                pilot_onboarding_progress.OnboardingDependencyError)):
+            return {'error': str(error)}, 409
+        return {'error': 'Invalid onboarding request'}, 400
+
+    @staticmethod
+    def _pilot_integration_health_error_response(error):
+        if isinstance(error, pilot_integration_health.IntegrationHealthValidationError):
+            return {'error': str(error)}, 422
+        if isinstance(error, pilot_integration_health.IntegrationHealthNotFound):
+            return {'error': str(error)}, 404
+        if isinstance(error, pilot_integration_health.IntegrationHealthConflict):
+            return {'error': str(error)}, 409
+        return {'error': 'Invalid integration health request'}, 400
+
+    @staticmethod
+    def _pilot_consent_error_response(error):
+        if isinstance(error, pilot_consent_registry.ConsentValidationError):
+            return {'error': str(error)}, 422
+        if isinstance(error, pilot_consent_registry.ConsentSupersededVersionError):
+            return {'error': str(error)}, 409
+        if isinstance(error, pilot_consent_registry.ConsentNotFound):
+            return {'error': str(error)}, 404
+        if isinstance(error, pilot_consent_registry.ConsentConflict):
+            return {'error': str(error)}, 409
+        return {'error': 'Invalid consent registry request'}, 400
+
+    @staticmethod
+    def _pilot_quota_policy_error_response(error):
+        if isinstance(error, pilot_quota_policy.QuotaPolicyValidationError):
+            return {'error': str(error)}, 422
+        if isinstance(error, pilot_quota_policy.QuotaPolicyNotFoundError):
+            return {'error': str(error)}, 404
+        if isinstance(error, pilot_quota_policy.QuotaPolicyStorageError):
+            return {'error': 'Storage unavailable'}, 503
+        return {'error': 'Invalid quota policy request'}, 400
+
+    # A332 onboarding progress (authenticated own-tenant service wiring)
+    def pilot_create_onboarding_checklist(self, principal, steps):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.onboarding_progress.create_checklist(
+                principal['tenant_id'], steps, actor=actor),
+            pilot_onboarding_progress.OnboardingError,
+            self._pilot_onboarding_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(principal, 'onboarding_checklist_created')
+        return result, 201
+
+    def pilot_add_onboarding_step(self, principal, step_key, *, label='',
+                                  depends_on=(), position=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.onboarding_progress.add_step(
+                principal['tenant_id'], step_key, label=label,
+                depends_on=depends_on, position=position, actor=actor),
+            pilot_onboarding_progress.OnboardingError,
+            self._pilot_onboarding_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'onboarding_step_added', entity_id=step_key)
+        return result, 201
+
+    def pilot_update_onboarding_step(self, principal, step_key, status, *,
+                                     reason=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.onboarding_progress.update_step(
+                principal['tenant_id'], step_key, status, reason=reason,
+                actor=actor),
+            pilot_onboarding_progress.OnboardingError,
+            self._pilot_onboarding_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'onboarding_step_updated', entity_id=step_key,
+            detail={'status': status})
+        return result, 200
+
+    def pilot_get_onboarding_step(self, principal, step_key):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.onboarding_progress.get_step(
+                principal['tenant_id'], step_key),
+            pilot_onboarding_progress.OnboardingError,
+            self._pilot_onboarding_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Onboarding step not found'}, 404
+        return result, 200
+
+    def pilot_get_onboarding_checklist(self, principal):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.onboarding_progress.get_checklist(
+                principal['tenant_id']),
+            pilot_onboarding_progress.OnboardingError,
+            self._pilot_onboarding_error_response)
+        if error is not None:
+            return error
+        return result, 200
+
+    def pilot_list_onboarding_audit(self, principal, *, step_key=None,
+                                    limit=200, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.onboarding_progress.list_audit(
+                principal['tenant_id'], step_key, limit=limit, offset=offset),
+            pilot_onboarding_progress.OnboardingError,
+            self._pilot_onboarding_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    # A333 integration health registry (authenticated own-tenant service wiring)
+    def pilot_register_integration_endpoint(
+            self, principal, name, integration_type, *, endpoint_url=None,
+            stale_after_seconds=(
+                pilot_integration_health.DEFAULT_STALE_AFTER_SECONDS),
+            down_after_failures=(
+                pilot_integration_health.DEFAULT_DOWN_AFTER_FAILURES),
+            escalation_after_failures=(
+                pilot_integration_health.DEFAULT_ESCALATION_AFTER_FAILURES)):
+        principal = self._pilot_require_admin_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.integration_health.register_endpoint(
+                principal['tenant_id'], name, integration_type,
+                endpoint_url=endpoint_url,
+                stale_after_seconds=stale_after_seconds,
+                down_after_failures=down_after_failures,
+                escalation_after_failures=escalation_after_failures),
+            pilot_integration_health.IntegrationHealthError,
+            self._pilot_integration_health_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'integration_endpoint_registered', entity_id=name,
+            detail={'integration_type': integration_type})
+        return result, 201
+
+    def pilot_record_integration_health_check(
+            self, principal, name, success, *, check_id=None, checked_at=None,
+            latency_ms=None):
+        principal = self._pilot_require_admin_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.integration_health.record_check(
+                principal['tenant_id'], name, success, check_id=check_id,
+                checked_at=checked_at, latency_ms=latency_ms),
+            pilot_integration_health.IntegrationHealthError,
+            self._pilot_integration_health_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'integration_health_check_recorded', entity_id=name,
+            detail={'success': bool(success)})
+        return result, 201
+
+    def pilot_get_integration_endpoint(self, principal, name):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.integration_health.get_endpoint(
+                principal['tenant_id'], name),
+            pilot_integration_health.IntegrationHealthError,
+            self._pilot_integration_health_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Endpoint not found'}, 404
+        return result, 200
+
+    def pilot_evaluate_integration_endpoint(self, principal, name):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.integration_health.evaluate_endpoint(
+                principal['tenant_id'], name),
+            pilot_integration_health.IntegrationHealthError,
+            self._pilot_integration_health_error_response)
+        if error is not None:
+            return error
+        return result, 200
+
+    def pilot_list_integration_endpoints(self, principal, *,
+                                         integration_type=None, status=None):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.integration_health.list_endpoints(
+                principal['tenant_id'], integration_type=integration_type,
+                status=status),
+            pilot_integration_health.IntegrationHealthError,
+            self._pilot_integration_health_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_get_integration_health_check(self, principal, check_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.integration_health.get_check(
+                principal['tenant_id'], check_id),
+            pilot_integration_health.IntegrationHealthError,
+            self._pilot_integration_health_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Health check not found'}, 404
+        return result, 200
+
+    def pilot_list_integration_health_checks(self, principal, name, *,
+                                             limit=100, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.integration_health.list_checks(
+                principal['tenant_id'], name, limit=limit, offset=offset),
+            pilot_integration_health.IntegrationHealthError,
+            self._pilot_integration_health_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_evaluate_integration_health(self, principal):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.integration_health.evaluate_all(
+                principal['tenant_id']),
+            pilot_integration_health.IntegrationHealthError,
+            self._pilot_integration_health_error_response)
+        if error is not None:
+            return error
+        return result, 200
+
+    # A334 data residency registry (authenticated own-tenant service wiring)
+    def pilot_data_residency_allowlist(self, principal):
+        self._pilot_require_tenant_principal(principal)
+        return {
+            'allowed_regions': list(self.data_residency.allowed_regions),
+            'allowlist_example_only': bool(
+                self.data_residency.allowlist_is_example),
+            'allowlist_label': self.data_residency.allowlist_label,
+            'allowlist_notice': self.data_residency.allowlist_notice,
+        }, 200
+
+    def pilot_set_data_residency_policy(self, principal, *, allowed_regions,
+                                        primary_region=None, reason=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.data_residency.set_policy(
+                principal['tenant_id'], allowed_regions=allowed_regions,
+                actor=actor, primary_region=primary_region, reason=reason),
+            pilot_data_residency.ResidencyError,
+            lambda issue: self._pilot_status_error_response(issue))
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'data_residency_policy_set',
+            detail={'policy_version': result.get('policy_version'),
+                    'allowlist_example_only': bool(
+                        result.get('allowlist_example_only'))})
+        return result, 200
+
+    def pilot_get_data_residency_policy(self, principal):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.data_residency.get_policy(
+                principal['tenant_id']),
+            pilot_data_residency.ResidencyError,
+            lambda issue: self._pilot_status_error_response(issue))
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Data residency policy not found'}, 404
+        return result, 200
+
+    def pilot_list_data_residency_history(self, principal, *, limit=200,
+                                          offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.data_residency.policy_history(
+                principal['tenant_id'], limit=limit, offset=offset),
+            pilot_data_residency.ResidencyError,
+            lambda issue: self._pilot_status_error_response(issue))
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_check_data_residency(self, principal, *, proposed_region):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.data_residency.check_compliance(
+                principal['tenant_id'], proposed_region=proposed_region),
+            pilot_data_residency.ResidencyError,
+            lambda issue: self._pilot_status_error_response(issue))
+        if error is not None:
+            return error
+        return result, 200
+
+    # A335 consent acknowledgement registry (authenticated own-tenant service wiring)
+    def pilot_register_consent_document(self, principal, document_type,
+                                        version):
+        principal = self._pilot_require_admin_principal(principal)
+        actor_id = self._pilot_user_id_from_principal(principal)
+        actor_role = principal.get('role')
+        result, error = self._pilot_call_store(
+            lambda: self.consent_registry.register_document(
+                principal['tenant_id'], document_type, version,
+                actor_role=actor_role, actor_id=actor_id),
+            pilot_consent_registry.ConsentRegistryError,
+            self._pilot_consent_error_response)
+        if error is not None:
+            return error
+        if result.get('version_changed'):
+            self._audit_tenant_event(
+                principal, 'consent_document_registered',
+                entity_id=document_type, detail={'version': version})
+        return result, 200
+
+    def pilot_get_consent_document(self, principal, document_type):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.consent_registry.get_document(
+                principal['tenant_id'], document_type),
+            pilot_consent_registry.ConsentRegistryError,
+            self._pilot_consent_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Consent document not found'}, 404
+        return result, 200
+
+    def pilot_list_consent_documents(self, principal):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.consent_registry.list_documents(
+                principal['tenant_id']),
+            pilot_consent_registry.ConsentRegistryError,
+            self._pilot_consent_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_list_consent_document_versions(self, principal, *,
+                                             document_type=None, limit=100,
+                                             offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.consent_registry.list_document_versions(
+                principal['tenant_id'], document_type=document_type,
+                limit=limit, offset=offset),
+            pilot_consent_registry.ConsentRegistryError,
+            self._pilot_consent_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_acknowledge_consent(self, principal, document_type,
+                                  document_version, *,
+                                  acknowledgement_id=None,
+                                  allow_superseded=False):
+        principal = self._pilot_require_tenant_principal(principal)
+        actor_role = principal.get('role')
+        actor_id = self._pilot_user_id_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.consent_registry.acknowledge(
+                principal['tenant_id'], document_type, document_version,
+                actor_role, actor_id,
+                acknowledgement_id=acknowledgement_id,
+                allow_superseded=allow_superseded),
+            pilot_consent_registry.ConsentRegistryError,
+            self._pilot_consent_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'consent_acknowledged',
+            entity_id=result.get('acknowledgement_id'),
+            detail={'document_type': document_type,
+                    'document_version': document_version})
+        return result, 201
+
+    def pilot_get_consent_acknowledgement(self, principal,
+                                          acknowledgement_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.consent_registry.get_acknowledgement(
+                principal['tenant_id'], acknowledgement_id),
+            pilot_consent_registry.ConsentRegistryError,
+            self._pilot_consent_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Acknowledgement not found'}, 404
+        return result, 200
+
+    def pilot_list_consent_acknowledgements(
+            self, principal, *, document_type=None, document_version=None,
+            actor_id=None, status=None, limit=100, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.consent_registry.list_acknowledgements(
+                principal['tenant_id'], document_type=document_type,
+                document_version=document_version, actor_id=actor_id,
+                status=status, limit=limit, offset=offset),
+            pilot_consent_registry.ConsentRegistryError,
+            self._pilot_consent_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_detect_superseded_consent(self, principal, *,
+                                        document_type=None):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.consent_registry.detect_superseded(
+                principal['tenant_id'], document_type=document_type),
+            pilot_consent_registry.ConsentRegistryError,
+            self._pilot_consent_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_withdraw_consent_acknowledgement(
+            self, principal, acknowledgement_id, *, reason=None,
+            withdrawal_id=None):
+        principal = self._pilot_require_tenant_principal(principal)
+        actor_role = principal.get('role')
+        actor_id = self._pilot_user_id_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.consent_registry.withdraw_acknowledgement(
+                principal['tenant_id'], acknowledgement_id,
+                actor_role=actor_role, actor_id=actor_id, reason=reason,
+                withdrawal_id=withdrawal_id),
+            pilot_consent_registry.ConsentRegistryError,
+            self._pilot_consent_error_response)
+        if error is not None:
+            return error
+        withdrawal = result.get('withdrawal') if isinstance(result, dict) else {}
+        if result.get('changed'):
+            self._audit_tenant_event(
+                principal, 'consent_withdrawn',
+                entity_id=(withdrawal or {}).get('withdrawal_id'))
+        return result, 200
+
+    def pilot_get_consent_withdrawal(self, principal, withdrawal_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.consent_registry.get_withdrawal(
+                principal['tenant_id'], withdrawal_id),
+            pilot_consent_registry.ConsentRegistryError,
+            self._pilot_consent_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Withdrawal not found'}, 404
+        return result, 200
+
+    def pilot_list_consent_withdrawals(self, principal, *,
+                                       acknowledgement_id=None, limit=100,
+                                       offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.consent_registry.list_withdrawals(
+                principal['tenant_id'],
+                acknowledgement_id=acknowledgement_id, limit=limit,
+                offset=offset),
+            pilot_consent_registry.ConsentRegistryError,
+            self._pilot_consent_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    # A337 quota policy registry (authenticated own-tenant service wiring)
+    def pilot_set_quota_policy(self, principal, resource_name, *, limit,
+                               window):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.quota_policies.set_policy(
+                principal['tenant_id'], resource_name, limit=limit,
+                window=window, actor=actor),
+            pilot_quota_policy.QuotaPolicyError,
+            self._pilot_quota_policy_error_response)
+        if error is not None:
+            return error
+        if result.get('changed'):
+            self._audit_tenant_event(
+                principal, 'quota_policy_set', entity_id=resource_name,
+                detail={'changed': True})
+        return result, 200
+
+    def pilot_get_quota_policy(self, principal, resource_name):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.quota_policies.get_policy(
+                principal['tenant_id'], resource_name),
+            pilot_quota_policy.QuotaPolicyError,
+            self._pilot_quota_policy_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Quota policy not found'}, 404
+        return result, 200
+
+    def pilot_list_quota_policies(self, principal, *, window=None, limit=200,
+                                  offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.quota_policies.list_policies(
+                principal['tenant_id'], window=window, limit=limit,
+                offset=offset),
+            pilot_quota_policy.QuotaPolicyError,
+            self._pilot_quota_policy_error_response)
+        if error is not None:
+            return error
+        return result, 200
+
+    def pilot_list_quota_policy_history(self, principal, *,
+                                        resource_name=None, limit=200,
+                                        offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.quota_policies.list_history(
+                principal['tenant_id'], resource_name=resource_name,
+                limit=limit, offset=offset),
+            pilot_quota_policy.QuotaPolicyError,
+            self._pilot_quota_policy_error_response)
+        if error is not None:
+            return error
+        return result, 200
+
+    def pilot_check_quota_usage(self, principal, resource_name, used, *,
+                                warning_percent=(
+                                    pilot_quota_policy.DEFAULT_WARNING_PERCENT)):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.quota_policies.check_usage(
+                principal['tenant_id'], resource_name, used,
+                warning_percent=warning_percent),
+            pilot_quota_policy.QuotaPolicyError,
+            self._pilot_quota_policy_error_response)
+        if error is not None:
+            return error
+        return result, 200
+
+    # A338 notification preferences (authenticated own-tenant self-service wiring)
+    def pilot_set_notification_preferences(
+            self, principal, *, email_enabled, webhook_enabled,
+            in_app_enabled,
+            severity_floor=pilot_notification_prefs.DEFAULT_SEVERITY_FLOOR,
+            quiet_hours_start=None, quiet_hours_end=None,
+            quiet_hours_timezone=(
+                pilot_notification_prefs.DEFAULT_TIMEZONE_LABEL)):
+        principal = self._pilot_require_tenant_principal(principal)
+        user_id = self._pilot_user_id_from_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.notification_prefs.set_preferences(
+                principal['tenant_id'], user_id,
+                email_enabled=email_enabled,
+                webhook_enabled=webhook_enabled,
+                in_app_enabled=in_app_enabled, actor=actor,
+                severity_floor=severity_floor,
+                quiet_hours_start=quiet_hours_start,
+                quiet_hours_end=quiet_hours_end,
+                quiet_hours_timezone=quiet_hours_timezone),
+            pilot_notification_prefs.NotificationPreferenceError,
+            lambda issue: self._pilot_status_error_response(issue))
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'notification_preferences_updated', entity_id=user_id,
+            detail={'revision': result.get('revision')})
+        return result, 200
+
+    def pilot_get_notification_preferences(self, principal):
+        principal = self._pilot_require_tenant_principal(principal)
+        user_id = self._pilot_user_id_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.notification_prefs.get_preferences(
+                principal['tenant_id'], user_id),
+            pilot_notification_prefs.NotificationPreferenceError,
+            lambda issue: self._pilot_status_error_response(issue))
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Notification preferences not found'}, 404
+        return result, 200
+
+    def pilot_list_notification_preferences(self, principal, *, limit=200,
+                                            offset=0):
+        principal = self._pilot_require_admin_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.notification_prefs.list_preferences(
+                principal['tenant_id'], limit=limit, offset=offset),
+            pilot_notification_prefs.NotificationPreferenceError,
+            lambda issue: self._pilot_status_error_response(issue))
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_evaluate_notification(self, principal, *, channel, severity):
+        principal = self._pilot_require_tenant_principal(principal)
+        user_id = self._pilot_user_id_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.notification_prefs.evaluate_notification(
+                principal['tenant_id'], user_id, channel=channel,
+                severity=severity),
+            pilot_notification_prefs.NotificationPreferenceError,
+            lambda issue: self._pilot_status_error_response(issue))
+        if error is not None:
+            return error
+        return result, 200
 
     @staticmethod
     def _backup_drill_public(state):
