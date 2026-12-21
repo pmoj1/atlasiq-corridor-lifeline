@@ -1,7 +1,7 @@
 # Founder gates register — remaining Jaydeane-only decisions before pilots
 
 **Prepared:** 19 December 2026 (AWST) by OpenCode for A17.
-**Refreshed:** 21 December 2026 (AWST) by OpenCode for A198 (founder-gates refresh; evidence base `610b31a`; docs-only refresh of this file only; no gate actioned).
+**Refreshed:** 21 December 2026 (AWST) by OpenCode for A198; **A220 consolidated update** 21 December 2026 (AWST) at `origin/main` `58dff6e` (assignment head `75bc751` or later) — deployment path Fly.io setup approved 21 Dec morning (per A220 assignment evidence), buyer outreach paused since 2026-12-21 02:08 AWST, docs-only, no gate actioned/cleared/waived.
 **Scope:** one consolidated list of every remaining blocker in the repository evidence
 that only **Jaydeane (founder)** can clear before AtlasIQ can run a real pilot or
 onboard real customer data. This is a decision register, not an approval, a legal
@@ -26,22 +26,71 @@ claim beyond that baseline is authorised.
 
 | Gate | Blocker | Current status (evidence as recorded) |
 |---|---|---|
-| G01 | Buyer list + exact drafts approval before any sending | **BLOCKED — PAUSED — NOT APPROVED — NOT SENT.** Jaydeane paused outreach sending **2026-12-21 02:08 AWST**; do not resume. Candidate table has **0 rows populated from repo evidence**; private-vault shortlist review, preflight and exact approval remain pending. |
-| G02 | Production deployment approval + `ATLASIQ_PILOT_ONLY=true` on the real host | **NOT APPROVED / NOT EXECUTED.** No real deployment was executed or verified by A182-A198; live Render flag value and deployed commit remain **unknown/unverified**; last documented app deploy is 14 Dec 2026 (`13aa631`). |
-| G03 | DNS/TLS and approved public HTTPS origin | **OPEN / UNKNOWN CURRENT STATE.** A198 performed no DNS/TLS probes and made no DNS/certificate change; 18 Dec observations (apex TLS failure, `www` hostname mismatch, provider HTTPS origin responding) remain the last recorded state. |
-| G04 | Host secrets and environment configuration | **NOT VERIFIED.** No secrets in repo; A198 did not read or change host secrets; live Render secret values **unknown**; blueprint defaults `ATLASIQ_PILOT_ONLY=false`, `ATLASIQ_CLOUD_AUTO_AI=false`. |
-| G05 | Pricing and commercial terms confirmation | **PROPOSAL ONLY — FOUNDER DECISION OPEN.** Prices, 50/50 payment, four-week scope and success criteria remain proposals; no signed pilot, revenue or customer; Jaydeane must decide/record final pricing and terms. |
-| G06 | Public legal/privacy pages and website claims | **DRAFT / NOT PUBLISHED.** Local draft has `[brackets]` for entity/ABN/contact/hosting; tested policy paths on Netlify target returned 404 on 18 Dec; custom domain unverified; no publication by A182-A198. |
-| G07 | Frontend UI via Codex / UI acceptance | **UNKNOWN / OPEN — CODEX FRONTEND PARKED.** No Codex frontend deliverable or assignment is recorded; A182-A198 lanes are backend/docs-only and did not touch frontend/UI/styles/templates; existing `/pilot` portal local QA remains, Safari/WebKit + axe unverified, A2 Codex review absent. |
+| G01 | Buyer list + exact drafts approval before any sending | **BLOCKED — PAUSED since 2026-12-21 02:08 AWST — NOT APPROVED — NOT SENT — do not resume.** Buyer packet readiness is preparation-only (0 repo candidate rows); exact recipient rows/drafts and written approval remain Jaydeane-only. |
+| G02 | Production deployment approval + `ATLASIQ_PILOT_ONLY=true` on the real host | **FLY.IO SETUP APPROVED 21 Dec morning (assignment evidence); PRODUCTION DEPLOYMENT NOT EXECUTED/VERIFIED BY AGENTS.** Approved setup path only; live deployed commit, `ATLASIQ_PILOT_ONLY=true` state, host config and rollback revision remain **unknown/unverified**; no agent deployment performed. |
+| G03 | DNS/TLS and approved public HTTPS origin | **OPEN / UNKNOWN CURRENT STATE; FLY.IO SETUP APPROVED, PUBLIC ORIGIN NOT CONFIRMED.** No DNS/TLS probe/change by A220; 18 Dec apex/www observations remain last recorded; exact Fly.io public hostname/origin and DNS/TLS records need Jaydeane confirmation. |
+| G04 | Host secrets and environment configuration | **NOT VERIFIED.** Fly.io setup path approved 21 Dec morning, but no production host secret/env values are entered/verified by agents; values stay only in the approved host secret manager, never repo/chat/logs; Render secret-manager details are historical. |
+| G05 | Pricing and commercial terms confirmation | **PROPOSAL ONLY — PRICING DECISION OPEN.** Prices, 50/50 payment, four-week scope and success criteria remain proposals; no signed pilot, revenue or customer; Jaydeane must decide/record final pricing and terms. |
+| G06 | Public legal/privacy pages and website claims | **DRAFT / NOT PUBLISHED.** Local draft has `[brackets]` for entity/ABN/contact/hosting; tested policy paths on Netlify target returned 404 on 18 Dec; custom domain unverified; legal review/publication remain Jaydeane-only. |
+| G07 | Frontend UI via Codex / UI acceptance | **UNKNOWN / OPEN — CODEX FRONTEND PARKED.** No Codex frontend deliverable or assignment recorded; backend/docs lanes did not touch frontend/UI/styles/templates; existing `/pilot` local QA remains, Safari/WebKit + axe unverified, A2 Codex review absent. |
 | G08 | Provider data rights and attribution | **NOT CLEARED.** Open-Meteo, VicEmergency and legacy BOM are blocked; several feeds are Needs review; no approver has signed any row; only permissive vendored notices are recorded as cleared subject to founder sign-off. |
-| G09 | Backup destination, encryption/keys, RPO/RTO and restore rehearsal | **LOCAL SYNTHETIC PROOF ONLY — PRODUCTION NOT IMPLEMENTED / UNVERIFIED.** Local `pilot_backup` restores a coherent `encrypted:false` set into a new directory and local synthetic integrity/negative proofs pass (A14/A42/A73/A98 and later proof lanes); no schedule, offsite encrypted copy, key custody, retention job, production restore rehearsal or deletion propagation exists. |
+| G09 | Backup destination, encryption/keys, RPO/RTO and restore rehearsal | **LOCAL SYNTHETIC PROOF ONLY — PRODUCTION NOT IMPLEMENTED / UNVERIFIED; FLY.IO SETUP/APPROVAL DOES NOT SUPPLY OFFSITE BACKUP.** Local `pilot_backup` restores a coherent `encrypted:false` set into a new directory and local synthetic proofs pass (A14/A42/A73/A98/A195/A212); no encrypted offsite destination, key custody, schedule, retention job, production restore rehearsal or deletion propagation exists. |
 | G10 | Monitoring, alert routing and on-call ownership | **NOT CONFIGURED.** No uptime/error/cost alerts, status page, error tracker or access log; alerts need founder-selected tools/accounts and named owners. |
 | G11 | Model/AI spending policy and automatic AI | **DEFAULT OFF / LIVE STATE UNKNOWN.** No paid model key in reviewed checkout; `ATLASIQ_CLOUD_AUTO_AI=false` default; daily attempt cap is not a monetary budget; founder policy decision open. |
-| G12 | Retention, deletion, offboarding, processors and residency policy | **NOT RESOLVED.** No automated retention, bulk/tenant/account/backup deletion, audit redaction or tenant-wide revocation; per-user lifecycle reset/disable/enable and per-site readings deletion exist and local deletion/audit proofs are strong (A43/A72/A184/A186/A190/A192), but prior audit snapshots/auth/backups remain and policy/legal decisions stay open. |
+| G12 | Retention, deletion, offboarding, processors and residency policy | **NOT RESOLVED.** No automated retention, bulk/tenant/account/backup deletion, audit redaction or tenant-wide revocation; per-user lifecycle reset/disable/enable and per-site readings deletion exist and local deletion/audit/re-creation proofs are strong, but prior audit snapshots/auth/backups remain and policy/legal decisions stay open. |
 | G13 | Support contact and escalation expectations | **NOT PROVIDED.** Support contact/escalation placeholders remain unfilled; cannot be invented in customer-facing material. |
-| G14 | Disk headroom, capacity and hosting budget owner | **OPEN.** 1 GB persistent disk on a 0.5c-512mb Render instance; resize thresholds, alerts and emergency budget authority not set; hosted load/soak unverified. |
-| G15 | Qualified pilot site, founder-led discovery and data permissions | **NOT ESTABLISHED — OUTREACH PAUSED.** No qualified pilot, interested buyer or reachable contact is recorded; no real customer/data permission exists; demo is synthetic; do not resume buyer contact/sending while paused. |
-| G16 | Final security acceptance and residual-risk sign-off | **OPEN / UNKNOWN.** Bounded local tests/reviews through A193 exist (including audit immutability, deletion, delivery and local backup proofs), but independent security acceptance, A2 Codex review, production state verification and founder residual-risk sign-off remain open. |
+| G14 | Disk headroom, capacity and hosting budget owner | **OPEN — FLY.IO RESOURCE/BUDGET DETAILS NOT VERIFIED.** Historical Render 1 GB/0.5c-512mb plan is dated; Fly.io setup approved 21 Dec morning but Fly.io budget/resource/volume/headroom thresholds, alerts, hosted soak and resize authority remain unconfirmed/Jaydeane-only. |
+| G15 | Qualified pilot site, founder-led discovery and data permissions | **NOT ESTABLISHED — OUTREACH PAUSED.** No qualified pilot, interested buyer or reachable contact is recorded; no real customer/data permission exists; demo is synthetic; buyer outreach paused since 2026-12-21 02:08 AWST — do not resume. |
+| G16 | Final security acceptance and residual-risk sign-off | **OPEN / UNKNOWN.** Bounded local tests/reviews through current evidence exist (including audit immutability, deletion, delivery, backup, API-contract maps), but independent security acceptance, A2 Codex review, production state verification and founder residual-risk sign-off remain open; no gate cleared/waived by A220. |
+
+## A220 consolidated Jaydeane-only founder-gates list (21 December 2026)
+
+**Prepared:** 21 December 2026 (AWST) by OpenCode for A220 (BACKEND/DOCS ONLY;
+this existing register only + required `AGENT-COMMS.md` DONE entry + own
+`TASK-BOARD.md` row 220; frontend/UI/styles/templates parked for Codex and
+untouched). **Verified evidence base:** `origin/main` claim `58dff6e` (pulled
+after assignment head `75bc751`; current board/comms through A215/A220 claims;
+code/test tree unchanged since `00b1667`; Tendai baseline suite **1021 tests
+OK, skipped=1 at `00b1667`** — A220 docs-only ran **no test suite**). A220
+performed no deployment, DNS/TLS probe/change, secret access/change, spend,
+sign-up, provider call, mailbox/account action, email sending or buyer contact.
+**No gate is actioned, cleared or waived by A220; every gate remains
+Jaydeane-only and the verdict is NOT YET READY FOR PILOTS.**
+
+**Single current Jaydeane-only blocker list — what is already approved vs what
+is still Jaydeane's to do (one exact action per gate):**
+
+| Gate | What is already approved / current known state | Still Jaydeane-only — exact one action |
+|---|---|---|
+| **G01 Buyer list + exact drafts / buyer outreach** | **Nothing approved or sent.** Buyer packet readiness is preparation-only (0 candidate rows populated from repo evidence; drafts NOT APPROVED — NOT SENT); **buyer outreach is paused since 2026-12-21 02:08 AWST** and must not be resumed by agents. | Keep outreach paused; only if you choose to resume, personally review and approve the exact recipient rows and exact first-five draft texts in the private vault and record a dated written approval/unpause. |
+| **G02 Deployment + `ATLASIQ_PILOT_ONLY=true`** | **Fly.io setup is approved (Jaydeane, 21 December 2026 morning — A220 assignment evidence).** That approves the Fly.io setup path only; no production deployment, hosted commit/flag verification, operator access or live pilot route check was executed or verified by agents; last documented legacy app deploy is historical. | Complete or direct the production Fly.io deployment for a named reviewed commit with **`ATLASIQ_PILOT_ONLY=true`**, and record the approved change window and rollback revision. |
+| **G03 DNS/TLS + public HTTPS origin** | **Fly.io setup path approved, but no public origin/DNS/TLS state is confirmed or changed by agents.** 18 Dec observations (apex TLS failure, `www` hostname mismatch, Netlify target responding) remain the last recorded checks; current live state is unknown. | Confirm the exact approved Fly.io public HTTPS origin, DNS and TLS records (or explicitly accept the Fly provider hostname), and complete/authorise those records yourself. |
+| **G04 Host secrets + environment** | **Fly.io setup is approved, but no production host secret/environment values are entered or verified by agents.** `ATLASIQ_PILOT_ONLY` blueprint default is `false`; `ATLASIQ_CLOUD_AUTO_AI=false`; no secret values in repo/chat/logs; earlier Render secret-manager details are historical. | Enter and verify the required production Fly.io environment/secrets directly in the approved host secret manager (including `ATLASIQ_PILOT_ONLY=true`, approved public origin, persistent data/volume config, and any token/AI key only if separately approved) while keeping values out of repo/chat/logs. |
+| **G05 Pricing + commercial terms** | **PROPOSAL ONLY — no price/offer/terms are approved.** AUD 2,950 founder / AUD 4,950 standard pilot and 50/50/four-week/success criteria remain proposals; no signed pilot, customer, revenue, entity/ABN/tax/contract/liability/legal review is confirmed. | Decide and record the final pilot price(s), discount/conditions, contracting entity/tax/payment/liability position and approved external offer wording. |
+| **G06 Legal/privacy pages + public claims** | **DRAFT / NOT PUBLISHED.** Local draft has `[brackets]` for entity/ABN/contact/hosting; tested Netlify policy paths returned 404 on 18 Dec; legal review/publication not done; no legal advice or policy invented. | Supply the legal entity/ABN/contact/hosting facts, approve lawyer-reviewed terms/privacy and honest public claims wording, and authorise publication on the chosen host. |
+| **G07 Codex frontend + final UI acceptance** | **CODEX FRONTEND PARKED — no deliverable, assignment or acceptance recorded.** Existing `/pilot` portal has local Chromium QA and bounded review, but Safari/WebKit and axe/accessibility checks are unverified and the separate A2 Codex security review/report is absent; A220 did not touch frontend/UI/styles/templates. | Decide and record whether Codex will build/redesign/review the frontend or whether the existing `/pilot` portal is accepted for the pilot (with required Safari/axe/A2 reviews); if Codex is to act, prompt and scope it yourself. |
+| **G08 Provider data rights + attribution** | **NOT CLEARED.** Open-Meteo, VicEmergency and legacy BOM are blocked; several feeds need review; no provider terms/licences/rights are signed or purchased; only permissive vendored notices are recorded subject to founder sign-off. | For every provider row decide approve with terms version/date, attribution and caching/export conditions, or authorise disabling its fetch/display/export, including any funded commercial licence. |
+| **G09 Backup/recovery destination + keys** | **LOCAL SYNTHETIC PROOFS ONLY.** Local `pilot_backup` coherent `encrypted:false` helper and synthetic proofs exist (A14/A42/A73/A98/A195/A212 evidence); no automated schedule, encrypted offsite copy, key custody, retention/expiry job, production restore rehearsal or deletion propagation exists; Fly.io setup approval does not supply these. | Choose and authorise the encrypted offsite backup destination/region, key custody/custodians, Fly.io execution path with writer quiescing, schedule/retention/RPO/RTO and an isolated production-like restore rehearsal. |
+| **G10 Monitoring + alert routing + on-call** | **NOT CONFIGURED.** No uptime/error/cost alerts, status page, error tracker or application access log; no named on-call/security owner; alerts require founder-selected tools/accounts and spend. | Choose and authorise the monitoring/error/alert tools and accounts/spend (or explicitly accept manual-only monitoring), alert recipients/thresholds, and name primary/backup on-call and security incident owners. |
+| **G11 Model/AI spending + automatic AI** | **DEFAULT OFF / LIVE STATE UNKNOWN.** No paid model key in reviewed checkout; `ATLASIQ_CLOUD_AUTO_AI=false` default; daily attempt cap is not a monetary budget; OpenAI terms/retention/processing position unrecorded. | Decide and record whether paid AI/model use stays off for the pilot or is approved with a real account-level usage/budget limit, agreed provider terms/retention/residency position, permitted features and customer-data policy. |
+| **G12 Retention + deletion + offboarding + residency + processors** | **NOT RESOLVED.** Only per-user A43 reset/disable/enable and per-site readings deletion exist; local deletion/audit/re-creation proofs are strong but no automated retention job, bulk/tenant/account deletion or closure, tenant-wide force-logout, audit purge/redaction, backup erasure/destruction, encryption-at-rest, processor/residency/legal policy is approved; prior audit snapshots/auth/backups remain by documented design. | Approve the written retention/redaction periods per data class, tenant/account closure and backup-deletion exceptions, processor/residency terms and lawyer-reviewed customer privacy/terms wording, then authorise any resulting tooling or one-off procedure. |
+| **G13 Support contact + escalation** | **NOT PROVIDED.** Support contact/escalation placeholders remain unfilled; no pilot customer exists; contact details cannot be invented. | Provide the monitored support channel/escalation route, sustainable support hours/response expectation and approved public wording, and authorise any alias/website update. |
+| **G14 Hosting budget + capacity/disk owner** | **FLY.IO SETUP APPROVED, BUT RESOURCE/BUDGET DETAILS UNCONFIRMED.** Earlier Render 1 GB / 0.5c-512mb plan is historical; no Fly.io plan cost, volume/disk headroom, resize thresholds, alert owner or hosted load/soak evidence is documented in repo. | Confirm and approve the Fly.io production resource/budget/volume/disk-headroom limits, resize triggers and emergency spend authority, alert/on-call owner, and whether any hosted load/soak test is funded. |
+| **G15 Qualified pilot site + data permission** | **NOT ESTABLISHED — outreach paused since 2026-12-21 02:08 AWST.** No qualified pilot, interested buyer, reachable contact, signed agreement or real customer/data permission exists; demo is synthetic only. | Only after G01 is explicitly unpaused/approved, personally lead and qualify a specific pilot site/corridor and obtain written data permission, agreement scope and privacy/retention terms before any real customer data is entered. |
+| **G16 Final security acceptance + residual-risk sign-off** | **OPEN / UNKNOWN.** Local synthetic tests/evidence maps/reviews through current board/comms exist (including audit immutability, deletion, ingestion/runway, auth/tenancy, backup and API-contract evidence), but independent production security acceptance, A2 Codex report, live host/TLS/flag/secret verification and founded residual-risk acceptance are absent; no gate actioned/cleared/waived by A220. | Decide whether the absent A2 Codex review or any other independent review is required, review the final evidence set and record a dated written residual-risk acceptance (scope, conditions, approver). |
+
+**Current evidence-consolidation note:** later backend/docs lanes through current
+board/comms (A182-A215 evidence maps/reviews including A204 CLI/load harness,
+A205 buyer-packet preparation readiness, A206 auth/tenancy, A207 ingestion/runway,
+A212 backup/onboarding, A215 API contract map and A196/A198/A220 gate/founder
+documents) strengthen local synthetic evidence and documentation but **close no
+Jaydeane-only founder gate**. Historical A17/A198 detail sections below are
+retained for provenance; where they mention Render-only deployment/secret/disk
+details, this A220 consolidated list supersedes them with the Fly.io setup
+approval recorded above and still-unexecuted/unverified production actions.
+Buyer outreach remains **paused since 2026-12-21 02:08 AWST and must not be
+resumed**; all gates remain open and **NOT YET READY FOR PILOTS** remains the
+verdict.
 
 ## A198 refresh — 21 December 2026 (AWST), evidence base `610b31a`
 
@@ -885,9 +934,12 @@ These are tracked elsewhere and do not reduce the founder gates above:
   the linked documents, and never claim a gate is cleared until the evidence is
   observed and recorded.
 - **This register:** evidence and status consolidation only. A17 prepared the
-  original register; A198 refreshed it at base `610b31a` (docs-only, this file
-  only) without touching frontend/UI/styles/templates, active lanes or upstream
-  DONE entries. No code, deployment, DNS, secret, spend, sign-up, provider call,
-  buyer contact, email sending or real customer data was changed by A17 or A198;
-  buyer outreach remains paused by Jaydeane (2026-12-21 02:08 AWST) and must not
-  be resumed by agents. **Verdict remains NOT YET READY FOR PILOTS.**
+  original register; A198 refreshed it at base `610b31a`; A220 consolidated the
+  single current Jaydeane-only list at `58dff6e` (Fly.io setup approved 21 Dec
+  morning per assignment evidence; buyer outreach paused since 2026-12-21 02:08
+  AWST). A198/A220 were docs-only, this file only, without touching frontend/UI/
+  styles/templates, active lanes or upstream DONE entries. No code, deployment,
+  DNS, secret, spend, sign-up, provider call, buyer contact, email sending or
+  real customer data was changed by A17, A198 or A220; no gate is actioned,
+  cleared or waived; buyer outreach must not be resumed by agents. **Verdict
+  remains NOT YET READY FOR PILOTS.**
