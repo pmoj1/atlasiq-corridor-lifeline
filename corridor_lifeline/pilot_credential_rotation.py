@@ -36,7 +36,7 @@ API summary:
 Wiring points (this lane changes no existing files): A296 provisioning after
 ``create_user``/metadata insert (``pilot_tenant_provisioning.py:329-344``) calls
 ``flag_must_rotate(tenant_id, user_id)``; login wiring
-(``pilot_login``/route ``mining_server.py:660/:1592`` or
+(``pilot_login``/route ``mining_server.py:672/:1784`` or
 ``TenantProvisioner.authenticate`` ``pilot_tenant_provisioning.py:543-563``)
 uses this module's ``authenticate`` and handles ``rotation_required`` without
 issuing a cookie; a rotation route calls ``rotate_credential`` with the current
