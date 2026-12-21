@@ -20,15 +20,17 @@ import time
 from urllib.parse import urlsplit, parse_qs, unquote
 from datetime import datetime, timezone
 from . import (feedback_loop, fuel_ingestion, mining, pilot_access_reviews,
-               pilot_audit_integrity, pilot_consent_registry,
+               pilot_audit_integrity, pilot_billing_ledger,
+               pilot_consent_registry, pilot_contracts,
                pilot_credential_rotation, pilot_data_residency,
                pilot_deletion_requests, pilot_delivery_confirmations,
-               pilot_error_envelope, pilot_export_requests,
+               pilot_delivery_windows, pilot_error_envelope,
+               pilot_export_requests, pilot_fuel_forecast,
                pilot_fuel_thresholds, pilot_integration_health,
                pilot_notification_prefs, pilot_onboarding_progress,
                pilot_options, pilot_quota_policy, pilot_rate_limit,
                pilot_readiness_checks, pilot_site_registry, pilot_sla_policy,
-               pilot_usage_metering, tenant_audit)
+               pilot_supplier_registry, pilot_usage_metering, tenant_audit)
 from .mining_ai import configuration, investigate_with_ai
 from .pilot_data import (MAX_LIST_LIMIT, MAX_LIST_OFFSET, PilotQuotaExceeded, PilotStore,
                          observation_cutoff, utc_instant)
@@ -83,6 +85,8 @@ _PILOT_ERROR_CATEGORY_BY_STATUS = {
 }
 _COOKIE_NAME_RE = re.compile(r"^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$")
 _PILOT_SITE_UNSET = object()
+_PILOT_SUPPLIER_UNSET = object()
+_PILOT_DELIVERY_WINDOW_UNSET = object()
 
 
 class PilotCredentialRotationRequired(Exception):
@@ -542,6 +546,22 @@ class MiningService:
                 str(self.data_dir / 'pilot.sqlite3')))
         self.sla_policies = pilot_sla_policy.PilotSlaPolicyStore(
             str(self.data_dir / 'pilot.sqlite3'))
+        # A362 wiring: A351 supplier registry, A352 delivery windows, A353
+        # fuel forecast, A354 contracts and A355 billing ledger share the
+        # existing private pilot.sqlite3 backup/restore set (no extra database
+        # file). Tenant/actor identity is derived by service methods from the
+        # authenticated principal only; supplier service-area labels retain
+        # their clearly-labelled synthetic example-only default.
+        self.supplier_registry = pilot_supplier_registry.PilotSupplierRegistry(
+            str(self.data_dir / 'pilot.sqlite3'))
+        self.delivery_windows = pilot_delivery_windows.PilotDeliveryWindowStore(
+            str(self.data_dir / 'pilot.sqlite3'))
+        self.fuel_forecast = pilot_fuel_forecast.PilotFuelForecastStore(
+            str(self.data_dir / 'pilot.sqlite3'))
+        self.contracts = pilot_contracts.PilotContractRegistry(
+            str(self.data_dir / 'pilot.sqlite3'))
+        self.billing_ledger = pilot_billing_ledger.PilotBillingLedger(
+            str(self.data_dir / 'pilot.sqlite3'))
         self.pilot_usage_limits = dict(
             pilot_usage_metering.DEFAULT_QUOTA_LIMITS)
         self.pilot_usage_warning_percent = (
@@ -662,7 +682,9 @@ class MiningService:
                       self.quota_policies, self.notification_prefs,
                       self.fuel_thresholds, self.site_registry,
                       self.delivery_confirmations, self.access_reviews,
-                      self.sla_policies):
+                      self.sla_policies, self.supplier_registry,
+                      self.delivery_windows, self.fuel_forecast,
+                      self.contracts, self.billing_ledger):
             try:
                 store.close()
             except (sqlite3.Error, ValueError, OSError):
@@ -3093,6 +3115,622 @@ class MiningService:
                 error_budget_policy=error_budget_policy, at=at),
             pilot_sla_policy.SlaPolicyError,
             self._pilot_sla_policy_error_response)
+        if error is not None:
+            return error
+        return result, 200
+
+    # ---- A362 wiring: A351 supplier registry, A352 delivery windows,
+    # A353 fuel forecast, A354 contracts, A355 billing ledger ----
+    @staticmethod
+    def _pilot_supplier_registry_error_response(error):
+        status = int(getattr(error, 'status', 400) or 400)
+        if status == 503:
+            return {'error': 'Storage unavailable'}, 503
+        return {'error': str(error)}, status
+
+    @staticmethod
+    def _pilot_delivery_window_error_response(error):
+        status = int(getattr(error, 'status', 400) or 400)
+        if status == 503:
+            return {'error': 'Storage unavailable'}, 503
+        return {'error': str(error)}, status
+
+    @staticmethod
+    def _pilot_fuel_forecast_error_response(error):
+        if isinstance(error, pilot_fuel_forecast.ForecastStorageError):
+            return {'error': 'Storage unavailable'}, 503
+        if isinstance(error, pilot_fuel_forecast.ForecastScopeError):
+            return {'error': str(error)}, 403
+        if isinstance(error, pilot_fuel_forecast.ForecastConflict):
+            return {'error': str(error)}, 409
+        if isinstance(error, pilot_fuel_forecast.ForecastValidationError):
+            return {'error': str(error)}, 422
+        return {'error': 'Invalid fuel forecast request'}, 400
+
+    @staticmethod
+    def _pilot_contract_error_response(error):
+        if isinstance(error, pilot_contracts.ContractStorageError):
+            return {'error': 'Storage unavailable'}, 503
+        if isinstance(error, pilot_contracts.ContractNotFoundError):
+            return {'error': str(error)}, 404
+        if isinstance(error, pilot_contracts.ContractStateError):
+            return {'error': str(error)}, 409
+        if isinstance(error, pilot_contracts.ContractValidationError):
+            return {'error': str(error)}, 422
+        return {'error': 'Invalid contract request'}, 400
+
+    @staticmethod
+    def _pilot_billing_ledger_error_response(error):
+        if isinstance(error, pilot_billing_ledger.BillingLedgerValidationError):
+            return {'error': str(error)}, 422
+        if isinstance(error, pilot_billing_ledger.BillingLedgerConflict):
+            return {'error': str(error)}, 409
+        if isinstance(error, pilot_billing_ledger.BillingLedgerNotFound):
+            return {'error': str(error)}, 404
+        if isinstance(error, pilot_billing_ledger.BillingLedgerQuotaExceeded):
+            return {'error': str(error)}, 409
+        return {'error': 'Invalid billing ledger request'}, 400
+
+    # A351 fuel supplier registry (authenticated own-tenant wiring)
+    def pilot_supplier_registry_allowlist(self, principal):
+        self._pilot_require_tenant_principal(principal)
+        return {
+            'allowed_service_areas': list(
+                self.supplier_registry.allowed_service_areas),
+            'contact_role_labels': list(
+                self.supplier_registry.contact_role_labels),
+            'allowlist_example_only': bool(
+                self.supplier_registry.allowlist_is_example),
+            'allowlist_label': self.supplier_registry.allowlist_label,
+            'allowlist_notice': self.supplier_registry.allowlist_notice,
+        }, 200
+
+    def pilot_supplier_registry_create_supplier(
+            self, principal, *, name, service_areas, contact_roles,
+            capacity_litres_per_day, at=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.supplier_registry.create_supplier(
+                principal['tenant_id'], name=name,
+                service_areas=service_areas, contact_roles=contact_roles,
+                capacity_litres_per_day=capacity_litres_per_day, actor=actor,
+                at=at),
+            pilot_supplier_registry.SupplierRegistryError,
+            self._pilot_supplier_registry_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'supplier_registry_supplier_created',
+            entity_id=result.get('supplier_id'),
+            detail={'status': result.get('status'),
+                    'revision': result.get('revision')})
+        return result, 201
+
+    def pilot_supplier_registry_update_supplier(
+            self, principal, supplier_id, *,
+            name=_PILOT_SUPPLIER_UNSET,
+            service_areas=_PILOT_SUPPLIER_UNSET,
+            contact_roles=_PILOT_SUPPLIER_UNSET,
+            capacity_litres_per_day=_PILOT_SUPPLIER_UNSET,
+            reason=None, at=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        changes = {}
+        for key, value in (
+                ('name', name), ('service_areas', service_areas),
+                ('contact_roles', contact_roles),
+                ('capacity_litres_per_day', capacity_litres_per_day)):
+            if value is not _PILOT_SUPPLIER_UNSET:
+                changes[key] = value
+        result, error = self._pilot_call_store(
+            lambda: self.supplier_registry.update_supplier(
+                principal['tenant_id'], supplier_id, actor=actor,
+                reason=reason, at=at, **changes),
+            pilot_supplier_registry.SupplierRegistryError,
+            self._pilot_supplier_registry_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'supplier_registry_supplier_updated',
+            entity_id=result.get('supplier_id'),
+            detail={'status': result.get('status'),
+                    'revision': result.get('revision')})
+        return result, 200
+
+    def pilot_supplier_registry_suspend_supplier(
+            self, principal, supplier_id, *, reason=None, at=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.supplier_registry.suspend_supplier(
+                principal['tenant_id'], supplier_id, actor=actor,
+                reason=reason, at=at),
+            pilot_supplier_registry.SupplierRegistryError,
+            self._pilot_supplier_registry_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'supplier_registry_supplier_suspended',
+            entity_id=result.get('supplier_id'),
+            detail={'status': result.get('status'),
+                    'revision': result.get('revision')})
+        return result, 200
+
+    def pilot_supplier_registry_reactivate_supplier(
+            self, principal, supplier_id, *, reason=None, at=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.supplier_registry.reactivate_supplier(
+                principal['tenant_id'], supplier_id, actor=actor,
+                reason=reason, at=at),
+            pilot_supplier_registry.SupplierRegistryError,
+            self._pilot_supplier_registry_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'supplier_registry_supplier_reactivated',
+            entity_id=result.get('supplier_id'),
+            detail={'status': result.get('status'),
+                    'revision': result.get('revision')})
+        return result, 200
+
+    def pilot_supplier_registry_get_supplier(self, principal, supplier_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.supplier_registry.get_supplier(
+                principal['tenant_id'], supplier_id),
+            pilot_supplier_registry.SupplierRegistryError,
+            self._pilot_supplier_registry_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Supplier not found'}, 404
+        return result, 200
+
+    def pilot_supplier_registry_list_suppliers(
+            self, principal, *, status=None, service_area=None, limit=200,
+            offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.supplier_registry.list_suppliers(
+                principal['tenant_id'], status=status,
+                service_area=service_area, limit=limit, offset=offset),
+            pilot_supplier_registry.SupplierRegistryError,
+            self._pilot_supplier_registry_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_supplier_registry_list_history(
+            self, principal, *, supplier_id=None, action=None, limit=200,
+            offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.supplier_registry.list_history(
+                principal['tenant_id'], supplier_id, action=action,
+                limit=limit, offset=offset),
+            pilot_supplier_registry.SupplierRegistryError,
+            self._pilot_supplier_registry_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    # A352 recurring delivery windows (authenticated own-tenant wiring)
+    def pilot_create_delivery_window(
+            self, principal, *, site_id, weekdays, start_time, end_time,
+            timezone, blackout_dates=(), label=None, at=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.delivery_windows.create_window(
+                principal['tenant_id'], site_id=site_id, weekdays=weekdays,
+                start_time=start_time, end_time=end_time, timezone=timezone,
+                blackout_dates=blackout_dates, label=label, actor=actor,
+                at=at),
+            pilot_delivery_windows.DeliveryWindowError,
+            self._pilot_delivery_window_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'delivery_window_created',
+            entity_id=result.get('window_id'),
+            detail={'site_id': result.get('site_id'),
+                    'revision': result.get('revision')})
+        return result, 201
+
+    def pilot_update_delivery_window(
+            self, principal, window_id, *,
+            weekdays=_PILOT_DELIVERY_WINDOW_UNSET,
+            start_time=_PILOT_DELIVERY_WINDOW_UNSET,
+            end_time=_PILOT_DELIVERY_WINDOW_UNSET,
+            timezone=_PILOT_DELIVERY_WINDOW_UNSET,
+            blackout_dates=_PILOT_DELIVERY_WINDOW_UNSET,
+            label=_PILOT_DELIVERY_WINDOW_UNSET, at=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        changes = {}
+        for key, value in (
+                ('weekdays', weekdays), ('start_time', start_time),
+                ('end_time', end_time), ('timezone', timezone),
+                ('blackout_dates', blackout_dates), ('label', label)):
+            if value is not _PILOT_DELIVERY_WINDOW_UNSET:
+                changes[key] = value
+        result, error = self._pilot_call_store(
+            lambda: self.delivery_windows.update_window(
+                principal['tenant_id'], window_id, actor=actor, at=at,
+                **changes),
+            pilot_delivery_windows.DeliveryWindowError,
+            self._pilot_delivery_window_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'delivery_window_updated',
+            entity_id=result.get('window_id'),
+            detail={'site_id': result.get('site_id'),
+                    'revision': result.get('revision')})
+        return result, 200
+
+    def pilot_delete_delivery_window(
+            self, principal, window_id, *, at=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.delivery_windows.delete_window(
+                principal['tenant_id'], window_id, actor=actor, at=at),
+            pilot_delivery_windows.DeliveryWindowError,
+            self._pilot_delivery_window_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'delivery_window_deleted',
+            entity_id=window_id,
+            detail={'site_id': result.get('site_id'), 'deleted': True})
+        return result, 200
+
+    def pilot_get_delivery_window(self, principal, window_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.delivery_windows.get_window(
+                principal['tenant_id'], window_id),
+            pilot_delivery_windows.DeliveryWindowError,
+            self._pilot_delivery_window_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Delivery window not found'}, 404
+        return result, 200
+
+    def pilot_list_delivery_windows(
+            self, principal, *, site_id=None, weekday=None, limit=200,
+            offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.delivery_windows.list_windows(
+                principal['tenant_id'], site_id=site_id, weekday=weekday,
+                limit=limit, offset=offset),
+            pilot_delivery_windows.DeliveryWindowError,
+            self._pilot_delivery_window_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_list_delivery_window_history(
+            self, principal, *, window_id=None, limit=200, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.delivery_windows.list_history(
+                principal['tenant_id'], window_id=window_id, limit=limit,
+                offset=offset),
+            pilot_delivery_windows.DeliveryWindowError,
+            self._pilot_delivery_window_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_get_delivery_window_history(self, principal, event_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.delivery_windows.get_history(
+                principal['tenant_id'], event_id),
+            pilot_delivery_windows.DeliveryWindowError,
+            self._pilot_delivery_window_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Delivery window history not found'}, 404
+        return result, 200
+
+    def pilot_next_delivery_window(self, principal, site_id, *, at=None):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.delivery_windows.next_window(
+                principal['tenant_id'], site_id, at=at),
+            pilot_delivery_windows.DeliveryWindowError,
+            self._pilot_delivery_window_error_response)
+        if error is not None:
+            return error
+        return {'occurrence': result}, 200
+
+    # A353 fuel daily usage/forecast (authenticated own-tenant wiring)
+    def pilot_record_fuel_usage(
+            self, principal, site_id, usage_date, litres, *, at=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.fuel_forecast.record_daily_usage(
+                principal['tenant_id'], site_id, usage_date, litres,
+                actor=actor, at=at),
+            pilot_fuel_forecast.ForecastError,
+            self._pilot_fuel_forecast_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'fuel_usage_recorded', entity_id=site_id,
+            detail={'usage_date': result.get('usage_date'),
+                    'litres': result.get('litres')})
+        return result, 201
+
+    def pilot_get_fuel_usage(self, principal, site_id, usage_date):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.fuel_forecast.get_daily_usage(
+                principal['tenant_id'], site_id, usage_date),
+            pilot_fuel_forecast.ForecastError,
+            self._pilot_fuel_forecast_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Fuel usage record not found'}, 404
+        return result, 200
+
+    def pilot_list_fuel_usage(
+            self, principal, site_id, *, start_date=None, end_date=None,
+            limit=500, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.fuel_forecast.list_daily_usage(
+                principal['tenant_id'], site_id, start_date=start_date,
+                end_date=end_date, limit=limit, offset=offset),
+            pilot_fuel_forecast.ForecastError,
+            self._pilot_fuel_forecast_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_fuel_forecast(
+            self, principal, site_id, *,
+            trailing_days=pilot_fuel_forecast.DEFAULT_TRAILING_DAYS,
+            minimum_days=pilot_fuel_forecast.DEFAULT_MINIMUM_DAYS,
+            horizon_days=pilot_fuel_forecast.DEFAULT_HORIZON_DAYS,
+            at=None):
+        principal = self._pilot_require_tenant_principal(principal)
+        tenant_id = principal['tenant_id']
+
+        def operation():
+            latest = self.pilot_store.latest_reading(tenant_id, site_id)
+            return self.fuel_forecast.forecast_site(
+                tenant_id, site_id, current_reading=latest,
+                trailing_days=trailing_days, minimum_days=minimum_days,
+                horizon_days=horizon_days, at=at)
+
+        result, error = self._pilot_call_store(
+            operation, pilot_fuel_forecast.ForecastError,
+            self._pilot_fuel_forecast_error_response)
+        if error is not None:
+            return error
+        return result, 200
+
+    # A354 pilot contract registry (authenticated own-tenant wiring)
+    def pilot_create_contract(
+            self, principal, name, *, term_start, term_end,
+            renewal_notice_days, document_references=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.contracts.create_contract(
+                principal['tenant_id'], name, term_start=term_start,
+                term_end=term_end, renewal_notice_days=renewal_notice_days,
+                actor=actor, document_references=document_references),
+            pilot_contracts.ContractError,
+            self._pilot_contract_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'contract_created', entity_id=result.get('contract_id'),
+            detail={'status': result.get('status')})
+        return result, 201
+
+    def pilot_get_contract(self, principal, contract_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.contracts.get_contract(
+                principal['tenant_id'], contract_id),
+            pilot_contracts.ContractError,
+            self._pilot_contract_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Contract not found'}, 404
+        return result, 200
+
+    def pilot_list_contracts(
+            self, principal, *, status=None, renewal_due=None, limit=200,
+            offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.contracts.list_contracts(
+                principal['tenant_id'], status=status,
+                renewal_due=renewal_due, limit=limit, offset=offset),
+            pilot_contracts.ContractError,
+            self._pilot_contract_error_response)
+        if error is not None:
+            return error
+        return result, 200
+
+    def pilot_activate_contract(self, principal, contract_id):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.contracts.activate_contract(
+                principal['tenant_id'], contract_id, actor=actor),
+            pilot_contracts.ContractError,
+            self._pilot_contract_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'contract_activated', entity_id=contract_id,
+            detail={'status': result.get('status')})
+        return result, 200
+
+    def pilot_terminate_contract(self, principal, contract_id):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        prior, prior_error = self._pilot_call_store(
+            lambda: self.contracts.get_contract(
+                principal['tenant_id'], contract_id),
+            pilot_contracts.ContractError,
+            self._pilot_contract_error_response)
+        if prior_error is not None:
+            return prior_error
+        result, error = self._pilot_call_store(
+            lambda: self.contracts.terminate_contract(
+                principal['tenant_id'], contract_id, actor=actor),
+            pilot_contracts.ContractError,
+            self._pilot_contract_error_response)
+        if error is not None:
+            return error
+        if prior is None or prior.get('status') != 'terminated':
+            self._audit_tenant_event(
+                principal, 'contract_terminated', entity_id=contract_id,
+                detail={'status': result.get('status')})
+        return result, 200
+
+    def pilot_list_contract_events(
+            self, principal, *, contract_id=None, limit=200, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.contracts.list_events(
+                principal['tenant_id'], contract_id=contract_id,
+                limit=limit, offset=offset),
+            pilot_contracts.ContractError,
+            self._pilot_contract_error_response)
+        if error is not None:
+            return error
+        return result, 200
+
+    # A355 append-only billing ledger (authenticated own-tenant wiring)
+    def pilot_record_billing_charge(
+            self, principal, idempotency_key, metric, quantity, amount_minor,
+            currency_code, *, occurred_at=None, entry_id=None):
+        principal = self._pilot_require_admin_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.billing_ledger.record_charge(
+                principal['tenant_id'], idempotency_key, metric, quantity,
+                amount_minor, currency_code, occurred_at=occurred_at,
+                entry_id=entry_id),
+            pilot_billing_ledger.BillingLedgerError,
+            self._pilot_billing_ledger_error_response)
+        if error is not None:
+            return error
+        if result.get('recorded'):
+            self._audit_tenant_event(
+                principal, 'billing_charge_recorded',
+                entity_id=result.get('entry_id'),
+                detail={'metric': result.get('metric'),
+                        'currency_code': result.get('currency_code'),
+                        'amount_minor': result.get('amount_minor')})
+        return result, 201 if result.get('recorded') else 200
+
+    def pilot_reverse_billing_charge(
+            self, principal, target_entry_id, idempotency_key, *,
+            occurred_at=None, entry_id=None):
+        principal = self._pilot_require_admin_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.billing_ledger.reverse_charge(
+                principal['tenant_id'], target_entry_id, idempotency_key,
+                occurred_at=occurred_at, entry_id=entry_id),
+            pilot_billing_ledger.BillingLedgerError,
+            self._pilot_billing_ledger_error_response)
+        if error is not None:
+            return error
+        if result.get('recorded'):
+            self._audit_tenant_event(
+                principal, 'billing_charge_reversed',
+                entity_id=result.get('entry_id'),
+                detail={'reversal_of': result.get('reversal_of'),
+                        'currency_code': result.get('currency_code'),
+                        'amount_minor': result.get('amount_minor')})
+        return result, 201 if result.get('recorded') else 200
+
+    def pilot_get_billing_entry(self, principal, entry_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.billing_ledger.get_entry(
+                principal['tenant_id'], entry_id),
+            pilot_billing_ledger.BillingLedgerError,
+            self._pilot_billing_ledger_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Billing ledger entry not found'}, 404
+        return result, 200
+
+    def pilot_get_billing_entry_by_idempotency_key(
+            self, principal, idempotency_key):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.billing_ledger.get_by_idempotency_key(
+                principal['tenant_id'], idempotency_key),
+            pilot_billing_ledger.BillingLedgerError,
+            self._pilot_billing_ledger_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Billing ledger entry not found'}, 404
+        return result, 200
+
+    def pilot_list_billing_entries(
+            self, principal, *, period=None, at=None, currency_code=None,
+            metric=None, limit=100, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.billing_ledger.list_entries(
+                principal['tenant_id'], period=period, at=at,
+                currency_code=currency_code, metric=metric, limit=limit,
+                offset=offset),
+            pilot_billing_ledger.BillingLedgerError,
+            self._pilot_billing_ledger_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_billing_entries_for_period(
+            self, principal, *, period=None, at=None, currency_code=None,
+            metric=None, limit=100, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.billing_ledger.entries_for_period(
+                principal['tenant_id'], period=period, at=at,
+                currency_code=currency_code, metric=metric, limit=limit,
+                offset=offset),
+            pilot_billing_ledger.BillingLedgerError,
+            self._pilot_billing_ledger_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_billing_period_totals(
+            self, principal, *, period=pilot_billing_ledger.DEFAULT_PERIOD,
+            at=None, currency_code=None):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.billing_ledger.period_totals(
+                principal['tenant_id'], period=period, at=at,
+                currency_code=currency_code),
+            pilot_billing_ledger.BillingLedgerError,
+            self._pilot_billing_ledger_error_response)
         if error is not None:
             return error
         return result, 200
