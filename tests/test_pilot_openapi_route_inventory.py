@@ -145,12 +145,14 @@ class PilotOpenApiRouteInventoryTests(unittest.TestCase):
         delete_handler = method_string_literals(handler, 'do_DELETE')
         self.assertEqual(get_handler, {'/api/pilot/csrf', '/api/pilot/'})
         self.assertEqual(pilot_get, {
-            '/api/pilot/session', '/api/pilot/sites', '/api/pilot/readings',
+            '/api/pilot/session', '/api/pilot/sites', '/api/pilot/feedback',
+            '/api/pilot/feedback/summary', '/api/pilot/readings',
             '/api/pilot/readings/', '/api/pilot/audit', '/api/pilot/export.csv',
             '/api/pilot/sites/',
         })
         self.assertEqual(post_handler, {
             '/api/pilot/login', '/api/pilot/logout', '/api/pilot/readings',
+            '/api/pilot/feedback', '/api/pilot/feedback/status',
             '/api/pilot/readings/import', '/api/pilot/',
         })
         self.assertEqual(delete_handler, {'/api/pilot/', '/api/pilot/sites/'})
@@ -193,8 +195,8 @@ class PilotOpenApiRouteInventoryTests(unittest.TestCase):
 
         documented = self.documented_pilot_operations()
         self.assertEqual(derived, set(documented))
-        self.assertEqual(len(documented), 14)
-        self.assertEqual(len({path for _method, path in documented}), 13)
+        self.assertEqual(len(documented), 18)
+        self.assertEqual(len({path for _method, path in documented}), 16)
         # Only GET/POST/DELETE pilots are documented, consistent with Handler verbs.
         self.assertEqual({method for method, _path in documented}, {'get', 'post', 'delete'})
         # Undocumented mutations on documented paths are not implemented routes.
@@ -240,6 +242,18 @@ class PilotOpenApiRouteInventoryTests(unittest.TestCase):
             ('delete', '/api/pilot/sites/{site_id}/readings'):
                 ('/api/pilot/sites/site-never/readings',
                  {'body': {'confirm': 'site-never'}}, 404),
+            ('get', '/api/pilot/feedback'):
+                ('/api/pilot/feedback', {}, 200),
+            ('post', '/api/pilot/feedback'):
+                ('/api/pilot/feedback',
+                 {'body': {'category': 'bug',
+                           'message': 'Synthetic route inventory feedback'}}, 201),
+            ('get', '/api/pilot/feedback/summary'):
+                ('/api/pilot/feedback/summary', {}, 200),
+            ('post', '/api/pilot/feedback/status'):
+                ('/api/pilot/feedback/status',
+                 {'body': {'feedback_id': 'fb_missing_route_probe',
+                           'status': 'triaged'}}, 404),
         }
         self.assertEqual(set(probes), set(documented))
         for key in sorted(documented):

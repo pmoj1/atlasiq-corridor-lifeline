@@ -4,7 +4,7 @@ This test treats `corridor_lifeline/mining_server.py` as server truth and checks
 that `docs/api/pilot-openapi.json` is complete and honest:
 
 - every documented operation exists with the method/route implemented by the
-  server (exact 15-path / 16-operation contract; no invented operation), has
+  server (exact 18-path / 20-operation contract; no invented operation), has
   summary/tags/responses, and has path parameters matching route placeholders;
 - every requestBody has a media schema, every 2xx response that carries a body
   has a media schema, and every `$ref` in the document resolves internally;
@@ -42,6 +42,7 @@ HTTP_METHODS = {'get', 'post', 'put', 'patch', 'delete', 'head', 'options'}
 STATUS_RE = re.compile(r'^[1-5][0-9][0-9]$')
 ERROR_ENVELOPE_SCHEMAS = {
     'Error', 'ReadingValidationError', 'CsvValidationError', 'DeleteConfirmationError',
+    'FeedbackValidationError',
 }
 # Documented, server-backed readiness exception: 503 carries Ready (checks +
 # request_id, no error key), not the usual error envelope.
@@ -69,6 +70,10 @@ EXPECTED_OPERATIONS = {
     ('get', '/api/pilot/export.csv'),
     ('get', '/api/pilot/audit'),
     ('delete', '/api/pilot/sites/{site_id}/readings'),
+    ('get', '/api/pilot/feedback'),
+    ('post', '/api/pilot/feedback'),
+    ('get', '/api/pilot/feedback/summary'),
+    ('post', '/api/pilot/feedback/status'),
 }
 
 # Server truth security requirements. Each inner dict is one OpenAPI AND
@@ -90,6 +95,10 @@ EXPECTED_SECURITY = {
     ('get', '/api/pilot/export.csv'): [{'cookieAuth': []}],
     ('get', '/api/pilot/audit'): [{'cookieAuth': []}],
     ('delete', '/api/pilot/sites/{site_id}/readings'): [{'cookieAuth': [], 'csrfHeader': []}],
+    ('get', '/api/pilot/feedback'): [{'cookieAuth': []}],
+    ('post', '/api/pilot/feedback'): [{'cookieAuth': [], 'csrfHeader': []}],
+    ('get', '/api/pilot/feedback/summary'): [{'cookieAuth': []}],
+    ('post', '/api/pilot/feedback/status'): [{'cookieAuth': [], 'csrfHeader': []}],
 }
 
 # Route-handler source markers in mining_server.py tying each path/method to
@@ -123,6 +132,10 @@ SERVER_ROUTE_MARKERS = {
         "path.startswith('/api/pilot/sites/')",
         "parts[1] != 'readings'",
     ),
+    ('get', '/api/pilot/feedback'): ("path == '/api/pilot/feedback'",),
+    ('post', '/api/pilot/feedback'): ("path == '/api/pilot/feedback'",),
+    ('get', '/api/pilot/feedback/summary'): ("path == '/api/pilot/feedback/summary'",),
+    ('post', '/api/pilot/feedback/status'): ("path == '/api/pilot/feedback/status'",),
 }
 
 
@@ -181,8 +194,8 @@ class PilotOpenApiSchemaCompletenessTests(unittest.TestCase):
         self.assertTrue(self.spec.get('openapi', '').startswith('3.1'))
         actual = {(method, path) for method, path, _op in _operations(self.spec)}
         self.assertEqual(actual, EXPECTED_OPERATIONS)
-        self.assertEqual(len(self.spec['paths']), 15)
-        self.assertEqual(len(actual), 16)
+        self.assertEqual(len(self.spec['paths']), 18)
+        self.assertEqual(len(actual), 20)
         # Every documented route/method has a corresponding server handler marker.
         for operation in sorted(actual):
             with self.subTest(operation=operation):

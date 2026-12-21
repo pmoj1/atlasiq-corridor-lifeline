@@ -1,7 +1,7 @@
 """A37 drift guard: AtlasIQ CLI routes vs the published pilot OpenAPI contract.
 
 This test ties the real CLI (`scripts/atlasiq`) to the published contract
-(`docs/api/pilot-openapi.json`, 15 paths / 16 operations) in both directions:
+(`docs/api/pilot-openapi.json`, 18 paths / 20 operations) in both directions:
 
 - Every HTTP path literal the CLI source contains must be a documented OpenAPI
   path template, an explicitly listed dynamic-path prefix used by a mapped
@@ -44,8 +44,8 @@ SKILL = ROOT / 'cli' / 'SKILL.md'
 
 HTTP_METHODS = {'get', 'post', 'put', 'patch', 'delete', 'head', 'options'}
 
-EXPECTED_OPENAPI_PATHS = 15
-EXPECTED_OPENAPI_OPERATIONS = 16
+EXPECTED_OPENAPI_PATHS = 18
+EXPECTED_OPENAPI_OPERATIONS = 20
 
 # Dynamic path prefixes used by CLI route construction (site id is URL-quoted
 # and inserted between these literals). Only prefixes of documented paths are
@@ -108,6 +108,10 @@ UNCOVERED_OPERATIONS_JUSTIFICATION = {
     ('GET', '/api/ready'): 'readiness probe added in A14; CLI has no dedicated ready command and is not changed in A37',
     ('GET', '/api/pilot/readings/{reading_id}'): 'CLI exposes collection listing, not single-reading fetch',
     ('DELETE', '/api/pilot/sites/{site_id}/readings'): 'CLI deliberately has no delete command (see cli/SKILL.md hard limits)',
+    ('GET', '/api/pilot/feedback'): 'CLI deliberately has no feedback command; feedback dashboard backend increment (A290)',
+    ('POST', '/api/pilot/feedback'): 'CLI deliberately has no feedback command; feedback dashboard backend increment (A290)',
+    ('GET', '/api/pilot/feedback/summary'): 'CLI deliberately has no feedback command; feedback dashboard backend increment (A290)',
+    ('POST', '/api/pilot/feedback/status'): 'CLI deliberately has no feedback command; feedback dashboard backend increment (A290)',
 }
 
 

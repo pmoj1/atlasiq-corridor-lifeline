@@ -205,7 +205,7 @@ class PilotOpenApiContractConsistencyTests(unittest.TestCase):
         return payload
 
     def test_every_documented_pilot_operation_valid_response_matches_openapi(self):
-        self.assertEqual(len(self.documented), 14)
+        self.assertEqual(len(self.documented), 18)
         visited = set()
 
         def call(method, path, expected_status, *, doc_path=None, **kwargs):
@@ -256,6 +256,20 @@ class PilotOpenApiContractConsistencyTests(unittest.TestCase):
         self.assertEqual(imported['row_errors'], [])
         self.assertEqual(imported['duplicates'], [])
 
+        feedback_created, _ = call(
+            'post', '/api/pilot/feedback', 201, cookie=cookie,
+            body={'category': 'bug', 'message': 'Synthetic contract feedback message',
+                  'title': 'Synthetic contract title'})
+        feedback_id = feedback_created['feedback']['id']
+        feedback_updated, _ = call(
+            'post', '/api/pilot/feedback/status', 200, cookie=cookie,
+            body={'feedback_id': feedback_id, 'status': 'triaged'})
+        self.assertEqual(feedback_updated['feedback']['status'], 'triaged')
+        feedback_list, _ = call('get', '/api/pilot/feedback', 200, cookie=cookie)
+        self.assertGreaterEqual(feedback_list['count'], 1)
+        feedback_summary, _ = call('get', '/api/pilot/feedback/summary', 200, cookie=cookie)
+        self.assertEqual(feedback_summary['total'], 1)
+
         readings, _ = call('get', '/api/pilot/readings', 200, cookie=cookie)
         self.assertGreaterEqual(readings['count'], 2)
         reading, _ = call('get', f'/api/pilot/readings/{reading_id}', 200, doc_path='/api/pilot/readings/{reading_id}', cookie=cookie)
@@ -293,7 +307,7 @@ class PilotOpenApiContractConsistencyTests(unittest.TestCase):
         self.assertEqual({method for method, _path in visited}, {'get', 'post', 'delete'})
 
     def test_every_documented_pilot_operation_invalid_request_matches_error_schema_and_no_leak(self):
-        self.assertEqual(len(self.documented), 14)
+        self.assertEqual(len(self.documented), 18)
         measured = (datetime.now(timezone.utc) - timedelta(minutes=10)).isoformat()
         cookie = self.login()
         # Requests are deliberately invalid and must not create readings/data.
@@ -339,6 +353,18 @@ class PilotOpenApiContractConsistencyTests(unittest.TestCase):
                 dict(cookie=cookie)),
             ('get', '/api/pilot/sites/{site_id}/export.csv'): (
                 '/api/pilot/sites/site-never/export.csv', 404, dict(cookie=cookie)),
+            ('get', '/api/pilot/feedback'): (
+                '/api/pilot/feedback?status=unknown', 422, dict(cookie=cookie)),
+            ('post', '/api/pilot/feedback'): (
+                '/api/pilot/feedback', 422,
+                dict(cookie=cookie, body={'category': 'unknown-category',
+                                          'message': 'Synthetic invalid feedback'})),
+            ('get', '/api/pilot/feedback/summary'): (
+                '/api/pilot/feedback/summary', 401, dict(cookie='')),
+            ('post', '/api/pilot/feedback/status'): (
+                '/api/pilot/feedback/status', 422,
+                dict(cookie=cookie, body={'feedback_id': 'fb_missing_contract',
+                                          'status': 'unknown-status'})),
         }
         self.assertEqual(set(cases), set(self.documented))
         for key in sorted(cases):

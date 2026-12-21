@@ -196,6 +196,240 @@
         ],
         "type": "object"
       },
+      "Feedback": {
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "bug",
+              "feature",
+              "improvement",
+              "question",
+              "other"
+            ],
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "triaged",
+              "actioned",
+              "closed"
+            ],
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updated_by": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "category",
+          "title",
+          "message",
+          "status",
+          "created_at",
+          "updated_at",
+          "actor",
+          "updated_by"
+        ],
+        "type": "object"
+      },
+      "FeedbackInput": {
+        "description": "Customer feedback submission. tenant_id, actor and status are session/server derived and ignored if supplied. category must be one of bug, feature, improvement, question, other; message is trimmed and limited to 4000 characters; optional title is trimmed and limited to 200 characters.",
+        "properties": {
+          "category": {
+            "enum": [
+              "bug",
+              "feature",
+              "improvement",
+              "question",
+              "other"
+            ],
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "message"
+        ],
+        "type": "object"
+      },
+      "FeedbackListResponse": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Feedback"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "count"
+        ],
+        "type": "object"
+      },
+      "FeedbackResponse": {
+        "properties": {
+          "feedback": {
+            "$ref": "#/components/schemas/Feedback"
+          }
+        },
+        "required": [
+          "feedback"
+        ],
+        "type": "object"
+      },
+      "FeedbackStatusInput": {
+        "description": "Advance one own-tenant feedback item through the workflow new -> triaged -> actioned -> closed (a non-closed item may also be closed directly). Closed items are terminal.",
+        "properties": {
+          "feedback_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "triaged",
+              "actioned",
+              "closed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "feedback_id",
+          "status"
+        ],
+        "type": "object"
+      },
+      "FeedbackSummary": {
+        "properties": {
+          "by_category": {
+            "properties": {
+              "bug": {
+                "type": "integer"
+              },
+              "feature": {
+                "type": "integer"
+              },
+              "improvement": {
+                "type": "integer"
+              },
+              "other": {
+                "type": "integer"
+              },
+              "question": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "bug",
+              "feature",
+              "improvement",
+              "question",
+              "other"
+            ],
+            "type": "object"
+          },
+          "by_status": {
+            "properties": {
+              "actioned": {
+                "type": "integer"
+              },
+              "closed": {
+                "type": "integer"
+              },
+              "new": {
+                "type": "integer"
+              },
+              "triaged": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "new",
+              "triaged",
+              "actioned",
+              "closed"
+            ],
+            "type": "object"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "by_status",
+          "by_category"
+        ],
+        "type": "object"
+      },
+      "FeedbackValidationError": {
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "request_id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "errors",
+          "request_id"
+        ],
+        "type": "object"
+      },
       "Health": {
         "properties": {
           "mode": {
@@ -1073,7 +1307,7 @@
     }
   },
   "info": {
-    "description": "Hand-maintained OpenAPI 3.1 contract for the stdlib HTTP pilot API served by corridor_lifeline.mining_server (A15 route inventory, published by A28; schema completeness guard A39). The legacy typed demo API remains documented separately in docs/api/openapi.json. GET /api/pilot/csrf is the public Host-validated JSON CSRF token bootstrap for API clients (same origin-bound service token as the /pilot HTML meta tag fallback; no session cookie or CSRF header required, no cookie set). Security requirements below express the pilot session cookie (cookieAuth = atlasiq_pilot_session) and the X-AtlasIQ-Token CSRF header (csrfHeader); every POST/DELETE also requires the same-origin Origin header and a Host-allowlisted request, enforced by the gateway. GET pilot data/session routes require cookieAuth; POST /api/pilot/login and POST /api/pilot/logout require csrfHeader but not a session cookie (logout is idempotent and revokes a supplied cookie when present); readings POST/import and site-reading DELETE require both cookieAuth and csrfHeader; /api/health and /api/ready are Host-validated public probes with no cookie/CSRF requirement. Success bodies never include request_id; JSON errors carry error + request_id (matching X-Request-ID). GET /api/ready is the documented exception: its 503 probe body carries readiness checks + request_id but no error key. Known open gaps: no JSON token-bootstrap endpoint (token is page-embedded), readings have limit but no cursor/offset pagination, audit limits are fixed, and role enforcement is not implemented.",
+    "description": "Hand-maintained OpenAPI 3.1 contract for the stdlib HTTP pilot API served by corridor_lifeline.mining_server (A15 route inventory, published by A28; schema completeness guard A39). The legacy typed demo API remains documented separately in docs/api/openapi.json. GET /api/pilot/csrf is the public Host-validated JSON CSRF token bootstrap for API clients (same origin-bound service token as the /pilot HTML meta tag fallback; no session cookie or CSRF header required, no cookie set). Security requirements below express the pilot session cookie (cookieAuth = atlasiq_pilot_session) and the X-AtlasIQ-Token CSRF header (csrfHeader); every POST/DELETE also requires the same-origin Origin header and a Host-allowlisted request, enforced by the gateway. GET pilot data/session routes require cookieAuth; POST /api/pilot/login and POST /api/pilot/logout require csrfHeader but not a session cookie (logout is idempotent and revokes a supplied cookie when present); readings POST/import, feedback POST/status and site-reading DELETE require both cookieAuth and csrfHeader; GET /api/pilot/feedback and GET /api/pilot/feedback/summary are cookieAuth-only tenant-scoped feedback read routes; /api/health and /api/ready are Host-validated public probes with no cookie/CSRF requirement. Success bodies never include request_id; JSON errors carry error + request_id (matching X-Request-ID). GET /api/ready is the documented exception: its 503 probe body carries readiness checks + request_id but no error key. Known open gaps: no JSON token-bootstrap endpoint (token is page-embedded), readings have limit but no cursor/offset pagination, audit limits are fixed, and role enforcement is not implemented.",
     "title": "AtlasIQ pilot API contract",
     "version": "1.0.0"
   },
@@ -1274,6 +1508,343 @@
         "summary": "Own-tenant CSV export for all sites (writes data_export_all audit)",
         "tags": [
           "pilot-export"
+        ]
+      }
+    },
+    "/api/pilot/feedback": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Maximum number of newest matching feedback items to return (default 100; hard max 500).",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Number of newest matching feedback items to skip before returning items (default 0; hard max 100000).",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Optional exact own-tenant status filter.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "new",
+                "triaged",
+                "actioned",
+                "closed"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional exact own-tenant category filter.",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "enum": [
+                "bug",
+                "feature",
+                "improvement",
+                "question",
+                "other"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackListResponse"
+                }
+              }
+            },
+            "description": "{items,count}"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid limit, offset, status or category query parameter"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Tenant-scoped feedback listing newest first with optional status/category filters and limit/offset pagination",
+        "tags": [
+          "pilot-feedback"
+        ]
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackResponse"
+                }
+              }
+            },
+            "description": "{feedback}"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Malformed/non-object/duplicate-key/non-finite/oversized JSON"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host/Origin/CSRF"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackValidationError"
+                }
+              }
+            },
+            "description": "Feedback validation failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Per-tenant write rate limit or feedback storage quota reached"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Submit one tenant-scoped feedback item (initial status new; actor and tenant from session)",
+        "tags": [
+          "pilot-feedback"
+        ]
+      }
+    },
+    "/api/pilot/feedback/status": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackStatusInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackResponse"
+                }
+              }
+            },
+            "description": "{feedback}"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Malformed/non-object/duplicate-key/non-finite/oversized JSON"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host/Origin/CSRF"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or foreign feedback id (indistinguishable)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackValidationError"
+                }
+              }
+            },
+            "description": "Invalid feedback_id/status value or disallowed status transition"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Per-tenant write rate limit reached"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Advance one own-tenant feedback item through the status workflow",
+        "tags": [
+          "pilot-feedback"
+        ]
+      }
+    },
+    "/api/pilot/feedback/summary": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackSummary"
+                }
+              }
+            },
+            "description": "{total,by_status,by_category}"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Aggregate own-tenant feedback counts by status and category (no cross-tenant data)",
+        "tags": [
+          "pilot-feedback"
         ]
       }
     },
@@ -2038,7 +2609,7 @@
     },
     "/api/pilot/sites/{site_id}/runway": {
       "get": {
-        "description": "Returns the latest own-tenant reading runway plus a runway-first headline and deterministic options computed from that reading: do nothing, bring next delivery forward, emergency/top-up litres (capacity-checked), reduce burn and combined delivery + burn reduction. Each option reports hours gained, new reserve-breach time, assumptions and data still needed. Cost and feasibility are not modelled — operator to confirm; no suppliers, prices or feasibility claims are invented. Parameters are bounded optional numbers; invalid values return the standard 422 error envelope.",
+        "description": "Returns the latest own-tenant reading runway plus a runway-first headline and deterministic options computed from that reading: do nothing, bring next delivery forward, emergency/top-up litres (capacity-checked), reduce burn and combined delivery + burn reduction. Each option reports hours gained, new reserve-breach time, assumptions and data still needed. Cost and feasibility are not modelled \u2014 operator to confirm; no suppliers, prices or feasibility claims are invented. Parameters are bounded optional numbers; invalid values return the standard 422 error envelope.",
         "parameters": [
           {
             "in": "path",
@@ -2050,7 +2621,7 @@
             }
           },
           {
-            "description": "Hours to bring the reading's next delivery forward (0–720; default 12).",
+            "description": "Hours to bring the reading's next delivery forward (0\u2013720; default 12).",
             "in": "query",
             "name": "delivery_advance_hours",
             "required": false,
@@ -2062,7 +2633,7 @@
             }
           },
           {
-            "description": "Safety buffer before reserve breach used for latest safe arrival (0–168; default 6).",
+            "description": "Safety buffer before reserve breach used for latest safe arrival (0\u2013168; default 6).",
             "in": "query",
             "name": "safety_buffer_hours",
             "required": false,
@@ -2074,7 +2645,7 @@
             }
           },
           {
-            "description": "Emergency/top-up litres (1–10000000). Omit to use litres needed for target_runway_hours.",
+            "description": "Emergency/top-up litres (1\u201310000000). Omit to use litres needed for target_runway_hours.",
             "in": "query",
             "name": "topup_litres",
             "required": false,
@@ -2085,7 +2656,7 @@
             }
           },
           {
-            "description": "Target runway hours for sizing the default top-up (1–8760; default 48).",
+            "description": "Target runway hours for sizing the default top-up (1\u20138760; default 48).",
             "in": "query",
             "name": "target_runway_hours",
             "required": false,
@@ -2097,7 +2668,7 @@
             }
           },
           {
-            "description": "Operational burn curtailment percent (1–90; default 20).",
+            "description": "Operational burn curtailment percent (1\u201390; default 20).",
             "in": "query",
             "name": "burn_reduction_pct",
             "required": false,
@@ -2239,6 +2810,10 @@
     {
       "description": "Tenant-scoped pilot/auth audit",
       "name": "pilot-audit"
+    },
+    {
+      "description": "Tenant-scoped customer feedback submissions, workflow and summary counts",
+      "name": "pilot-feedback"
     }
   ]
 }

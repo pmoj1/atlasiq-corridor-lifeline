@@ -19,7 +19,7 @@ import threading
 import time
 from urllib.parse import urlsplit, parse_qs, unquote
 from datetime import datetime, timezone
-from . import fuel_ingestion, mining, pilot_options
+from . import feedback_loop, fuel_ingestion, mining, pilot_options
 from .mining_ai import configuration, investigate_with_ai
 from .pilot_data import (MAX_LIST_LIMIT, MAX_LIST_OFFSET, PilotQuotaExceeded, PilotStore,
                          observation_cutoff, utc_instant)
@@ -128,7 +128,9 @@ def route_for_log(path):
         return '/{unmatched}'
     if path in {'/api/pilot/csrf', '/api/pilot/login', '/api/pilot/logout', '/api/pilot/session',
                 '/api/pilot/sites', '/api/pilot/readings', '/api/pilot/audit',
-                '/api/pilot/export.csv', '/api/pilot/readings/import'}:
+                '/api/pilot/export.csv', '/api/pilot/readings/import',
+                '/api/pilot/feedback', '/api/pilot/feedback/summary',
+                '/api/pilot/feedback/status'}:
         return path
     if path.startswith('/api/pilot/readings/'):
         rest = path[len('/api/pilot/readings/'):]
@@ -213,6 +215,21 @@ def pilot_query_int(query, name, default, minimum, maximum):
     if not minimum <= value <= maximum:
         raise ValueError(name)
     return value
+
+
+def pilot_query_choice(query, name, choices):
+    """Strict optional enum query-param parser for pilot list endpoints.
+
+    Absent returns None; duplicate, blank or unknown values raise ValueError so
+    callers return one static generic 422 message without echoing raw input.
+    """
+    values = query.get(name)
+    if values is None:
+        return None
+    if (not isinstance(values, list) or len(values) != 1
+            or not isinstance(values[0], str) or values[0] not in choices):
+        raise ValueError(name)
+    return values[0]
 
 
 def parse_pilot_only(value):
@@ -352,6 +369,8 @@ class MiningService:
         auth_kwargs = {} if auth_iterations is None else {'iterations': int(auth_iterations)}
         self.auth = TenantAuthStore(str(self.data_dir / 'auth.sqlite3'), **auth_kwargs)
         self.pilot_store = PilotStore(self.data_dir / 'pilot.sqlite3')
+        self.feedback_store = feedback_loop.FeedbackStore(
+            self.data_dir / 'pilot.sqlite3')
         self.access_token = access_token
         self.public_origin = public_origin.rstrip('/')
         self.csrf = secrets.token_urlsafe(32)
@@ -421,6 +440,10 @@ class MiningService:
         self.jobs.shutdown()
         if self._monitor is not None:
             self._monitor.stop()
+        try:
+            self.feedback_store.close()
+        except sqlite3.Error:
+            pass
         try:
             self.pilot_store.close()
         except sqlite3.Error:
@@ -847,6 +870,84 @@ class MiningService:
         return {'items': self.pilot_store.list_audit(tenant_id, limit, offset),
                 'auth_entries': self.auth.audit_for_tenant(tenant_id, 100)}, 200
 
+    def _audit_feedback(self, principal, action, entity_id, detail):
+        """Best-effort bounded feedback audit row; never stores message text."""
+        try:
+            self.auth.require_tenant(principal, principal.get('tenant_id'))
+            self.pilot_store.add_audit(principal['tenant_id'], principal['email'],
+                                       action, entity_id=entity_id, detail=detail)
+        except (AuthError, PilotQuotaExceeded, ValueError, TypeError, OSError, sqlite3.Error):
+            pass
+
+    def pilot_add_feedback(self, principal, body):
+        self.auth.require_tenant(principal, principal.get('tenant_id'))
+        tenant_id = principal['tenant_id']
+        if self.limited(('pilot-write', tenant_id), self.pilot_write_limit):
+            return {'error': 'Too many pilot write requests; wait one minute'}, 429
+        feedback, errors = feedback_loop.validate_feedback_submission(body)
+        if errors:
+            self._reject_pilot_action(principal, 'feedback_rejected',
+                                      'validation_failed', len(errors))
+            return {'error': 'Feedback validation failed', 'errors': errors}, 422
+        try:
+            record = self.feedback_store.create_feedback(
+                tenant_id, feedback, actor=principal['email'])
+        except feedback_loop.FeedbackQuotaExceeded:
+            return {'error': 'Feedback storage quota reached; no feedback saved'}, 429
+        self._audit_feedback(principal, 'feedback_created', record['id'],
+                             {'category': record['category'], 'status': record['status']})
+        return {'feedback': record}, 201
+
+    def pilot_list_feedback(self, principal, *, status=None, category=None,
+                            limit=100, offset=0):
+        self.auth.require_tenant(principal, principal.get('tenant_id'))
+        if status is not None and status not in feedback_loop.FEEDBACK_STATUSES:
+            return {'error': 'Invalid status filter; use new, triaged, actioned or closed'}, 422
+        if category is not None and category not in feedback_loop.FEEDBACK_CATEGORIES:
+            return {'error': 'Invalid category filter; use bug, feature, improvement, question or other'}, 422
+        items = self.feedback_store.list_feedback(
+            principal['tenant_id'], status=status, category=category,
+            limit=limit, offset=offset)
+        return {'items': items, 'count': len(items)}, 200
+
+    def pilot_feedback_summary(self, principal):
+        self.auth.require_tenant(principal, principal.get('tenant_id'))
+        return self.feedback_store.summary(principal['tenant_id']), 200
+
+    def pilot_update_feedback_status(self, principal, body):
+        self.auth.require_tenant(principal, principal.get('tenant_id'))
+        tenant_id = principal['tenant_id']
+        if self.limited(('pilot-write', tenant_id), self.pilot_write_limit):
+            return {'error': 'Too many pilot write requests; wait one minute'}, 429
+        body = body if isinstance(body, dict) else {}
+        feedback_id = body.get('feedback_id')
+        new_status = body.get('status')
+        errors = []
+        if (not isinstance(feedback_id, str) or not feedback_id
+                or len(feedback_id) > feedback_loop.MAX_FEEDBACK_ID
+                or any(ord(c) < 32 or ord(c) == 127 for c in feedback_id)):
+            errors.append('feedback_id must be a non-empty string up to 128 characters')
+        status_error = feedback_loop.validate_feedback_status(new_status)
+        if status_error:
+            errors.append(status_error)
+        if errors:
+            self._reject_pilot_action(principal, 'feedback_status_rejected',
+                                      'validation_failed', len(errors))
+            return {'error': 'Feedback validation failed', 'errors': errors}, 422
+        try:
+            record = self.feedback_store.update_feedback_status(
+                tenant_id, feedback_id, new_status, actor=principal['email'])
+        except feedback_loop.FeedbackInvalidTransition as error:
+            self._reject_pilot_action(principal, 'feedback_status_rejected',
+                                      'invalid_transition', 1)
+            return {'error': 'Invalid feedback status transition',
+                    'errors': [f'status cannot change from {error.current} to {error.requested}']}, 422
+        if record is None:
+            return {'error': 'Feedback not found'}, 404
+        self._audit_feedback(principal, 'feedback_status_changed', record['id'],
+                             {'status': record['status']})
+        return {'feedback': record}, 200
+
     def handler(self):
         service = self
 
@@ -1119,6 +1220,36 @@ class MiningService:
                     return self.reply({'principal': principal})
                 if path == '/api/pilot/sites':
                     result, status = service.pilot_list_sites(principal)
+                    return self.reply(result, status)
+                if path == '/api/pilot/feedback':
+                    query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
+                    try:
+                        limit = pilot_query_int(query, 'limit', 100, 1, MAX_LIST_LIMIT)
+                    except ValueError:
+                        return self.reply({'error': 'Invalid limit; use an integer from 1 to 500'}, 422)
+                    try:
+                        offset = pilot_query_int(query, 'offset', 0, 0, MAX_LIST_OFFSET)
+                    except ValueError:
+                        return self.reply(
+                            {'error': f'Invalid offset; use an integer from 0 to {MAX_LIST_OFFSET}'}, 422)
+                    try:
+                        status_filter = pilot_query_choice(
+                            query, 'status', feedback_loop.FEEDBACK_STATUSES)
+                    except ValueError:
+                        return self.reply(
+                            {'error': 'Invalid status filter; use new, triaged, actioned or closed'}, 422)
+                    try:
+                        category_filter = pilot_query_choice(
+                            query, 'category', feedback_loop.FEEDBACK_CATEGORIES)
+                    except ValueError:
+                        return self.reply(
+                            {'error': 'Invalid category filter; use bug, feature, improvement, question or other'}, 422)
+                    result, status = service.pilot_list_feedback(
+                        principal, status=status_filter, category=category_filter,
+                        limit=limit, offset=offset)
+                    return self.reply(result, status)
+                if path == '/api/pilot/feedback/summary':
+                    result, status = service.pilot_feedback_summary(principal)
                     return self.reply(result, status)
                 if path == '/api/pilot/readings':
                     query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
@@ -1489,6 +1620,12 @@ class MiningService:
                             return self.reply({'error': 'Sign in with a pilot account to continue.'}, 401)
                         if path == '/api/pilot/readings':
                             result, status = service.pilot_add_reading(principal, body)
+                            return self.reply(result, status)
+                        if path == '/api/pilot/feedback':
+                            result, status = service.pilot_add_feedback(principal, body)
+                            return self.reply(result, status)
+                        if path == '/api/pilot/feedback/status':
+                            result, status = service.pilot_update_feedback_status(principal, body)
                             return self.reply(result, status)
                         return self.reply({'error': 'Not found'}, 404)
                     if not self.authenticated():
