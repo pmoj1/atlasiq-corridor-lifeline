@@ -19,14 +19,16 @@ import threading
 import time
 from urllib.parse import urlsplit, parse_qs, unquote
 from datetime import datetime, timezone
-from . import (feedback_loop, fuel_ingestion, mining, pilot_audit_integrity,
-               pilot_consent_registry, pilot_credential_rotation,
-               pilot_data_residency, pilot_deletion_requests,
+from . import (feedback_loop, fuel_ingestion, mining, pilot_access_reviews,
+               pilot_audit_integrity, pilot_consent_registry,
+               pilot_credential_rotation, pilot_data_residency,
+               pilot_deletion_requests, pilot_delivery_confirmations,
                pilot_error_envelope, pilot_export_requests,
-               pilot_integration_health, pilot_notification_prefs,
-               pilot_onboarding_progress, pilot_options, pilot_quota_policy,
-               pilot_rate_limit, pilot_readiness_checks, pilot_usage_metering,
-               tenant_audit)
+               pilot_fuel_thresholds, pilot_integration_health,
+               pilot_notification_prefs, pilot_onboarding_progress,
+               pilot_options, pilot_quota_policy, pilot_rate_limit,
+               pilot_readiness_checks, pilot_site_registry, pilot_sla_policy,
+               pilot_usage_metering, tenant_audit)
 from .mining_ai import configuration, investigate_with_ai
 from .pilot_data import (MAX_LIST_LIMIT, MAX_LIST_OFFSET, PilotQuotaExceeded, PilotStore,
                          observation_cutoff, utc_instant)
@@ -80,6 +82,7 @@ _PILOT_ERROR_CATEGORY_BY_STATUS = {
     501: 'forbidden', 503: 'storage_unavailable',
 }
 _COOKIE_NAME_RE = re.compile(r"^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$")
+_PILOT_SITE_UNSET = object()
 
 
 class PilotCredentialRotationRequired(Exception):
@@ -521,6 +524,24 @@ class MiningService:
         self.notification_prefs = (
             pilot_notification_prefs.PilotNotificationPreferenceStore(
                 str(self.data_dir / 'pilot.sqlite3')))
+        # A356 wiring: A345 fuel thresholds, A346 site registry, A347 delivery
+        # confirmations, A348 access reviews and A349 SLA policy registries
+        # share the existing private pilot.sqlite3 backup/restore set (no extra
+        # database file). Tenant/actor identity is derived by service methods
+        # from the authenticated principal only; the site allowlist retains
+        # its clearly-labelled synthetic example-only default.
+        self.fuel_thresholds = pilot_fuel_thresholds.PilotFuelThresholdStore(
+            str(self.data_dir / 'pilot.sqlite3'))
+        self.site_registry = pilot_site_registry.PilotSiteRegistry(
+            str(self.data_dir / 'pilot.sqlite3'))
+        self.delivery_confirmations = (
+            pilot_delivery_confirmations.PilotDeliveryConfirmationStore(
+                str(self.data_dir / 'pilot.sqlite3')))
+        self.access_reviews = (
+            pilot_access_reviews.PilotAccessReviewRegistry(
+                str(self.data_dir / 'pilot.sqlite3')))
+        self.sla_policies = pilot_sla_policy.PilotSlaPolicyStore(
+            str(self.data_dir / 'pilot.sqlite3'))
         self.pilot_usage_limits = dict(
             pilot_usage_metering.DEFAULT_QUOTA_LIMITS)
         self.pilot_usage_warning_percent = (
@@ -638,7 +659,10 @@ class MiningService:
             pass
         for store in (self.onboarding_progress, self.integration_health,
                       self.data_residency, self.consent_registry,
-                      self.quota_policies, self.notification_prefs):
+                      self.quota_policies, self.notification_prefs,
+                      self.fuel_thresholds, self.site_registry,
+                      self.delivery_confirmations, self.access_reviews,
+                      self.sla_policies):
             try:
                 store.close()
             except (sqlite3.Error, ValueError, OSError):
@@ -2393,6 +2417,682 @@ class MiningService:
                 severity=severity),
             pilot_notification_prefs.NotificationPreferenceError,
             lambda issue: self._pilot_status_error_response(issue))
+        if error is not None:
+            return error
+        return result, 200
+
+    # ---- A356 wiring: A345 fuel thresholds, A346 site registry,
+    # A347 delivery confirmations, A348 access reviews, A349 SLA policy ----
+    @staticmethod
+    def _pilot_fuel_threshold_error_response(error):
+        if isinstance(error, pilot_fuel_thresholds.FuelThresholdStorageError):
+            return {'error': 'Storage unavailable'}, 503
+        if isinstance(error, pilot_fuel_thresholds.FuelThresholdNotFoundError):
+            return {'error': str(error)}, 404
+        if isinstance(error, pilot_fuel_thresholds.FuelThresholdScopeError):
+            return {'error': str(error)}, 403
+        if isinstance(error, pilot_fuel_thresholds.FuelThresholdLimitError):
+            return {'error': str(error)}, 409
+        if isinstance(error, pilot_fuel_thresholds.FuelThresholdValidationError):
+            return {'error': str(error)}, 422
+        return {'error': 'Invalid fuel threshold request'}, 400
+
+    @staticmethod
+    def _pilot_site_registry_error_response(error):
+        status = int(getattr(error, 'status', 400) or 400)
+        if status == 503:
+            return {'error': 'Storage unavailable'}, 503
+        return {'error': str(error)}, status
+
+    @staticmethod
+    def _pilot_delivery_confirmation_error_response(error):
+        if isinstance(error, pilot_delivery_confirmations.DeliveryStorageError):
+            return {'error': 'Storage unavailable'}, 503
+        if isinstance(error, pilot_delivery_confirmations.DeliveryNotFound):
+            return {'error': str(error)}, 404
+        if isinstance(error, (
+                pilot_delivery_confirmations.DeliveryConflict,
+                pilot_delivery_confirmations.DeliveryStateError)):
+            return {'error': str(error)}, 409
+        if isinstance(error, pilot_delivery_confirmations.DeliveryValidationError):
+            return {'error': str(error)}, 422
+        return {'error': 'Invalid delivery confirmation request'}, 400
+
+    @staticmethod
+    def _pilot_access_review_error_response(error):
+        if isinstance(error, pilot_access_reviews.AccessReviewStorageError):
+            return {'error': 'Storage unavailable'}, 503
+        if isinstance(error, pilot_access_reviews.AccessReviewNotFoundError):
+            return {'error': str(error)}, 404
+        if isinstance(error, pilot_access_reviews.AccessReviewConflictError):
+            return {'error': str(error)}, 409
+        if isinstance(error, pilot_access_reviews.AccessReviewStateError):
+            return {'error': str(error)}, 409
+        if isinstance(error, pilot_access_reviews.AccessReviewValidationError):
+            return {'error': str(error)}, 422
+        return {'error': 'Invalid access review request'}, 400
+
+    @staticmethod
+    def _pilot_sla_policy_error_response(error):
+        if isinstance(error, pilot_sla_policy.SlaPolicyNotFound):
+            return {'error': str(error)}, 404
+        if isinstance(error, pilot_sla_policy.SlaPolicyScopeError):
+            return {'error': str(error)}, 403
+        if isinstance(error, pilot_sla_policy.SlaPolicyValidationError):
+            return {'error': str(error)}, 422
+        if isinstance(error, (
+                pilot_sla_policy.SlaPolicyConflict,
+                pilot_sla_policy.SlaPolicyQuotaExceeded)):
+            return {'error': str(error)}, 409
+        return {'error': 'Invalid SLA policy request'}, 400
+
+    # A345 fuel threshold rules/state/history (authenticated own-tenant wiring)
+    def pilot_set_fuel_threshold_rule(
+            self, principal, site_id, warning_hours, critical_hours, *,
+            hysteresis_hours=pilot_fuel_thresholds.DEFAULT_HYSTERESIS_HOURS,
+            cooldown_seconds=pilot_fuel_thresholds.DEFAULT_COOLDOWN_SECONDS,
+            escalation_tiers=pilot_fuel_thresholds.DEFAULT_ESCALATION_TIERS,
+            label=''):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.fuel_thresholds.set_rule(
+                principal['tenant_id'], site_id, warning_hours,
+                critical_hours, hysteresis_hours=hysteresis_hours,
+                cooldown_seconds=cooldown_seconds,
+                escalation_tiers=escalation_tiers, label=label, actor=actor),
+            pilot_fuel_thresholds.FuelThresholdError,
+            self._pilot_fuel_threshold_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'fuel_threshold_rule_set', entity_id=site_id,
+            detail={'revision': result.get('revision')})
+        return result, 200
+
+    def pilot_get_fuel_threshold_rule(self, principal, site_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.fuel_thresholds.get_rule(
+                principal['tenant_id'], site_id),
+            pilot_fuel_thresholds.FuelThresholdError,
+            self._pilot_fuel_threshold_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Threshold rule not found'}, 404
+        return result, 200
+
+    def pilot_list_fuel_threshold_rules(self, principal):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.fuel_thresholds.list_rules(principal['tenant_id']),
+            pilot_fuel_thresholds.FuelThresholdError,
+            self._pilot_fuel_threshold_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_delete_fuel_threshold_rule(self, principal, site_id):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.fuel_thresholds.delete_rule(
+                principal['tenant_id'], site_id, actor=actor),
+            pilot_fuel_thresholds.FuelThresholdError,
+            self._pilot_fuel_threshold_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'fuel_threshold_rule_deleted', entity_id=site_id,
+            detail={'deleted': True})
+        return result, 200
+
+    def pilot_get_fuel_threshold_state(self, principal, site_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.fuel_thresholds.get_state(
+                principal['tenant_id'], site_id),
+            pilot_fuel_thresholds.FuelThresholdError,
+            self._pilot_fuel_threshold_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Fuel threshold state not found'}, 404
+        return result, 200
+
+    def pilot_evaluate_fuel_threshold(self, principal, site_id, reading, *,
+                                      at=None):
+        principal = self._pilot_require_tenant_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.fuel_thresholds.evaluate(
+                principal['tenant_id'], site_id, reading, at=at, actor=actor),
+            pilot_fuel_thresholds.FuelThresholdError,
+            self._pilot_fuel_threshold_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'fuel_threshold_evaluated', entity_id=site_id,
+            detail={'active_level': result.get('active_level'),
+                    'alert_emitted': bool(result.get('alert_emitted')),
+                    'dry_run': True})
+        return result, 200
+
+    def pilot_list_fuel_threshold_history(
+            self, principal, *, site_id=None, action=None, limit=200,
+            offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.fuel_thresholds.list_history(
+                principal['tenant_id'], site_id, action=action, limit=limit,
+                offset=offset),
+            pilot_fuel_thresholds.FuelThresholdError,
+            self._pilot_fuel_threshold_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    # A346 tenant site metadata/lifecycle registry (own-tenant wiring)
+    def pilot_site_registry_allowlist(self, principal):
+        self._pilot_require_tenant_principal(principal)
+        return {
+            'allowed_regions': list(self.site_registry.allowed_regions),
+            'allowlist_example_only': bool(
+                self.site_registry.allowlist_is_example),
+            'allowlist_label': self.site_registry.allowlist_label,
+            'allowlist_notice': self.site_registry.allowlist_notice,
+        }, 200
+
+    def pilot_site_registry_create_site(
+            self, principal, *, name, region, timezone,
+            storage_capacity_litres, reserve_floor_litres, now=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.site_registry.create_site(
+                principal['tenant_id'], name=name, region=region,
+                timezone=timezone,
+                storage_capacity_litres=storage_capacity_litres,
+                reserve_floor_litres=reserve_floor_litres, actor=actor,
+                now=now),
+            pilot_site_registry.SiteRegistryError,
+            self._pilot_site_registry_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'site_registry_site_created',
+            entity_id=result.get('site_id'),
+            detail={'status': result.get('status'),
+                    'revision': result.get('revision')})
+        return result, 201
+
+    def pilot_site_registry_update_site(
+            self, principal, site_id, *,
+            name=_PILOT_SITE_UNSET, region=_PILOT_SITE_UNSET,
+            timezone=_PILOT_SITE_UNSET,
+            storage_capacity_litres=_PILOT_SITE_UNSET,
+            reserve_floor_litres=_PILOT_SITE_UNSET,
+            reason=None, now=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        changes = {}
+        for key, value in (
+                ('name', name), ('region', region), ('timezone', timezone),
+                ('storage_capacity_litres', storage_capacity_litres),
+                ('reserve_floor_litres', reserve_floor_litres)):
+            if value is not _PILOT_SITE_UNSET:
+                changes[key] = value
+        result, error = self._pilot_call_store(
+            lambda: self.site_registry.update_site(
+                principal['tenant_id'], site_id, actor=actor, reason=reason,
+                now=now, **changes),
+            pilot_site_registry.SiteRegistryError,
+            self._pilot_site_registry_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'site_registry_site_updated',
+            entity_id=result.get('site_id'),
+            detail={'status': result.get('status'),
+                    'revision': result.get('revision')})
+        return result, 200
+
+    def pilot_site_registry_decommission_site(
+            self, principal, site_id, *, reason=None, now=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.site_registry.decommission_site(
+                principal['tenant_id'], site_id, actor=actor, reason=reason,
+                now=now),
+            pilot_site_registry.SiteRegistryError,
+            self._pilot_site_registry_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'site_registry_site_decommissioned',
+            entity_id=result.get('site_id'),
+            detail={'status': result.get('status'),
+                    'revision': result.get('revision')})
+        return result, 200
+
+    def pilot_site_registry_reactivate_site(
+            self, principal, site_id, *, reason=None, now=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.site_registry.reactivate_site(
+                principal['tenant_id'], site_id, actor=actor, reason=reason,
+                now=now),
+            pilot_site_registry.SiteRegistryError,
+            self._pilot_site_registry_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'site_registry_site_reactivated',
+            entity_id=result.get('site_id'),
+            detail={'status': result.get('status'),
+                    'revision': result.get('revision')})
+        return result, 200
+
+    def pilot_site_registry_get_site(self, principal, site_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.site_registry.get_site(
+                principal['tenant_id'], site_id),
+            pilot_site_registry.SiteRegistryError,
+            self._pilot_site_registry_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Site not found'}, 404
+        return result, 200
+
+    def pilot_site_registry_list_sites(
+            self, principal, *, status=None, region=None, limit=200,
+            offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.site_registry.list_sites(
+                principal['tenant_id'], status=status, region=region,
+                limit=limit, offset=offset),
+            pilot_site_registry.SiteRegistryError,
+            self._pilot_site_registry_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_site_registry_list_events(
+            self, principal, *, site_id=None, limit=200, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.site_registry.list_events(
+                principal['tenant_id'], site_id=site_id, limit=limit,
+                offset=offset),
+            pilot_site_registry.SiteRegistryError,
+            self._pilot_site_registry_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    # A347 delivery expectations/confirmation (own-tenant service wiring)
+    def pilot_schedule_delivery(
+            self, principal, *, site_id, scheduled_window_start,
+            scheduled_window_end, expected_litres, tolerance_litres=0.0,
+            delivery_id=None, at=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.delivery_confirmations.schedule_delivery(
+                principal['tenant_id'], site_id=site_id,
+                scheduled_window_start=scheduled_window_start,
+                scheduled_window_end=scheduled_window_end,
+                expected_litres=expected_litres,
+                tolerance_litres=tolerance_litres, delivery_id=delivery_id,
+                actor=actor, at=at),
+            pilot_delivery_confirmations.DeliveryConfirmationError,
+            self._pilot_delivery_confirmation_error_response)
+        if error is not None:
+            return error
+        delivery = result.get('delivery') if isinstance(result, dict) else {}
+        self._audit_tenant_event(
+            principal, 'delivery_expected_scheduled',
+            entity_id=(delivery or {}).get('delivery_id'),
+            detail={'status': (delivery or {}).get('status')})
+        return result, 201
+
+    def pilot_confirm_delivery(
+            self, principal, delivery_id, *, confirmed_litres,
+            idempotency_key=None, at=None):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.delivery_confirmations.confirm_delivery(
+                principal['tenant_id'], delivery_id,
+                confirmed_litres=confirmed_litres, actor=actor, at=at,
+                idempotency_key=idempotency_key),
+            pilot_delivery_confirmations.DeliveryConfirmationError,
+            self._pilot_delivery_confirmation_error_response)
+        if error is not None:
+            return error
+        if isinstance(result, dict) and result.get('changed'):
+            delivery = result.get('delivery') if isinstance(
+                result.get('delivery'), dict) else {}
+            self._audit_tenant_event(
+                principal, 'delivery_confirmed', entity_id=delivery_id,
+                detail={'status': delivery.get('status'),
+                        'variance_flag': delivery.get('variance_flag')})
+        return result, 200
+
+    def pilot_get_delivery(self, principal, delivery_id, *, at=None):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.delivery_confirmations.get_delivery(
+                principal['tenant_id'], delivery_id, at=at),
+            pilot_delivery_confirmations.DeliveryConfirmationError,
+            self._pilot_delivery_confirmation_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Delivery not found'}, 404
+        return result, 200
+
+    def pilot_list_deliveries(
+            self, principal, *, site_id=None, status=None, limit=100,
+            offset=0, at=None):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.delivery_confirmations.list_deliveries(
+                principal['tenant_id'], site_id=site_id, status=status,
+                limit=limit, offset=offset, at=at),
+            pilot_delivery_confirmations.DeliveryConfirmationError,
+            self._pilot_delivery_confirmation_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_list_delivery_audit(
+            self, principal, *, delivery_id=None, limit=200, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.delivery_confirmations.list_audit(
+                principal['tenant_id'], delivery_id=delivery_id,
+                limit=limit, offset=offset),
+            pilot_delivery_confirmations.DeliveryConfirmationError,
+            self._pilot_delivery_confirmation_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    # A348 access-review campaigns (admin creates, designated reviewer decides)
+    def _pilot_tenant_active_users(self, tenant_id):
+        """Read-only own-tenant active user snapshot for access-review wiring.
+
+        TenantAuthStore has no public list_users helper; this locked SELECT is
+        tenant-filtered and excludes disabled accounts. Callers pass only a
+        tenant_id derived from a validated authenticated principal.
+        """
+        with self.auth._lock:
+            rows = self.auth._db.execute(
+                "SELECT id, email, role FROM users"
+                " WHERE tenant_id=? AND disabled=0 ORDER BY id",
+                (tenant_id,)).fetchall()
+        return [{'subject_id': row['id'], 'email': row['email'],
+                 'role': row['role']} for row in rows]
+
+    def pilot_create_access_review_campaign(
+            self, principal, name, *, reviewer=None, due_at):
+        principal = self._pilot_require_admin_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        tenant_id = principal['tenant_id']
+
+        def operation():
+            users = self._pilot_tenant_active_users(tenant_id)
+            if reviewer is None:
+                reviewer_email = actor.strip().lower()
+            else:
+                if (not isinstance(reviewer, str) or not reviewer
+                        or reviewer != reviewer.strip()):
+                    raise pilot_access_reviews.AccessReviewValidationError(
+                        'reviewer is invalid')
+                reviewer_email = reviewer.lower()
+            active_emails = {
+                user['email'].strip().lower(): user['email']
+                for user in users}
+            if reviewer_email not in active_emails:
+                raise pilot_access_reviews.AccessReviewValidationError(
+                    'reviewer must be an active user in this tenant')
+            subjects = [
+                {'subject_id': user['subject_id'], 'role': user['role']}
+                for user in users]
+            return self.access_reviews.create_campaign(
+                tenant_id, name, reviewer=active_emails[reviewer_email],
+                subjects=subjects, due_at=due_at, actor=actor)
+
+        result, error = self._pilot_call_store(
+            operation, pilot_access_reviews.AccessReviewError,
+            self._pilot_access_review_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'access_review_campaign_created',
+            entity_id=result.get('campaign_id'),
+            detail={'subject_count': result.get('subject_count')})
+        return result, 201
+
+    def pilot_get_access_review_campaign(self, principal, campaign_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.access_reviews.get_campaign(
+                principal['tenant_id'], campaign_id),
+            pilot_access_reviews.AccessReviewError,
+            self._pilot_access_review_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Access review campaign not found'}, 404
+        return result, 200
+
+    def pilot_list_access_review_campaigns(
+            self, principal, *, status=None, limit=200, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.access_reviews.list_campaigns(
+                principal['tenant_id'], status=status, limit=limit,
+                offset=offset),
+            pilot_access_reviews.AccessReviewError,
+            self._pilot_access_review_error_response)
+        if error is not None:
+            return error
+        return result, 200
+
+    def pilot_list_access_review_subjects(
+            self, principal, campaign_id, *, decision=None, role=None,
+            limit=200, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.access_reviews.list_subjects(
+                principal['tenant_id'], campaign_id, decision=decision,
+                role=role, limit=limit, offset=offset),
+            pilot_access_reviews.AccessReviewError,
+            self._pilot_access_review_error_response)
+        if error is not None:
+            return error
+        return result, 200
+
+    def pilot_get_access_review_subject(
+            self, principal, campaign_id, subject_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.access_reviews.get_subject(
+                principal['tenant_id'], campaign_id, subject_id),
+            pilot_access_reviews.AccessReviewError,
+            self._pilot_access_review_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'Access review subject not found'}, 404
+        return result, 200
+
+    def pilot_decide_access_review_subject(
+            self, principal, campaign_id, subject_id, *, decision):
+        principal = self._pilot_require_tenant_principal(principal)
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.access_reviews.decide_subject(
+                principal['tenant_id'], campaign_id, subject_id,
+                decision=decision, actor=actor),
+            pilot_access_reviews.AccessReviewError,
+            self._pilot_access_review_error_response)
+        if error is not None:
+            return error
+        if result.get('changed'):
+            self._audit_tenant_event(
+                principal, 'access_review_subject_decided',
+                entity_id=campaign_id,
+                detail={'decision': decision,
+                        'campaign_completed': bool(
+                            result.get('campaign_completed'))})
+        return result, 200
+
+    def pilot_access_review_completion_summary(self, principal, campaign_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.access_reviews.completion_summary(
+                principal['tenant_id'], campaign_id),
+            pilot_access_reviews.AccessReviewError,
+            self._pilot_access_review_error_response)
+        if error is not None:
+            return error
+        return result, 200
+
+    def pilot_list_access_review_events(
+            self, principal, *, campaign_id=None, limit=200, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.access_reviews.list_events(
+                principal['tenant_id'], campaign_id=campaign_id,
+                limit=limit, offset=offset),
+            pilot_access_reviews.AccessReviewError,
+            self._pilot_access_review_error_response)
+        if error is not None:
+            return error
+        return result, 200
+
+    # A349 tenant SLA target policy/history/evaluation (own-tenant wiring)
+    def pilot_set_sla_policy(
+            self, principal, *, availability_target_percent,
+            response_time_bands,
+            label=pilot_sla_policy.DEFAULT_POLICY_LABEL,
+            policy_id=pilot_sla_policy.DEFAULT_POLICY_ID):
+        principal = self._pilot_require_admin_principal(principal)
+        actor_role = principal.get('role')
+        actor_id = self._pilot_user_id_from_principal(principal)
+
+        def operation():
+            policy = pilot_sla_policy.SlaPolicy(
+                availability_target_percent, response_time_bands, label=label)
+            return self.sla_policies.set_policy(
+                principal['tenant_id'], policy, policy_id=policy_id,
+                actor_role=actor_role, actor_id=actor_id)
+
+        result, error = self._pilot_call_store(
+            operation, pilot_sla_policy.SlaPolicyError,
+            self._pilot_sla_policy_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'sla_policy_set', entity_id=policy_id,
+            detail={'policy_id': policy_id})
+        return result, 200
+
+    def pilot_get_sla_policy(
+            self, principal, policy_id=pilot_sla_policy.DEFAULT_POLICY_ID):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.sla_policies.get_policy(
+                principal['tenant_id'], policy_id),
+            pilot_sla_policy.SlaPolicyError,
+            self._pilot_sla_policy_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'SLA policy not found'}, 404
+        return result, 200
+
+    def pilot_list_sla_policies(
+            self, principal, *, limit=100, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.sla_policies.list_policies(
+                principal['tenant_id'], limit=limit, offset=offset),
+            pilot_sla_policy.SlaPolicyError,
+            self._pilot_sla_policy_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_delete_sla_policy(
+            self, principal, policy_id=pilot_sla_policy.DEFAULT_POLICY_ID):
+        principal = self._pilot_require_admin_principal(principal)
+        actor_role = principal.get('role')
+        actor_id = self._pilot_user_id_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.sla_policies.delete_policy(
+                principal['tenant_id'], policy_id, actor_role=actor_role,
+                actor_id=actor_id),
+            pilot_sla_policy.SlaPolicyError,
+            self._pilot_sla_policy_error_response)
+        if error is not None:
+            return error
+        self._audit_tenant_event(
+            principal, 'sla_policy_deleted', entity_id=policy_id,
+            detail={'deleted': True})
+        return result, 200
+
+    def pilot_list_sla_policy_history(
+            self, principal, *, policy_id=None, limit=100, offset=0):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.sla_policies.list_history(
+                principal['tenant_id'], policy_id=policy_id, limit=limit,
+                offset=offset),
+            pilot_sla_policy.SlaPolicyError,
+            self._pilot_sla_policy_error_response)
+        if error is not None:
+            return error
+        return {'items': result, 'count': len(result)}, 200
+
+    def pilot_get_sla_policy_history(self, principal, history_id):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.sla_policies.get_history(
+                principal['tenant_id'], history_id),
+            pilot_sla_policy.SlaPolicyError,
+            self._pilot_sla_policy_error_response)
+        if error is not None:
+            return error
+        if result is None:
+            return {'error': 'SLA policy history not found'}, 404
+        return result, 200
+
+    def pilot_evaluate_sla_policy(
+            self, principal, *, policy_id=pilot_sla_policy.DEFAULT_POLICY_ID,
+            period_start, period_end=None, uptime_windows=None,
+            incident_windows=(), incidents=(), availability_samples=None,
+            error_budget_policy=None, at=None):
+        principal = self._pilot_require_tenant_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.sla_policies.evaluate(
+                principal['tenant_id'], policy_id=policy_id,
+                period_start=period_start, period_end=period_end,
+                uptime_windows=uptime_windows,
+                incident_windows=incident_windows, incidents=incidents,
+                availability_samples=availability_samples,
+                error_budget_policy=error_budget_policy, at=at),
+            pilot_sla_policy.SlaPolicyError,
+            self._pilot_sla_policy_error_response)
         if error is not None:
             return error
         return result, 200
