@@ -20,7 +20,8 @@ import time
 from urllib.parse import urlsplit, parse_qs, unquote
 from datetime import datetime, timezone
 from . import (feedback_loop, fuel_ingestion, mining, pilot_credential_rotation,
-               pilot_error_envelope, pilot_options, tenant_audit)
+               pilot_error_envelope, pilot_options, pilot_rate_limit,
+               pilot_readiness_checks, pilot_usage_metering, tenant_audit)
 from .mining_ai import configuration, investigate_with_ai
 from .pilot_data import (MAX_LIST_LIMIT, MAX_LIST_OFFSET, PilotQuotaExceeded, PilotStore,
                          observation_cutoff, utc_instant)
@@ -58,6 +59,13 @@ PILOT_READING_LOOKUP_LIMIT = 240
 PILOT_READ_LIMIT = 600
 PILOT_READ_PEER_LIMIT = 240
 PILOT_BACKUP_DRILL_LIMIT = 2
+# A305/A307/A312 live pilot API integration defaults. The A305 token buckets
+# are sized above the legacy per-minute fixed windows so existing routes keep
+# their historical 429 bodies/headers; the A307 counters enforce configurable
+# operational quota limits with the module's documented defaults (no pricing).
+PILOT_RATE_TENANT_CAPACITY = 2400
+PILOT_RATE_TENANT_REFILL_PER_SECOND = 40.0
+PILOT_READINESS_TIMEOUT_SECONDS = 2.0
 PILOT_ERROR_ENVELOPE_HEADER = 'X-AtlasIQ-Error-Envelope'
 PILOT_ERROR_ENVELOPE_MODE = 'structured'
 _PILOT_ERROR_CATEGORY_BY_STATUS = {
@@ -345,6 +353,48 @@ def stamp():
     return datetime.now(timezone.utc).isoformat()
 
 
+def build_pilot_rate_limiter(clock=None):
+    """Build the A305 per-tenant/per-route limiter used by pilot routes.
+
+    Tenant buckets are a superset of the legacy per-minute fixed windows;
+    route buckets mirror the existing rough read/write/export classes. The
+    clock is a callable wrapper so existing monotonic-clock test patches keep
+    working when the limiter is checked at request time.
+    """
+    if clock is None:
+        clock = lambda: time.monotonic()
+    token_bucket = pilot_rate_limit.TokenBucketPolicy
+    route_policies = {}
+
+    def add_routes(routes, capacity):
+        policy = token_bucket(
+            capacity=int(capacity), refill_per_second=capacity / 60.0)
+        for route in routes:
+            # A305 route names start alphanumeric (no leading slash).
+            route_policies[route.lstrip('/')] = policy
+
+    add_routes((
+        '/api/pilot/session', '/api/pilot/sites', '/api/pilot/readings',
+        '/api/pilot/readings/{reading_id}',
+        '/api/pilot/sites/{site_id}/runway', '/api/pilot/audit',
+        '/api/pilot/feedback', '/api/pilot/feedback/summary',
+    ), PILOT_READ_LIMIT)
+    add_routes((
+        '/api/pilot/readings/import', '/api/pilot/feedback/status',
+        '/api/pilot/sites/{site_id}/readings',
+    ), PILOT_WRITE_LIMIT)
+    add_routes((
+        '/api/pilot/export.csv', '/api/pilot/sites/{site_id}/export.csv',
+    ), PILOT_EXPORT_LIMIT)
+    return pilot_rate_limit.PilotRateLimiter(
+        tenant_policy=token_bucket(
+            capacity=PILOT_RATE_TENANT_CAPACITY,
+            refill_per_second=PILOT_RATE_TENANT_REFILL_PER_SECOND),
+        route_policies=route_policies,
+        clock=clock,
+    )
+
+
 class Store:
     def __init__(self, path):
         self.path = Path(path)
@@ -429,6 +479,18 @@ class MiningService:
         # pilot.sqlite3 backup/restore set (same pattern as FeedbackStore).
         self.tenant_audit = tenant_audit.TenantAuditLog(
             self.data_dir / 'pilot.sqlite3')
+        # A307 tenant-scoped usage ledger/counters (api_calls/documents/
+        # exports) share the existing private pilot.sqlite3 backup/restore set.
+        # Quotas are operational unit limits only; no pricing/billing fields.
+        self.usage_metering = pilot_usage_metering.UsageMeteringStore(
+            str(self.data_dir / 'pilot.sqlite3'))
+        self.pilot_usage_limits = dict(
+            pilot_usage_metering.DEFAULT_QUOTA_LIMITS)
+        self.pilot_usage_warning_percent = (
+            pilot_usage_metering.DEFAULT_WARNING_PERCENT)
+        # A308 optional disk/config diagnostics (service-level; /api/ready
+        # keeps its pinned legacy response contract).
+        self.pilot_min_free_bytes = 0
         # A301 forced first-login credential rotation shares the existing
         # private auth.sqlite3 backup/restore set; states are flags only.
         self.credential_rotation = pilot_credential_rotation.CredentialRotationStore(
@@ -444,6 +506,9 @@ class MiningService:
         self.sessions = {}
         self.lock = threading.Lock()
         self.limits = {}
+        # A305 deterministic-clock limiter (legacy self.limits fixed-window
+        # checks remain for backwards-compatible 429 bodies/headers).
+        self.pilot_rate_limiter = build_pilot_rate_limiter()
         self.pilot_write_limit = PILOT_WRITE_LIMIT
         self.pilot_rows_limit = PILOT_ROWS_LIMIT
         self.pilot_export_limit = PILOT_EXPORT_LIMIT
@@ -523,6 +588,10 @@ class MiningService:
         except sqlite3.Error:
             pass
         try:
+            self.usage_metering.close()
+        except (sqlite3.Error, pilot_usage_metering.UsageMeteringError):
+            pass
+        try:
             self.pilot_store.close()
         except sqlite3.Error:
             pass
@@ -531,12 +600,58 @@ class MiningService:
         except sqlite3.Error:
             pass
 
+    def _pilot_store_readiness_check(self, name, database):
+        """A308 store_check with a tiny retry for transient SQLite lock reads.
+
+        The probe remains read-only (mode=ro) and returns only safe structural
+        detail; readiness_status maps its status into the pinned legacy keys.
+        """
+        base = pilot_readiness_checks.store_check(
+            self.data_dir, required_databases=(database,), name=name,
+            required=True)
+
+        def probe():
+            result = base.probe()
+            for _ in range(2):
+                if (isinstance(result, dict) and result.get('status')
+                        == pilot_readiness_checks.STATUS_OK):
+                    break
+                time.sleep(0.02)
+                result = base.probe()
+            return result
+
+        return pilot_readiness_checks.DependencyCheck(
+            name=name, probe=probe, required=True)
+
+    def _pilot_ledger_readiness_check(self):
+        def probe():
+            try:
+                from .mining_schema import ledger_schema_status
+                ready = bool(ledger_schema_status(
+                    self.data_dir / 'mining.sqlite3')['ready'])
+            except Exception:
+                ready = False
+            if ready:
+                return {'status': pilot_readiness_checks.STATUS_OK,
+                        'code': 'ledger_ok', 'detail': 'ledger schema ready'}
+            return {'status': pilot_readiness_checks.STATUS_FAILED,
+                    'code': 'ledger_not_ready',
+                    'detail': 'ledger schema not ready'}
+
+        return pilot_readiness_checks.DependencyCheck(
+            name='ledger', probe=probe, required=True)
+
     def readiness_status(self):
         """Read-only readiness for the stores this process actually serves.
 
-        Never creates or migrates a database, performs provider work or exposes
-        filesystem paths. Pilot-only mode checks auth + pilot stores (the legacy
-        ledger is not exposed there); demo mode also checks the ledger schema.
+        A308/A312 wiring: store/ledger checks run through the composable
+        readiness runner with per-check timeout/exception isolation. The
+        returned body keeps the pinned legacy contract (service/status/mode/
+        checks with auth_store/pilot_store/ledger) and exposes no paths,
+        secrets or check detail text. Never creates or migrates a database,
+        performs provider work or exposes filesystem paths. Pilot-only mode
+        checks auth + pilot stores (the legacy ledger is not exposed there);
+        demo mode also checks the ledger schema.
         """
         mode = 'pilot' if self.pilot_only else 'synthetic'
         checks = {'auth_store': 'failed', 'pilot_store': 'failed',
@@ -544,19 +659,51 @@ class MiningService:
         if self.closing.is_set():
             return {'service': 'AtlasIQ', 'status': 'not_ready', 'mode': mode,
                     'checks': checks}, 503
-        if _required_tables(self.data_dir / 'auth.sqlite3',
-                            ('tenants', 'users', 'sessions', 'auth_audit')):
-            checks['auth_store'] = 'ok'
-        if _required_tables(self.data_dir / 'pilot.sqlite3',
-                            ('pilot_readings', 'pilot_audit')):
-            checks['pilot_store'] = 'ok'
+        check_list = [
+            self._pilot_store_readiness_check('auth_store', 'auth.sqlite3'),
+            self._pilot_store_readiness_check('pilot_store', 'pilot.sqlite3'),
+        ]
         if not self.pilot_only:
-            from .mining_schema import ledger_schema_status
-            checks['ledger'] = 'ok' if ledger_schema_status(self.data_dir / 'mining.sqlite3')['ready'] else 'failed'
-        required = ('auth_store', 'pilot_store') if self.pilot_only else ('auth_store', 'pilot_store', 'ledger')
-        ready = all(checks[name] == 'ok' for name in required)
+            check_list.append(self._pilot_ledger_readiness_check())
+        report = pilot_readiness_checks.run_readiness_checks(
+            check_list, timeout_seconds=PILOT_READINESS_TIMEOUT_SECONDS)
+        for item in report['checks']:
+            if item['name'] in checks:
+                checks[item['name']] = (
+                    'ok' if item['status'] == pilot_readiness_checks.STATUS_OK
+                    else 'failed')
+        ready = report['verdict'] == pilot_readiness_checks.VERDICT_READY
         return {'service': 'AtlasIQ', 'status': 'ready' if ready else 'not_ready',
                 'mode': mode, 'checks': checks}, 200 if ready else 503
+
+    def pilot_readiness_diagnostics(self):
+        """A308 composable diagnostics including optional config/disk checks.
+
+        Service-level report (no new HTTP route); legacy /api/ready body stays
+        unchanged. Config checks list missing variable names only, never
+        values; disk details contain byte counts only, never paths.
+        """
+        mode = 'pilot' if self.pilot_only else 'synthetic'
+        check_list = [
+            self._pilot_store_readiness_check('auth_store', 'auth.sqlite3'),
+            self._pilot_store_readiness_check('pilot_store', 'pilot.sqlite3'),
+        ]
+        if not self.pilot_only:
+            check_list.append(self._pilot_ledger_readiness_check())
+        config_values = {
+            'ATLASIQ_PUBLIC_ORIGIN': self.public_origin,
+            'ATLASIQ_ACCESS_TOKEN': self.access_token,
+        }
+        check_list.append(pilot_readiness_checks.config_presence_check(
+            config_values, required_keys=(),
+            optional_keys=('ATLASIQ_PUBLIC_ORIGIN', 'ATLASIQ_ACCESS_TOKEN'),
+            name='config', required=False))
+        check_list.append(pilot_readiness_checks.disk_space_check(
+            self.data_dir, int(self.pilot_min_free_bytes),
+            name='disk_space', required=False))
+        report = pilot_readiness_checks.run_readiness_checks(
+            check_list, timeout_seconds=PILOT_READINESS_TIMEOUT_SECONDS)
+        return {'service': 'AtlasIQ', 'mode': mode, **report}
 
     @property
     def global_intelligence(self):
@@ -649,6 +796,83 @@ class MiningService:
             cost = max(1, int(cost))
             self.limits[key] = (since, count + cost)
             return count + cost > limit
+
+    # ---- A305/A307 live pilot route integration (rate limit, usage, quota) ----
+    def _pilot_usage_event_id(self, request_id, prefix):
+        if not isinstance(request_id, str) or not request_id:
+            return None
+        digest = hashlib.sha256(
+            request_id.encode('utf-8', 'backslashreplace')).hexdigest()
+        return f'{prefix}-{digest[:32]}'
+
+    def _record_pilot_usage(self, tenant_id, metric, *, event_id=None,
+                            quantity=1):
+        """Best-effort own-tenant usage event; never breaks request handling."""
+        store = getattr(self, 'usage_metering', None)
+        if store is None or not tenant_id:
+            return None
+        try:
+            if event_id:
+                try:
+                    return store.record_event(
+                        tenant_id, metric, event_id=event_id, quantity=quantity)
+                except pilot_usage_metering.UsageEventConflict:
+                    pass
+            return store.record_event(
+                tenant_id, metric, quantity=quantity)
+        except (pilot_usage_metering.UsageMeteringError, sqlite3.Error,
+                OSError, ValueError, TypeError):
+            return None
+
+    def pilot_record_api_call(self, principal, *, request_id=None):
+        """Record one successful authenticated pilot API call for this tenant."""
+        if not isinstance(principal, dict):
+            return None
+        try:
+            self.auth.require_tenant(principal, principal.get('tenant_id'))
+        except (AuthError, ValueError, TypeError, OSError, sqlite3.Error):
+            return None
+        return self._record_pilot_usage(
+            principal['tenant_id'], 'api_calls',
+            event_id=self._pilot_usage_event_id(request_id, 'api'))
+
+    def pilot_usage_status(self, principal, *, period=None, at=None):
+        """Own-tenant A307 counters for the requested/clamped UTC period."""
+        self.auth.require_tenant(principal, principal.get('tenant_id'))
+        return self.usage_metering.get_usage(
+            principal['tenant_id'], period=period, at=at)
+
+    def pilot_quota_status(self, principal, *, period=None, at=None,
+                           limits=None):
+        """Own-tenant A307 quota evaluation (no pricing/billing fields)."""
+        self.auth.require_tenant(principal, principal.get('tenant_id'))
+        if limits is None:
+            limits = self.pilot_usage_limits
+        return self.usage_metering.evaluate_quota(
+            principal['tenant_id'], limits, period=period, at=at,
+            warning_percent=self.pilot_usage_warning_percent)
+
+    def pilot_request_gate(self, principal, path, *, cost=1):
+        """Check A305 limiter + A307 api_calls quota for an authenticated route.
+
+        Returns ``(allowed, reason, headers)``. This check is side-effect free
+        on the usage ledger (successful mutating routes record explicitly).
+        """
+        self.auth.require_tenant(principal, principal.get('tenant_id'))
+        tenant_id = principal['tenant_id']
+        route = route_for_log(urlsplit(path or '').path).lstrip('/')
+        limiter = getattr(self, 'pilot_rate_limiter', None)
+        if limiter is not None:
+            try:
+                outcome = limiter.check(tenant_id, route, cost=cost)
+            except (ValueError, TypeError):
+                return False, 'rate_limit', {}
+            if not outcome.allowed:
+                return False, 'rate_limit', outcome.headers()
+        quota = self.pilot_quota_status(principal)
+        if 'api_calls' in quota.get('exceeded_metrics', ()):
+            return False, 'usage_quota', {}
+        return True, None, {}
 
     def pilot_login_peer_limit(self):
         # Behind a TLS-terminating proxy all clients share one socket peer (the
@@ -1000,11 +1224,15 @@ class MiningService:
                 'headline': analysis['headline'],
                 'options': analysis['options']}, 200
 
-    def pilot_export(self, principal, site_id=None):
+    def pilot_export(self, principal, site_id=None, *, request_id=None):
         self.auth.require_tenant(principal, principal.get('tenant_id'))
         tenant_id = principal['tenant_id']
         if self.limited(('pilot-export', tenant_id), self.pilot_export_limit):
             return {'error': 'Too many export requests; wait one minute'}, 429
+        # A307 quota pre-check: configurable operational unit limit only.
+        quota = self.pilot_quota_status(principal)
+        if 'exports' in quota.get('exceeded_metrics', ()):
+            return {'error': 'Pilot export quota reached; no export written'}, 429
         readings = self.pilot_store.export_readings(tenant_id, site_id)
         if not readings:
             return {'error': 'No ingested readings found for export'}, 404
@@ -1021,6 +1249,15 @@ class MiningService:
                                        detail={'format': 'csv', 'row_count': len(readings), 'site_id': site_id})
         except PilotQuotaExceeded:
             return {'error': 'Audit storage quota reached; export not recorded'}, 429
+        # A307 usage wiring: successful export counts as one export unit and
+        # one API call; event ids hash request_id so same-request replay does
+        # not double count (a conflicting distinct request falls back safely).
+        self._record_pilot_usage(
+            tenant_id, 'exports',
+            event_id=self._pilot_usage_event_id(request_id, 'export'))
+        self._record_pilot_usage(
+            tenant_id, 'api_calls',
+            event_id=self._pilot_usage_event_id(request_id, 'api'))
         safe = re.sub(r'[^A-Za-z0-9._-]+', '-', site_id).strip('-')[:60] if site_id else 'all-sites'
         return {'csv': csv_text, 'filename': f'atlasiq-{safe}-readings.csv'}, 200
 
@@ -1452,6 +1689,18 @@ class MiningService:
                 return any(part.strip().split('=', 1)[0] == PILOT_COOKIE
                            for part in self.headers.get('Cookie', '').split(';'))
 
+            def pilot_gate(self, principal, path):
+                """A305/A307 gate; returns True after sending a 429 if denied."""
+                allowed, reason, headers = service.pilot_request_gate(
+                    principal, path)
+                if allowed:
+                    return False
+                error = ('Too many pilot requests; wait and retry'
+                         if reason == 'rate_limit'
+                         else 'Pilot usage quota reached; request not processed')
+                self.reply({'error': error}, 429, headers=headers or None)
+                return True
+
             def workflow_stream(self, path):
                 # A real, bounded SSE connection. Durable event IDs permit replay
                 # after disconnect; the same demo gateway auth applies on every
@@ -1503,6 +1752,8 @@ class MiningService:
                                    service.pilot_read_limit):
                     return self.reply(
                         {'error': 'Too many pilot read requests; wait one minute'}, 429)
+                if self.pilot_gate(principal, path):
+                    return
                 if path == '/api/pilot/session':
                     return self.reply({'principal': principal})
                 if path == '/api/pilot/sites':
@@ -1576,7 +1827,8 @@ class MiningService:
                     result, status = service.pilot_audit(principal, limit, offset)
                     return self.reply(result, status)
                 if path == '/api/pilot/export.csv':
-                    result, status = service.pilot_export(principal, None)
+                    result, status = service.pilot_export(
+                        principal, None, request_id=self.request_id)
                     if status != 200:
                         return self.reply(result, status)
                     return self.reply(result['csv'].encode('utf-8'), 200, mime='text/csv; charset=utf-8',
@@ -1597,7 +1849,8 @@ class MiningService:
                             result, status = service.pilot_runway(
                                 principal, site_id, options_params)
                             return self.reply(result, status)
-                        result, status = service.pilot_export(principal, site_id)
+                        result, status = service.pilot_export(
+                            principal, site_id, request_id=self.request_id)
                         if status != 200:
                             return self.reply(result, status)
                         return self.reply(result['csv'].encode('utf-8'), 200, mime='text/csv; charset=utf-8',
@@ -1819,6 +2072,8 @@ class MiningService:
                     principal = service.pilot_principal(self.headers.get('Cookie', ''))
                     if not principal:
                         return self.reply({'error': 'Sign in with a pilot account to continue.'}, 401)
+                    if self.pilot_gate(principal, path):
+                        return
                     if self.headers.get_content_type() not in ('text/csv', 'application/csv') or self.headers.get('Transfer-Encoding'):
                         service.pilot_record_rejection(principal, 'csv_import_rejected', 'invalid_content_type')
                         return self.reply({'error': 'Send a UTF-8 CSV body (Content-Type: text/csv)'}, 400)
@@ -1837,6 +2092,9 @@ class MiningService:
                             service.pilot_record_rejection(principal, 'csv_import_rejected', 'invalid_encoding')
                             return self.reply({'error': 'CSV must be valid UTF-8'}, 400)
                         result, status = service.pilot_import_csv(principal, text)
+                        if status < 400:
+                            service.pilot_record_api_call(
+                                principal, request_id=self.request_id)
                         return self.reply(result, status)
                     except (ValueError, KeyError, TypeError, AttributeError, OverflowError, csv.Error):
                         service.pilot_record_rejection(principal, 'csv_import_rejected', 'invalid_csv')
@@ -1906,6 +2164,8 @@ class MiningService:
                                 error_class='CredentialRotationUnavailable')
                         except AuthError:
                             return self.reply({'error': 'Invalid email or password'}, 401)
+                        service.pilot_record_api_call(
+                            principal, request_id=self.request_id)
                         return self.reply({'status': 'authenticated', 'principal': principal},
                                           cookie=service.pilot_cookie(token))
                     if path == '/api/pilot/logout':
@@ -1916,13 +2176,28 @@ class MiningService:
                         if not principal:
                             return self.reply({'error': 'Sign in with a pilot account to continue.'}, 401)
                         if path == '/api/pilot/readings':
+                            if self.pilot_gate(principal, path):
+                                return
                             result, status = service.pilot_add_reading(principal, body)
+                            if status < 400:
+                                service.pilot_record_api_call(
+                                    principal, request_id=self.request_id)
                             return self.reply(result, status)
                         if path == '/api/pilot/feedback':
+                            if self.pilot_gate(principal, path):
+                                return
                             result, status = service.pilot_add_feedback(principal, body)
+                            if status < 400:
+                                service.pilot_record_api_call(
+                                    principal, request_id=self.request_id)
                             return self.reply(result, status)
                         if path == '/api/pilot/feedback/status':
+                            if self.pilot_gate(principal, path):
+                                return
                             result, status = service.pilot_update_feedback_status(principal, body)
+                            if status < 400:
+                                service.pilot_record_api_call(
+                                    principal, request_id=self.request_id)
                             return self.reply(result, status)
                         return self.reply({'error': 'Not found'}, 404)
                     if not self.authenticated():
@@ -2069,8 +2344,13 @@ class MiningService:
                     return self.reply({
                         'error': 'Deletion confirmation required',
                         'detail': 'Send JSON {"confirm":"<site_id>"} with the exact site id from the URL; nothing was deleted.'}, 422)
+                if self.pilot_gate(principal, path):
+                    return
                 try:
                     result, status = service.pilot_delete_site_readings(principal, site_id)
+                    if status < 400:
+                        service.pilot_record_api_call(
+                            principal, request_id=self.request_id)
                     return self.reply(result, status)
                 except AuthError:
                     return self.reply({'error': 'Not authorised'}, 403)
