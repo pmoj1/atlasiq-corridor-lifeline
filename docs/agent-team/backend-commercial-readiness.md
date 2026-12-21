@@ -14,6 +14,21 @@ items in §3 below.
 plus the public `/api/health` and `/api/ready` routes a pilot integration
 checks first. The frontend/UI is out of scope for A15/A28 and was not modified.
 
+## A198 pilot API contract P0 gap refresh (current `origin/main`, 21 Dec 2026)
+
+**Current P0 API-contract list: EMPTY — no open P0 gap in the pilot API contract at audit snapshot `origin/main` `610b31a387c180d8df6c851ff394fea5e706a048` (routes/OpenAPI/source unchanged by A198).** Every route and operation below is implemented in the backend and covered by existing contract/OpenAPI tests; **no endpoints are invented or added**, and no production/test/frontend code was changed by A198. Docs-only evidence refresh.
+
+**Existing coverage audit first (file:line citations):**
+- This existing gap document is the repository's A15/A28 commercial-readiness gap record: historical summary/OpenAPI count `docs/agent-team/backend-commercial-readiness.md:17-28`, route inventory `:66-131`, historical remaining-gap ranking `:259-294`, and handoff `:443-470`. Its A28 counts/statuses are historical snapshots (e.g. `13/13` route-methods and `14 paths / 15 operations` at `:26`; P1-4 `:288` says bootstrap/pagination/audit limits open at A28) and are superseded for current truth by this A198 audit and the current tests cited below.
+- Current published OpenAPI contract: `docs/api/pilot-openapi.json` has **15 paths / 16 operations** — `/api/health` (`:1082`), `/api/pilot/audit` (`:1113`), `/api/pilot/csrf` (`:1194`), `/api/pilot/export.csv` (`:1225`), `/api/pilot/login` (`:1280`), `/api/pilot/logout` (`:1367`), `/api/pilot/readings` GET+POST (`:1432`), `/api/pilot/readings/import` (`:1607`), `/api/pilot/readings/{reading_id}` (`:1694`), `/api/pilot/session` (`:1760`), `/api/pilot/sites` (`:1813`), `/api/pilot/sites/{site_id}/export.csv` (`:1858`), `/api/pilot/sites/{site_id}/readings` DELETE (`:1924`), `/api/pilot/sites/{site_id}/runway` (`:2039`), `/api/ready` (`:2175`). That is 14 documented `/api/pilot/*` operations across 13 pilot paths plus `/api/health` and `/api/ready`.
+- Current backend route handlers match the contract: authenticated pilot GET routes in `corridor_lifeline/mining_server.py:1118-1187` (`session`, `sites`, `readings`, `readings/{reading_id}`, `audit`, `export.csv`, `sites/{site_id}/runway`/`export.csv`), `/api/health`/`/api/ready` at `:1205-1209`, public `/api/pilot/csrf` at `:1254-1262`, POST logout at `:1356-1398`, CSV import at `:1400`, login/logout at `:1461-1485`, manual reading POST at `:1490-1493`, and DELETE `/api/pilot/sites/{site_id}/readings` at `:1573-1640`. Undocumented pilot mutations return generic 404 (`:1187`, `:1493`, `:1596-1597`); no extra route is claimed.
+- Existing static/live contract coverage already proves this mapping and needs no new test/endpoint: `tests/test_backend_contract.py:182-987` (health, login/session/logout, full journey, delete, auth/CSRF/cross-tenant/validation/malformed/oversized/wrong-method matrices, readiness, and `test_pilot_openapi_contract_covers_all_routes` at `:951`), `tests/test_pilot_openapi_route_inventory.py:134,208` (Handler AST inventory and live auth/CSRF parity), `tests/test_pilot_openapi_schema_completeness.py:180,195,221,263,286,320` (operations match server routes/methods, parameters, bodies, refs, error envelopes, security), `tests/test_pilot_openapi_contract_consistency.py:207,295` (every documented valid/invalid operation response matches OpenAPI/no leak), and `tests/test_cli_openapi_coverage.py:206,227,251,273,296,314` (CLI/OpenAPI coverage and CSRF bootstrap rule). **Uncovered gap:** none in the API-contract/P0 implementation; only this gap doc needed the current P0 audit/status update, so this is an evidence-only DONE with zero production/test/frontend changes.
+
+**P0 disposition (explicit):**
+- **API-contract code P0 gaps: NONE / empty list.** All published pilot operations exist, all routes are documented, and contract tests cover valid/invalid requests, status/shape, auth/CSRF/tenant boundaries, and generic error/no-secret behavior. There is no known missing endpoint or contract mismatch to waive.
+- Historical `P0-1..P0-4` in this document (`:270-273`) are **not API-contract endpoint gaps**; they are operational/founder gates and are explicitly waived from this API-contract P0 lane for the reasons recorded there and in [founder-gates.md](founder-gates.md): deployment/TLS/live `ATLASIQ_PILOT_ONLY` verification (G02–G04), encrypted offsite backup/cloud restore (G09/G12), customer-data retention/legal/privacy policy (G12), and production release/security operations acceptance (G10/G16). They remain **NOT DONE / OPEN** and are not cleared by green contract tests; pilot gate stays **NOT YET READY FOR PILOTS**.
+- No invented customers, prices, licences, suppliers or endpoints; no email/buyer contact, deployment/DNS/secrets/spend/signups/provider calls/package installs or frontend/UI changes.
+
 ## Verification at a glance
 
 | Check | Exact result |
@@ -256,12 +271,10 @@ runway output is a prediction.
 
 ---
 
-## 3. Remaining backend gaps (ranked, honest status at this head — reconciled by A28)
+## 3. Remaining backend gaps (A15/A28 historical snapshot; current P0 status in A198 section above)
 
-Statuses reflect repository state at A28 (`29e575222bc9f874d1f98ca5f43330703053c487`
-rebased onto `0bf79ce`, with A14/A18/A19/A20/A21/A22/A23/A24/A26 evidence merged). No P0 gap below is
-closed by green contract tests; A28 closed the remediable API-contract P1s and
-recorded exact evidence for everything else.
+Statuses below reflect repository state at A28 (`29e575222bc9f874d1f98ca5f43330703053c487`
+rebased onto `0bf79ce`, with A14/A18/A19/A20/A21/A22/A23/A24/A26 evidence merged). **Superseded for current API-contract status by the A198 section above:** the current API-contract P0 list is **EMPTY**, and current OpenAPI coverage is **15 paths / 16 operations** (see A198 audit and tests cited there). The historical P0-1..P0-4 and P1 table below are retained as A15/A28 historical evidence; operational/founder items remain **NOT DONE / OPEN** and are not cleared by green contract tests.
 
 ### P0 — must be closed before a paying pilot uses real operational data
 
