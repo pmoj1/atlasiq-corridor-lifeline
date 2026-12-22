@@ -130,6 +130,12 @@ class PilotStore:
         if not self._memory:
             # Pilot readings and audit trails are private customer data.
             os.chmod(self.path, 0o600)
+        # Explicit connection durability/integrity settings (A589): keep the
+        # default DELETE rollback journal (do not switch to WAL here), set
+        # FULL synchronous, explicit 5000ms busy timeout and enforce FKs.
+        self._db.execute('PRAGMA busy_timeout=5000')
+        self._db.execute('PRAGMA synchronous=FULL')
+        self._db.execute('PRAGMA foreign_keys=ON')
         self._db.row_factory = sqlite3.Row
         self._db.create_function('utc_instant', 1, utc_instant, deterministic=True)
         with self._lock:

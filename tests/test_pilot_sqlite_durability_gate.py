@@ -10,11 +10,10 @@ Audit-first baseline of the actual connections (read-only):
   ``busy_timeout=5000`` ms, ``foreign_keys=1``.
 - ``PilotStore``: ``sqlite3.connect(path, timeout=5,
   check_same_thread=False)``; actual pragmas are ``journal_mode=delete``,
-  ``synchronous=2`` (FULL), ``busy_timeout=5000`` ms, ``foreign_keys=0``.
-- Neither core store switches to WAL or overrides synchronous; busy_timeout is
-  inherited from the connect timeout. That is the real default-rollback-journal
-  design, not a hidden WAL/DELETE mismatch. Honest limits are documented in
-  the A586 DONE entry rather than changing backend code.
+  ``synchronous=2`` (FULL), ``busy_timeout=5000`` ms, ``foreign_keys=1`` after
+  A589 explicit connection pragmas.
+- Both core stores keep the default DELETE rollback journal (no WAL switch),
+  use FULL synchronous, explicit 5000ms busy_timeout and foreign_keys=ON.
 - Durability proof uses real close/reopen of both stores; concurrent writers
   are two real connections to the same file: one waits through the 5000 ms
   busy timeout and commits, another holds the lock beyond timeout so SQLite
@@ -129,7 +128,7 @@ class PilotSqliteDurabilityGateTests(unittest.TestCase):
                 'journal_mode': 'delete',
                 'synchronous': 2,
                 'busy_timeout': 5000,
-                'foreign_keys': 0,
+                'foreign_keys': 1,
                 'locking_mode': 'normal',
             })
             stored = store.insert_readings(
@@ -146,7 +145,7 @@ class PilotSqliteDurabilityGateTests(unittest.TestCase):
                 'journal_mode': 'delete',
                 'synchronous': 2,
                 'busy_timeout': 5000,
-                'foreign_keys': 0,
+                'foreign_keys': 1,
                 'locking_mode': 'normal',
             })
             rows = reopened.list_readings(TENANT)

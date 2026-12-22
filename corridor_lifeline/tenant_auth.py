@@ -285,6 +285,11 @@ class TenantAuthStore:
         self._db = sqlite3.connect(str(db_path), check_same_thread=False)
         if str(db_path) != ":memory:":
             os.chmod(db_path, 0o600)
+        # Explicit connection durability/integrity settings (A589): keep the
+        # default DELETE rollback journal (do not switch to WAL here), set
+        # FULL synchronous, explicit 5000ms busy timeout and enforce FKs.
+        self._db.execute("PRAGMA busy_timeout=5000")
+        self._db.execute("PRAGMA synchronous=FULL")
         self._db.execute("PRAGMA foreign_keys=ON")
         self._db.row_factory = sqlite3.Row
         self._db.executescript("""
