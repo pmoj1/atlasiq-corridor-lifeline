@@ -41,6 +41,7 @@ import urllib.parse
 import urllib.request
 from http.server import ThreadingHTTPServer
 
+from corridor_lifeline import pilot_agent_facade as facade
 from corridor_lifeline.mining_server import MiningService
 
 REPO = Path(__file__).resolve().parents[1]
@@ -52,6 +53,7 @@ AGENT_MODULES = (
     'pilot_decision_briefs.py',
     'pilot_closure_predictor.py',
     'pilot_supplier_chaser.py',
+    'pilot_agent_facade.py',
 )
 EMAIL = 'a508.synthetic.cli@example.invalid'
 PASSWORD = 'synthetic-a508-cli-password-1'
@@ -217,7 +219,7 @@ class PilotCliAgentGateTests(unittest.TestCase):
             self.assertNotIn(module[:-3], source)
         for agent_command in (
                 'watcher', 'access-agent', 'decision-brief', 'predictor',
-                'chaser'):
+                'chaser', 'facade'):
             self.assertNotIn(agent_command, source.lower())
 
     def test_help_and_unknown_commands_fixed_secret_free_errors_no_network(self):
@@ -452,6 +454,58 @@ class PilotCliAgentGateTests(unittest.TestCase):
         error = self.assert_json_error(unauth, 4, 'Not signed in')
         self.assertEqual(error['exit_code'], 4)
         self.assertEqual(before_frontend, frontend_hashes())
+
+    def test_read_only_agent_facade_is_tenant_scoped_and_never_mutates(self):
+        facade_path = self.root / 'a508-agent-facade.sqlite3'
+        fixed_now = datetime(2026, 12, 22, 12, 0, 0, tzinfo=timezone.utc)
+        with facade.PilotAgentFacade(
+                facade_path, now=lambda: fixed_now) as subject:
+            self.assertEqual(
+                subject.facade_info()['agent_order'], list(facade.AGENT_ORDER))
+            before = facade_path.read_bytes()
+            summary_a = subject.tenant_summary(
+                'ten_a508_alpha', principal_tenant='ten_a508_alpha')
+            after = facade_path.read_bytes()
+            self.assertEqual(before, after)
+            self.assertIs(summary_a['read_only'], True)
+            self.assertIs(summary_a['mutation_performed'], False)
+            self.assertIs(summary_a['network_used'], False)
+            self.assertIs(summary_a['llm_used'], False)
+            self.assertEqual(summary_a['external_calls'], 0)
+            self.assertIs(summary_a['synthetic_only'], True)
+            self.assertIs(summary_a['not_yet_ready_for_pilots'], True)
+            self.assertEqual(summary_a['agent_order'], list(facade.AGENT_ORDER))
+            self.assertEqual(summary_a['agent_count'], 5)
+            self.assertEqual(
+                summary_a['per_agent_status'],
+                {name: 'ok' for name in facade.AGENT_ORDER})
+            self.assertIn('NOT YET READY FOR PILOTS', summary_a['notice'])
+
+            summary_b = subject.tenant_summary(
+                'ten_a508_bravo', principal_tenant='ten_a508_bravo')
+            self.assertEqual(summary_b['tenant_id'], 'ten_a508_bravo')
+            self.assertNotIn('ten_a508_alpha', json.dumps(summary_b))
+            self.assertEqual(
+                summary_b['per_agent_status'],
+                {name: 'ok' for name in facade.AGENT_ORDER})
+
+            with self.assertRaises(facade.AgentFacadeNotFoundError) as caught:
+                subject.tenant_summary(
+                    'ten_a508_bravo', principal_tenant='ten_a508_alpha')
+            self.assertEqual(str(caught.exception),
+                             'Tenant agent summary not found')
+            self.assertEqual(caught.exception.status, 404)
+            self.assertEqual(caught.exception.code, 'agent_facade_not_found')
+            self.assertNotIn('ten_a508_bravo', str(caught.exception))
+            self.assertNotIn('ten_a508_alpha', str(caught.exception))
+
+            with self.assertRaises(facade.AgentFacadeSecretError) as secret:
+                subject.tenant_summary('token=' + SECRET_MARKER)
+            self.assertNotIn(SECRET_MARKER, str(secret.exception))
+            self.assertEqual(
+                str(secret.exception),
+                'tenant_id must not contain secret-like values')
+            self.assertEqual(facade_path.read_bytes(), before)
 
 
 if __name__ == '__main__':
