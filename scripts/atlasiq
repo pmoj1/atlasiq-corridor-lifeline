@@ -60,7 +60,25 @@ class CliError(Exception):
 
 
 class JsonArgumentParser(argparse.ArgumentParser):
+    @staticmethod
+    def _safe_error_message(message):
+        """Drop caller-supplied tokens from argparse diagnostics.
+
+        Unknown command/action names and unknown options can carry synthetic
+        probe text or secrets; keep the fixed diagnostic prefix only so CLI
+        usage errors never echo caller values (A508).
+        """
+        text = str(message or '')
+        if ': invalid choice:' in text:
+            return text.split(': invalid choice:', 1)[0] + ': invalid choice'
+        if text.startswith('unrecognized arguments:'):
+            return 'unrecognized arguments'
+        if ': ignored explicit argument ' in text:
+            return text.split(': ignored explicit argument ', 1)[0] + ': ignored explicit argument'
+        return text
+
     def error(self, message):
+        message = self._safe_error_message(message)
         if _JSON_ERRORS:
             print(json.dumps({'error': message, 'exit_code': EXIT_USAGE}), file=sys.stderr)
         else:
