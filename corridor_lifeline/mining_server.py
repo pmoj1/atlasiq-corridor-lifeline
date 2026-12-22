@@ -6833,9 +6833,9 @@ class MiningService:
                     return self.reply({
                         'error': 'Deletion confirmation required',
                         'detail': 'Send JSON {"confirm":"<site_id>"} with the exact site id from the URL; nothing was deleted.'}, 422)
-                if self.pilot_gate(principal, path):
-                    return
                 try:
+                    if self.pilot_gate(principal, path):
+                        return
                     result, status = service.pilot_delete_site_readings(principal, site_id)
                     if status < 400:
                         service.pilot_record_api_call(
