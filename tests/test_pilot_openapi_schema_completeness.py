@@ -4,7 +4,7 @@ This test treats `corridor_lifeline/mining_server.py` as server truth and checks
 that `docs/api/pilot-openapi.json` is complete and honest:
 
 - every documented operation exists with the method/route implemented by the
-  server (exact 27-path / 30-operation contract; no invented operation), has
+  server (exact 28-path / 31-operation contract; no invented operation), has
   summary/tags/responses, and has path parameters matching route placeholders;
 - every requestBody has a media schema, every 2xx response that carries a body
   has a media schema, and every `$ref` in the document resolves internally;
@@ -75,6 +75,7 @@ EXPECTED_OPERATIONS = {
     ('get', '/api/pilot/feedback/summary'),
     ('post', '/api/pilot/feedback/status'),
     ('get', '/api/pilot/agents'),
+    ('get', '/api/pilot/operator-summary'),
     ('get', '/api/pilot/corridors'),
     ('get', '/api/pilot/weather'),
     ('get', '/api/pilot/hazards'),
@@ -110,6 +111,7 @@ EXPECTED_SECURITY = {
     ('get', '/api/pilot/feedback/summary'): [{'cookieAuth': []}],
     ('post', '/api/pilot/feedback/status'): [{'cookieAuth': [], 'csrfHeader': []}],
     ('get', '/api/pilot/agents'): [{'cookieAuth': []}],
+    ('get', '/api/pilot/operator-summary'): [{'cookieAuth': []}],
     ('get', '/api/pilot/corridors'): [{'cookieAuth': []}],
     ('get', '/api/pilot/weather'): [{'cookieAuth': []}],
     ('get', '/api/pilot/hazards'): [{'cookieAuth': []}],
@@ -174,6 +176,9 @@ SERVER_ROUTE_MARKERS = {
         "path == '/api/pilot/password-resets/consume'",
     ),
     ('get', '/api/pilot/agents'): ("path == '/api/pilot/agents'",),
+    ('get', '/api/pilot/operator-summary'): (
+        "path == '/api/pilot/operator-summary'",
+    ),
 }
 
 
@@ -232,8 +237,8 @@ class PilotOpenApiSchemaCompletenessTests(unittest.TestCase):
         self.assertTrue(self.spec.get('openapi', '').startswith('3.1'))
         actual = {(method, path) for method, path, _op in _operations(self.spec)}
         self.assertEqual(actual, EXPECTED_OPERATIONS)
-        self.assertEqual(len(self.spec['paths']), 27)
-        self.assertEqual(len(actual), 30)
+        self.assertEqual(len(self.spec['paths']), 28)
+        self.assertEqual(len(actual), 31)
         # Every documented route/method has a corresponding server handler marker.
         for operation in sorted(actual):
             with self.subTest(operation=operation):

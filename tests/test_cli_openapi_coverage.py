@@ -1,7 +1,7 @@
 """A37 drift guard: AtlasIQ CLI routes vs the published pilot OpenAPI contract.
 
 This test ties the real CLI (`scripts/atlasiq`) to the published contract
-(`docs/api/pilot-openapi.json`, 27 paths / 30 operations) in both directions:
+(`docs/api/pilot-openapi.json`, 28 paths / 31 operations) in both directions:
 
 - Every HTTP path literal the CLI source contains must be a documented OpenAPI
   path template, an explicitly listed dynamic-path prefix used by a mapped
@@ -44,8 +44,8 @@ SKILL = ROOT / 'cli' / 'SKILL.md'
 
 HTTP_METHODS = {'get', 'post', 'put', 'patch', 'delete', 'head', 'options'}
 
-EXPECTED_OPENAPI_PATHS = 27
-EXPECTED_OPENAPI_OPERATIONS = 30
+EXPECTED_OPENAPI_PATHS = 28
+EXPECTED_OPENAPI_OPERATIONS = 31
 
 # Dynamic path prefixes used by CLI route construction (site id is URL-quoted
 # and inserted between these literals). Only prefixes of documented paths are
@@ -84,6 +84,7 @@ COMMAND_OPERATIONS = {
     'import': {('POST', '/api/pilot/readings/import'), ('GET', '/api/pilot/csrf')},
     'export': {('GET', '/api/pilot/export.csv'), ('GET', '/api/pilot/sites/{site_id}/export.csv')},
     'audit': {('GET', '/api/pilot/audit')},
+    'agent-summary': {('GET', '/api/pilot/agents')},
 }
 
 # Command handler -> route literals/markers that must appear in its function
@@ -100,6 +101,7 @@ COMMAND_SOURCE_MARKERS = {
     'import': ('cmd_import', ('/api/pilot/readings/import',)),
     'export': ('cmd_export', ('/api/pilot/export.csv', '/api/pilot/sites/', '/export.csv')),
     'audit': ('cmd_audit', ('/api/pilot/audit',)),
+    'agent-summary': ('cmd_agent_summary', ('/api/pilot/agents',)),
 }
 
 # Documented contract operations intentionally not exposed by the CLI (drift in
@@ -121,7 +123,7 @@ UNCOVERED_OPERATIONS_JUSTIFICATION = {
     ('POST', '/api/pilot/invites/{invite_id}/revoke'): 'CLI has no invite command; backend-only admin invite route added in A448',
     ('POST', '/api/pilot/password-resets'): 'CLI has no password-reset command; backend-only admin reset route added in A448',
     ('POST', '/api/pilot/password-resets/consume'): 'CLI has no password-reset command; backend-only admin reset route added in A448',
-    ('GET', '/api/pilot/agents'): 'CLI deliberately has no agent-summary command; read-only agent facade route added in A517',
+    ('GET', '/api/pilot/operator-summary'): 'CLI deliberately has no operator-summary command; read-only operator summary route added in A528',
 }
 
 

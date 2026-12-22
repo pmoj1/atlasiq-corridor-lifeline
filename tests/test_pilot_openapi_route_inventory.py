@@ -150,6 +150,7 @@ class PilotOpenApiRouteInventoryTests(unittest.TestCase):
             '/api/pilot/readings/', '/api/pilot/audit', '/api/pilot/export.csv',
             '/api/pilot/corridors', '/api/pilot/weather', '/api/pilot/hazards',
             '/api/pilot/sites/', '/api/pilot/invites', '/api/pilot/agents',
+            '/api/pilot/operator-summary',
         })
         self.assertEqual(post_handler, {
             '/api/pilot/login', '/api/pilot/logout', '/api/pilot/readings',
@@ -203,8 +204,8 @@ class PilotOpenApiRouteInventoryTests(unittest.TestCase):
 
         documented = self.documented_pilot_operations()
         self.assertEqual(derived, set(documented))
-        self.assertEqual(len(documented), 28)
-        self.assertEqual(len({path for _method, path in documented}), 25)
+        self.assertEqual(len(documented), 29)
+        self.assertEqual(len({path for _method, path in documented}), 26)
         # Only GET/POST/DELETE pilots are documented, consistent with Handler verbs.
         self.assertEqual({method for method, _path in documented}, {'get', 'post', 'delete'})
         # Undocumented mutations on documented paths are not implemented routes.
@@ -246,6 +247,8 @@ class PilotOpenApiRouteInventoryTests(unittest.TestCase):
                 (f'/api/pilot/readings/{self.reading_id}', {}, 200),
             ('get', '/api/pilot/audit'): ('/api/pilot/audit', {}, 200),
             ('get', '/api/pilot/agents'): ('/api/pilot/agents', {}, 200),
+            ('get', '/api/pilot/operator-summary'): (
+                '/api/pilot/operator-summary', {}, 200),
             ('get', '/api/pilot/export.csv'): ('/api/pilot/export.csv', {}, 200),
             ('get', '/api/pilot/sites/{site_id}/runway'):
                 ('/api/pilot/sites/site-a/runway', {}, 200),
