@@ -385,16 +385,16 @@ class PilotContractP0GapAuditTests(unittest.TestCase):
 
     def test_doc_audit_facts_match_server_and_openapi_inventory(self):
         self.assertEqual(load_doc_facts(), self.facts)
-        self.assertEqual(self.facts['app_operations'], 29)
-        self.assertEqual(self.facts['documented_operations'], 29)
-        self.assertEqual(self.facts['app_paths'], 26)
-        self.assertEqual(self.facts['documented_paths'], 26)
-        self.assertEqual(self.facts['pilot_operations'], 27)
-        self.assertEqual(self.facts['documented_pilot_operations'], 27)
-        self.assertEqual(self.facts['pilot_paths'], 24)
-        self.assertEqual(self.facts['documented_pilot_paths'], 24)
-        self.assertEqual(self.facts['error_response_count'], 117)
-        self.assertEqual(self.facts['operations_with_error_responses'], 29)
+        self.assertEqual(self.facts['app_operations'], 31)
+        self.assertEqual(self.facts['documented_operations'], 31)
+        self.assertEqual(self.facts['app_paths'], 28)
+        self.assertEqual(self.facts['documented_paths'], 28)
+        self.assertEqual(self.facts['pilot_operations'], 29)
+        self.assertEqual(self.facts['documented_pilot_operations'], 29)
+        self.assertEqual(self.facts['pilot_paths'], 26)
+        self.assertEqual(self.facts['documented_pilot_paths'], 26)
+        self.assertEqual(self.facts['error_response_count'], 129)
+        self.assertEqual(self.facts['operations_with_error_responses'], 31)
         self.assertEqual(self.facts['admin_only_operations'], [
             'GET /api/pilot/invites',
             'POST /api/pilot/invites',
@@ -406,7 +406,7 @@ class PilotContractP0GapAuditTests(unittest.TestCase):
         self.assertEqual(self.facts['security_category_counts'], {
             'public_no_auth': 3,
             'csrf_only': 2,
-            'cookie_only': 14,
+            'cookie_only': 16,
             'cookie_and_csrf': 10,
             'other': 0,
         })

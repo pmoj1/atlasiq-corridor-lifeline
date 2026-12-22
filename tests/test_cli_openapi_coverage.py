@@ -85,6 +85,7 @@ COMMAND_OPERATIONS = {
     'export': {('GET', '/api/pilot/export.csv'), ('GET', '/api/pilot/sites/{site_id}/export.csv')},
     'audit': {('GET', '/api/pilot/audit')},
     'agent-summary': {('GET', '/api/pilot/agents')},
+    'operator-summary': {('GET', '/api/pilot/operator-summary')},
 }
 
 # Command handler -> route literals/markers that must appear in its function
@@ -102,6 +103,7 @@ COMMAND_SOURCE_MARKERS = {
     'export': ('cmd_export', ('/api/pilot/export.csv', '/api/pilot/sites/', '/export.csv')),
     'audit': ('cmd_audit', ('/api/pilot/audit',)),
     'agent-summary': ('cmd_agent_summary', ('/api/pilot/agents',)),
+    'operator-summary': ('cmd_operator_summary', ('/api/pilot/operator-summary',)),
 }
 
 # Documented contract operations intentionally not exposed by the CLI (drift in
@@ -123,7 +125,6 @@ UNCOVERED_OPERATIONS_JUSTIFICATION = {
     ('POST', '/api/pilot/invites/{invite_id}/revoke'): 'CLI has no invite command; backend-only admin invite route added in A448',
     ('POST', '/api/pilot/password-resets'): 'CLI has no password-reset command; backend-only admin reset route added in A448',
     ('POST', '/api/pilot/password-resets/consume'): 'CLI has no password-reset command; backend-only admin reset route added in A448',
-    ('GET', '/api/pilot/operator-summary'): 'CLI deliberately has no operator-summary command; read-only operator summary route added in A528',
 }
 
 

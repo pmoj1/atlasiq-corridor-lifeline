@@ -221,8 +221,8 @@ class PilotOnboardingPacketGuardTests(unittest.TestCase):
 
     def test_wired_http_routes_match_openapi_and_server_exactly(self):
         _spec, documented = openapi_operations()
-        self.assertEqual(len(documented), 29)
-        self.assertEqual(len({path for _method, path in documented}), 26)
+        self.assertEqual(len(documented), 31)
+        self.assertEqual(len({path for _method, path in documented}), 28)
         wired = set()
         for item in self.capabilities:
             for route in item['routes']:

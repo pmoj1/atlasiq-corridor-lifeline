@@ -26,9 +26,9 @@ untouched.
 This audit compares the **actual implemented HTTP operations** in
 `corridor_lifeline/mining_server.py` (`Handler._handle_get`, `pilot_get`,
 `Handler._handle_post`, `Handler.do_DELETE`) against the published contract in
-`docs/api/pilot-openapi.json`. The OpenAPI contract covers 24 `/api/pilot/*`
-paths/27 operations plus the two supporting Host-validated public probes
-`GET /api/health` and `GET /api/ready` (26 paths / 29 operations total).
+`docs/api/pilot-openapi.json`. The OpenAPI contract covers 26 `/api/pilot/*`
+paths/29 operations plus the two supporting Host-validated public probes
+`GET /api/health` and `GET /api/ready` (28 paths / 31 operations total).
 
 P0 categories checked deterministically:
 
@@ -53,25 +53,25 @@ into server routes. They are not `/api/pilot/*` contract operations.
 
 ## Inventory counts (deterministic)
 
-- App implemented operations: **29 operations / 26 paths** (27 pilot operations
-  over 24 pilot paths + 2 public probes).
-- OpenAPI documented operations: **29 operations / 26 paths** (27 pilot
-  operations over 24 pilot paths + 2 public probes).
+- App implemented operations: **31 operations / 28 paths** (29 pilot operations
+  over 26 pilot paths + 2 public probes).
+- OpenAPI documented operations: **31 operations / 28 paths** (29 pilot
+  operations over 26 pilot paths + 2 public probes).
 - Inventory route set digest (sorted `METHOD path` lines, UTF-8, trailing
-  newline): `3cd8ed3012fefbf8a678c0333a68d04d87ea8d319b5296db295488dc83478244`.
+  newline): `9446831d6f948d01239de415b792a50d345cb34058177d56a21edf6ea1d43076`.
 - Undocumented routes: **0**. Documented-only/phantom routes: **0**.
-- The 29-operation canonical list is in the `inventory_operations` array in the
-  audit-facts JSON block below; the new test recomputes it from the Handler AST
-  and compares the digest/list and all counts with this document.
+- The 31-operation canonical list is in the `inventory_operations` array in the
+  audit-facts JSON block below; the test recomputes it from the Handler AST and
+  compares the digest/list and all counts with this document.
 
 ## Authentication declaration audit
 
-- **29/29 documented operations** have an explicit `security` array using only
+- **31/31 documented operations** have an explicit `security` array using only
   declared schemes (`cookieAuth`, `csrfHeader`).
 - Security categories: **3 public/no-auth** (`GET /api/health`, `GET /api/ready`,
   `GET /api/pilot/csrf`), **2 CSRF-only** (`POST /api/pilot/login`,
-  `POST /api/pilot/logout`), **14 cookie-only pilot GETs**, **10 cookie+CSRF
-  mutations** (`POST` pilot writes and site-reading `DELETE`). All 29 match the
+  `POST /api/pilot/logout`), **16 cookie-only pilot GETs**, **10 cookie+CSRF
+  mutations** (`POST` pilot writes and site-reading `DELETE`). All 31 match the
   actual gateway/handler requirements; **0 missing declarations, 0 mismatches**.
 - **6 admin-only operations** are documented in their summaries as `Admin-only`
   and in their 403 response descriptions: `GET /api/pilot/invites`,
@@ -86,11 +86,11 @@ into server routes. They are not `/api/pilot/*` contract operations.
 
 ## Error shape audit
 
-- **117 documented error responses across all 29 operations** (29/29 operations
+- **129 documented error responses across all 31 operations** (31/31 operations
   have at least one documented error response); **0 missing error shapes**, all
   error responses declare `application/json` content with a locally resolvable
   schema.
-- Error envelope schema counts: `Error` 111, `FeedbackValidationError` 2,
+- Error envelope schema counts: `Error` 123, `FeedbackValidationError` 2,
   `ReadingValidationError` 1, `CsvValidationError` 1,
   `DeleteConfirmationError` 1, and the single documented `/api/ready` 503
   `Ready` exception 1. Every non-exception error envelope requires both
@@ -105,10 +105,10 @@ into server routes. They are not `/api/pilot/*` contract operations.
 
 | Severity | Category | Operation | Evidence |
 |---|---|---|---|
-| P0 | Undocumented route | — | None found (0/29); all 29 implemented app operations are documented in OpenAPI |
-| P0 | Documented-only/phantom route | — | None found (0/29); all 29 documented operations exist in the Handler route inventory |
-| P0 | Missing auth declaration | — | None found (0/29); 29/29 explicit security arrays match actual gateway/handler auth behavior (0 missing, 0 mismatches) |
-| P0 | Missing error shape | — | None found (0/117); every documented error response has a JSON schema with required error+request_id envelope (documented `/api/ready` 503 Ready exception) |
+| P0 | Undocumented route | — | None found (0/31); all 31 implemented app operations are documented in OpenAPI |
+| P0 | Documented-only/phantom route | — | None found (0/31); all 31 documented operations exist in the Handler route inventory |
+| P0 | Missing auth declaration | — | None found (0/31); 31/31 explicit security arrays match actual gateway/handler auth behavior (0 missing, 0 mismatches) |
+| P0 | Missing error shape | — | None found (0/129); every documented error response has a JSON schema with required error+request_id envelope (documented `/api/ready` 503 Ready exception) |
 
 **P0 gaps: NONE (0).** No P0 gap entry is open at this audit snapshot. If a
 future route, auth mismatch or error-shape omission appears, the A467 test fails
@@ -162,18 +162,19 @@ entry and severity.
 ```json
 {
   "schema": "atlasiq-pilot-contract-p0-audit-v1",
-  "app_paths": 26,
-  "app_operations": 29,
-  "pilot_paths": 24,
-  "pilot_operations": 27,
-  "documented_paths": 26,
-  "documented_operations": 29,
-  "documented_pilot_paths": 24,
-  "documented_pilot_operations": 27,
-  "inventory_sha256": "3cd8ed3012fefbf8a678c0333a68d04d87ea8d319b5296db295488dc83478244",
+  "app_paths": 28,
+  "app_operations": 31,
+  "pilot_paths": 26,
+  "pilot_operations": 29,
+  "documented_paths": 28,
+  "documented_operations": 31,
+  "documented_pilot_paths": 26,
+  "documented_pilot_operations": 29,
+  "inventory_sha256": "9446831d6f948d01239de415b792a50d345cb34058177d56a21edf6ea1d43076",
   "inventory_operations": [
     "DELETE /api/pilot/sites/{site_id}/readings",
     "GET /api/health",
+    "GET /api/pilot/agents",
     "GET /api/pilot/audit",
     "GET /api/pilot/corridors",
     "GET /api/pilot/csrf",
@@ -182,6 +183,7 @@ entry and severity.
     "GET /api/pilot/feedback/summary",
     "GET /api/pilot/hazards",
     "GET /api/pilot/invites",
+    "GET /api/pilot/operator-summary",
     "GET /api/pilot/readings",
     "GET /api/pilot/readings/{reading_id}",
     "GET /api/pilot/session",
@@ -208,7 +210,7 @@ entry and severity.
   "auth_declaration_mismatches": [],
   "security_category_counts": {
     "cookie_and_csrf": 10,
-    "cookie_only": 14,
+    "cookie_only": 16,
     "csrf_only": 2,
     "other": 0,
     "public_no_auth": 3
@@ -221,12 +223,12 @@ entry and severity.
     "POST /api/pilot/password-resets",
     "POST /api/pilot/password-resets/consume"
   ],
-  "error_response_count": 117,
-  "operations_with_error_responses": 29,
+  "error_response_count": 129,
+  "operations_with_error_responses": 31,
   "error_envelope_counts": {
     "CsvValidationError": 1,
     "DeleteConfirmationError": 1,
-    "Error": 111,
+    "Error": 123,
     "FeedbackValidationError": 2,
     "ReadingValidationError": 1,
     "Ready": 1
