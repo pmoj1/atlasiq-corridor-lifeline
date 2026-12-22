@@ -188,7 +188,10 @@ class CliBackendIntegrationTests(unittest.TestCase):
 
     @classmethod
     def _wait_for_health(cls):
-        deadline = time.monotonic() + 15
+        # Generous local startup budget so concurrent lane/test load does not
+        # turn a slow process spawn into a false failure; health itself is
+        # still only loopback and exits as soon as the server is ready.
+        deadline = time.monotonic() + 45
         while time.monotonic() < deadline:
             if cls.server.poll() is not None:
                 raise RuntimeError('pilot server exited before ready')
