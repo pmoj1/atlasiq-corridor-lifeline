@@ -805,6 +805,10 @@
           "reading_sha256": {
             "type": "string"
           },
+          "request_id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "type": "string"
+          },
           "reserve_l": {
             "type": "number"
           },
