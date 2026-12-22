@@ -4,12 +4,14 @@ on:
   pull_request:
 permissions:
   contents: read
-# Cancel superseded runs on the same ref so older pre-fix commits cannot
-# report late failures after a newer commit lands; the newest commit still
-# runs every verify step below.
+# Cancel superseded runs on non-main refs so older pre-fix branch/PR commits
+# cannot report late failures after a newer commit lands. Main pushes queue
+# instead of cancelling the active run: the full verify suite takes ~8 minutes
+# while main receives frequent commits, so cancelling main in-progress runs
+# starves green verification (A488). Every run still executes every step below.
 concurrency:
   group: atlas-demo-checks-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   verify:
     runs-on: ubuntu-latest

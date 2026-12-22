@@ -196,6 +196,17 @@ class CiWorkflowGuardTests(unittest.TestCase):
         self.assertNotIn('continue-on-error', step)
         self.assertNotIn('|| true', step)
 
+    def test_workflow_does_not_starve_main_by_cancelling_in_progress(self):
+        # A478/A488: cancel-in-progress must not cancel main pushes, otherwise
+        # frequent commits cancel every ~8-minute main verify run before green.
+        workflow = WORKFLOW.read_text(encoding='utf-8')
+        self.assertIn('concurrency:\n', workflow)
+        self.assertIn('  group: atlas-demo-checks-${{ github.ref }}\n', workflow)
+        self.assertIn(
+            "  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}\n",
+            workflow)
+        self.assertNotIn('  cancel-in-progress: true\n', workflow)
+
 
 class ScannerTests(unittest.TestCase):
     """A46: stdlib OSV scanner behavior, offline against a loopback mock."""
