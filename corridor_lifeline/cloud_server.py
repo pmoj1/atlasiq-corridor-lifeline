@@ -47,8 +47,14 @@ def load_config(environ=None):
     local_dev_raw = env.get('ATLASIQ_CLOUD_LOCAL_DEV', 'false')
     if local_dev_raw not in ('true', 'false'):
         raise ValueError('ATLASIQ_CLOUD_LOCAL_DEV must be true or false')
-    if mode == 'true' and not (env.get('OPENAI_API_KEY', '').strip() and env.get('OPENAI_MODEL', '').strip()):
-        raise ValueError('Cloud automatic AI requires model credentials in the host secret manager')
+    if mode == 'true':
+        api_key = env.get('OPENAI_API_KEY', '')
+        model = env.get('OPENAI_MODEL', '')
+        if not (isinstance(api_key, str) and api_key.strip()
+                and isinstance(model, str) and model.strip()):
+            raise ValueError(
+                'Cloud automatic AI requires model credentials in the host '
+                'secret manager')
     directory = env.get('ATLASIQ_DATA_DIR', '/var/data/atlasiq')
     if (not isinstance(directory, str) or not directory or '\x00' in directory
             or '..' in Path(directory).parts or not Path(directory).is_absolute()):
