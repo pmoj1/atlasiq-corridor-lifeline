@@ -194,7 +194,7 @@ class PilotHttpVersionGateTests(unittest.TestCase):
         self.assertIsNone(header_get(headers, 'Strict-Transport-Security'))
 
     def assert_fixed_http_error(self, parsed, logs, *, status, error,
-                                error_class=None, route=None):
+                                error_class=None, route=None, allow=None):
         self.assertEqual(parsed['kind'], 'http', parsed)
         self.assertEqual(parsed['version'], 'HTTP/1.0')
         self.assertEqual(parsed['status'], status)
@@ -211,7 +211,12 @@ class PilotHttpVersionGateTests(unittest.TestCase):
         self.assertEqual(int(header_get(headers, 'Content-Length')),
                          len(parsed['body'].encode('latin-1')))
         self.assertIsNone(header_get(headers, 'Set-Cookie'))
-        self.assertIsNone(header_get(headers, 'Allow'))
+        # A608: known pilot routes return 405 + exact Allow methods; unknown
+        # route/other errors keep no Allow header.
+        if allow is None:
+            self.assertIsNone(header_get(headers, 'Allow'))
+        else:
+            self.assertEqual(header_get(headers, 'Allow'), allow)
         self.assert_security_headers(headers)
         for key in ('items', 'auth_entries', 'principal', 'checks',
                     'detail', 'traceback'):
@@ -361,8 +366,10 @@ class PilotHttpVersionGateTests(unittest.TestCase):
             f'Origin: http://127.0.0.1:{self.port}\r\n'
             f'X-AtlasIQ-Token: {self.service.csrf}\r\n'
             f'Cookie: {self.cookie_a}\r\n')
-        # Case-variant/garbled methods reach no handler: fixed 501 JSON, no
-        # auth/data/mutation and no credential echo even with valid cookie.
+        # A608 current contract: case-variant/garbled methods on known pilot
+        # routes reach no handler and return 405 Method not allowed with the
+        # exact supported Allow method list (not 501, not a silent 404), no
+        # auth/data/mutation and no credential echo even with a valid cookie.
         for method in ('get', 'GeT', 'get ', 'G@T', 'GETT', 'gett', 'G(T'):
             method = method.strip()
             raw, logs = self.raw_request(
@@ -370,9 +377,45 @@ class PilotHttpVersionGateTests(unittest.TestCase):
                  f'{credential_headers}Connection: close\r\n\r\n').encode())
             parsed = self.parse_response(raw)
             self.assert_fixed_http_error(
-                parsed, logs, status=501, error='Method not allowed',
-                error_class='UnsupportedMethod', route='/api/pilot/session')
+                parsed, logs, status=405, error='Method not allowed',
+                error_class='MethodNotAllowed', route='/api/pilot/session',
+                allow='GET')
             self.assertEqual(file_hashes(self.root_path), before)
+
+        # Allow reflects each known route's actual handler methods, not just a
+        # generic status: GET+POST readings, POST-only login/readings import,
+        # DELETE-only site readings. None reach a handler or mutate state.
+        for method, path, route, allow in (
+                ('get', '/api/pilot/readings', '/api/pilot/readings',
+                 'GET, POST'),
+                ('get', '/api/pilot/login', '/api/pilot/login', 'POST'),
+                ('get', '/api/pilot/readings/import',
+                 '/api/pilot/readings/import', 'POST'),
+                ('get', '/api/pilot/sites/synthetic-site/readings',
+                 '/api/pilot/sites/{site_id}/readings', 'DELETE')):
+            with self.subTest(method=method, path=path):
+                raw, logs = self.raw_request(
+                    (f'{method} {path} HTTP/1.1\r\n{self.host_header}'
+                     f'{credential_headers}Connection: close\r\n\r\n')
+                    .encode())
+                parsed = self.parse_response(raw)
+                self.assert_fixed_http_error(
+                    parsed, logs, status=405, error='Method not allowed',
+                    error_class='MethodNotAllowed', route=route, allow=allow)
+                self.assertEqual(file_hashes(self.root_path), before)
+
+        # Unknown-route behaviour is unchanged: garbled/unsupported method on
+        # an unrecognised path remains 501 Method not allowed with no Allow
+        # header (A608 only maps known pilot routes to 405+Allow).
+        raw, logs = self.raw_request(
+            (f'get /api/pilot/not-a-known-route HTTP/1.1\r\n'
+             f'{self.host_header}{credential_headers}'
+             'Connection: close\r\n\r\n').encode())
+        parsed = self.parse_response(raw)
+        self.assert_fixed_http_error(
+            parsed, logs, status=501, error='Method not allowed',
+            error_class='UnsupportedMethod', route='/api/pilot/{unmatched}')
+        self.assertEqual(file_hashes(self.root_path), before)
 
         # Lowercase/garbled version tokens are fixed 400 Bad request JSON
         # before any handler/auth/route logic, with no credential echo/data.
