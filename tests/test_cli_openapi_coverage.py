@@ -1,7 +1,7 @@
 """A37 drift guard: AtlasIQ CLI routes vs the published pilot OpenAPI contract.
 
 This test ties the real CLI (`scripts/atlasiq`) to the published contract
-(`docs/api/pilot-openapi.json`, 18 paths / 20 operations) in both directions:
+(`docs/api/pilot-openapi.json`, 21 paths / 23 operations) in both directions:
 
 - Every HTTP path literal the CLI source contains must be a documented OpenAPI
   path template, an explicitly listed dynamic-path prefix used by a mapped
@@ -44,8 +44,8 @@ SKILL = ROOT / 'cli' / 'SKILL.md'
 
 HTTP_METHODS = {'get', 'post', 'put', 'patch', 'delete', 'head', 'options'}
 
-EXPECTED_OPENAPI_PATHS = 18
-EXPECTED_OPENAPI_OPERATIONS = 20
+EXPECTED_OPENAPI_PATHS = 21
+EXPECTED_OPENAPI_OPERATIONS = 23
 
 # Dynamic path prefixes used by CLI route construction (site id is URL-quoted
 # and inserted between these literals). Only prefixes of documented paths are
@@ -112,6 +112,9 @@ UNCOVERED_OPERATIONS_JUSTIFICATION = {
     ('POST', '/api/pilot/feedback'): 'CLI deliberately has no feedback command; feedback dashboard backend increment (A290)',
     ('GET', '/api/pilot/feedback/summary'): 'CLI deliberately has no feedback command; feedback dashboard backend increment (A290)',
     ('POST', '/api/pilot/feedback/status'): 'CLI deliberately has no feedback command; feedback dashboard backend increment (A290)',
+    ('GET', '/api/pilot/corridors'): 'CLI has no corridor summary command; read-only pilot route added in A438',
+    ('GET', '/api/pilot/weather'): 'CLI has no weather summary command; read-only pilot route added in A438',
+    ('GET', '/api/pilot/hazards'): 'CLI has no hazard summary command; read-only pilot route added in A438',
 }
 
 

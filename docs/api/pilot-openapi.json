@@ -55,6 +55,65 @@
         ],
         "type": "object"
       },
+      "CorridorSummaryResponse": {
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "corridors": {
+            "type": "object"
+          },
+          "fetched_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "generated_at": {
+            "type": "string"
+          },
+          "notice": {
+            "type": "string"
+          },
+          "provenance": {
+            "type": "object"
+          },
+          "road_notices": {
+            "type": "object"
+          },
+          "route": {
+            "const": "corridors"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "unavailable": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "route",
+          "tenant_id",
+          "status",
+          "available",
+          "stale",
+          "fetched_at",
+          "generated_at",
+          "provenance",
+          "unavailable",
+          "notice",
+          "corridors",
+          "road_notices"
+        ],
+        "type": "object"
+      },
       "CsrfResponse": {
         "properties": {
           "csrf_token": {
@@ -427,6 +486,70 @@
           "error",
           "errors",
           "request_id"
+        ],
+        "type": "object"
+      },
+      "HazardSummaryResponse": {
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "feature_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "fetched_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "generated_at": {
+            "type": "string"
+          },
+          "layers": {
+            "type": "array"
+          },
+          "notice": {
+            "type": "string"
+          },
+          "provenance": {
+            "type": "object"
+          },
+          "route": {
+            "const": "hazards"
+          },
+          "sources": {
+            "type": "array"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "unavailable": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "route",
+          "tenant_id",
+          "status",
+          "available",
+          "stale",
+          "fetched_at",
+          "generated_at",
+          "feature_count",
+          "provenance",
+          "unavailable",
+          "notice",
+          "layers",
+          "sources"
         ],
         "type": "object"
       },
@@ -1289,6 +1412,61 @@
           "latest_imported_at"
         ],
         "type": "object"
+      },
+      "WeatherSummaryResponse": {
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "datasets": {
+            "type": "object"
+          },
+          "fetched_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "generated_at": {
+            "type": "string"
+          },
+          "notice": {
+            "type": "string"
+          },
+          "provenance": {
+            "type": "object"
+          },
+          "route": {
+            "const": "weather"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "unavailable": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "route",
+          "tenant_id",
+          "status",
+          "available",
+          "stale",
+          "fetched_at",
+          "generated_at",
+          "provenance",
+          "unavailable",
+          "notice",
+          "datasets"
+        ],
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -1307,7 +1485,7 @@
     }
   },
   "info": {
-    "description": "Hand-maintained OpenAPI 3.1 contract for the stdlib HTTP pilot API served by corridor_lifeline.mining_server (A15 route inventory, published by A28; schema completeness guard A39). The legacy typed demo API remains documented separately in docs/api/openapi.json. GET /api/pilot/csrf is the public Host-validated JSON CSRF token bootstrap for API clients (same origin-bound service token as the /pilot HTML meta tag fallback; no session cookie or CSRF header required, no cookie set). Security requirements below express the pilot session cookie (cookieAuth = atlasiq_pilot_session) and the X-AtlasIQ-Token CSRF header (csrfHeader); every POST/DELETE also requires the same-origin Origin header and a Host-allowlisted request, enforced by the gateway. GET pilot data/session routes require cookieAuth; POST /api/pilot/login and POST /api/pilot/logout require csrfHeader but not a session cookie (logout is idempotent and revokes a supplied cookie when present); readings POST/import, feedback POST/status and site-reading DELETE require both cookieAuth and csrfHeader; GET /api/pilot/feedback and GET /api/pilot/feedback/summary are cookieAuth-only tenant-scoped feedback read routes; /api/health and /api/ready are Host-validated public probes with no cookie/CSRF requirement. Success bodies never include request_id; JSON errors carry error + request_id (matching X-Request-ID). GET /api/ready is the documented exception: its 503 probe body carries readiness checks + request_id but no error key. Known open gaps: no JSON token-bootstrap endpoint (token is page-embedded), readings have limit but no cursor/offset pagination, audit limits are fixed, and role enforcement is not implemented.",
+    "description": "Hand-maintained OpenAPI 3.1 contract for the stdlib HTTP pilot API served by corridor_lifeline.mining_server (A15 route inventory, published by A28; schema completeness guard A39). The legacy typed demo API remains documented separately in docs/api/openapi.json. GET /api/pilot/csrf is the public Host-validated JSON CSRF token bootstrap for API clients (same origin-bound service token as the /pilot HTML meta tag fallback; no session cookie or CSRF header required, no cookie set). Security requirements below express the pilot session cookie (cookieAuth = atlasiq_pilot_session) and the X-AtlasIQ-Token CSRF header (csrfHeader); every POST/DELETE also requires the same-origin Origin header and a Host-allowlisted request, enforced by the gateway. GET pilot data/session routes require cookieAuth; POST /api/pilot/login and POST /api/pilot/logout require csrfHeader but not a session cookie (logout is idempotent and revokes a supplied cookie when present); readings POST/import, feedback POST/status and site-reading DELETE require both cookieAuth and csrfHeader; GET /api/pilot/feedback and GET /api/pilot/feedback/summary are cookieAuth-only tenant-scoped feedback read routes; /api/health and /api/ready are Host-validated public probes with no cookie/CSRF requirement. Success bodies never include request_id; JSON errors carry error + request_id (matching X-Request-ID). GET /api/ready is the documented exception: its 503 probe body carries readiness checks + request_id but no error key. Known open gaps: no JSON token-bootstrap endpoint (token is page-embedded), readings have limit but no cursor/offset pagination, audit limits are fixed, and role enforcement is not implemented. Read-only GET /api/pilot/corridors (fictional corridors + cached WA road notices), GET /api/pilot/weather (cached point forecast summary) and GET /api/pilot/hazards (cached hazard summary) require cookieAuth only, never call provider refreshes, and carry provenance/fetched_at/stale/unavailable labels with no BOM commercial use.",
     "title": "AtlasIQ pilot API contract",
     "version": "1.0.0"
   },
@@ -1422,6 +1600,62 @@
         "summary": "Tenant-scoped pilot audit items (configurable limit/offset) + latest 100 tenant auth audit entries",
         "tags": [
           "pilot-audit"
+        ]
+      }
+    },
+    "/api/pilot/corridors": {
+      "get": {
+        "description": "Returns fictional schematic corridors plus cached WA road notices only; never fetches providers or claims verified closures. Payload carries provenance, fetched_at, stale and unavailable labels; no BOM commercial use.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorridorSummaryResponse"
+                }
+              }
+            },
+            "description": "Read-only corridor/road-notice summary (authenticated tenant principal)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated pilot session"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host not allowed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Pilot read rate limit or quota reached"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Read-only corridor/road-notice summary (authenticated tenant principal)",
+        "tags": [
+          "pilot-corridor"
         ]
       }
     },
@@ -1845,6 +2079,62 @@
         "summary": "Aggregate own-tenant feedback counts by status and category (no cross-tenant data)",
         "tags": [
           "pilot-feedback"
+        ]
+      }
+    },
+    "/api/pilot/hazards": {
+      "get": {
+        "description": "Returns cached public hazard layer/source summary only; never fetches providers, excludes unresolved Victoria warning geometry when a public origin is configured, labels stale/unavailable state, and claims no BOM commercial use.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HazardSummaryResponse"
+                }
+              }
+            },
+            "description": "Read-only cached hazard geometry summary (authenticated tenant principal)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated pilot session"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host not allowed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Pilot read rate limit or quota reached"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Read-only cached hazard geometry summary (authenticated tenant principal)",
+        "tags": [
+          "pilot-corridor"
         ]
       }
     },
@@ -2743,6 +3033,62 @@
         ]
       }
     },
+    "/api/pilot/weather": {
+      "get": {
+        "description": "Returns cached ECMWF AIFS via Open-Meteo point forecast summary only; never fetches providers, never invents missing frames, labels stale/unavailable state, commercial use not configured and no BOM commercial use.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeatherSummaryResponse"
+                }
+              }
+            },
+            "description": "Read-only cached weather forecast summary (authenticated tenant principal)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated pilot session"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host not allowed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Pilot read rate limit or quota reached"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Read-only cached weather forecast summary (authenticated tenant principal)",
+        "tags": [
+          "pilot-corridor"
+        ]
+      }
+    },
     "/api/ready": {
       "get": {
         "responses": {
@@ -2814,6 +3160,10 @@
     {
       "description": "Tenant-scoped customer feedback submissions, workflow and summary counts",
       "name": "pilot-feedback"
+    },
+    {
+      "description": "Read-only cached corridor, weather and hazard summaries (no provider fetches)",
+      "name": "pilot-corridor"
     }
   ]
 }

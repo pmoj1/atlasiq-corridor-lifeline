@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import csv
 import io
 import json
+import math
 import mimetypes
 import os
 from pathlib import Path
@@ -208,6 +209,7 @@ def route_for_log(path):
     if path in {'/api/pilot/csrf', '/api/pilot/login', '/api/pilot/logout', '/api/pilot/session',
                 '/api/pilot/sites', '/api/pilot/readings', '/api/pilot/audit',
                 '/api/pilot/export.csv', '/api/pilot/readings/import',
+                '/api/pilot/corridors', '/api/pilot/weather', '/api/pilot/hazards',
                 '/api/pilot/feedback', '/api/pilot/feedback/summary',
                 '/api/pilot/feedback/status'}:
         return path
@@ -370,6 +372,77 @@ def stamp():
     return datetime.now(timezone.utc).isoformat()
 
 
+_SUMMARY_READ_ONLY_NOTICE = (
+    'Read-only pilot reference summary. Synthetic/fictional or cached public '
+    'prototype data only; not a live verified closure, weather observation, '
+    'hazard warning or operational instruction. Unknown or unlicensed data is '
+    'marked unavailable; no BOM data or commercial BOM use is claimed.')
+_SUMMARY_WEATHER_HOUR_FIELDS = (
+    'time', 'rain_mm', 'wind_kmh', 'temp_c', 'exposure', 'rh_pct',
+    'dewpoint_c', 'pressure_hpa', 'wind_direction_deg', 'cloud_pct')
+
+
+def _summary_dt(value):
+    if not isinstance(value, str) or not value or len(value) > 80:
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    except (ValueError, TypeError, AttributeError, OverflowError):
+        return None
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        return None
+    try:
+        return parsed.astimezone(timezone.utc)
+    except (ValueError, OverflowError):
+        return None
+
+
+def _summary_iso(value):
+    parsed = _summary_dt(value)
+    return None if parsed is None else parsed.isoformat(timespec='microseconds')
+
+
+def _summary_text(value, limit=1000):
+    if not isinstance(value, str):
+        return None
+    limit = max(0, int(limit))
+    return ''.join(ch for ch in value if ord(ch) >= 32 or ch in '\t\n\r')[:limit]
+
+
+def _summary_number(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if not math.isfinite(number):
+        return None
+    return value if isinstance(value, int) else number
+
+
+def _summary_bool(value):
+    return value if type(value) is bool else False
+
+
+def _summary_int(value):
+    return value if type(value) is int and value >= 0 else 0
+
+
+def _summary_gaps(value, limit=10):
+    if not isinstance(value, list):
+        return []
+    result = []
+    for item in value:
+        if isinstance(item, str):
+            text = _summary_text(item, 1000)
+            if text:
+                result.append(text)
+        if len(result) >= limit:
+            break
+    return result
+
+
 def build_pilot_rate_limiter(clock=None):
     """Build the A305 per-tenant/per-route limiter used by pilot routes.
 
@@ -394,6 +467,7 @@ def build_pilot_rate_limiter(clock=None):
         '/api/pilot/session', '/api/pilot/sites', '/api/pilot/readings',
         '/api/pilot/readings/{reading_id}',
         '/api/pilot/sites/{site_id}/runway', '/api/pilot/audit',
+        '/api/pilot/corridors', '/api/pilot/weather', '/api/pilot/hazards',
         '/api/pilot/feedback', '/api/pilot/feedback/summary',
     ), PILOT_READ_LIMIT)
     add_routes((
@@ -1356,6 +1430,493 @@ class MiningService:
                 'runway': fuel_ingestion.runway(record),
                 'headline': analysis['headline'],
                 'options': analysis['options']}, 200
+
+    def pilot_corridor_summary(self, principal):
+        """Read-only pilot summary of synthetic corridors + cached WA notices."""
+        principal = self._pilot_require_tenant_principal(principal)
+        tenant_id = principal['tenant_id']
+        now = datetime.now(timezone.utc)
+        generated_at = now.isoformat(timespec='microseconds')
+        unavailable = []
+        routes = []
+        try:
+            network = self.domain.network()
+            raw_routes = network.get('routes') if isinstance(network, dict) else None
+            raw_routes = raw_routes if isinstance(raw_routes, list) else []
+            for route in sorted(
+                    (item for item in raw_routes if isinstance(item, dict)),
+                    key=lambda item: (str(item.get('id', '')), str(item.get('key', '')))):
+                route_id = _summary_text(route.get('id'), 200)
+                if not route_id:
+                    continue
+                routes.append({
+                    'id': route_id,
+                    'key': _summary_text(route.get('key'), 200),
+                    'name': _summary_text(route.get('name'), 300),
+                    'geometry_kind': _summary_text(route.get('geometry_kind'), 80) or 'unknown',
+                    'operating_status': _summary_text(route.get('operating_status'), 80) or 'unverified',
+                    'simulated': _summary_bool(route.get('simulated', True)),
+                    'source': (_summary_text(route.get('source'), 200)
+                               or 'AtlasIQ fictional demonstration seed'),
+                    'updated_at': _summary_iso(route.get('updated_at')),
+                })
+        except Exception:
+            unavailable.append({
+                'component': 'corridors',
+                'reason': 'Corridor reference summary unavailable; no route data invented.'})
+        if not routes and not any(item['component'] == 'corridors' for item in unavailable):
+            unavailable.append({
+                'component': 'corridors',
+                'reason': 'No synthetic corridor reference routes available; no route invented.'})
+        road_items = []
+        road_status = 'unavailable'
+        road_stale = True
+        road_fetched = None
+        road_layer = {}
+        road_reason = None
+        road_available = False
+        try:
+            snapshot = self.open_operations.status()
+            if not isinstance(snapshot, dict):
+                raise ValueError('invalid road snapshot')
+            layers = snapshot.get('layers') if isinstance(snapshot.get('layers'), list) else []
+            road_layer = next(
+                (layer for layer in layers
+                 if isinstance(layer, dict) and layer.get('id') == 'roads'), {})
+            features = snapshot.get('features') if isinstance(snapshot.get('features'), list) else []
+            for feature in features:
+                if not isinstance(feature, dict):
+                    continue
+                props = feature.get('properties') if isinstance(feature.get('properties'), dict) else {}
+                if props.get('layer') != 'roads':
+                    continue
+                if len(road_items) >= 100:
+                    break
+                road_items.append({
+                    'id': _summary_text(props.get('id'), 200),
+                    'name': _summary_text(props.get('name'), 300),
+                    'road': _summary_text(props.get('road'), 300),
+                    'closure_type': _summary_text(props.get('closure_type'), 120),
+                    'incident_type': _summary_text(props.get('incident_type'), 120),
+                    'traffic_impact': _summary_text(props.get('traffic_impact'), 120),
+                    'region': _summary_text(props.get('region'), 120),
+                    'status': _summary_text(props.get('status'), 40) or 'unknown',
+                    'retrieval_health': _summary_text(props.get('retrieval_health'), 40),
+                    'source': _summary_text(props.get('source'), 200),
+                    'attribution': _summary_text(props.get('attribution'), 200),
+                    'license': _summary_text(props.get('license'), 80),
+                    'retrieved_at': _summary_iso(props.get('retrieved_at')),
+                    'observed_at': _summary_iso(props.get('observed_at')),
+                    'notice': _summary_text(props.get('notice'), 1000),
+                })
+            road_status = _summary_text(road_layer.get('status'), 40) or 'not_checked'
+            road_fetched = _summary_iso(
+                road_layer.get('retrieved_at') or snapshot.get('fetched_at'))
+            fetched_dt = _summary_dt(road_fetched)
+            age = None if fetched_dt is None else (now - fetched_dt).total_seconds()
+            road_stale = (road_status in (
+                'stale', 'error', 'unavailable', 'not_checked', 'storage_error')
+                or age is None or age < -300 or age > 3600
+                or bool(road_layer.get('error')))
+            road_available = (bool(road_items) and road_status not in (
+                'error', 'unavailable', 'not_checked', 'storage_error'))
+            if not road_items:
+                road_reason = 'No cached WA road notices; unavailable, not an all-clear.'
+                road_stale = True
+        except Exception:
+            road_items = []
+            road_status = 'unavailable'
+            road_stale = True
+            road_fetched = None
+            road_available = False
+            road_reason = 'Road notice summary unavailable; no closure invented.'
+        if not road_available:
+            if not any(item['component'] == 'road_notices' for item in unavailable):
+                unavailable.append({
+                    'component': 'road_notices',
+                    'reason': road_reason or 'Road notice summary unavailable; no closure invented.'})
+            if not road_reason:
+                road_reason = 'Road notice summary unavailable; no closure invented.'
+        road_provenance = {
+            'source': 'Main Roads Western Australia / ArcGIS',
+            'source_url': _summary_text(road_layer.get('source_url'), 500),
+            'attribution': 'Main Roads Western Australia, CC BY 4.0',
+            'licence': 'CC BY 4.0',
+            'coverage': (_summary_text(road_layer.get('coverage'), 500)
+                         or 'Western Australia road notices capped at 100; provider notice type retained; not all notices are closures.'),
+            'notice': (_summary_text(road_layer.get('notice'), 1000)
+                       or 'Provider notice ClosureTyp retained; a notice does not necessarily mean the road is closed; empty is not an all-clear.'),
+            'no_bom_commercial_use': True,
+        }
+        available = bool(routes) or road_available
+        stale = (not available) or road_stale
+        if not available:
+            status = 'unavailable'
+        elif road_stale or unavailable:
+            status = 'partial' if routes and not road_available else 'stale'
+        else:
+            status = 'ok'
+        provenance = {
+            'read_only': True,
+            'tenant_scoped': True,
+            'synthetic_corridor_source': 'AtlasIQ fictional demonstration seed',
+            'road_notice_source': road_provenance['source'],
+            'road_notice_attribution': road_provenance['attribution'],
+            'road_notice_licence': road_provenance['licence'],
+            'road_notice_source_url': road_provenance['source_url'],
+            'live_closure_feed_connected': False,
+            'no_bom_commercial_use': True,
+            'notice': ('Corridor routes are fictional schematic demonstration metadata; '
+                       'WA road notices are provider context only, not a verified closure or all-clear; '
+                       'no live closure feed or BOM commercial use is claimed.'),
+        }
+        return {
+            'route': 'corridors',
+            'tenant_id': tenant_id,
+            'status': status,
+            'available': available,
+            'stale': stale,
+            'fetched_at': road_fetched,
+            'generated_at': generated_at,
+            'provenance': provenance,
+            'unavailable': unavailable,
+            'notice': _SUMMARY_READ_ONLY_NOTICE,
+            'corridors': {
+                'count': len(routes),
+                'items': routes,
+                'simulated': True,
+                'notice': 'Fictional schematic corridors; operating_status is unverified and not live closure status.',
+            },
+            'road_notices': {
+                'status': road_status,
+                'available': road_available,
+                'stale': road_stale,
+                'fetched_at': road_fetched,
+                'count': len(road_items),
+                'items': road_items,
+                'provenance': road_provenance,
+                'coverage': road_provenance['coverage'],
+                'notice': road_provenance['notice'],
+                'reason': road_reason,
+            },
+        }, 200
+
+    def pilot_weather_summary(self, principal):
+        """Read-only cached point-forecast summary; never fetches providers."""
+        principal = self._pilot_require_tenant_principal(principal)
+        tenant_id = principal['tenant_id']
+        now = datetime.now(timezone.utc)
+        generated_at = now.isoformat(timespec='microseconds')
+        unavailable = []
+
+        def build_dataset(label, weather, adapter_status):
+            parsed_status = _summary_text(adapter_status, 40) or 'unavailable'
+            sites = []
+            fetched_at = None
+            model = None
+            model_run_at = None
+            source_url = None
+            coverage = None
+            gaps = []
+            if isinstance(weather, dict):
+                fetched_at = _summary_iso(weather.get('fetched_at'))
+                model = _summary_text(weather.get('model'), 120)
+                model_run_at = _summary_iso(weather.get('model_run_at'))
+                source_url = _summary_text(weather.get('source_url'), 500)
+                coverage = _summary_text(weather.get('coverage'), 1000)
+                gaps = _summary_gaps(weather.get('gaps'))
+                raw_sites = weather.get('sites') if isinstance(weather.get('sites'), list) else []
+                for site in raw_sites:
+                    if not isinstance(site, dict):
+                        continue
+                    raw_hours = site.get('hours') if isinstance(site.get('hours'), list) else []
+                    selected = None
+                    for hour in raw_hours:
+                        if not isinstance(hour, dict):
+                            continue
+                        hour_dt = _summary_dt(hour.get('time'))
+                        if (hour_dt is not None and hour_dt <= now
+                                and (now - hour_dt).total_seconds() < 3600):
+                            selected = hour
+                            break
+                    current = None
+                    reason = None
+                    if not raw_hours:
+                        reason = 'No cached hourly forecast frames; unavailable.'
+                    elif selected is None:
+                        reason = 'No current hourly forecast frame at evaluation time; unavailable, not invented.'
+                    else:
+                        current = {}
+                        for field in _SUMMARY_WEATHER_HOUR_FIELDS:
+                            value = selected.get(field)
+                            if field in ('time', 'exposure'):
+                                current[field] = _summary_text(value, 80) if isinstance(value, str) else None
+                            else:
+                                current[field] = _summary_number(value)
+                    sites.append({
+                        'name': _summary_text(site.get('name'), 200),
+                        'state': _summary_text(site.get('state'), 40),
+                        'lat': _summary_number(site.get('lat')),
+                        'lon': _summary_number(site.get('lon')),
+                        'hour_count': len(raw_hours),
+                        'current_available': current is not None,
+                        'current': current,
+                        'reason': reason,
+                    })
+            fetched_dt = _summary_dt(fetched_at)
+            age = None if fetched_dt is None else (now - fetched_dt).total_seconds()
+            available = (bool(sites)
+                         and any(site['current_available'] for site in sites)
+                         and parsed_status not in ('unavailable', 'error', 'not_checked'))
+            stale = (not available
+                     or parsed_status not in ('ok', 'partial')
+                     or fetched_dt is None or age is None or age < -300 or age > 3600)
+            reason = None
+            if not available:
+                stale = True
+                reason = 'Weather forecast unavailable or no current hourly forecast frame; values not invented.'
+                unavailable.append({'component': label, 'reason': reason})
+            return {
+                'status': parsed_status,
+                'available': available,
+                'stale': stale,
+                'fetched_at': fetched_at,
+                'model': model,
+                'model_run_at': model_run_at,
+                'source_url': source_url,
+                'coverage': coverage,
+                'site_count': len(sites),
+                'sites': sites,
+                'gaps': gaps,
+                'reason': reason,
+            }
+
+        try:
+            monitor_result = self.monitor.status()
+            if not isinstance(monitor_result, dict):
+                raise ValueError('invalid monitor status')
+            reference_weather = monitor_result.get('weather')
+            reference_status = _summary_text(monitor_result.get('status'), 40) or 'unavailable'
+        except Exception:
+            reference_weather = None
+            reference_status = 'unavailable'
+        try:
+            global_result = self.global_intelligence.status()
+            if not isinstance(global_result, dict):
+                raise ValueError('invalid global status')
+            australia_weather = global_result.get('australia')
+            if isinstance(australia_weather, dict):
+                australia_status = _summary_text(australia_weather.get('status'), 40) or 'unavailable'
+            else:
+                australia_status = _summary_text(global_result.get('status'), 40) or 'unavailable'
+        except Exception:
+            australia_weather = None
+            australia_status = 'unavailable'
+        datasets = {
+            'reference_points': build_dataset('reference_points', reference_weather, reference_status),
+            'australia': build_dataset('australia', australia_weather, australia_status),
+        }
+        available = any(dataset['available'] for dataset in datasets.values())
+        stale = (not available) or any(dataset['stale'] for dataset in datasets.values())
+        fetched_values = [dataset['fetched_at'] for dataset in datasets.values()
+                          if dataset['fetched_at']]
+        fetched_at = max(fetched_values) if fetched_values else None
+        if not available:
+            status = 'unavailable'
+        elif all(dataset['available'] and not dataset['stale'] for dataset in datasets.values()):
+            status = 'ok'
+        elif any(not dataset['available'] for dataset in datasets.values()):
+            status = 'partial'
+        else:
+            status = 'stale'
+        provenance = {
+            'read_only': True,
+            'tenant_scoped': True,
+            'source': 'ECMWF AIFS via Open-Meteo',
+            'source_url': 'https://open-meteo.com/en/docs/ecmwf-api',
+            'model': 'ECMWF AIFS Single',
+            'attribution': 'ECMWF AIFS point forecasts via Open-Meteo',
+            'licence_status': 'evaluation_prototype_commercial_api_licence_not_configured',
+            'commercial_use_allowed': False,
+            'bom_commercial_use': False,
+            'bom_data_used': False,
+            'notice': ('Read-only cached point forecasts, not observations or mine telemetry; '
+                       'Open-Meteo/ECMWF commercial API licence is not configured, so no commercial use is claimed; '
+                       'no Bureau of Meteorology (BOM) data or commercial BOM use is involved.'),
+        }
+        return {
+            'route': 'weather',
+            'tenant_id': tenant_id,
+            'status': status,
+            'available': available,
+            'stale': stale,
+            'fetched_at': fetched_at,
+            'generated_at': generated_at,
+            'provenance': provenance,
+            'unavailable': unavailable,
+            'notice': _SUMMARY_READ_ONLY_NOTICE,
+            'datasets': datasets,
+        }, 200
+
+    def pilot_hazard_summary(self, principal):
+        """Read-only cached hazard geometry summary; never fetches providers."""
+        principal = self._pilot_require_tenant_principal(principal)
+        tenant_id = principal['tenant_id']
+        now = datetime.now(timezone.utc)
+        generated_at = now.isoformat(timespec='microseconds')
+        unavailable = []
+        snapshot = {}
+        try:
+            result = self.hazard_intelligence.status()
+            if not isinstance(result, dict):
+                raise ValueError('invalid hazard status')
+            snapshot = result
+        except Exception:
+            unavailable.append({
+                'component': 'hazards',
+                'reason': 'Hazard summary unavailable; no hazard geometry invented.'})
+        raw_layers = snapshot.get('layers') if isinstance(snapshot.get('layers'), list) else []
+        raw_sources = snapshot.get('sources') if isinstance(snapshot.get('sources'), list) else []
+        raw_features = snapshot.get('features') if isinstance(snapshot.get('features'), list) else []
+        vic_excluded = False
+        if self.public_origin:
+            filtered = []
+            for feature in raw_features:
+                props = feature.get('properties') if isinstance(feature, dict) else None
+                if isinstance(props, dict) and props.get('source_id') == 'vic':
+                    vic_excluded = True
+                    continue
+                filtered.append(feature)
+            raw_features = filtered
+            if any(isinstance(source, dict) and source.get('id') == 'vic' for source in raw_sources):
+                vic_excluded = True
+        layers = []
+        for layer in raw_layers:
+            if not isinstance(layer, dict):
+                continue
+            layer_id = _summary_text(layer.get('id'), 40)
+            if not layer_id:
+                continue
+            selected = []
+            for feature in raw_features:
+                props = feature.get('properties') if isinstance(feature, dict) else None
+                if isinstance(props, dict) and props.get('layer') == layer_id:
+                    selected.append(feature)
+            geometry_counts = {'Point': 0, 'Polygon': 0, 'MultiPolygon': 0}
+            role_counts = {}
+            for feature in selected:
+                geometry = feature.get('geometry') if isinstance(feature.get('geometry'), dict) else {}
+                geometry_type = _summary_text(geometry.get('type'), 40)
+                if geometry_type in geometry_counts:
+                    geometry_counts[geometry_type] += 1
+                props = feature.get('properties') if isinstance(feature.get('properties'), dict) else {}
+                role = _summary_text(props.get('geometry_role'), 120) or 'unknown'
+                role_counts[role] = role_counts.get(role, 0) + 1
+            entry = {
+                'id': layer_id,
+                'name': _summary_text(layer.get('name'), 200),
+                'configured': _summary_bool(layer.get('configured', True)),
+                'available': bool(selected),
+                'status': _summary_text(layer.get('status'), 40) or 'unavailable',
+                'count': len(selected),
+                'total_count': len(selected),
+                'geometry_counts': geometry_counts,
+                'geometry_role_counts': {key: role_counts[key] for key in sorted(role_counts)},
+                'source': _summary_text(layer.get('source'), 300),
+                'coverage': _summary_text(layer.get('coverage'), 1000),
+                'notice': _summary_text(layer.get('notice'), 1000),
+                'gaps': _summary_gaps(layer.get('gaps')),
+            }
+            if vic_excluded and layer_id in ('floods', 'fires'):
+                entry['permission_notice'] = (
+                    'Victoria warning geometry excluded when a public origin is configured '
+                    'until public-use permission is resolved.')
+            layers.append(entry)
+        sources = []
+        for source in raw_sources:
+            if not isinstance(source, dict):
+                continue
+            source_id = _summary_text(source.get('id'), 40)
+            if not source_id:
+                continue
+            error_present = bool(source.get('error'))
+            entry = {
+                'id': source_id,
+                'source_url': _summary_text(source.get('source_url'), 500),
+                'configured': _summary_bool(source.get('configured', True)),
+                'status': _summary_text(source.get('status'), 40) or 'unavailable',
+                'retrieved_at': _summary_iso(source.get('retrieved_at')),
+                'generated_at': _summary_iso(source.get('generated_at')),
+                'last_attempt_at': _summary_iso(source.get('last_attempt_at')),
+                'count': _summary_int(source.get('count')),
+                'coverage': _summary_text(source.get('coverage'), 1000),
+                'error_present': error_present,
+                'error': ('Source unavailable or stale; details withheld.'
+                          if error_present else None),
+                'gaps': _summary_gaps(source.get('gaps')),
+            }
+            if vic_excluded and source_id == 'vic':
+                entry.update(
+                    status='unavailable', count=0, error_present=True,
+                    error=('Victoria warning geometry excluded pending documented public-use '
+                           'permission; no unlicensed data served.'))
+            sources.append(entry)
+        adapter_status = _summary_text(snapshot.get('status'), 40) or 'unavailable'
+        fetched_at = _summary_iso(snapshot.get('fetched_at'))
+        feature_count = len(raw_features)
+        available = feature_count > 0
+        fetched_dt = _summary_dt(fetched_at)
+        age = None if fetched_dt is None else (now - fetched_dt).total_seconds()
+        stale = (not available
+                 or adapter_status in ('stale', 'error', 'not_checked', 'storage_error', 'unavailable')
+                 or fetched_dt is None or age is None or age < -300 or age > 3600
+                 or any(layer.get('status') in ('stale', 'error', 'not_checked')
+                        for layer in layers))
+        if not available:
+            if not any(item['component'] == 'hazards' for item in unavailable):
+                unavailable.append({
+                    'component': 'hazards',
+                    'reason': 'No current hazard geometry available; empty is not an all-clear.'})
+            stale = True
+            status = 'unavailable'
+        else:
+            status = adapter_status
+            if status in ('not_checked', 'storage_error', 'error', 'unavailable'):
+                status = 'stale' if stale else 'partial'
+            elif status == 'ok' and stale:
+                status = 'stale'
+        provenance = {
+            'read_only': True,
+            'tenant_scoped': True,
+            'source': 'GDACS / State of Victoria / NASA EONET configured public feeds (cached only)',
+            'source_urls': sorted({source['source_url'] for source in sources
+                                   if source.get('source_url')}),
+            'licence_notice': ('Provider terms/licences apply (GDACS terms, VicEmergency terms, '
+                               'NASA EONET); Victoria warning geometry is excluded when a public origin '
+                               'is configured until public-use permission is resolved; commercial use is '
+                               'not claimed; no BOM data or commercial BOM use is involved.'),
+            'commercial_use_allowed': False,
+            'public_origin_vic_excluded': bool(vic_excluded),
+            'bom_commercial_use': False,
+            'bom_data_used': False,
+            'notice': ('Cached provider geometry context only; not verified active hazard, inundation, '
+                       'closure or mine impact; empty is not an all-clear; no BOM data or commercial BOM use.'),
+        }
+        return {
+            'route': 'hazards',
+            'tenant_id': tenant_id,
+            'status': status,
+            'available': available,
+            'stale': bool(stale),
+            'fetched_at': fetched_at,
+            'generated_at': generated_at,
+            'feature_count': feature_count,
+            'provenance': provenance,
+            'unavailable': unavailable,
+            'notice': _SUMMARY_READ_ONLY_NOTICE,
+            'layers': layers,
+            'sources': sources,
+        }, 200
 
     def pilot_export(self, principal, site_id=None, *, request_id=None,
                      export_request_id=None):
@@ -5346,6 +5907,15 @@ class MiningService:
                     return self.reply({'principal': principal})
                 if path == '/api/pilot/sites':
                     result, status = service.pilot_list_sites(principal)
+                    return self.reply(result, status)
+                if path == '/api/pilot/corridors':
+                    result, status = service.pilot_corridor_summary(principal)
+                    return self.reply(result, status)
+                if path == '/api/pilot/weather':
+                    result, status = service.pilot_weather_summary(principal)
+                    return self.reply(result, status)
+                if path == '/api/pilot/hazards':
+                    result, status = service.pilot_hazard_summary(principal)
                     return self.reply(result, status)
                 if path == '/api/pilot/feedback':
                     query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)

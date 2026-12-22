@@ -971,9 +971,11 @@ class PilotAPIContractTests(unittest.TestCase):
             ('get', '/api/pilot/feedback'), ('post', '/api/pilot/feedback'),
             ('get', '/api/pilot/feedback/summary'),
             ('post', '/api/pilot/feedback/status'),
+            ('get', '/api/pilot/corridors'), ('get', '/api/pilot/weather'),
+            ('get', '/api/pilot/hazards'),
         }
         self.assertEqual(actual, expected)
-        self.assertEqual(len([1 for m, _ in actual if m and _.startswith('/api/pilot/')]), 18)
+        self.assertEqual(len([1 for m, _ in actual if m and _.startswith('/api/pilot/')]), 21)
         for route, item in doc['paths'].items():
             for method in methods & set(item):
                 operation = item[method]

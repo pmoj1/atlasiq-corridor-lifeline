@@ -10,7 +10,7 @@ Grounding: every wired route and shape below is taken from
 `corridor_lifeline/fuel_ingestion.py`, `corridor_lifeline/pilot_options.py`,
 `corridor_lifeline/feedback_loop.py`, `corridor_lifeline/tenant_auth.py`, and
 `corridor_lifeline/runtime_config.py` on this branch. Hand-maintained schema
-reference: `docs/api/pilot-openapi.json` (18 paths / 20 operations). Anything
+reference: `docs/api/pilot-openapi.json` (21 paths / 23 operations). Anything
 not present in those files is marked **GAP** — no route is invented here.
 
 ## 1. View-to-route summary
@@ -21,7 +21,7 @@ not present in those files is marked **GAP** — no route is invented here.
 | Overview / runway | `GET /api/pilot/sites`, `GET /api/pilot/sites/{site_id}/runway` | Wired (single-reading runway only); no aggregate overview route |
 | Sites | `GET /api/pilot/sites` | Read-only derived list; site-registry CRUD is **GAP** |
 | Readings / upload | `GET /api/pilot/readings`, `POST /api/pilot/readings`, `GET /api/pilot/readings/{reading_id}`, `POST /api/pilot/readings/import`, `DELETE /api/pilot/sites/{site_id}/readings` | Wired; single-record edit/delete is **GAP** |
-| Corridors / map | None under `/api/pilot/*` | **GAP** |
+| Corridors / map | `GET /api/pilot/corridors`, `GET /api/pilot/weather`, `GET /api/pilot/hazards` | Wired read-only cached/synthetic summary with provenance/stale/unavailable labels; no full map geometry or live provider feeds |
 | Alerts | None under `/api/pilot/*` | **GAP** |
 | AI | None under `/api/pilot/*` | **GAP** |
 | Settings / export | `GET /api/pilot/export.csv`, `GET /api/pilot/sites/{site_id}/export.csv`, `GET /api/pilot/audit`, feedback routes (`GET/POST /api/pilot/feedback`, `POST /api/pilot/feedback/status`, `GET /api/pilot/feedback/summary`) | Export/audit/feedback wired; account/settings HTTP routes are **GAP** |
@@ -354,29 +354,53 @@ readings; it is not the `pilot_site_registry` registry.
   multipart endpoint (client sends raw CSV body); no asynchronous job status;
   no upload progress/history route beyond `/api/pilot/audit`.
 
-## 7. Corridors / map view — GAP
+## 7. Corridors / map view
 
-No `/api/pilot/*` route exists for corridors, routes, maps, geospatial
-features, closures, disruptions, weather or network state. `Handler.pilot_get`
-only dispatches the routes listed in section 1; a `/api/pilot/corridors...`
-request returns `404 unknown`/`{"error": "Not found"}`.
+Three read-only GET routes are wired for an authenticated pilot tenant
+principal (cookieAuth only; same `401`/`403` Host and tenant rules as section
+2; rate-limited as pilot reads; no CSRF because GET; no provider refresh or
+external call is performed by these routes):
 
-The repository does contain legacy/demo-only routes:
-- `api_v1.py`: `GET /api/v1/geospatial/features`, `GET/POST
-  /api/v1/geospatial/sources`, `GET/POST /api/v1/geospatial/connections`,
-  `GET/POST /api/v1/geospatial/hazards`, `GET/POST
-  /api/v1/geospatial/operations`, `GET /api/v1/operations/network`,
-  `GET /api/v1/sources/health`, `GET /api/v1/sites`.
-- `mining_server.py`: `GET /api/mining/network` and `/api/mining/demo` etc.
+- `GET /api/pilot/corridors` — fictional schematic corridor reference routes
+  from the existing `Domain.network()` adapter (`simulated: true`,
+  `operating_status: unverified`) plus cached WA road notices from
+  `open_operations.status()`. Each road notice item carries only provider
+  attribution/licence (`CC BY 4.0`), closure/incident/traffic/region labels,
+  retrieval/observation times and a notice; no live closure feed exists.
+- `GET /api/pilot/weather` — cached point-forecast summary from
+  `monitor.status()` (`reference_points`) and
+  `global_intelligence.status()['australia']` (`Australia`): site points and
+  only the current-hour frame when one exists. Source is ECMWF AIFS via
+  Open-Meteo; `commercial_use_allowed: false`,
+  `licence_status: evaluation_prototype_commercial_api_licence_not_configured`,
+  `bom_commercial_use: false`, `bom_data_used: false`. Missing frames/missing
+  values stay `null` with `current_available: false` — never invented.
+- `GET /api/pilot/hazards` — cached hazard layer/source summary from
+  `hazard_intelligence.status()`: layers carry counts/status/coverage/notice,
+  sources carry id/url/status/timestamps/count/gaps with fixed error text
+  (raw provider errors never echoed). When a public origin is configured,
+  Victoria warning geometry is excluded and labelled unavailable pending
+  documented public-use permission.
 
-These legacy routes require the shared demo-token session
-(`atlasiq_session`/`/api/login`) and are **blocked with 404 when
-`ATLASIQ_PILOT_ONLY=true`** (`pilot_only_blocked`). A pilot session cookie
-cannot call them (pilot cookie on demo APIs -> 401 when gating is off; blocked
-404 when gating is on). Corridor/site/geofence backend registries exist as
-unwired modules and must not be treated as HTTP map endpoints. Any map view
-must remain hidden/placeholder until a separately approved pilot map API lane
-adds routes, Host/Origin/CSRF/tenant tests, OpenAPI and route inventory.
+All three responses are `200` JSON even when data is unavailable, with top-level
+`route`, `tenant_id` (derived only from the cookie principal; query/body
+`tenant_id` is ignored), `status` (`ok|partial|stale|unavailable`),
+`available`, `stale`, `fetched_at` (normalized UTC or `null`), `generated_at`,
+`provenance`, `unavailable` (`[{component, reason}]`, fixed text no secret/
+exception echo), and `notice`. `corridors` includes sections `corridors` and
+`road_notices`; `weather` includes `datasets.reference_points` and
+`datasets.australia`; `hazards` includes `feature_count`, `layers` and
+`sources`. Every payload states read-only/tenant-scoped provenance and no BOM
+commercial use; stale/unavailable caches are labelled rather than replaced with
+demo or invented values. The routes never fetch providers, mutate readings or
+audit, or claim verified closures, active hazards, weather observations or mine
+impact.
+
+**GAP:** there is no full GeoJSON/map-geometry endpoint, no provider refresh
+route, no live closure feed, and no real-time weather/hazard telemetry. Legacy
+`/api/v1/geospatial/*`, `/api/v1/operations/network`, `/api/mining/network` and
+`/api/mining/*` routes remain shared-demo routes and are blocked with `404`
+when `ATLASIQ_PILOT_ONLY=true`; a pilot cookie cannot use them.
 
 ## 8. Alerts view — GAP
 

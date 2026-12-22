@@ -205,7 +205,7 @@ class PilotOpenApiContractConsistencyTests(unittest.TestCase):
         return payload
 
     def test_every_documented_pilot_operation_valid_response_matches_openapi(self):
-        self.assertEqual(len(self.documented), 18)
+        self.assertEqual(len(self.documented), 21)
         visited = set()
 
         def call(method, path, expected_status, *, doc_path=None, **kwargs):
@@ -278,6 +278,19 @@ class PilotOpenApiContractConsistencyTests(unittest.TestCase):
         self.assertEqual(runway_payload['site_id'], 'site-main')
         sites, _ = call('get', '/api/pilot/sites', 200, cookie=cookie)
         self.assertEqual({item['site_id'] for item in sites['items']}, {'site-main', 'site-import'})
+        corridors, _ = call('get', '/api/pilot/corridors', 200, cookie=cookie)
+        self.assertEqual(corridors['route'], 'corridors')
+        self.assertEqual(corridors['tenant_id'], self.tenant)
+        self.assertIn('provenance', corridors)
+        self.assertIn('stale', corridors)
+        weather, _ = call('get', '/api/pilot/weather', 200, cookie=cookie)
+        self.assertEqual(weather['route'], 'weather')
+        self.assertEqual(weather['tenant_id'], self.tenant)
+        self.assertIn('datasets', weather)
+        hazards, _ = call('get', '/api/pilot/hazards', 200, cookie=cookie)
+        self.assertEqual(hazards['route'], 'hazards')
+        self.assertEqual(hazards['tenant_id'], self.tenant)
+        self.assertIn('layers', hazards)
 
         for path, doc_path in (
                 ('/api/pilot/sites/site-main/export.csv', '/api/pilot/sites/{site_id}/export.csv'),
@@ -307,7 +320,7 @@ class PilotOpenApiContractConsistencyTests(unittest.TestCase):
         self.assertEqual({method for method, _path in visited}, {'get', 'post', 'delete'})
 
     def test_every_documented_pilot_operation_invalid_request_matches_error_schema_and_no_leak(self):
-        self.assertEqual(len(self.documented), 18)
+        self.assertEqual(len(self.documented), 21)
         measured = (datetime.now(timezone.utc) - timedelta(minutes=10)).isoformat()
         cookie = self.login()
         # Requests are deliberately invalid and must not create readings/data.
@@ -365,6 +378,12 @@ class PilotOpenApiContractConsistencyTests(unittest.TestCase):
                 '/api/pilot/feedback/status', 422,
                 dict(cookie=cookie, body={'feedback_id': 'fb_missing_contract',
                                           'status': 'unknown-status'})),
+            ('get', '/api/pilot/corridors'): (
+                '/api/pilot/corridors', 401, dict(cookie='')),
+            ('get', '/api/pilot/weather'): (
+                '/api/pilot/weather', 401, dict(cookie='')),
+            ('get', '/api/pilot/hazards'): (
+                '/api/pilot/hazards', 401, dict(cookie='')),
         }
         self.assertEqual(set(cases), set(self.documented))
         for key in sorted(cases):

@@ -148,6 +148,7 @@ class PilotOpenApiRouteInventoryTests(unittest.TestCase):
             '/api/pilot/session', '/api/pilot/sites', '/api/pilot/feedback',
             '/api/pilot/feedback/summary', '/api/pilot/readings',
             '/api/pilot/readings/', '/api/pilot/audit', '/api/pilot/export.csv',
+            '/api/pilot/corridors', '/api/pilot/weather', '/api/pilot/hazards',
             '/api/pilot/sites/',
         })
         self.assertEqual(post_handler, {
@@ -195,8 +196,8 @@ class PilotOpenApiRouteInventoryTests(unittest.TestCase):
 
         documented = self.documented_pilot_operations()
         self.assertEqual(derived, set(documented))
-        self.assertEqual(len(documented), 18)
-        self.assertEqual(len({path for _method, path in documented}), 16)
+        self.assertEqual(len(documented), 21)
+        self.assertEqual(len({path for _method, path in documented}), 19)
         # Only GET/POST/DELETE pilots are documented, consistent with Handler verbs.
         self.assertEqual({method for method, _path in documented}, {'get', 'post', 'delete'})
         # Undocumented mutations on documented paths are not implemented routes.
@@ -250,6 +251,9 @@ class PilotOpenApiRouteInventoryTests(unittest.TestCase):
                            'message': 'Synthetic route inventory feedback'}}, 201),
             ('get', '/api/pilot/feedback/summary'):
                 ('/api/pilot/feedback/summary', {}, 200),
+            ('get', '/api/pilot/corridors'): ('/api/pilot/corridors', {}, 200),
+            ('get', '/api/pilot/weather'): ('/api/pilot/weather', {}, 200),
+            ('get', '/api/pilot/hazards'): ('/api/pilot/hazards', {}, 200),
             ('post', '/api/pilot/feedback/status'):
                 ('/api/pilot/feedback/status',
                  {'body': {'feedback_id': 'fb_missing_route_probe',

@@ -4,7 +4,7 @@ This test treats `corridor_lifeline/mining_server.py` as server truth and checks
 that `docs/api/pilot-openapi.json` is complete and honest:
 
 - every documented operation exists with the method/route implemented by the
-  server (exact 18-path / 20-operation contract; no invented operation), has
+  server (exact 21-path / 23-operation contract; no invented operation), has
   summary/tags/responses, and has path parameters matching route placeholders;
 - every requestBody has a media schema, every 2xx response that carries a body
   has a media schema, and every `$ref` in the document resolves internally;
@@ -74,6 +74,9 @@ EXPECTED_OPERATIONS = {
     ('post', '/api/pilot/feedback'),
     ('get', '/api/pilot/feedback/summary'),
     ('post', '/api/pilot/feedback/status'),
+    ('get', '/api/pilot/corridors'),
+    ('get', '/api/pilot/weather'),
+    ('get', '/api/pilot/hazards'),
 }
 
 # Server truth security requirements. Each inner dict is one OpenAPI AND
@@ -99,6 +102,9 @@ EXPECTED_SECURITY = {
     ('post', '/api/pilot/feedback'): [{'cookieAuth': [], 'csrfHeader': []}],
     ('get', '/api/pilot/feedback/summary'): [{'cookieAuth': []}],
     ('post', '/api/pilot/feedback/status'): [{'cookieAuth': [], 'csrfHeader': []}],
+    ('get', '/api/pilot/corridors'): [{'cookieAuth': []}],
+    ('get', '/api/pilot/weather'): [{'cookieAuth': []}],
+    ('get', '/api/pilot/hazards'): [{'cookieAuth': []}],
 }
 
 # Route-handler source markers in mining_server.py tying each path/method to
@@ -136,6 +142,9 @@ SERVER_ROUTE_MARKERS = {
     ('post', '/api/pilot/feedback'): ("path == '/api/pilot/feedback'",),
     ('get', '/api/pilot/feedback/summary'): ("path == '/api/pilot/feedback/summary'",),
     ('post', '/api/pilot/feedback/status'): ("path == '/api/pilot/feedback/status'",),
+    ('get', '/api/pilot/corridors'): ("path == '/api/pilot/corridors'",),
+    ('get', '/api/pilot/weather'): ("path == '/api/pilot/weather'",),
+    ('get', '/api/pilot/hazards'): ("path == '/api/pilot/hazards'",),
 }
 
 
@@ -194,8 +203,8 @@ class PilotOpenApiSchemaCompletenessTests(unittest.TestCase):
         self.assertTrue(self.spec.get('openapi', '').startswith('3.1'))
         actual = {(method, path) for method, path, _op in _operations(self.spec)}
         self.assertEqual(actual, EXPECTED_OPERATIONS)
-        self.assertEqual(len(self.spec['paths']), 18)
-        self.assertEqual(len(actual), 20)
+        self.assertEqual(len(self.spec['paths']), 21)
+        self.assertEqual(len(actual), 23)
         # Every documented route/method has a corresponding server handler marker.
         for operation in sorted(actual):
             with self.subTest(operation=operation):
