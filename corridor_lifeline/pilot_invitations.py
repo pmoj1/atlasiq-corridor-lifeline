@@ -115,6 +115,9 @@ MAX_TOKEN_LENGTH = 256
 ALLOWED_ROLES = ('admin', 'member')
 INVITE_ID_PATTERN = r'^inv_[0-9a-f]{24}$'
 SECRET_PATTERN = r'^[A-Za-z0-9_-]{43}$'
+FAILED_ATTEMPT_LIMIT = 20
+FAILED_ATTEMPT_WINDOW_SECONDS = 60
+FAILED_ATTEMPT_RATE_MESSAGE = 'Too many invitation attempts; wait one minute'
 _KEY_ID_RE = re.compile(INVITE_ID_PATTERN)
 _TOKEN_RE = re.compile(
     r'^' + re.escape(INVITE_PREFIX) + INVITE_ID_PATTERN[1:-1]
@@ -153,6 +156,12 @@ class InvitationValidationError(InvitationError):
 
 class InvitationAuthError(InvitationError):
     """Generic invitation-token failure (unknown/wrong/revoked/used/expired)."""
+
+
+class InvitationRateLimitError(InvitationError):
+    """Fixed generic failed-invitation-guess throttle error."""
+
+    status = 429
 
 
 class InvitationStateError(InvitationError):
@@ -284,6 +293,7 @@ class TenantInvitationStore:
         if not callable(self._now):
             raise ValueError('now must be callable')
         self._lock = threading.RLock()
+        self._failed_attempts = []
         self._closed = False
         self._db = None
         try:
@@ -334,6 +344,15 @@ class TenantInvitationStore:
             self._db.rollback()
         except sqlite3.Error:
             pass
+
+    def _record_failed_attempt_locked(self, now):
+        cutoff = now - FAILED_ATTEMPT_WINDOW_SECONDS
+        self._failed_attempts = [
+            value for value in self._failed_attempts if value > cutoff
+        ]
+        if len(self._failed_attempts) >= FAILED_ATTEMPT_LIMIT:
+            raise InvitationRateLimitError(FAILED_ATTEMPT_RATE_MESSAGE)
+        self._failed_attempts.append(now)
 
     def _tenant_active_locked(self, tenant_id):
         try:
@@ -507,12 +526,13 @@ class TenantInvitationStore:
     def verify_invitation(self, invite_token):
         """Read-only active-token check returning public invitation metadata."""
         invite_id = self._validate_token_syntax(invite_token)
-        if invite_id is None:
-            raise InvitationAuthError('Invalid or expired invitation')
-        candidate_hash = _hash_token(invite_token)
         with self._lock:
             self._require_open()
             now = self._now_epoch()
+            if invite_id is None:
+                self._record_failed_attempt_locked(now)
+                raise InvitationAuthError('Invalid or expired invitation')
+            candidate_hash = _hash_token(invite_token)
             try:
                 row = self._db.execute(
                     f'SELECT * FROM {TABLE_NAME} WHERE invite_id=?',
@@ -521,8 +541,10 @@ class TenantInvitationStore:
                 raise InvitationStorageError('Invitation storage unavailable') from None
             if row is None:
                 hmac.compare_digest(_DUMMY_HASH, candidate_hash)
+                self._record_failed_attempt_locked(now)
                 raise InvitationAuthError('Invalid or expired invitation')
             if not hmac.compare_digest(row['token_hash'], candidate_hash):
+                self._record_failed_attempt_locked(now)
                 raise InvitationAuthError('Invalid or expired invitation')
             if row['revoked_at'] is not None or row['accepted_at'] is not None:
                 raise InvitationAuthError('Invalid or expired invitation')
@@ -535,6 +557,7 @@ class TenantInvitationStore:
     def _accept_locked(self, invite_token, now, *, check_existing_user=False):
         invite_id = self._validate_token_syntax(invite_token)
         if invite_id is None:
+            self._record_failed_attempt_locked(now)
             raise InvitationAuthError('Invalid or expired invitation')
         candidate_hash = _hash_token(invite_token)
         try:
@@ -545,9 +568,11 @@ class TenantInvitationStore:
             if row is None:
                 hmac.compare_digest(_DUMMY_HASH, candidate_hash)
                 self._rollback_quietly()
+                self._record_failed_attempt_locked(now)
                 raise InvitationAuthError('Invalid or expired invitation')
             if not hmac.compare_digest(row['token_hash'], candidate_hash):
                 self._rollback_quietly()
+                self._record_failed_attempt_locked(now)
                 raise InvitationAuthError('Invalid or expired invitation')
             if row['revoked_at'] is not None or row['accepted_at'] is not None:
                 self._rollback_quietly()
@@ -652,6 +677,7 @@ __all__ = [
     'InvitationError',
     'InvitationValidationError',
     'InvitationAuthError',
+    'InvitationRateLimitError',
     'InvitationStateError',
     'InvitationStorageError',
     'TenantInvitationStore',
