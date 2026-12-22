@@ -6156,7 +6156,11 @@ class MiningService:
                     except ValueError:
                         return self.reply(
                             {'error': f'Invalid offset; use an integer from 0 to {MAX_LIST_OFFSET}'}, 422)
-                    site_id = query.get('site_id', [None])[0]
+                    site_values = query.get('site_id')
+                    if site_values is not None and len(site_values) != 1:
+                        return self.reply(
+                            {'error': 'Invalid site_id filter; use one value'}, 422)
+                    site_id = site_values[0] if site_values is not None else None
                     if site_id == '':
                         site_id = None  # preserve previous blank-site_id behaviour (all sites)
                     if site_id is not None and (len(site_id) > 128 or any(ord(c) < 32 for c in site_id)):
