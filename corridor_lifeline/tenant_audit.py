@@ -75,6 +75,15 @@ _SECRET_TEXT = re.compile(
     r"(?i)(?:\b(?:password|passwd|secret|token|cookie|authorization|credential|csrf)\s*[:=])|"
     r"^\s*bearer\s+\S+|(?:^|;\s*)(?:atlasiq_pilot_session|atlasiq_session)="
 )
+_PII_TEXT = re.compile(
+    r"(?i)(?:\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b|"
+    r"\+\d[\d\s().\-]{7,}\d|\b0\d{2,3}[\s-]?\d{3}[\s-]?\d{3}\b|"
+    r"\b\d{9,}\b|\b(?:https?|ftp)://\S+|"
+    r"\b(?:email|e[_-]?mail|phone|mobile|contact|address)\s*[:=])"
+)
+_PII_KEY = re.compile(
+    r"(?i)(?:^|_)(?:email|e[_-]?mail|phone|mobile|contact|address)(?:$|_)"
+)
 REDACTED = "[REDACTED]"
 
 
@@ -109,7 +118,8 @@ def _sanitize(value, depth=0):
     if value is None or isinstance(value, bool):
         return value
     if isinstance(value, str):
-        return REDACTED if _SECRET_TEXT.search(value) else value
+        return REDACTED if (
+            _SECRET_TEXT.search(value) or _PII_TEXT.search(value)) else value
     if isinstance(value, int):
         if value.bit_length() > 1024:
             raise ValueError("detail contains an out-of-range integer")
@@ -130,9 +140,20 @@ def _sanitize(value, depth=0):
             if (not isinstance(key, str) or not key or len(key) > 100
                     or any(ord(char) < 32 or ord(char) == 127 for char in key)):
                 raise ValueError("detail keys must be bounded JSON text")
-            cleaned[key] = REDACTED if _SENSITIVE_KEY.search(key) else _sanitize(item, depth + 1)
+            cleaned[key] = REDACTED if (
+                _SENSITIVE_KEY.search(key) or _PII_KEY.search(key)
+            ) else _sanitize(item, depth + 1)
         return cleaned
     raise ValueError("detail must contain finite JSON-safe values")
+
+
+def sanitize_audit_detail(detail):
+    """Return a secret/PII-redacted copy of an audit detail mapping."""
+    if detail is None:
+        return {}
+    if not isinstance(detail, dict):
+        raise ValueError("detail must be an object")
+    return _sanitize(detail)
 
 
 def _normalize_instant(value, label):
@@ -227,11 +248,7 @@ class TenantAuditLog:
         return parsed.isoformat(timespec="microseconds")
 
     def _detail_json(self, detail):
-        if detail is None:
-            detail = {}
-        if not isinstance(detail, dict):
-            raise ValueError("detail must be an object")
-        cleaned = _sanitize(detail)
+        cleaned = sanitize_audit_detail(detail)
         try:
             encoded = json.dumps(cleaned, sort_keys=True, allow_nan=False, separators=(",", ":"))
         except (TypeError, ValueError, OverflowError):

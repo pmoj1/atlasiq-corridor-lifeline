@@ -22,6 +22,7 @@ from pathlib import Path
 from .fuel_ingestion import audit_record
 from .tenant_auth import (AUDIT_GENESIS, audit_entry_hash, prepare_private_sqlite,
                           verify_chain_rows)
+from .tenant_audit import sanitize_audit_detail
 
 MAX_OBSERVATION_CLOCK_SKEW_SECONDS = 300
 MAX_LIST_LIMIT = 500
@@ -385,9 +386,11 @@ class PilotStore:
         return {'stored': stored, 'duplicates': duplicates}
 
     def add_audit(self, tenant_id, actor, action, entity_id=None, detail=None):
+        """Append one hash-chained audit row with secret/PII-redacted detail."""
         at = _stamp()
         entry = {"at": at, "tenant_id": tenant_id, "actor": actor, "action": action,
-                 "entity_id": entity_id, "detail": detail or {}}
+                 "entity_id": entity_id,
+                 "detail": sanitize_audit_detail(detail)}
         detail_json = json.dumps(entry["detail"], sort_keys=True, allow_nan=False)
         entry_id = None
         with self._lock:
