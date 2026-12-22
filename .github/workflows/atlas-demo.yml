@@ -15,7 +15,10 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # The full behavioral suite reached >10 minutes on a loaded runner during
+    # A488 (2055/2378 tests passed before the old 10-minute job timeout), so
+    # keep bounded headroom above the observed suite time.
+    timeout-minutes: 20
     env:
       OPENAI_API_KEY: ''
       OPENAI_MODEL: ''

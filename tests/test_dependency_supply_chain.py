@@ -206,6 +206,10 @@ class CiWorkflowGuardTests(unittest.TestCase):
             "  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}\n",
             workflow)
         self.assertNotIn('  cancel-in-progress: true\n', workflow)
+        # A488: 10 minutes timed out with 2055/2378 behavioral tests passed on
+        # a loaded runner; keep a bounded 20-minute job ceiling.
+        self.assertIn('    timeout-minutes: 20\n', workflow)
+        self.assertNotIn('    timeout-minutes: 10\n', workflow)
 
 
 class ScannerTests(unittest.TestCase):
