@@ -1038,18 +1038,32 @@ def build_parser():
     add_json_flag(parser, default=False)
     sub = parser.add_subparsers(dest='command', required=True, metavar='COMMAND')
 
-    def command(name, help_text):
-        child = sub.add_parser(name, help=help_text)
+    read_only_scope = (
+        'Scope: synthetic pilot demo data only; read-only server access; '
+        'no server mutation; NOT YET READY FOR PILOTS.')
+    write_scope = (
+        'Scope: synthetic pilot demo data only; write/auth command; not '
+        'read-only; changes server or local session data as described; '
+        'NOT YET READY FOR PILOTS.')
+    readings_scope = (
+        'Scope: synthetic pilot demo data only; list is read-only; add '
+        'writes data; NOT YET READY FOR PILOTS.')
+
+    def command(name, help_text, scope=read_only_scope):
+        child = sub.add_parser(
+            name, help=help_text, description=help_text, epilog=scope)
         add_json_flag(child, default=argparse.SUPPRESS)
         return child
 
     command('doctor', 'Check server reachability and local auth state')
     command('health', 'Read /api/health (no login required)')
-    login = command('login', 'Sign in and store the session cookie in a 0600 file')
+    login = command('login', 'Sign in and store the session cookie in a 0600 file',
+                    scope=write_scope)
     login.add_argument('--email', required=True, help='Pilot account email')
     login.add_argument('--password-stdin', action='store_true',
                        help='Read the password from stdin instead of a hidden prompt')
-    command('logout', 'Revoke the server session and remove the local session file')
+    command('logout', 'Revoke the server session and remove the local session file',
+            scope=write_scope)
     command('sites', 'List own-tenant sites with ingested readings')
     runway = command('runway', 'Show the runway-first headline and options for one site')
     runway.add_argument('site', help='Site id')
@@ -1063,18 +1077,25 @@ def build_parser():
                         help='Target runway hours for top-up sizing (1-8760; server default 48)')
     runway.add_argument('--burn-reduction-pct', dest='burn_reduction_pct',
                         help='Operational burn curtailment percent (1-90; server default 20)')
-    readings = sub.add_parser('readings', help='List or add pilot readings')
-    add_json_flag(readings, default=argparse.SUPPRESS)
+    readings = command('readings', 'List or add pilot readings',
+                       scope=readings_scope)
     readings_sub = readings.add_subparsers(dest='readings_command', required=True, metavar='ACTION')
-    readings_list = readings_sub.add_parser('list', help='List own-tenant readings')
-    add_json_flag(readings_list, default=argparse.SUPPRESS)
+
+    def readings_command(name, help_text, scope):
+        child = readings_sub.add_parser(
+            name, help=help_text, description=help_text, epilog=scope)
+        add_json_flag(child, default=argparse.SUPPRESS)
+        return child
+
+    readings_list = readings_command(
+        'list', 'List own-tenant readings', read_only_scope)
     readings_list.add_argument('--site', dest='site_id', help='Filter by site id')
     readings_list.add_argument('--limit', type=_limit_type,
                                help='Limit 1-500 (server default 100)')
     readings_list.add_argument('--offset', type=_offset_type,
                                help='Offset 0-100000 (server default 0)')
-    readings_add = readings_sub.add_parser('add', help='Add one manual reading')
-    add_json_flag(readings_add, default=argparse.SUPPRESS)
+    readings_add = readings_command(
+        'add', 'Add one manual reading', write_scope)
     readings_add.add_argument('--site-id', dest='site_id', required=True)
     readings_add.add_argument('--measured-at', dest='measured_at', required=True,
                               help='ISO-8601 timestamp with timezone, e.g. 2026-12-19T06:00:00+08:00')
@@ -1088,7 +1109,7 @@ def build_parser():
                               action='store_true', help='Mark the supplied delivery as confirmed')
     readings_add.add_argument('--dry-run', action='store_true',
                               help='Show the payload without sending a request')
-    imp = command('import', 'Import a template CSV of readings')
+    imp = command('import', 'Import a template CSV of readings', scope=write_scope)
     imp.add_argument('csv', help='Path to UTF-8 CSV file')
     imp.add_argument('--dry-run', action='store_true',
                      help='Summarise the CSV without sending a request')
