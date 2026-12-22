@@ -137,6 +137,28 @@ class TenantAuthTests(unittest.TestCase):
         self.assertEqual(self.store._db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0], before)
         self.assertEqual(self.store.resolve_session(token)["tenant_id"], self.tenant_a)
 
+    def test_tenant_id_generator_avoids_sensitive_digit_runs_and_integrations(self):
+        from corridor_lifeline.pilot_invites import PilotInviteRegistry
+        from corridor_lifeline.pilot_password_resets import (
+            PilotPasswordResetRegistry,
+        )
+        import re
+
+        with patch("corridor_lifeline.tenant_auth.secrets.token_hex",
+                   side_effect=["1234567890abcdef", "abc123def456abcd"]):
+            tenant = self.store.create_tenant("Synthetic Digit Run Tenant")
+        self.assertEqual(tenant, "ten_abc123def456abcd")
+        self.assertIsNone(re.search(r"\d{9,}", tenant))
+        with PilotInviteRegistry(
+                ":memory:", now=lambda: 1_000_000.0) as invitations:
+            created = invitations.create_invite(tenant, role="member")
+            self.assertEqual(created["invite"]["tenant_id"], tenant)
+        with PilotPasswordResetRegistry(
+                ":memory:", now=lambda: 1_000_000.0) as resets:
+            created = resets.request_reset(
+                tenant, account_label="Synthetic Route Consume Account")
+            self.assertEqual(created["reset"]["tenant_id"], tenant)
+
     def test_cross_connection_failures_preserve_lockout(self):
         other = TenantAuthStore(str(Path(self.tmp.name) / "auth.db"),
                                 iterations=1000, now=lambda: self.clock[0])

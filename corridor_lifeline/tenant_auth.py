@@ -25,6 +25,7 @@ import time
 from functools import wraps
 
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+_TENANT_ID_DIGIT_RUN = re.compile(r"\d{9,}")
 _DEFAULT_ITERATIONS = 600_000
 _SESSION_TTL = 12 * 3600
 _MAX_FAILURES = 5
@@ -74,6 +75,24 @@ def _password_valid(value):
                 and len(value.encode("utf-8")) <= _MAX_PASSWORD_BYTES)
     except UnicodeError:
         return False
+
+
+def _new_tenant_id():
+    """Return an opaque hex tenant id that opaque PII/phone filters accept.
+
+    Downstream tenant-scoped registries reject phone-like/secret-like text in
+    tenant ids (for example a run of 9+ digits). Random 16-hex ids can contain
+    such a run; reject those draws rather than changing the format or weakening
+    downstream validation. The fallback is unreachable with normal CSPRNG draws
+    and still preserves the ``ten_`` prefix/hex alphabet with short chunks.
+    """
+    for _ in range(64):
+        candidate = "ten_" + secrets.token_hex(8)
+        if _TENANT_ID_DIGIT_RUN.search(candidate) is None:
+            return candidate
+    raw = candidate[4:]
+    return "ten_" + "a".join(raw[index:index + 4]
+                             for index in range(0, len(raw), 4))
 
 
 class AuthError(Exception):
@@ -332,7 +351,7 @@ class TenantAuthStore:
     def create_tenant(self, name):
         if not isinstance(name, str) or not name.strip() or len(name) > 200:
             raise AuthError("Tenant name is required")
-        tenant_id = "ten_" + secrets.token_hex(8)
+        tenant_id = _new_tenant_id()
         self._db.execute("INSERT INTO tenants VALUES(?,?,?)",
                          (tenant_id, name.strip(), self._now()))
         self._audit("tenant_created", tenant_id=tenant_id)
@@ -613,7 +632,7 @@ class TenantAuthStore:
                     self._db.rollback()
                     raise AuthError("That email already has an account")
                 now = self._now()
-                tenant_id = "ten_" + secrets.token_hex(8)
+                tenant_id = _new_tenant_id()
                 user_id = "usr_" + secrets.token_hex(8)
                 self._db.execute(
                     "INSERT INTO tenants(id,name,created_at) VALUES(?,?,?)",
