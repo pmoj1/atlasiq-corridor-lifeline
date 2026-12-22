@@ -59,20 +59,61 @@ class CliError(Exception):
         self.details = details or {}
 
 
+_SAFE_USAGE_FLAGS = frozenset({
+    '-h', '--help', '--json', '--email', '--password-stdin',
+    '--delivery-advance-hours', '--safety-buffer-hours', '--topup-litres',
+    '--target-runway-hours', '--burn-reduction-pct', '--site', '--limit',
+    '--offset', '--site-id', '--measured-at', '--tank-capacity-l',
+    '--fuel-level-l', '--burn-lph', '--reserve-l', '--next-delivery-at',
+    '--next-delivery-l', '--delivery-confirmed', '--dry-run', '--output',
+    '-o', '--delete', '--confirm', '--yes', '--force', '--sort', '--action',
+    '--actor', '--filter', '--format', '--delimiter',
+})
+_SAFE_USAGE_WORDS = frozenset({
+    'doctor', 'health', 'login', 'logout', 'sites', 'runway', 'readings',
+    'list', 'add', 'import', 'export', 'audit', 'deliveries', 'delete',
+    'remove', 'rm', 'clear', 'create', 'update', 'rename', 'archive',
+    'status', 'show',
+})
+_INVALID_CHOICE_MARKER = ': invalid choice:'
+_INVALID_CHOICE_VALUE = re.compile(
+    r"""^\s*(?:'([^']*)'|"([^"]*)")""")
+
+
 class JsonArgumentParser(argparse.ArgumentParser):
     @staticmethod
     def _safe_error_message(message):
-        """Drop caller-supplied tokens from argparse diagnostics.
+        """Keep fixed CLI vocabulary while dropping caller-supplied values.
 
-        Unknown command/action names and unknown options can carry synthetic
-        probe text or secrets; keep the fixed diagnostic prefix only so CLI
-        usage errors never echo caller values (A508).
+        Unknown commands/actions and unknown options can carry synthetic probe
+        text or secrets; diagnostics keep only fixed allowlisted CLI flag/
+        action vocabulary and never echo arbitrary caller values (A508/A524).
         """
         text = str(message or '')
-        if ': invalid choice:' in text:
-            return text.split(': invalid choice:', 1)[0] + ': invalid choice'
+        if _INVALID_CHOICE_MARKER in text:
+            prefix, rest = text.split(_INVALID_CHOICE_MARKER, 1)
+            safe = prefix + ': invalid choice'
+            match = _INVALID_CHOICE_VALUE.match(rest)
+            if match:
+                value = match.group(1) if match.group(1) is not None else match.group(2)
+                if value in _SAFE_USAGE_WORDS:
+                    safe += ': ' + value
+            return safe
         if text.startswith('unrecognized arguments:'):
-            return 'unrecognized arguments'
+            rest = text[len('unrecognized arguments:'):]
+            kept = []
+            seen = set()
+            for token in rest.split():
+                name = token.split('=', 1)[0]
+                if name in _SAFE_USAGE_FLAGS:
+                    if name not in seen:
+                        seen.add(name)
+                        kept.append(name)
+                elif token in _SAFE_USAGE_WORDS and token not in seen:
+                    seen.add(token)
+                    kept.append(token)
+            return ('unrecognized arguments: ' + ' '.join(kept)
+                    if kept else 'unrecognized arguments')
         if ': ignored explicit argument ' in text:
             return text.split(': ignored explicit argument ', 1)[0] + ': ignored explicit argument'
         return text
