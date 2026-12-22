@@ -284,6 +284,50 @@ def route_for_log(path):
     return '/{unmatched}'
 
 
+# Known pilot API route templates and the methods the handlers actually
+# implement for them (GET/POST/DELETE only; no implicit HEAD/OPTIONS). Used
+# only for 405 + Allow responses to otherwise-unsupported methods.
+PILOT_ROUTE_ALLOWED_METHODS = {
+    '/api/health': ('GET',),
+    '/api/ready': ('GET',),
+    '/api/pilot/audit': ('GET',),
+    '/api/pilot/corridors': ('GET',),
+    '/api/pilot/csrf': ('GET',),
+    '/api/pilot/export.csv': ('GET',),
+    '/api/pilot/feedback': ('GET', 'POST'),
+    '/api/pilot/feedback/status': ('POST',),
+    '/api/pilot/feedback/summary': ('GET',),
+    '/api/pilot/hazards': ('GET',),
+    '/api/pilot/login': ('POST',),
+    '/api/pilot/logout': ('POST',),
+    '/api/pilot/readings': ('GET', 'POST'),
+    '/api/pilot/readings/import': ('POST',),
+    '/api/pilot/readings/{reading_id}': ('GET',),
+    '/api/pilot/session': ('GET',),
+    '/api/pilot/sites': ('GET',),
+    '/api/pilot/sites/{site_id}/export.csv': ('GET',),
+    '/api/pilot/sites/{site_id}/readings': ('DELETE',),
+    '/api/pilot/sites/{site_id}/runway': ('GET',),
+    '/api/pilot/weather': ('GET',),
+    '/api/pilot/invites': ('GET', 'POST'),
+    '/api/pilot/invites/{invite_id}/resend': ('POST',),
+    '/api/pilot/invites/{invite_id}/revoke': ('POST',),
+    '/api/pilot/password-resets': ('POST',),
+    '/api/pilot/password-resets/consume': ('POST',),
+    '/api/pilot/agents': ('GET',),
+    '/api/pilot/operator-summary': ('GET',),
+}
+
+
+def pilot_route_allowed_methods(path):
+    """Return supported methods for a known pilot route, else None."""
+    try:
+        template = route_for_log(path)
+    except Exception:
+        return None
+    return PILOT_ROUTE_ALLOWED_METHODS.get(template)
+
+
 class BodyReadTimeout(Exception):
     """The bounded request-body read deadline expired."""
 
@@ -6000,6 +6044,13 @@ class MiningService:
                     if (code == 501 and getattr(self, 'command', None) == 'OPTIONS'
                             and getattr(service, 'cors_dev_origins', ())):
                         self._handle_cors_preflight(path)
+                        return
+                    allowed_methods = pilot_route_allowed_methods(path)
+                    if code == 501 and allowed_methods:
+                        self.reply(
+                            {'error': 'Method not allowed'}, 405,
+                            headers={'Allow': ', '.join(allowed_methods)},
+                            error_class='MethodNotAllowed')
                         return
                     fixed = {400: 'Bad request', 404: 'Not found', 408: 'Request timed out',
                              414: 'Request URI too long', 431: 'Request headers too large',

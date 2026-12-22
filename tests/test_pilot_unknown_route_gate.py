@@ -1,11 +1,16 @@
 """A601 pilot unknown-route / method-not-allowed honesty gate.
 
+A608 update: unsupported methods on known pilot routes now return 405 with an
+accurate Allow header (fixed JSON error shape) instead of 501/no Allow; unknown
+routes keep their fixed 501/no Allow and wrong supported methods keep their
+existing auth/404 behavior.
+
 Read-only audit first:
 - ``mining_server.py`` implements only ``do_GET``/``do_POST``/``do_DELETE`` on
   the Handler; ``PUT``/``PATCH``/``HEAD``/``OPTIONS`` (when CORS is off) and
-  case-variant/custom methods fall through to ``send_error(501)``, whose fixed
-  body is ``{"error": "Method not allowed", "request_id": ...}`` with no
-  ``Allow`` header and no auth/CSRF handling.
+  case-variant/custom methods fall through to ``send_error``: known pilot
+  routes return 405 with Allow listing implemented methods, while unknown/other
+  routes preserve fixed 501 with no Allow and no auth/CSRF handling.
 - Unknown ``/api/pilot/*`` GET routes authenticate first (401 without valid
   pilot session; ``pilot_get`` then returns fixed ``Not found`` 404); unknown
   POST requires Host/Origin/CSRF and JSON body before returning 404/401/403;
@@ -148,7 +153,8 @@ class PilotUnknownRouteGateTests(unittest.TestCase):
         self.assertIsNone(header_get(headers, 'Strict-Transport-Security'))
 
     def assert_fixed_error(self, status, payload, headers, expected_status,
-                           expected_error, *, extra_forbidden=()):
+                           expected_error, *, extra_forbidden=(),
+                           expected_allow=None):
         self.assertEqual(status, expected_status)
         self.assertIsInstance(payload, dict)
         self.assertEqual(set(payload), {'error', 'request_id'})
@@ -156,7 +162,10 @@ class PilotUnknownRouteGateTests(unittest.TestCase):
         self.assertRegex(payload['request_id'], r'^[0-9a-f]{32}$')
         self.assertEqual(payload['request_id'],
                          header_get(headers, 'X-Request-ID'))
-        self.assertIsNone(header_get(headers, 'Allow'))
+        if expected_allow is None:
+            self.assertIsNone(header_get(headers, 'Allow'))
+        else:
+            self.assertEqual(header_get(headers, 'Allow'), expected_allow)
         self.assertIsNone(header_get(headers, 'Set-Cookie'))
         for name in ('Access-Control-Allow-Origin',
                      'Access-Control-Allow-Credentials',
@@ -308,7 +317,7 @@ class PilotUnknownRouteGateTests(unittest.TestCase):
         self.assertTrue(service.auth.verify_audit_chain()['ok'])
         self.assert_structured_logs(log_text.getvalue())
 
-    def test_wrong_methods_on_known_routes_and_case_variants_fixed_501_no_allow(self):
+    def test_wrong_methods_on_known_routes_and_case_variants_405_allow(self):
         service, port, cookie, directory, tenant_b, token_a = \
             self.make_service('methods')
         base = f'http://127.0.0.1:{port}'
@@ -317,14 +326,21 @@ class PilotUnknownRouteGateTests(unittest.TestCase):
                      TOKEN, SITE_A, SITE_B)
         log_text = io.StringIO()
         with redirect_stderr(log_text):
+            # Known pilot routes now return 405 + accurate Allow; unknown
+            # route keeps its previous fixed 501 with no Allow.
             known_paths = (
-                '/api/pilot/readings', '/api/pilot/audit',
-                '/api/pilot/session', '/api/pilot/login',
-                '/api/pilot/export.csv', '/api/pilot/sites',
-                '/api/pilot/does-not-exist', '/api/health', '/api/ready',
+                ('/api/pilot/readings', 405, 'GET, POST'),
+                ('/api/pilot/audit', 405, 'GET'),
+                ('/api/pilot/session', 405, 'GET'),
+                ('/api/pilot/login', 405, 'POST'),
+                ('/api/pilot/export.csv', 405, 'GET'),
+                ('/api/pilot/sites', 405, 'GET'),
+                ('/api/pilot/does-not-exist', 501, None),
+                ('/api/health', 405, 'GET'),
+                ('/api/ready', 405, 'GET'),
             )
             for method in ('PUT', 'PATCH'):
-                for path in known_paths:
+                for path, expected_status, expected_allow in known_paths:
                     for authenticated in (False, True):
                         status, payload, headers, raw = self.request(
                             port, method, path,
@@ -333,8 +349,10 @@ class PilotUnknownRouteGateTests(unittest.TestCase):
                             origin=base if authenticated else None,
                             body={'marker': SENTINEL})
                         self.assert_fixed_error(
-                            status, payload, headers, 501,
-                            'Method not allowed', extra_forbidden=forbidden)
+                            status, payload, headers, expected_status,
+                            'Method not allowed',
+                            extra_forbidden=forbidden,
+                            expected_allow=expected_allow)
                         self.assert_safe_text(raw, tenant_b=tenant_b,
                                               token_a=token_a)
 
@@ -380,15 +398,15 @@ class PilotUnknownRouteGateTests(unittest.TestCase):
                     'Sign in with a pilot account to continue.',
                     extra_forbidden=forbidden)
 
-            # Case-variant and custom methods are rejected by the stdlib
-            # method dispatch before auth/CSRF/route handling: fixed 501 with
-            # no Allow header; same shape with or without valid credentials.
+            # Case-variant and custom methods on known routes return 405 with
+            # accurate Allow; no auth/CSRF evaluation or data oracle.
             variants = ('get', 'Get', 'post', 'Post', 'put', 'Put',
                         'patch', 'Patch', 'delete', 'Delete', 'options',
                         'Options', 'head', 'Head', 'HEAD', 'trace', 'Trace',
                         'FOO', 'fOo')
             for method in variants:
-                for path in ('/api/pilot/readings', '/api/pilot/audit'):
+                for path, expected_allow in (('/api/pilot/readings', 'GET, POST'),
+                                             ('/api/pilot/audit', 'GET')):
                     for authenticated in (False, True):
                         status, payload, headers, raw = self.request(
                             port, method, path,
@@ -397,9 +415,10 @@ class PilotUnknownRouteGateTests(unittest.TestCase):
                             origin=base if authenticated else None,
                             body={'marker': SENTINEL})
                         if method == 'HEAD':
-                            self.assertEqual(status, 501)
+                            self.assertEqual(status, 405)
                             self.assertEqual(raw, '')
-                            self.assertIsNone(header_get(headers, 'Allow'))
+                            self.assertEqual(header_get(headers, 'Allow'),
+                                             expected_allow)
                             self.assertIsNone(
                                 header_get(headers, 'Set-Cookie'))
                             self.assertEqual(
@@ -411,9 +430,10 @@ class PilotUnknownRouteGateTests(unittest.TestCase):
                             self.assert_security_headers(headers)
                         else:
                             self.assert_fixed_error(
-                                status, payload, headers, 501,
+                                status, payload, headers, 405,
                                 'Method not allowed',
-                                extra_forbidden=forbidden)
+                                extra_forbidden=forbidden,
+                                expected_allow=expected_allow)
                             self.assert_safe_text(
                                 raw, tenant_b=tenant_b, token_a=token_a)
 
