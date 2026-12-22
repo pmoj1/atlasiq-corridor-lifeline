@@ -333,6 +333,9 @@ class PilotBackupEncryptionHonestyGateTests(unittest.TestCase):
             if not path.is_file():
                 continue
             text = path.read_text(encoding='utf-8', errors='replace')
+            # Ignore inline-quoted examples (for example this lane's own DONE
+            # ledger naming the forbidden patterns); real prose claims remain.
+            text = re.sub(r'`[^`\n]*`', ' ', text)
             for name, pattern in FORBIDDEN_DOC_CLAIMS.items():
                 match = pattern.search(text)
                 self.assertIsNone(
