@@ -1,7 +1,7 @@
 """A37 drift guard: AtlasIQ CLI routes vs the published pilot OpenAPI contract.
 
 This test ties the real CLI (`scripts/atlasiq`) to the published contract
-(`docs/api/pilot-openapi.json`, 26 paths / 29 operations) in both directions:
+(`docs/api/pilot-openapi.json`, 27 paths / 30 operations) in both directions:
 
 - Every HTTP path literal the CLI source contains must be a documented OpenAPI
   path template, an explicitly listed dynamic-path prefix used by a mapped
@@ -44,8 +44,8 @@ SKILL = ROOT / 'cli' / 'SKILL.md'
 
 HTTP_METHODS = {'get', 'post', 'put', 'patch', 'delete', 'head', 'options'}
 
-EXPECTED_OPENAPI_PATHS = 26
-EXPECTED_OPENAPI_OPERATIONS = 29
+EXPECTED_OPENAPI_PATHS = 27
+EXPECTED_OPENAPI_OPERATIONS = 30
 
 # Dynamic path prefixes used by CLI route construction (site id is URL-quoted
 # and inserted between these literals). Only prefixes of documented paths are
@@ -121,6 +121,7 @@ UNCOVERED_OPERATIONS_JUSTIFICATION = {
     ('POST', '/api/pilot/invites/{invite_id}/revoke'): 'CLI has no invite command; backend-only admin invite route added in A448',
     ('POST', '/api/pilot/password-resets'): 'CLI has no password-reset command; backend-only admin reset route added in A448',
     ('POST', '/api/pilot/password-resets/consume'): 'CLI has no password-reset command; backend-only admin reset route added in A448',
+    ('GET', '/api/pilot/agents'): 'CLI deliberately has no agent-summary command; read-only agent facade route added in A517',
 }
 
 

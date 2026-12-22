@@ -205,7 +205,7 @@ class PilotOpenApiContractConsistencyTests(unittest.TestCase):
         return payload
 
     def test_every_documented_pilot_operation_valid_response_matches_openapi(self):
-        self.assertEqual(len(self.documented), 27)
+        self.assertEqual(len(self.documented), 28)
         visited = set()
 
         def call(method, path, expected_status, *, doc_path=None, **kwargs):
@@ -239,6 +239,8 @@ class PilotOpenApiContractConsistencyTests(unittest.TestCase):
         # 3) Session, then create readings for all read/export/delete paths.
         session_payload, _ = call('get', '/api/pilot/session', 200, cookie=cookie)
         self.assertEqual(session_payload['principal']['email'], EMAIL)
+        agent_payload, _ = call('get', '/api/pilot/agents', 200, cookie=cookie)
+        self.assertEqual(agent_payload['tenant_id'], self.tenant)
         measured = (datetime.now(timezone.utc) - timedelta(minutes=10)).isoformat()
         created, _ = call('post', '/api/pilot/readings', 201, cookie=cookie, body={
             'site_id': 'site-main', 'measured_at': measured,
@@ -349,7 +351,7 @@ class PilotOpenApiContractConsistencyTests(unittest.TestCase):
         self.assertEqual({method for method, _path in visited}, {'get', 'post', 'delete'})
 
     def test_every_documented_pilot_operation_invalid_request_matches_error_schema_and_no_leak(self):
-        self.assertEqual(len(self.documented), 27)
+        self.assertEqual(len(self.documented), 28)
         measured = (datetime.now(timezone.utc) - timedelta(minutes=10)).isoformat()
         cookie = self.login()
         # Requests are deliberately invalid and must not create readings/data.
@@ -365,6 +367,8 @@ class PilotOpenApiContractConsistencyTests(unittest.TestCase):
                 dict(cookie='', raw=b'not-json', content_type='application/json')),
             ('get', '/api/pilot/session'): (
                 '/api/pilot/session', 401, dict(cookie='')),
+            ('get', '/api/pilot/agents'): (
+                '/api/pilot/agents', 401, dict(cookie='')),
             ('get', '/api/pilot/sites'): (
                 '/api/pilot/sites', 401, dict(cookie='')),
             ('get', '/api/pilot/readings'): (

@@ -6,7 +6,7 @@ customers, email, provider calls, deployment, secrets or external network.
 
 The test reuses the A467 app/OpenAPI inventory derivation (``_derive_actual_operations``
 and ``_documented_operations``) against the current Handler AST and
-``docs/api/pilot-openapi.json``. It computes the 27 pilot operations across 24
+``docs/api/pilot-openapi.json``. It computes the 28 pilot operations across 25
 ``/api/pilot/*`` paths and proves, in-process:
 
 - every session-protected pilot operation denies missing and forged session
@@ -361,8 +361,8 @@ class PilotRouteAuthMatrixTests(unittest.TestCase):
     def test_static_inventory_matches_app_and_openapi_and_security_classes(self):
         actual, documented = _pilot_inventory()
         self.assertEqual(set(actual), set(documented))
-        self.assertEqual(len(actual), 27)
-        self.assertEqual(len({path for _method, path in actual}), 24)
+        self.assertEqual(len(actual), 28)
+        self.assertEqual(len({path for _method, path in actual}), 25)
         self.assertEqual({method for method, _path in actual},
                          {'get', 'post', 'delete'})
         self.assertLessEqual({method for method, _path in actual},
@@ -374,7 +374,7 @@ class PilotRouteAuthMatrixTests(unittest.TestCase):
         }
         self.assertEqual(public, PUBLIC_PILOT_OPS)
         protected = set(actual) - public
-        self.assertEqual(len(protected), 24)
+        self.assertEqual(len(protected), 25)
         counts = {'public': 0, 'csrf_only': 0, 'cookie_only': 0,
                   'cookie_and_csrf': 0}
         for security in actual.values():
@@ -390,7 +390,7 @@ class PilotRouteAuthMatrixTests(unittest.TestCase):
                 self.fail(f'unexpected security declaration: {security!r}')
         self.assertEqual(counts, {
             'public': 1, 'csrf_only': 2,
-            'cookie_only': 14, 'cookie_and_csrf': 10,
+            'cookie_only': 15, 'cookie_and_csrf': 10,
         })
 
     def test_unauthenticated_and_forged_sessions_denied_on_every_protected_route(self):
@@ -398,7 +398,7 @@ class PilotRouteAuthMatrixTests(unittest.TestCase):
         probes = {op: self._concrete_probe(op) for op in actual}
         self.assertEqual(set(probes), set(actual))
         protected = sorted(set(actual) - PUBLIC_PILOT_OPS)
-        self.assertEqual(len(protected), 24)
+        self.assertEqual(len(protected), 25)
         forged = 'atlasiq_pilot_session=forged-a469-session-token'
 
         for operation in sorted(actual):
@@ -708,6 +708,19 @@ class PilotRouteAuthMatrixTests(unittest.TestCase):
             self.assertEqual(principal_b['tenant_id'], w['tenant_b'])
             self.assertEqual(principal_b['email'], w['email_b'])
             self.assertEqual(principal_b['role'], 'admin')
+            self._assert_absent(payload_b, self._markers_a())
+
+        @register(('get', '/api/pilot/agents'))
+        def check_agents():
+            status, payload, _ = self._request(
+                'GET', '/api/pilot/agents', cookie=cookie_a)
+            self.assertEqual(status, 200, _brief(payload))
+            self.assertEqual(payload['tenant_id'], w['tenant_a'])
+            self._assert_absent(payload, self._markers_b())
+            status_b, payload_b, _ = self._request(
+                'GET', '/api/pilot/agents', cookie=cookie_b)
+            self.assertEqual(status_b, 200, _brief(payload_b))
+            self.assertEqual(payload_b['tenant_id'], w['tenant_b'])
             self._assert_absent(payload_b, self._markers_a())
 
         @register(('get', '/api/pilot/sites'))
@@ -1101,7 +1114,7 @@ class PilotRouteAuthMatrixTests(unittest.TestCase):
 
         self.assertEqual(set(checks), set(actual),
                          'every pilot operation needs an explicit check')
-        self.assertEqual(len(checks), 27)
+        self.assertEqual(len(checks), 28)
         for operation in sorted(checks):
             with self.subTest(operation=_op_label(operation)):
                 checks[operation]()
