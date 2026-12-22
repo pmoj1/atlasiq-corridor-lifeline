@@ -1318,8 +1318,10 @@ class MiningService:
     def pilot_record_rejection(self, principal, action, reason):
         self._reject_pilot_action(principal, action, reason)
 
-    def pilot_add_reading(self, principal, body):
+    def pilot_add_reading(self, principal, body, *, request_id=None):
         self.auth.require_tenant(principal, principal.get('tenant_id'))
+        if request_id is not None:
+            request_id = pilot_error_envelope.resolve_request_id(request_id)
         tenant_id = principal['tenant_id']
         if self.limited(('pilot-write', tenant_id), self.pilot_write_limit):
             return {'error': 'Too many pilot write requests; wait one minute'}, 429
@@ -1342,7 +1344,8 @@ class MiningService:
                     'errors': ['measured_at cannot be more than 5 minutes in the future']}, 422
         try:
             stored = self.pilot_store.insert_readings(principal['tenant_id'], [reading],
-                                                      actor=principal['email'], source='manual')
+                                                      actor=principal['email'], source='manual',
+                                                      request_id=request_id)
         except PilotQuotaExceeded:
             return {'error': 'Pilot storage quota reached; no rows written'}, 429
         self._audit_tenant_data_import(
@@ -1350,8 +1353,10 @@ class MiningService:
             entity_id=stored[0]['reading'].get('id'))
         return {'reading': stored[0]['reading'], 'audit': stored[0]['audit']}, 201
 
-    def pilot_import_csv(self, principal, text):
+    def pilot_import_csv(self, principal, text, *, request_id=None):
         self.auth.require_tenant(principal, principal.get('tenant_id'))
+        if request_id is not None:
+            request_id = pilot_error_envelope.resolve_request_id(request_id)
         tenant_id = principal['tenant_id']
         if self.limited(('pilot-write', tenant_id), self.pilot_write_limit):
             return {'error': 'Too many pilot write requests; wait one minute'}, 429
@@ -1386,7 +1391,7 @@ class MiningService:
         try:
             outcome = self.pilot_store.insert_csv_readings(
                 principal['tenant_id'], readings, actor=principal['email'],
-                row_numbers=row_starts)
+                row_numbers=row_starts, request_id=request_id)
         except PilotQuotaExceeded:
             return {'error': 'Pilot storage quota reached; no rows imported'}, 429
         stored = outcome['stored']
@@ -6522,7 +6527,8 @@ class MiningService:
                         except UnicodeDecodeError:
                             service.pilot_record_rejection(principal, 'csv_import_rejected', 'invalid_encoding')
                             return self.reply({'error': 'CSV must be valid UTF-8'}, 400)
-                        result, status = service.pilot_import_csv(principal, text)
+                        result, status = service.pilot_import_csv(
+                            principal, text, request_id=self.request_id)
                         if status < 400:
                             service.pilot_record_api_call(
                                 principal, request_id=self.request_id)
@@ -6666,7 +6672,8 @@ class MiningService:
                         if path == '/api/pilot/readings':
                             if self.pilot_gate(principal, path):
                                 return
-                            result, status = service.pilot_add_reading(principal, body)
+                            result, status = service.pilot_add_reading(
+                                principal, body, request_id=self.request_id)
                             if status < 400:
                                 service.pilot_record_api_call(
                                     principal, request_id=self.request_id)

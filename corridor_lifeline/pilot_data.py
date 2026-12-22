@@ -19,6 +19,7 @@ import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from . import pilot_error_envelope
 from .fuel_ingestion import audit_record
 from .tenant_auth import (AUDIT_GENESIS, audit_entry_hash, prepare_private_sqlite,
                           verify_chain_rows)
@@ -225,7 +226,8 @@ class PilotStore:
                      actor=row["actor"], source=row["source"])
         return value
 
-    def insert_readings(self, tenant_id, readings, *, actor, source):
+    def insert_readings(self, tenant_id, readings, *, actor, source,
+                        request_id=None):
         """Store validated readings + per-row audit records in one transaction.
 
         The caller supplies tenant_id from the authenticated session only.
@@ -240,6 +242,8 @@ class PilotStore:
         readings = list(readings)
         if not readings:
             raise ValueError("At least one reading is required")
+        if request_id is not None:
+            request_id = pilot_error_envelope.resolve_request_id(request_id)
         now_dt = datetime.now(timezone.utc)
         now = _stamp(now_dt)
         action = {"manual": "reading_manual", "csv_import": "reading_csv_import"}.get(source, "reading_" + str(source))
@@ -251,6 +255,8 @@ class PilotStore:
                                  source='csv' if source == 'csv_import' else source,
                                  now=now_dt)
             audit["reading_id"] = record_id
+            if request_id is not None:
+                audit["request_id"] = request_id
             detail_json = json.dumps(audit, sort_keys=True, allow_nan=False)
             prepared.append((record_id, reading, payload, audit, detail_json))
         incoming_count = len(prepared)
@@ -280,7 +286,8 @@ class PilotStore:
                 raise
         return stored
 
-    def insert_csv_readings(self, tenant_id, readings, *, actor, row_numbers=None):
+    def insert_csv_readings(self, tenant_id, readings, *, actor, row_numbers=None,
+                            request_id=None):
         """Store validated CSV readings, skipping exact duplicate rows (A49).
 
         A row is an exact duplicate when this tenant already stores the same
@@ -306,6 +313,8 @@ class PilotStore:
             row_numbers = list(row_numbers)
             if len(row_numbers) != len(readings):
                 raise ValueError("row_numbers must match readings")
+        if request_id is not None:
+            request_id = pilot_error_envelope.resolve_request_id(request_id)
         now_dt = datetime.now(timezone.utc)
         now = _stamp(now_dt)
         prepared = []
@@ -343,6 +352,8 @@ class PilotStore:
                     payload = json.dumps(reading, sort_keys=True, allow_nan=False)
                     audit = audit_record(reading, actor=actor, source='csv', now=now_dt)
                     audit["reading_id"] = record_id
+                    if request_id is not None:
+                        audit["request_id"] = request_id
                     detail_json = json.dumps(audit, sort_keys=True, allow_nan=False)
                     prepared.append((record_id, reading, payload, audit, detail_json))
                     existing[identity] = record_id
