@@ -37,7 +37,7 @@ from . import (feedback_loop, fuel_ingestion, mining, pilot_access_reviews,
 from .mining_ai import configuration, investigate_with_ai
 from .pilot_data import (MAX_LIST_LIMIT, MAX_LIST_OFFSET, PilotQuotaExceeded, PilotStore,
                          observation_cutoff, utc_instant)
-from .runtime_config import validate_public_origin
+from .runtime_config import parse_dev_origins, validate_public_origin
 from .tenant_auth import AuthError, TenantAuthStore, prepare_private_directory
 
 ASSETS = Path(__file__).parent / 'dashboard_assets'
@@ -480,9 +480,14 @@ class Store:
 
 
 class MiningService:
-    def __init__(self, data_dir, access_token='', public_origin='', pilot_only=False, auth_iterations=None):
+    def __init__(self, data_dir, access_token='', public_origin='', pilot_only=False,
+                 auth_iterations=None, cors_dev_origins=()):
         if not isinstance(pilot_only, bool):
             raise ValueError('pilot_only must be true or false')
+        dev_origins = parse_dev_origins(cors_dev_origins)
+        if public_origin and dev_origins:
+            raise ValueError('Development CORS origins are not allowed with a public origin')
+        self.cors_dev_origins = dev_origins
         self.data_dir = Path(data_dir)
         prepare_private_directory(self.data_dir)
         self.store = Store(self.data_dir / 'mining.sqlite3')
@@ -5118,6 +5123,25 @@ class MiningService:
             def log_message(self, *_args):
                 pass  # No query strings, tokens, bodies or upstream errors in logs.
 
+            def _cors_origin(self):
+                origin = self.headers.get('Origin')
+                configured = getattr(service, 'cors_dev_origins', ())
+                if not isinstance(origin, str) or not origin or not configured:
+                    return None
+                return origin if origin in configured else None
+
+            def cors_headers(self, path):
+                if not isinstance(path, str) or not path.startswith('/api/'):
+                    return {}
+                headers = {}
+                if getattr(service, 'cors_dev_origins', ()):
+                    headers['Vary'] = 'Origin'
+                origin = self._cors_origin()
+                if origin is not None:
+                    headers['Access-Control-Allow-Origin'] = origin
+                    headers['Access-Control-Allow-Credentials'] = 'true'
+                return headers
+
             def security_headers(self, path):
                 office = path == '/office' or path.startswith('/office/')
                 policy = "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://tiles.openfreemap.org; worker-src 'self'; img-src 'self' data: https://tiles.openfreemap.org; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
@@ -5166,6 +5190,10 @@ class MiningService:
                     if service.pilot_only and service.pilot_only_blocked(path):
                         self.reply({'error': 'Not found'}, 404)
                         return
+                    if (code == 501 and getattr(self, 'command', None) == 'OPTIONS'
+                            and getattr(service, 'cors_dev_origins', ())):
+                        self._handle_cors_preflight(path)
+                        return
                     fixed = {400: 'Bad request', 404: 'Not found', 408: 'Request timed out',
                              414: 'Request URI too long', 431: 'Request headers too large',
                              501: 'Method not allowed', 505: 'HTTP version not supported'}
@@ -5190,7 +5218,8 @@ class MiningService:
                 raw = json.dumps(value, allow_nan=False).encode() if mime == 'application/json' else value
                 self.send_response(status)
                 for key, val in {'Content-Type': mime, 'Content-Length': str(len(raw)),
-                                 **self.security_headers(path)}.items():
+                                 **self.security_headers(path),
+                                 **self.cors_headers(path)}.items():
                     self.send_header(key, val)
                 for key, val in (headers or {}).items():
                     self.send_header(key, val)
@@ -5448,6 +5477,44 @@ class MiningService:
                                           headers={'Content-Disposition': f"attachment; filename=\"{result['filename']}\""})
                 return self.reply({'error': 'Not found'}, 404)
 
+            def _handle_cors_preflight(self, path):
+                if not self.valid_host():
+                    return self.reply({'error': 'Host not allowed'}, 403)
+                if service.pilot_only and service.pilot_only_blocked(path):
+                    return self.reply({'error': 'Not found'}, 404)
+                origin = self._cors_origin()
+                if origin is None or not path.startswith('/api/'):
+                    return self.reply({'error': 'CORS origin not allowed'}, 403)
+                requested_method = self.headers.get('Access-Control-Request-Method')
+                allowed_methods = ('GET', 'POST', 'DELETE')
+                if (requested_method is not None
+                        and requested_method.upper() not in allowed_methods):
+                    return self.reply({'error': 'CORS method not allowed'}, 403)
+                allowed_headers = {
+                    'accept', 'content-type', 'x-atlasiq-token',
+                    'x-atlasiq-error-envelope', 'x-request-id'}
+                requested_headers = self.headers.get('Access-Control-Request-Headers')
+                if requested_headers:
+                    names = [name.strip().lower()
+                             for name in requested_headers.split(',')]
+                    if (not names or any(not name or name not in allowed_headers
+                                         for name in names)):
+                        return self.reply({'error': 'CORS header not allowed'}, 403)
+                headers = {
+                    **self.security_headers(path),
+                    **self.cors_headers(path),
+                    'Access-Control-Allow-Methods': ', '.join(allowed_methods),
+                    'Access-Control-Allow-Headers':
+                        'Accept, Content-Type, X-AtlasIQ-Token, '
+                        'X-AtlasIQ-Error-Envelope, X-Request-ID',
+                    'Access-Control-Max-Age': '600',
+                    'Content-Length': '0',
+                }
+                self.send_response(204)
+                for key, val in headers.items():
+                    self.send_header(key, val)
+                self.end_headers()
+
             def do_GET(self):
                 self._serve(self._handle_get)
 
@@ -5603,6 +5670,7 @@ class MiningService:
                 origins = {f'http://127.0.0.1:{self.server.server_port}', f'http://localhost:{self.server.server_port}'}
                 if service.public_origin:
                     origins.add(service.public_origin)
+                origins.update(getattr(service, 'cors_dev_origins', ()))
                 csrf = self.headers.get('X-AtlasIQ-Token', '')
                 path = urlsplit(self.path).path
                 if not self.valid_host():
@@ -5874,6 +5942,7 @@ class MiningService:
                 origins = {f'http://127.0.0.1:{self.server.server_port}', f'http://localhost:{self.server.server_port}'}
                 if service.public_origin:
                     origins.add(service.public_origin)
+                origins.update(getattr(service, 'cors_dev_origins', ()))
                 csrf = self.headers.get('X-AtlasIQ-Token', '')
                 path = urlsplit(self.path).path
                 # Pilot-only gate runs before Origin/CSRF (for a valid Host) so
@@ -6016,6 +6085,10 @@ def main():
     try:
         pilot_only = parse_pilot_only(os.environ.get('ATLASIQ_PILOT_ONLY', 'false'))
         origin = validate_local_config(args.host, token, raw_origin)
+        dev_origins = parse_dev_origins(
+            os.environ.get('ATLASIQ_CORS_DEV_ORIGINS', ''))
+        if origin and dev_origins:
+            raise ValueError('ATLASIQ_CORS_DEV_ORIGINS is not allowed with ATLASIQ_PUBLIC_ORIGIN')
     except ValueError as exc:
         parser.error(str(exc))
     stop = threading.Event()
@@ -6029,7 +6102,10 @@ def main():
     load_credentials()
     service = None
     try:
-        service = MiningService(os.environ.get('ATLASIQ_DATA_DIR', 'output/mining'), token, origin, pilot_only=pilot_only)
+        service_kwargs = {'pilot_only': pilot_only}
+        if dev_origins:
+            service_kwargs['cors_dev_origins'] = dev_origins
+        service = MiningService(os.environ.get('ATLASIQ_DATA_DIR', 'output/mining'), token, origin, **service_kwargs)
         service.chief.start()
         service.live_agents.start()
         service.chief_monitor.start()

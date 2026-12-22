@@ -8,7 +8,7 @@ import signal
 import threading
 from urllib.parse import urlsplit
 
-from .runtime_config import validate_public_origin
+from .runtime_config import parse_dev_origins, validate_public_origin
 
 
 @dataclass(frozen=True)
@@ -27,6 +27,8 @@ class CloudConfig:
 def load_config(environ=None):
     env = os.environ if environ is None else environ
     origin = validate_public_origin(env.get('ATLASIQ_PUBLIC_ORIGIN') or env.get('RENDER_EXTERNAL_URL', ''))
+    if parse_dev_origins(env.get('ATLASIQ_CORS_DEV_ORIGINS', '')):
+        raise ValueError('ATLASIQ_CORS_DEV_ORIGINS is not allowed for the cloud runtime')
     token = env.get('ATLASIQ_ACCESS_TOKEN', '')
     if not isinstance(token, str) or not 32 <= len(token) <= 1024 or any(ord(c) < 33 or ord(c) > 126 for c in token):
         raise ValueError('Configure a private access token of at least 32 characters')
