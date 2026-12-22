@@ -33,7 +33,8 @@ from . import (feedback_loop, fuel_ingestion, mining, pilot_access_reviews,
                pilot_fuel_thresholds, pilot_inspections,
                pilot_integration_health, pilot_invites,
                pilot_notification_prefs, pilot_onboarding_progress,
-               pilot_options, pilot_password_resets, pilot_permits,
+               pilot_operator_summary, pilot_options,
+               pilot_password_resets, pilot_permits,
                pilot_quota_policy, pilot_rate_limit, pilot_readiness_checks,
                pilot_shift_roster, pilot_site_registry, pilot_sla_policy,
                pilot_supplier_registry, pilot_usage_metering, tenant_audit)
@@ -214,7 +215,7 @@ def route_for_log(path):
                 '/api/pilot/corridors', '/api/pilot/weather', '/api/pilot/hazards',
                 '/api/pilot/feedback', '/api/pilot/feedback/summary',
                 '/api/pilot/feedback/status', '/api/pilot/invites',
-                '/api/pilot/agents',
+                '/api/pilot/agents', '/api/pilot/operator-summary',
                 '/api/pilot/password-resets',
                 '/api/pilot/password-resets/consume'}:
         return path
@@ -481,6 +482,7 @@ def build_pilot_rate_limiter(clock=None):
         '/api/pilot/corridors', '/api/pilot/weather', '/api/pilot/hazards',
         '/api/pilot/feedback', '/api/pilot/feedback/summary',
         '/api/pilot/invites', '/api/pilot/agents',
+        '/api/pilot/operator-summary',
     ), PILOT_READ_LIMIT)
     add_routes((
         '/api/pilot/readings/import', '/api/pilot/feedback/status',
@@ -701,6 +703,14 @@ class MiningService:
         # records (empty summaries when none exist).
         self.agent_facade = pilot_agent_facade.PilotAgentFacade(
             str(self.data_dir / 'pilot.sqlite3'))
+        # A528 wiring: read-only tenant operator summary composes the A504
+        # agent facade, A520 agent health and A521 audit mirror verification
+        # over the existing private pilot.sqlite3 (no extra database or seed
+        # data; missing/corrupt sections degrade fixed secret-free per
+        # section). Constructor opens no files and performs no writes.
+        self.operator_summary = (
+            pilot_operator_summary.PilotOperatorSummaryComposer(
+                str(self.data_dir / 'pilot.sqlite3')))
         self.pilot_usage_limits = dict(
             pilot_usage_metering.DEFAULT_QUOTA_LIMITS)
         self.pilot_usage_warning_percent = (
@@ -827,7 +837,7 @@ class MiningService:
                       self.cost_centres, self.corridor_disruptions,
                       self.inspections, self.fuel_cards,
                       self.shift_roster, self.fuel_prices, self.permits,
-                      self.agent_facade,
+                      self.agent_facade, self.operator_summary,
                       self.pilot_invites, self.pilot_password_resets):
             try:
                 store.close()
@@ -2052,6 +2062,34 @@ class MiningService:
             return {'error': 'Invalid request'}, 400
         if isinstance(error, pilot_agent_facade.AgentFacadeNotFoundError):
             return {'error': 'Agent summary not found'}, 404
+        return {'error': 'Storage unavailable'}, 503
+
+    def pilot_operator_summary(self, principal):
+        """Read-only own-tenant operator summary; tenant from session only."""
+        principal = self._pilot_require_tenant_principal(principal)
+        tenant_id = principal['tenant_id']
+        result, error = self._pilot_call_store(
+            lambda: self.operator_summary.tenant_summary(
+                tenant_id, principal_tenant=tenant_id),
+            pilot_operator_summary.OperatorSummaryError,
+            self._pilot_operator_summary_error_response)
+        if error is not None:
+            return error
+        return result, 200
+
+    @staticmethod
+    def _pilot_operator_summary_error_response(error):
+        if isinstance(
+                error, pilot_operator_summary.OperatorSummaryStorageError):
+            return {'error': 'Storage unavailable'}, 503
+        if isinstance(
+                error, pilot_operator_summary.OperatorSummaryValidationError):
+            return {'error': 'Invalid request'}, 400
+        if isinstance(error, pilot_operator_summary.OperatorSummarySecretError):
+            return {'error': 'Invalid request'}, 400
+        if isinstance(
+                error, pilot_operator_summary.OperatorSummaryNotFoundError):
+            return {'error': 'Operator summary not found'}, 404
         return {'error': 'Storage unavailable'}, 503
 
     # ---- A448 wiring: A439 tenant invites, A444 password-reset tokens ----
@@ -6142,6 +6180,9 @@ class MiningService:
                     return self.reply({'principal': principal})
                 if path == '/api/pilot/agents':
                     result, status = service.pilot_agent_summary(principal)
+                    return self.reply(result, status)
+                if path == '/api/pilot/operator-summary':
+                    result, status = service.pilot_operator_summary(principal)
                     return self.reply(result, status)
                 if path == '/api/pilot/sites':
                     result, status = service.pilot_list_sites(principal)
