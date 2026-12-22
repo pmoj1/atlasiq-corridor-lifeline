@@ -16,6 +16,7 @@ from datetime import date, datetime, timedelta, timezone
 import json
 import math
 from pathlib import Path
+import re
 import sqlite3
 import stat
 import tempfile
@@ -1288,7 +1289,8 @@ class IsolationPersistenceHygieneTests(unittest.TestCase):
         # Public results/history are strict JSON safe, labels-only/no-price,
         # and explicitly disclaim holding or verifying a real permit/licence.
         store = permits.PilotPermitRegistry(
-            ':memory:', now=lambda: BASE)
+            ':memory:', now=lambda: BASE,
+            id_generator=lambda prefix: prefix + 'fee' + 'a' * 21)
         self.addCleanup(store.close)
         record = store.create_permit(
             TENANT_A, permit_type_label='Synthetic Label Permit',
@@ -1301,11 +1303,18 @@ class IsolationPersistenceHygieneTests(unittest.TestCase):
             'due': store.expiry_due_permits(TENANT_A),
         }
         blob = json.dumps(result, sort_keys=True, allow_nan=False).lower()
+        self.assertEqual(record['permit_id'], 'pmt_' + 'fee' + 'a' * 21)
+        # Opaque generated hex permit IDs may randomly contain banned-pricing
+        # substrings such as 'fee' (CI failure on 24c89ae: pmt_feecda...).
+        # Normalize only opaque IDs before the substring hygiene scan so all
+        # keys, labels, notices and values are still checked.
+        hygiene_blob = re.sub(r'pmt_[0-9a-f]{24}', 'pmt_<opaque-id>',
+                              blob)
         for marker in ('price', 'pricing', 'currency', 'invoice', 'payment',
                        'revenue', '$', 'usd', 'customer', 'buyer', 'fee',
                        'cost'):
-            self.assertNotIn(marker, blob)
-        self.assertNotIn(SECRET_MARKER, blob)
+            self.assertNotIn(marker, hygiene_blob)
+        self.assertNotIn(SECRET_MARKER, hygiene_blob)
         self.assertEqual(set(permits.PERMIT_STATUSES), {
             'active', 'suspended', 'expired', 'revoked'})
         current = store.get_permit(TENANT_A, record['permit_id'])
