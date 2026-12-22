@@ -9,7 +9,8 @@ SHA-256 hashes, and every tenant-scoped access must pass
 Stdlib only. HTTP callers must retain Host/Origin/CSRF checks and derive
 principals from resolve_session, never from caller-supplied identity fields.
 Secrets never leave this module; audit rows record who did what, never
-passwords or raw tokens.
+passwords or raw tokens. ``auth_audit`` rows are append-only at the SQLite
+level (no-update/no-delete triggers) and hash-chained for tamper evidence.
 """
 import hashlib
 import hmac
@@ -322,7 +323,23 @@ class TenantAuthStore:
         """)
         self._ensure_user_lifecycle_columns()
         self._ensure_audit_chain()
+        self._ensure_append_only_triggers()
         self._db.commit()
+
+    def _ensure_append_only_triggers(self):
+        """Reject UPDATE/DELETE on the auth audit table at the SQLite level.
+
+        Created after ``_ensure_audit_chain`` so the one-time legacy empty-chain
+        backfill on first open can complete; normal appends remain INSERT-only.
+        """
+        self._db.execute(
+            "CREATE TRIGGER IF NOT EXISTS trg_auth_audit_no_update"
+            " BEFORE UPDATE ON auth_audit"
+            " BEGIN SELECT RAISE(ABORT, 'auth_audit is append-only'); END")
+        self._db.execute(
+            "CREATE TRIGGER IF NOT EXISTS trg_auth_audit_no_delete"
+            " BEFORE DELETE ON auth_audit"
+            " BEGIN SELECT RAISE(ABORT, 'auth_audit is append-only'); END")
 
     def _ensure_user_lifecycle_columns(self):
         columns = {row[1] for row in self._db.execute("PRAGMA table_info(users)")}

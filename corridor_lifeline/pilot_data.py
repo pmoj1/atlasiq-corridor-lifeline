@@ -6,9 +6,11 @@ surfaces cannot read it. Every query requires a tenant_id derived from an
 authenticated pilot session; record lookups are additionally guarded with
 ``TenantAuthStore.require_tenant`` in the service layer.
 
-Audit rows carry a SHA-256 hash chain (tamper-evident against direct row edits
-or deletions inside SQLite; it is not an external immutable log) and per-tenant
-row/byte caps enforced inside the same write transaction.
+Audit rows are append-only (SQLite no-update/no-delete triggers) and carry
+a SHA-256 hash chain (tamper-evident against bypassing the triggers and
+editing or deleting rows outside normal SQLite enforcement; it is not an
+external immutable log) and per-tenant row/byte caps enforced inside the same
+write transaction.
 """
 import json
 import math
@@ -146,7 +148,23 @@ class PilotStore:
                 " CREATE INDEX IF NOT EXISTS idx_pilot_audit_tenant"
                 " ON pilot_audit(tenant_id, id);")
             self._ensure_audit_chain()
+            self._ensure_append_only_triggers()
             self._db.commit()
+
+    def _ensure_append_only_triggers(self):
+        """Reject UPDATE/DELETE on the audit table at the SQLite level.
+
+        Created after ``_ensure_audit_chain`` so the one-time legacy empty-chain
+        backfill on first open can complete; normal appends remain INSERT-only.
+        """
+        self._db.execute(
+            "CREATE TRIGGER IF NOT EXISTS trg_pilot_audit_no_update"
+            " BEFORE UPDATE ON pilot_audit"
+            " BEGIN SELECT RAISE(ABORT, 'pilot_audit is append-only'); END")
+        self._db.execute(
+            "CREATE TRIGGER IF NOT EXISTS trg_pilot_audit_no_delete"
+            " BEFORE DELETE ON pilot_audit"
+            " BEGIN SELECT RAISE(ABORT, 'pilot_audit is append-only'); END")
 
     def close(self):
         with self._lock:
