@@ -286,6 +286,30 @@ class TenantAuthStore:
             self._db.execute(
                 "ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 1")
 
+    def _tenant_disabled_locked(self, tenant_id):
+        """Fail closed when optional A296 ``tenant_access_state`` is disabled.
+
+        Legacy databases without the table (or without a row for this tenant)
+        remain active. Any storage error while reading the state fails closed.
+        Caller must hold ``self._lock`` (or inside a synchronized transaction).
+        """
+        if not isinstance(tenant_id, str) or not tenant_id:
+            return True
+        try:
+            table = self._db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table'"
+                " AND name='tenant_access_state'").fetchone()
+            if table is None:
+                return False
+            row = self._db.execute(
+                "SELECT status FROM tenant_access_state WHERE tenant_id=?",
+                (tenant_id,)).fetchone()
+        except sqlite3.Error:
+            return True
+        if row is None:
+            return False
+        return row["status"] != "active"
+
     @staticmethod
     def _audit_fields(row_id, at, event, user_id, tenant_id, detail):
         return [row_id, at, event, user_id, tenant_id, detail]
@@ -371,6 +395,8 @@ class TenantAuthStore:
             raise AuthError("email_verified must be a boolean")
         if not self._db.execute("SELECT 1 FROM tenants WHERE id=?", (tenant_id,)).fetchone():
             raise AuthError("Unknown tenant")
+        if self._tenant_disabled_locked(tenant_id):
+            raise AuthError("Tenant is not active")
         user_id = "usr_" + secrets.token_hex(8)
         try:
             self._db.execute(
@@ -516,6 +542,8 @@ class TenantAuthStore:
         """Create, hash, store and deliver one 6-digit code in an open transaction."""
         if purpose not in _CODE_PURPOSES:
             raise ValueError("unknown code purpose")
+        if self._tenant_disabled_locked(user_row["tenant_id"]):
+            raise AuthError("Email delivery unavailable")
         now = self._now()
         window_start = now - _CODE_ISSUE_WINDOW_SECONDS
         recent = self._db.execute(
@@ -569,7 +597,7 @@ class TenantAuthStore:
         if tenant_id is not None and user["tenant_id"] != tenant_id:
             _verify_password(candidate, self._dummy_hash)
             raise AuthError(invalid)
-        if user["disabled"]:
+        if user["disabled"] or self._tenant_disabled_locked(user["tenant_id"]):
             _verify_password(candidate, self._dummy_hash)
             raise AuthError(invalid)
         code_row = self._db.execute(
@@ -714,6 +742,7 @@ class TenantAuthStore:
                 row = self._db.execute(
                     "SELECT * FROM users WHERE email=?", (clean_email,)).fetchone()
                 if (row is None or row["email_verified"] or row["disabled"]
+                        or self._tenant_disabled_locked(row["tenant_id"])
                         or (tenant_id is not None and row["tenant_id"] != tenant_id)):
                     self._db.commit()
                     return generic
@@ -738,6 +767,7 @@ class TenantAuthStore:
                 row = self._db.execute(
                     "SELECT * FROM users WHERE email=?", (clean_email,)).fetchone()
                 if (row is None or row["disabled"]
+                        or self._tenant_disabled_locked(row["tenant_id"])
                         or (tenant_id is not None and row["tenant_id"] != tenant_id)):
                     self._db.commit()
                     return generic
@@ -814,9 +844,10 @@ class TenantAuthStore:
             if row is None:
                 stored = self._dummy_hash
                 user_id = None
-            elif row["disabled"] or not row["email_verified"]:
-                # Equalize work with the dummy hash; never verify a disabled or
-                # unverified account's real hash or reveal state in the error.
+            elif (row["disabled"] or not row["email_verified"]
+                  or self._tenant_disabled_locked(row["tenant_id"])):
+                # Equalize work with the dummy hash; never verify a disabled,
+                # unverified or tenant-disabled account's real hash.
                 stored = self._dummy_hash
                 user_id = row["id"]
             else:
@@ -833,7 +864,8 @@ class TenantAuthStore:
                     self._audit("login_failed", detail="unknown_email")
                     self._db.commit()
                     raise AuthError("Invalid email or password")
-                if current["disabled"] or not current["email_verified"]:
+                if (current["disabled"] or not current["email_verified"]
+                        or self._tenant_disabled_locked(current["tenant_id"])):
                     # Generic failure, no lockout mutation, no enumeration in
                     # the exception/response; audit uses a neutral detail.
                     self._audit("login_failed", current["id"], current["tenant_id"],
@@ -885,7 +917,7 @@ class TenantAuthStore:
             " WHERE s.token_hash=? AND s.revoked=0 AND s.expires_at>? AND u.disabled=0"
             " AND u.email_verified=1",
             (hashlib.sha256(token.encode()).hexdigest(), self._now())).fetchone()
-        if row is None:
+        if row is None or self._tenant_disabled_locked(row["tenant_id"]):
             raise AuthError("Session expired or revoked")
         return self._principal(row)
 
@@ -912,7 +944,8 @@ class TenantAuthStore:
             (principal.get("user_id"),)).fetchone()
         if (not tenant_id or principal.get("tenant_id") != tenant_id
                 or user is None or user["tenant_id"] != tenant_id or user["disabled"]
-                or not user["email_verified"]):
+                or not user["email_verified"]
+                or self._tenant_disabled_locked(tenant_id)):
             self._audit("tenant_access_denied",
                         (principal or {}).get("user_id"),
                         (principal or {}).get("tenant_id"),
