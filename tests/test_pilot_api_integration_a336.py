@@ -307,10 +307,17 @@ class AuditIntegrityWiringTests(PilotIntegrationA336Case):
                 'SELECT id FROM pilot_audit WHERE tenant_id=? ORDER BY id LIMIT 1',
                 (self.tenant_a,)).fetchone()
             self.assertIsNotNone(row)
+            trigger_sql = db.execute(
+                "SELECT sql FROM sqlite_master WHERE type='trigger' "
+                "AND name='trg_pilot_audit_no_update'").fetchone()[0]
+            # Simulate a stronger raw writer: drop the A581 trigger, tamper,
+            # then restore the trigger; the hash chain must still detect it.
+            db.execute('DROP TRIGGER trg_pilot_audit_no_update')
             db.execute(
                 'UPDATE pilot_audit SET detail=? WHERE id=?',
                 (json.dumps({'tampered': 'SYNTHETIC_A336_TAMPER_MARKER'}),
                  row[0]))
+            db.execute(trigger_sql)
             db.commit()
         output = io.StringIO()
         with redirect_stderr(output):

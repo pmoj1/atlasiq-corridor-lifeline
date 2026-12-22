@@ -390,6 +390,9 @@ class TenantAuthAuditGateTests(unittest.TestCase):
         self.assertNotIn(ADMIN_B_EMAIL, blob)
         # Auth chain tamper is detected with fixed result fields, no sentinel.
         with auth._lock:
+            # Simulate a stronger raw writer bypassing the A581 append-only
+            # trigger; the auth audit hash chain must still detect tampering.
+            auth._db.execute('DROP TRIGGER IF EXISTS trg_auth_audit_no_update')
             auth._db.execute(
                 "UPDATE auth_audit SET detail=? WHERE id=2",
                 ("password=" + PASSWORD_SENTINEL,))

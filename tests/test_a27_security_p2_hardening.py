@@ -637,6 +637,10 @@ class A27FilesystemTests(unittest.TestCase):
                             raw = sqlite3.connect(str(Path(directory) / 'pilot.sqlite3'))
                             try:
                                 raw.execute('BEGIN IMMEDIATE')
+                                # A581 append-only trigger blocks raw UPDATE;
+                                # drop it inside this rolled-back transaction
+                                # only to force an active journal write.
+                                raw.execute('DROP TRIGGER trg_pilot_audit_no_update')
                                 raw.execute("UPDATE pilot_audit SET actor='changed'")
                                 journal = Path(directory) / 'pilot.sqlite3-journal'
                                 self.assertTrue(journal.exists())
@@ -703,6 +707,9 @@ class A27AuditChainTests(unittest.TestCase):
             self.assertTrue(result['ok'])
             self.assertEqual(result['checked'], 2)
             with store._lock:
+                # Simulate a stronger raw writer: bypass the A581 append-only
+                # trigger first, then tamper; the hash chain must detect it.
+                store._db.execute('DROP TRIGGER IF EXISTS trg_pilot_audit_no_update')
                 store._db.execute("UPDATE pilot_audit SET action='tampered' WHERE id=1")
                 store._db.commit()
             broken = store.verify_audit_chain()
@@ -725,6 +732,7 @@ class A27AuditChainTests(unittest.TestCase):
             auth.authenticate('a@example.com', PASSWORD)
             self.assertTrue(auth.verify_audit_chain()['ok'])
             with auth._lock:
+                auth._db.execute('DROP TRIGGER IF EXISTS trg_auth_audit_no_update')
                 auth._db.execute("UPDATE auth_audit SET event='tampered' WHERE id=1")
                 auth._db.commit()
             broken_auth = auth.verify_audit_chain()

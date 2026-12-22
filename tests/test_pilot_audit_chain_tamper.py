@@ -49,6 +49,13 @@ class PilotAuditChainTamperTests(unittest.TestCase):
         self.assertEqual([entry['id'] for entry in entries], list(range(1, count + 1)))
         return entries
 
+    @staticmethod
+    def bypass_pilot_audit_triggers(store):
+        # Simulate a stronger raw writer who drops A581 append-only triggers
+        # before tampering; the hash chain must still detect row changes.
+        store._db.execute('DROP TRIGGER IF EXISTS trg_pilot_audit_no_update')
+        store._db.execute('DROP TRIGGER IF EXISTS trg_pilot_audit_no_delete')
+
     def assert_safe_result(self, result, forbidden=SENSITIVE_MARKERS):
         self.assertEqual(set(result), {'ok', 'checked', 'broken_at', 'reason'})
         self.assertIs(type(result['ok']), bool)
@@ -86,6 +93,7 @@ class PilotAuditChainTamperTests(unittest.TestCase):
         try:
             self.seed(store)
             with store._lock:
+                self.bypass_pilot_audit_triggers(store)
                 store._db.execute(
                     'UPDATE pilot_audit SET detail=? WHERE id=?',
                     (json.dumps({'tampered': 'SYNTHETIC_SECRET_TOKEN_A56'}), 2))
@@ -114,6 +122,7 @@ class PilotAuditChainTamperTests(unittest.TestCase):
         try:
             self.seed(store)
             with store._lock:
+                self.bypass_pilot_audit_triggers(store)
                 store._db.execute('DELETE FROM pilot_audit WHERE id=?', (2,))
                 store._db.commit()
             result = store.verify_audit_chain()
@@ -132,6 +141,7 @@ class PilotAuditChainTamperTests(unittest.TestCase):
             with store._lock:
                 row_one_hash = store._db.execute(
                     'SELECT entry_hash FROM pilot_audit WHERE id=?', (1,)).fetchone()[0]
+                self.bypass_pilot_audit_triggers(store)
                 store._db.execute('DELETE FROM pilot_audit WHERE id=?', (2,))
                 store._db.execute(
                     'UPDATE pilot_audit SET prev_hash=? WHERE id=?',
@@ -153,6 +163,7 @@ class PilotAuditChainTamperTests(unittest.TestCase):
             with store._lock:
                 # Swap the stored row IDs for rows 2 and 3 so ORDER BY id sees a
                 # reordered chain without touching primary keys' uniqueness.
+                self.bypass_pilot_audit_triggers(store)
                 store._db.execute('UPDATE pilot_audit SET id=-2 WHERE id=2')
                 store._db.execute('UPDATE pilot_audit SET id=2 WHERE id=3')
                 store._db.execute('UPDATE pilot_audit SET id=3 WHERE id=-2')
