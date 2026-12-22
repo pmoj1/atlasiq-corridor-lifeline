@@ -6820,7 +6820,7 @@ class MiningService:
                                           parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Non-finite JSON')))
                     if not isinstance(body, dict):
                         raise ValueError('Expected an object')
-                except (ValueError, KeyError, TypeError, AttributeError, OverflowError):
+                except (ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError):
                     service.pilot_record_rejection(principal, 'data_deletion_rejected', 'invalid_body')
                     return self.reply({'error': 'Invalid request'}, 400)
                 confirm = body.get('confirm')
