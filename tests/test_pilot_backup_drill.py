@@ -1,8 +1,9 @@
-"""A292 tests for the founder-runnable synthetic backup/restore proof drill.
+"""A292/A440 tests for the founder-runnable synthetic backup/restore drill.
 
 Synthetic temporary SQLite/loopback only; no real data, secrets, cloud or
 provider calls. The drill module exercises the existing backup/restore engine
-(audited in its docstring) rather than duplicating backup implementation.
+(audited in its docstring) rather than duplicating backup implementation. A440
+adds local/synthetic stage timings and corrupt/delete working-copy recovery.
 """
 import json
 import os
@@ -144,6 +145,101 @@ class PilotBackupDrillTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     pilot_backup_drill.run_backup_restore_drill(
                         Path(tmp) / 'never-created', timeout_seconds=value)
+
+
+    def test_timings_local_synthetic_and_damage_recovery_proof_is_deterministic(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp) / 'drill-with-recovery'
+            report = pilot_backup_drill.run_backup_restore_drill(work)
+            timings = report['timings']
+            self.assertEqual(timings['measurement_scope'],
+                             'local_synthetic_only')
+            self.assertEqual(timings['clock'], 'time.monotonic')
+            self.assertIs(timings['off_box_transfer'], False)
+            stages = timings['stages_seconds']
+            self.assertEqual(set(stages), {
+                'seed_synthetic_seconds', 'backup_snapshot_seconds',
+                'initial_restore_seconds',
+                'damage_simulate_and_restore_seconds'})
+            for value in (*stages.values(), timings['total_seconds']):
+                self.assertIsInstance(value, float)
+                self.assertGreaterEqual(value, 0.0)
+                self.assertLess(value, 60.0)
+            self.assertGreaterEqual(
+                timings['total_seconds'], max(stages.values()))
+
+            recovery = report['recovery']
+            self.assertEqual(recovery['simulated_loss'],
+                             'live_copy_auth_corrupted_pilot_deleted_then_copy_deleted')
+            self.assertEqual(recovery['damage_checks'], {
+                'auth_corrupt_rejected': True,
+                'pilot_deleted': True,
+                'copy_deleted_before_restore': True})
+            self.assertEqual(set(recovery['restored_files']),
+                             set(report['backup_files']))
+            self.assertEqual(recovery['restored_file_integrity'], {
+                name: 'ok' for name in recovery['restored_files']})
+            self.assertIs(recovery['table_counts_match_before_after'], True)
+            self.assertIs(
+                recovery['table_content_checksums_match_before_after'], True)
+            self.assertIs(recovery['tenant_counts_match_before_after'], True)
+            self.assertIs(recovery['tenant_isolation_verified'], True)
+            self.assertIs(recovery['live_source_unchanged'], True)
+            self.assertIs(recovery['backup_unchanged'], True)
+            for key in (
+                    'damaged_copy_corruption_and_loss_detected',
+                    'damaged_copy_deleted_before_restore',
+                    'recovery_receipt_matches_backup',
+                    'recovery_table_counts_match_before_after',
+                    'recovery_table_content_checksums_match_before_after',
+                    'recovery_file_integrity_ok',
+                    'recovery_tenant_counts_match_before_after',
+                    'recovery_tenant_isolation_verified',
+                    'recovery_live_source_unchanged',
+                    'recovery_backup_unchanged'):
+                self.assertIs(report['checks'][key], True, key)
+            self.assertFalse((work / 'damaged-live-copy').exists())
+            recovered = work / 'recovered-after-loss'
+            self.assertTrue(recovered.is_dir())
+            for name in report['backup_files']:
+                self.assertEqual(
+                    verify_database(recovered / name)['integrity'], 'ok', name)
+            for marker in pilot_backup_drill.SECRET_MARKERS:
+                self.assertNotIn(marker, json.dumps(report, sort_keys=True))
+
+            # A second run has the same deterministic structural result; only
+            # local timing numbers and content-derived hashes may vary.
+            with tempfile.TemporaryDirectory() as tmp2:
+                report2 = pilot_backup_drill.run_backup_restore_drill(
+                    Path(tmp2) / 'drill-with-recovery-2')
+            for key in ('status', 'synthetic_only', 'engine', 'manifest',
+                        'encrypted', 'counts', 'checks', 'refusals',
+                        'recovery'):
+                self.assertEqual(report[key], report2[key], key)
+            self.assertEqual(set(report['timings']),
+                             set(report2['timings']))
+            self.assertEqual(set(report['timings']['stages_seconds']),
+                             set(report2['timings']['stages_seconds']))
+            self.assertEqual(report['timings']['measurement_scope'],
+                             report2['timings']['measurement_scope'])
+
+    def test_drill_fails_when_recovered_table_checksum_drifts(self):
+        real_fingerprint = pilot_backup_drill._database_fingerprint
+
+        def tampered_fingerprint(directory):
+            result = real_fingerprint(directory)
+            if Path(directory).name == 'recovered-after-loss':
+                result['pilot.sqlite3']['tables']['pilot_readings']['sha256'] = '0' * 64
+            return result
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(pilot_backup_drill, '_database_fingerprint',
+                              side_effect=tampered_fingerprint):
+                with self.assertRaises(pilot_backup_drill.DrillError) as caught:
+                    pilot_backup_drill.run_backup_restore_drill(Path(tmp) / 'drill')
+        self.assertIn(
+            'recovery_table_content_checksums_match_before_after',
+            str(caught.exception))
 
 
 if __name__ == '__main__':

@@ -16,7 +16,17 @@ that proves the existing mechanism end to end with generated synthetic tenants:
 4. assert manifest/file SHA-256 values, per-table row counts and canonical
    row-content checksums, per-tenant counts and restored-HTTP tenant isolation;
 5. assert a corrupt snapshot and a truncated snapshot (even with its manifest
-   hash/size rewritten to match) are refused without creating a partial target.
+   hash/size rewritten to match) are refused without creating a partial target;
+6. simulate loss of a disposable working copy (corrupt auth + delete pilot
+   database, then delete the copy) and restore from the verified snapshot into
+   a new local synthetic directory, re-verifying counts, checksums, integrity
+   and loopback tenant isolation;
+7. report structural counts/checks plus monotonic stage timings explicitly
+   labelled local/synthetic only (no real data, no off-box transfer).
+
+A440 refresh: refreshes the existing A292 drill pair in place rather than
+duplicating the backup engine; ``pilot_backup.py`` and ``sqlite_backup.py`` are
+consumed unchanged.
 
 Synthetic local temporary SQLite and loopback HTTP only: no real/customer data,
 no cloud/provider calls, no deployment, no package installs, no secrets.
@@ -36,6 +46,7 @@ import sqlite3
 import sys
 import tempfile
 import threading
+import time
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError
@@ -74,6 +85,36 @@ def _sha256_file(path):
         for chunk in iter(lambda: stream.read(1024 * 1024), b''):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _elapsed(started):
+    """Return non-negative monotonic elapsed seconds for local timing reports."""
+    return round(max(0.0, time.monotonic() - started), 6)
+
+
+def _compare_fingerprints(before, after):
+    """Compare structural counts, row checksums and integrity for recovery."""
+    counts_match = True
+    checksums_match = True
+    integrity_ok = True
+    if not before or not after or set(before) != set(after):
+        return False, False, False
+    for name in sorted(before):
+        b = before[name]
+        a = after[name]
+        if (b['table_count'] != a['table_count']
+                or b['user_version'] != a['user_version']
+                or set(b['tables']) != set(a['tables'])):
+            counts_match = False
+        if b['integrity'] != 'ok' or a['integrity'] != 'ok':
+            integrity_ok = False
+            counts_match = False
+        for table in sorted(set(b['tables']) & set(a['tables'])):
+            if b['tables'][table]['rows'] != a['tables'][table]['rows']:
+                counts_match = False
+            if b['tables'][table]['sha256'] != a['tables'][table]['sha256']:
+                checksums_match = False
+    return counts_match, checksums_match, integrity_ok
 
 
 def _connect_ro(path):
@@ -375,17 +416,23 @@ def run_backup_restore_drill(work_dir=None, *, timeout_seconds=30.0):
         if root.exists() or root.is_symlink():
             raise FileExistsError('Drill work directory already exists')
         root.mkdir(parents=True, mode=0o700)
+    started = time.monotonic()
+    stages = {}
     try:
         live_dir = root / 'live-data'
         live_dir.mkdir(mode=0o700)
+        stage_started = time.monotonic()
         ids = _seed_synthetic_tenants(live_dir)
         live_tree_before = _tree_hashes(live_dir)
         before_counts = _tenant_counts(live_dir)
         before_fingerprint = _database_fingerprint(live_dir)
+        stages['seed_synthetic_seconds'] = _elapsed(stage_started)
 
+        stage_started = time.monotonic()
         backup_dir = root / 'snapshot'
         backup_receipt = backup_pilot_data(live_dir, backup_dir,
                                            timeout_seconds=timeout_seconds)
+        stages['backup_snapshot_seconds'] = _elapsed(stage_started)
         backup_tree_before = _tree_hashes(backup_dir)
         manifest_path = backup_dir / MANIFEST_NAME
         manifest_text = manifest_path.read_text(encoding='utf-8')
@@ -406,6 +453,7 @@ def run_backup_restore_drill(work_dir=None, *, timeout_seconds=30.0):
                 for name, entry in backup_receipt['files'].items()),
         }
 
+        stage_started = time.monotonic()
         restored_dir = root / 'restored-data'
         restored_receipt = restore_pilot_data(backup_dir, restored_dir,
                                               timeout_seconds=timeout_seconds)
@@ -413,6 +461,7 @@ def run_backup_restore_drill(work_dir=None, *, timeout_seconds=30.0):
         restored_counts = _tenant_counts(restored_dir)
         backup_tree_after_restore = _tree_hashes(backup_dir)
         live_tree_after_restore = _tree_hashes(live_dir)
+        stages['initial_restore_seconds'] = _elapsed(stage_started)
 
         counts_match = True
         checksums_match = True
@@ -452,6 +501,55 @@ def run_backup_restore_drill(work_dir=None, *, timeout_seconds=30.0):
             'live_source_unchanged_by_restore': live_tree_after_restore == live_tree_before,
             'backup_snapshot_unchanged_by_restore': backup_tree_after_restore == backup_tree_before,
         }
+
+        # Simulate loss of a disposable working copy: corrupt auth, delete
+        # pilot, then delete the whole copy; restore fresh from the snapshot.
+        stage_started = time.monotonic()
+        damaged_dir = root / 'damaged-live-copy'
+        shutil.copytree(live_dir, damaged_dir)
+        (damaged_dir / 'auth.sqlite3').write_bytes(
+            b'SYNTHETIC-CORRUPT-DAMAGED-AUTH-' + b'y' * 128)
+        (damaged_dir / 'pilot.sqlite3').unlink()
+        auth_corrupt_rejected = False
+        try:
+            verify_database(damaged_dir / 'auth.sqlite3')
+        except (BackupError, sqlite3.DatabaseError):
+            auth_corrupt_rejected = True
+        pilot_deleted = not (damaged_dir / 'pilot.sqlite3').exists()
+        damage_detected = auth_corrupt_rejected and pilot_deleted
+        shutil.rmtree(damaged_dir)
+        damage_copy_deleted = not damaged_dir.exists()
+
+        recovered_dir = root / 'recovered-after-loss'
+        recovered_receipt = restore_pilot_data(
+            backup_dir, recovered_dir, timeout_seconds=timeout_seconds)
+        recovered_fingerprint = _database_fingerprint(recovered_dir)
+        recovered_counts = _tenant_counts(recovered_dir)
+        recover_counts_match, recover_checksums_match, recover_integrity_ok = (
+            _compare_fingerprints(before_fingerprint, recovered_fingerprint))
+        recovered_receipt_matches = (
+            recovered_receipt.get('files') == backup_receipt.get('files'))
+        recovered_isolation = _restored_tenant_isolation_check(
+            recovered_dir, ids)
+        backup_tree_after_damage = _tree_hashes(backup_dir)
+        live_tree_after_damage = _tree_hashes(live_dir)
+        stages['damage_simulate_and_restore_seconds'] = _elapsed(stage_started)
+        checks.update({
+            'damaged_copy_corruption_and_loss_detected': damage_detected,
+            'damaged_copy_deleted_before_restore': damage_copy_deleted,
+            'recovery_receipt_matches_backup': recovered_receipt_matches,
+            'recovery_table_counts_match_before_after': recover_counts_match,
+            'recovery_table_content_checksums_match_before_after':
+                recover_checksums_match,
+            'recovery_file_integrity_ok': recover_integrity_ok,
+            'recovery_tenant_counts_match_before_after':
+                before_counts == recovered_counts,
+            'recovery_tenant_isolation_verified': recovered_isolation,
+            'recovery_live_source_unchanged':
+                live_tree_after_damage == live_tree_before,
+            'recovery_backup_unchanged':
+                backup_tree_after_damage == backup_tree_before,
+        })
 
         # Refusal checks work on disposable copies of the verified snapshot.
         corrupt_dir = root / 'corrupt-backup'
@@ -515,6 +613,37 @@ def run_backup_restore_drill(work_dir=None, *, timeout_seconds=30.0):
             'refusals': {
                 'corrupt': corrupt_result,
                 'truncated': truncated_result,
+            },
+            'timings': {
+                'measurement_scope': 'local_synthetic_only',
+                'clock': 'time.monotonic',
+                'off_box_transfer': False,
+                'stages_seconds': dict(stages),
+                'total_seconds': _elapsed(started),
+            },
+            'recovery': {
+                'simulated_loss':
+                    'live_copy_auth_corrupted_pilot_deleted_then_copy_deleted',
+                'damage_checks': {
+                    'auth_corrupt_rejected': auth_corrupt_rejected,
+                    'pilot_deleted': pilot_deleted,
+                    'copy_deleted_before_restore': damage_copy_deleted,
+                },
+                'restored_files': sorted(recovered_receipt.get('files', {})),
+                'restored_file_integrity': {
+                    name: recovered_fingerprint[name]['integrity']
+                    for name in sorted(recovered_fingerprint)
+                },
+                'table_counts_match_before_after': recover_counts_match,
+                'table_content_checksums_match_before_after':
+                    recover_checksums_match,
+                'tenant_counts_match_before_after':
+                    before_counts == recovered_counts,
+                'tenant_isolation_verified': recovered_isolation,
+                'live_source_unchanged':
+                    live_tree_after_damage == live_tree_before,
+                'backup_unchanged':
+                    backup_tree_after_damage == backup_tree_before,
             },
             'checks': checks,
         }
