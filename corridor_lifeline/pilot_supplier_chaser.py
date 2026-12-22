@@ -161,6 +161,7 @@ import time
 import unicodedata
 
 from .tenant_auth import prepare_private_sqlite
+from .tenant_audit import sanitize_audit_detail
 
 ITEMS_TABLE = 'pilot_supplier_chase_items'
 DRAFTS_TABLE = 'pilot_supplier_chase_drafts'
@@ -778,6 +779,7 @@ class PilotSupplierChaserStore:
     def _append_event_locked(db, tenant_id, chase_id, action, actor, at,
                              detail):
         try:
+            detail = sanitize_audit_detail(detail)
             cursor = db.execute(
                 'INSERT INTO ' + EVENTS_TABLE +
                 '(tenant_id, chase_id, action, actor, at, detail)'

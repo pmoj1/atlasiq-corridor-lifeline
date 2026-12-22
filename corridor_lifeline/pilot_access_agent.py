@@ -120,6 +120,7 @@ import time
 import unicodedata
 
 from .tenant_auth import prepare_private_sqlite
+from .tenant_audit import sanitize_audit_detail
 
 RULES_TABLE = 'pilot_access_agent_rules'
 ROUTE_READINESS_TABLE = 'pilot_access_agent_route_readiness'
@@ -1308,6 +1309,7 @@ class PilotAccessAgent:
     def _append_event_locked(self, tenant_id, entity_type, entity_id, action,
                              actor, at, detail):
         try:
+            detail = sanitize_audit_detail(detail)
             payload = json.dumps(
                 detail, sort_keys=True, separators=(',', ':'),
                 allow_nan=False, ensure_ascii=False)
