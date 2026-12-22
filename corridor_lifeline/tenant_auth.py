@@ -117,32 +117,48 @@ class MailSender:
         raise NotImplementedError
 
 
+class PrivateStoragePathError(ValueError, OSError):
+    """Private pilot storage path failure compatible with ValueError/OSError.
+
+    ``prepare_private_directory``/``prepare_private_sqlite`` historically let
+    OSError escape to callers that map it to fixed storage errors, while A551
+    tightened messages to fixed ValueError text. Inheriting both keeps the
+    fixed secret-free message and lets either existing handler contract catch
+    it without leaking paths.
+    """
+
+
 def prepare_private_directory(directory):
     """Ensure a private data directory exists with mode 0700; refuse symlinks."""
     path = Path(directory)
     if path.is_symlink():
-        raise ValueError("Private data directory must not be a symlink")
+        raise PrivateStoragePathError(
+            "Private data directory must not be a symlink")
     if path.exists():
         if not path.is_dir():
-            raise ValueError("Private data path must be a directory")
+            raise PrivateStoragePathError(
+                "Private data path must be a directory")
     else:
         try:
             path.mkdir(mode=0o700, parents=True, exist_ok=True)
         except OSError:
-            raise ValueError(
+            raise PrivateStoragePathError(
                 "Private data directory could not be created") from None
     if path.is_symlink():
-        raise ValueError("Private data directory must not be a symlink")
+        raise PrivateStoragePathError(
+            "Private data directory must not be a symlink")
     try:
         info = path.stat()
     except OSError:
-        raise ValueError("Private data directory is unavailable") from None
+        raise PrivateStoragePathError(
+            "Private data directory is unavailable") from None
     if info.st_uid != os.geteuid():
-        raise ValueError("Private data directory must belong to the service user")
+        raise PrivateStoragePathError(
+            "Private data directory must belong to the service user")
     try:
         os.chmod(path, 0o700)
     except OSError:
-        raise ValueError(
+        raise PrivateStoragePathError(
             "Private data directory permissions could not be set") from None
     return path
 
@@ -157,39 +173,45 @@ def prepare_private_sqlite(db_path):
         return Path(db_path)
     path = Path(db_path)
     if path.is_symlink():
-        raise ValueError("Private database path must not be a symlink")
+        raise PrivateStoragePathError(
+            "Private database path must not be a symlink")
     parent = path.parent
     if parent.is_symlink():
-        raise ValueError("Private data directory must not be a symlink")
+        raise PrivateStoragePathError(
+            "Private data directory must not be a symlink")
     prepare_private_directory(parent)
     for suffix in ("-journal", "-wal", "-shm"):
         sidecar = Path(str(path) + suffix)
         if sidecar.is_symlink():
-            raise ValueError("Private database sidecar must not be a symlink")
+            raise PrivateStoragePathError(
+                "Private database sidecar must not be a symlink")
     if os.path.lexists(path):
         info = os.lstat(path)
         if not stat.S_ISREG(info.st_mode):
-            raise ValueError("Private database path must be a regular file")
+            raise PrivateStoragePathError(
+                "Private database path must be a regular file")
     flags = os.O_CREAT | os.O_WRONLY | getattr(os, "O_NOFOLLOW", 0)
     try:
         fd = os.open(path, flags, 0o600)
     except FileExistsError:
         info = os.lstat(path)
         if not stat.S_ISREG(info.st_mode):
-            raise ValueError("Private database path must be a regular file") from None
+            raise PrivateStoragePathError(
+                "Private database path must be a regular file") from None
         try:
             os.chmod(path, 0o600)
         except OSError:
-            raise ValueError(
+            raise PrivateStoragePathError(
                 "Private database path could not be secured") from None
     except OSError:
-        raise ValueError("Private database path could not be created") from None
+        raise PrivateStoragePathError(
+            "Private database path could not be created") from None
     else:
         os.close(fd)
         try:
             os.chmod(path, 0o600)
         except OSError:
-            raise ValueError(
+            raise PrivateStoragePathError(
                 "Private database path could not be secured") from None
     return path
 
