@@ -4,7 +4,7 @@ This test treats `corridor_lifeline/mining_server.py` as server truth and checks
 that `docs/api/pilot-openapi.json` is complete and honest:
 
 - every documented operation exists with the method/route implemented by the
-  server (exact 21-path / 23-operation contract; no invented operation), has
+  server (exact 26-path / 29-operation contract; no invented operation), has
   summary/tags/responses, and has path parameters matching route placeholders;
 - every requestBody has a media schema, every 2xx response that carries a body
   has a media schema, and every `$ref` in the document resolves internally;
@@ -77,6 +77,12 @@ EXPECTED_OPERATIONS = {
     ('get', '/api/pilot/corridors'),
     ('get', '/api/pilot/weather'),
     ('get', '/api/pilot/hazards'),
+    ('get', '/api/pilot/invites'),
+    ('post', '/api/pilot/invites'),
+    ('post', '/api/pilot/invites/{invite_id}/resend'),
+    ('post', '/api/pilot/invites/{invite_id}/revoke'),
+    ('post', '/api/pilot/password-resets'),
+    ('post', '/api/pilot/password-resets/consume'),
 }
 
 # Server truth security requirements. Each inner dict is one OpenAPI AND
@@ -105,6 +111,12 @@ EXPECTED_SECURITY = {
     ('get', '/api/pilot/corridors'): [{'cookieAuth': []}],
     ('get', '/api/pilot/weather'): [{'cookieAuth': []}],
     ('get', '/api/pilot/hazards'): [{'cookieAuth': []}],
+    ('get', '/api/pilot/invites'): [{'cookieAuth': []}],
+    ('post', '/api/pilot/invites'): [{'cookieAuth': [], 'csrfHeader': []}],
+    ('post', '/api/pilot/invites/{invite_id}/resend'): [{'cookieAuth': [], 'csrfHeader': []}],
+    ('post', '/api/pilot/invites/{invite_id}/revoke'): [{'cookieAuth': [], 'csrfHeader': []}],
+    ('post', '/api/pilot/password-resets'): [{'cookieAuth': [], 'csrfHeader': []}],
+    ('post', '/api/pilot/password-resets/consume'): [{'cookieAuth': [], 'csrfHeader': []}],
 }
 
 # Route-handler source markers in mining_server.py tying each path/method to
@@ -145,6 +157,20 @@ SERVER_ROUTE_MARKERS = {
     ('get', '/api/pilot/corridors'): ("path == '/api/pilot/corridors'",),
     ('get', '/api/pilot/weather'): ("path == '/api/pilot/weather'",),
     ('get', '/api/pilot/hazards'): ("path == '/api/pilot/hazards'",),
+    ('get', '/api/pilot/invites'): ("path == '/api/pilot/invites'",),
+    ('post', '/api/pilot/invites'): ("path == '/api/pilot/invites'",),
+    ('post', '/api/pilot/invites/{invite_id}/resend'): (
+        "path.startswith('/api/pilot/invites/')",
+        "rest[1] not in ('resend', 'revoke')",
+    ),
+    ('post', '/api/pilot/invites/{invite_id}/revoke'): (
+        "path.startswith('/api/pilot/invites/')",
+        "rest[1] not in ('resend', 'revoke')",
+    ),
+    ('post', '/api/pilot/password-resets'): ("path == '/api/pilot/password-resets'",),
+    ('post', '/api/pilot/password-resets/consume'): (
+        "path == '/api/pilot/password-resets/consume'",
+    ),
 }
 
 
@@ -203,8 +229,8 @@ class PilotOpenApiSchemaCompletenessTests(unittest.TestCase):
         self.assertTrue(self.spec.get('openapi', '').startswith('3.1'))
         actual = {(method, path) for method, path, _op in _operations(self.spec)}
         self.assertEqual(actual, EXPECTED_OPERATIONS)
-        self.assertEqual(len(self.spec['paths']), 21)
-        self.assertEqual(len(actual), 23)
+        self.assertEqual(len(self.spec['paths']), 26)
+        self.assertEqual(len(actual), 29)
         # Every documented route/method has a corresponding server handler marker.
         for operation in sorted(actual):
             with self.subTest(operation=operation):

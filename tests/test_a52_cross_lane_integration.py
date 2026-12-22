@@ -307,14 +307,14 @@ class A52CrossLaneIntegrationTests(unittest.TestCase):
         self.assertNotIn(self.password, after.stdout + after.stderr)
         self.assertNotIn(token, after.stdout + after.stderr)
 
-        # 6. OpenAPI drift invariants for the merged tree: 21 paths / 23 ops
+        # 6. OpenAPI drift invariants for the merged tree: 26 paths / 29 ops
         # including public GET /api/pilot/csrf, matching CLI used above.
         spec = json.loads((REPO / 'docs' / 'api' / 'pilot-openapi.json').read_text())
         operations = {(method, path) for path, item in spec['paths'].items()
                       for method in ('get', 'post', 'delete', 'put', 'patch', 'head', 'options')
                       if method in item}
-        self.assertEqual(len(spec['paths']), 21)
-        self.assertEqual(len(operations), 23)
+        self.assertEqual(len(spec['paths']), 26)
+        self.assertEqual(len(operations), 29)
         self.assertIn(('get', '/api/pilot/csrf'), operations)
         self.assertEqual(spec['paths']['/api/pilot/csrf']['get']['security'], [])
 

@@ -30,8 +30,9 @@ from . import (feedback_loop, fuel_ingestion, mining, pilot_access_reviews,
                pilot_error_envelope, pilot_export_requests,
                pilot_fuel_cards, pilot_fuel_forecast, pilot_fuel_prices,
                pilot_fuel_thresholds, pilot_inspections,
-               pilot_integration_health, pilot_notification_prefs,
-               pilot_onboarding_progress, pilot_options, pilot_permits,
+               pilot_integration_health, pilot_invites,
+               pilot_notification_prefs, pilot_onboarding_progress,
+               pilot_options, pilot_password_resets, pilot_permits,
                pilot_quota_policy, pilot_rate_limit, pilot_readiness_checks,
                pilot_shift_roster, pilot_site_registry, pilot_sla_policy,
                pilot_supplier_registry, pilot_usage_metering, tenant_audit)
@@ -211,8 +212,16 @@ def route_for_log(path):
                 '/api/pilot/export.csv', '/api/pilot/readings/import',
                 '/api/pilot/corridors', '/api/pilot/weather', '/api/pilot/hazards',
                 '/api/pilot/feedback', '/api/pilot/feedback/summary',
-                '/api/pilot/feedback/status'}:
+                '/api/pilot/feedback/status', '/api/pilot/invites',
+                '/api/pilot/password-resets',
+                '/api/pilot/password-resets/consume'}:
         return path
+    if path.startswith('/api/pilot/invites/'):
+        rest = path[len('/api/pilot/invites/'):]
+        parts = rest.split('/')
+        if len(parts) == 2 and parts[0] and parts[1] in ('resend', 'revoke'):
+            return '/api/pilot/invites/{invite_id}/' + parts[1]
+        return '/api/pilot/invites/{unmatched}'
     if path.startswith('/api/pilot/readings/'):
         rest = path[len('/api/pilot/readings/'):]
         if rest and '/' not in rest:
@@ -469,11 +478,18 @@ def build_pilot_rate_limiter(clock=None):
         '/api/pilot/sites/{site_id}/runway', '/api/pilot/audit',
         '/api/pilot/corridors', '/api/pilot/weather', '/api/pilot/hazards',
         '/api/pilot/feedback', '/api/pilot/feedback/summary',
+        '/api/pilot/invites',
     ), PILOT_READ_LIMIT)
     add_routes((
         '/api/pilot/readings/import', '/api/pilot/feedback/status',
         '/api/pilot/sites/{site_id}/readings',
+        '/api/pilot/invites/{invite_id}/resend',
+        '/api/pilot/invites/{invite_id}/revoke',
+        '/api/pilot/password-resets',
+        '/api/pilot/password-resets/consume',
     ), PILOT_WRITE_LIMIT)
+    # `/api/pilot/invites` GET+POST share the read-class route bucket tuned
+    # above (same single-route-name pattern as `/api/pilot/feedback`).
     add_routes((
         '/api/pilot/export.csv', '/api/pilot/sites/{site_id}/export.csv',
     ), PILOT_EXPORT_LIMIT)
@@ -571,6 +587,14 @@ class MiningService:
         self.pilot_store = PilotStore(self.data_dir / 'pilot.sqlite3')
         self.feedback_store = feedback_loop.FeedbackStore(
             self.data_dir / 'pilot.sqlite3')
+        # A448 wiring: A439 tenant invites and A444 password-reset tokens
+        # share the existing private pilot.sqlite3 backup/restore set. Raw
+        # tokens are returned once by responses only; never logged or cached.
+        self.pilot_invites = pilot_invites.PilotInviteRegistry(
+            str(self.data_dir / 'pilot.sqlite3'))
+        self.pilot_password_resets = (
+            pilot_password_resets.PilotPasswordResetRegistry(
+                str(self.data_dir / 'pilot.sqlite3')))
         # Tenant-scoped generic security audit shares the existing private
         # pilot.sqlite3 backup/restore set (same pattern as FeedbackStore).
         self.tenant_audit = tenant_audit.TenantAuditLog(
@@ -793,7 +817,8 @@ class MiningService:
                       self.contracts, self.billing_ledger,
                       self.cost_centres, self.corridor_disruptions,
                       self.inspections, self.fuel_cards,
-                      self.shift_roster, self.fuel_prices, self.permits):
+                      self.shift_roster, self.fuel_prices, self.permits,
+                      self.pilot_invites, self.pilot_password_resets):
             try:
                 store.close()
             except (sqlite3.Error, ValueError, OSError):
@@ -1991,6 +2016,152 @@ class MiningService:
         tenant_id = principal['tenant_id']
         return {'items': self.pilot_store.list_audit(tenant_id, limit, offset),
                 'auth_entries': self.auth.audit_for_tenant(tenant_id, 100)}, 200
+
+    # ---- A448 wiring: A439 tenant invites, A444 password-reset tokens ----
+    @staticmethod
+    def _pilot_module_tenant_key(tenant_id):
+        """Return a deterministic A439/A444-safe key for an auth tenant id.
+
+        Those modules reject tenant labels that match their secret/PII filter;
+        random auth ids (``ten_<16hex>``) can occasionally contain a 9+ digit
+        run that trips the phone-like pattern. Normal tenant ids are passed
+        through verbatim; only affected ids get a stable letters-only key.
+        Response ``tenant_id`` values still report the authenticated tenant.
+        """
+        if not isinstance(tenant_id, str) or not tenant_id:
+            return tenant_id
+        if re.search(r'\d{9,}', tenant_id) is None:
+            return tenant_id
+        digest = hashlib.sha256(
+            ('pilot-module-tenant:' + tenant_id).encode('utf-8')).hexdigest()
+        alphabet = 'bcdfghjklmnpqrst'
+        return 'tenalias' + ''.join(alphabet[int(ch, 16)] for ch in digest)
+
+    @staticmethod
+    def _pilot_invite_error_response(error):
+        status = int(getattr(error, 'status', 400) or 400)
+        return {'error': 'Storage unavailable' if status == 503 else str(error)}, status
+
+    @staticmethod
+    def _pilot_password_reset_error_response(error):
+        status = int(getattr(error, 'status', 400) or 400)
+        return {'error': 'Storage unavailable' if status == 503 else str(error)}, status
+
+    @staticmethod
+    def _pilot_invite_delivery_fields():
+        return {'email_sent': False, 'notification_sent': False,
+                'delivery_status': 'not_sent', 'external_calls': 0}
+
+    @staticmethod
+    def _pilot_password_reset_delivery_fields():
+        return {'email_sent': False, 'notification_sent': False,
+                'delivery_status': 'not_sent',
+                'account_lookup_performed': False, 'external_calls': 0}
+
+    def pilot_create_invite(self, principal, role):
+        principal = self._pilot_require_admin_principal(principal)
+        tenant_id = principal['tenant_id']
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.pilot_invites.create_invite(
+                self._pilot_module_tenant_key(tenant_id), role=role,
+                actor=actor, actor_role='admin'),
+            pilot_invites.TenantInviteError,
+            self._pilot_invite_error_response)
+        if error is not None:
+            return error
+        invite = {**result['invite'], 'tenant_id': tenant_id}
+        return {'invite_token': result['invite_token'], 'invite': invite,
+                **self._pilot_invite_delivery_fields()}, 201
+
+    def pilot_list_invites(self, principal, *, status=None, role=None,
+                           limit=200, offset=0):
+        principal = self._pilot_require_admin_principal(principal)
+        tenant_id = principal['tenant_id']
+        result, error = self._pilot_call_store(
+            lambda: self.pilot_invites.list_invites(
+                self._pilot_module_tenant_key(tenant_id), status=status,
+                role=role, limit=limit, offset=offset),
+            pilot_invites.TenantInviteError,
+            self._pilot_invite_error_response)
+        if error is not None:
+            return error
+        items = [{**item, 'tenant_id': tenant_id} for item in result['items']]
+        return {**result, 'items': items,
+                **self._pilot_invite_delivery_fields()}, 200
+
+    def pilot_resend_invite(self, principal, invite_id):
+        principal = self._pilot_require_admin_principal(principal)
+        tenant_id = principal['tenant_id']
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.pilot_invites.resend_invite(
+                self._pilot_module_tenant_key(tenant_id), invite_id,
+                actor=actor, actor_role='admin'),
+            pilot_invites.TenantInviteError,
+            self._pilot_invite_error_response)
+        if error is not None:
+            return error
+        invite = {**result['invite'], 'tenant_id': tenant_id}
+        return {'invite_token': result['invite_token'], 'invite': invite,
+                **self._pilot_invite_delivery_fields()}, 200
+
+    def pilot_revoke_invite(self, principal, invite_id):
+        principal = self._pilot_require_admin_principal(principal)
+        tenant_id = principal['tenant_id']
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.pilot_invites.revoke_invite(
+                self._pilot_module_tenant_key(tenant_id), invite_id,
+                actor=actor, actor_role='admin'),
+            pilot_invites.TenantInviteError,
+            self._pilot_invite_error_response)
+        if error is not None:
+            return error
+        return {'invite': {**result, 'tenant_id': tenant_id},
+                **self._pilot_invite_delivery_fields()}, 200
+
+    def pilot_request_password_reset(self, principal, account_label):
+        principal = self._pilot_require_admin_principal(principal)
+        tenant_id = principal['tenant_id']
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.pilot_password_resets.request_reset(
+                self._pilot_module_tenant_key(tenant_id),
+                account_label=account_label, actor=actor),
+            pilot_password_resets.PasswordResetError,
+            self._pilot_password_reset_error_response)
+        if error is not None:
+            return error
+        reset = {**result['reset'], 'tenant_id': tenant_id}
+        return {'reset_token': result['reset_token'], 'reset': reset,
+                **self._pilot_password_reset_delivery_fields()}, 201
+
+    def pilot_consume_password_reset(self, principal, reset_token):
+        principal = self._pilot_require_admin_principal(principal)
+        tenant_id = principal['tenant_id']
+        expected_key = self._pilot_module_tenant_key(tenant_id)
+        actor = self._pilot_actor_from_principal(principal)
+        try:
+            verified = self.pilot_password_resets.verify_reset(reset_token)
+        except pilot_password_resets.PasswordResetError as error:
+            return self._pilot_password_reset_error_response(error)
+        except sqlite3.Error:
+            return {'error': 'Storage unavailable'}, 503
+        if (not isinstance(verified, dict)
+                or verified.get('tenant_id') != expected_key):
+            return self._pilot_password_reset_error_response(
+                pilot_password_resets.PasswordResetTokenError(
+                    'Invalid or expired reset token'))
+        result, error = self._pilot_call_store(
+            lambda: self.pilot_password_resets.consume_reset(
+                reset_token, actor=actor),
+            pilot_password_resets.PasswordResetError,
+            self._pilot_password_reset_error_response)
+        if error is not None:
+            return error
+        return {'reset': {**result, 'tenant_id': tenant_id},
+                **self._pilot_password_reset_delivery_fields()}, 200
 
     # ---- A336 wiring: A326 deletion requests, A330 export requests, A331 audit integrity ----
     def _pilot_require_tenant_principal(self, principal):
@@ -5903,6 +6074,33 @@ class MiningService:
                         {'error': 'Too many pilot read requests; wait one minute'}, 429)
                 if self.pilot_gate(principal, path):
                     return
+                if path == '/api/pilot/invites':
+                    query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
+                    try:
+                        limit = pilot_query_int(query, 'limit', 200, 1, MAX_LIST_LIMIT)
+                    except ValueError:
+                        return self.reply({'error': 'Invalid limit; use an integer from 1 to 500'}, 422)
+                    try:
+                        offset = pilot_query_int(query, 'offset', 0, 0, MAX_LIST_OFFSET)
+                    except ValueError:
+                        return self.reply(
+                            {'error': f'Invalid offset; use an integer from 0 to {MAX_LIST_OFFSET}'}, 422)
+                    try:
+                        status_filter = pilot_query_choice(
+                            query, 'status', pilot_invites.INVITE_STATUSES)
+                    except ValueError:
+                        return self.reply(
+                            {'error': 'Invalid status filter; use active, expired, accepted or revoked'}, 422)
+                    try:
+                        role_filter = pilot_query_choice(
+                            query, 'role', pilot_invites.INVITE_ROLES)
+                    except ValueError:
+                        return self.reply(
+                            {'error': 'Invalid role filter; use admin or member'}, 422)
+                    result, status = service.pilot_list_invites(
+                        principal, status=status_filter, role=role_filter,
+                        limit=limit, offset=offset)
+                    return self.reply(result, status)
                 if path == '/api/pilot/session':
                     return self.reply({'principal': principal})
                 if path == '/api/pilot/sites':
@@ -6404,6 +6602,63 @@ class MiningService:
                         principal = service.pilot_principal(self.headers.get('Cookie', ''))
                         if not principal:
                             return self.reply({'error': 'Sign in with a pilot account to continue.'}, 401)
+                        if path == '/api/pilot/invites':
+                            if self.pilot_gate(principal, path):
+                                return
+                            if set(body) != {'role'}:
+                                return self.reply(
+                                    {'error': 'Unsupported fields are not accepted'}, 422)
+                            result, status = service.pilot_create_invite(
+                                principal, body.get('role'))
+                            if status < 400:
+                                service.pilot_record_api_call(
+                                    principal, request_id=self.request_id)
+                            return self.reply(result, status)
+                        if path.startswith('/api/pilot/invites/'):
+                            if self.pilot_gate(principal, path):
+                                return
+                            rest = path[len('/api/pilot/invites/'):].split('/')
+                            if (len(rest) != 2 or not rest[0]
+                                    or rest[1] not in ('resend', 'revoke')):
+                                return self.reply({'error': 'Not found'}, 404)
+                            if body:
+                                return self.reply(
+                                    {'error': 'Unsupported fields are not accepted'}, 422)
+                            invite_id = unquote(rest[0])
+                            if rest[1] == 'resend':
+                                result, status = service.pilot_resend_invite(
+                                    principal, invite_id)
+                            else:
+                                result, status = service.pilot_revoke_invite(
+                                    principal, invite_id)
+                            if status < 400:
+                                service.pilot_record_api_call(
+                                    principal, request_id=self.request_id)
+                            return self.reply(result, status)
+                        if path == '/api/pilot/password-resets':
+                            if self.pilot_gate(principal, path):
+                                return
+                            if set(body) != {'account_label'}:
+                                return self.reply(
+                                    {'error': 'Unsupported fields are not accepted'}, 422)
+                            result, status = service.pilot_request_password_reset(
+                                principal, body.get('account_label'))
+                            if status < 400:
+                                service.pilot_record_api_call(
+                                    principal, request_id=self.request_id)
+                            return self.reply(result, status)
+                        if path == '/api/pilot/password-resets/consume':
+                            if self.pilot_gate(principal, path):
+                                return
+                            if set(body) != {'reset_token'}:
+                                return self.reply(
+                                    {'error': 'Unsupported fields are not accepted'}, 422)
+                            result, status = service.pilot_consume_password_reset(
+                                principal, body.get('reset_token'))
+                            if status < 400:
+                                service.pilot_record_api_call(
+                                    principal, request_id=self.request_id)
+                            return self.reply(result, status)
                         if path == '/api/pilot/readings':
                             if self.pilot_gate(principal, path):
                                 return

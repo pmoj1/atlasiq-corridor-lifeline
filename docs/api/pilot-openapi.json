@@ -1467,6 +1467,529 @@
           "datasets"
         ],
         "type": "object"
+      },
+      "Invite": {
+        "properties": {
+          "accepted_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "accepted_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "email_sent": {
+            "const": false,
+            "type": "boolean"
+          },
+          "evaluated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "external_calls": {
+            "const": 0,
+            "type": "integer"
+          },
+          "invite_id": {
+            "pattern": "^inv_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "is_accepted": {
+            "type": "boolean"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "is_expired": {
+            "type": "boolean"
+          },
+          "is_revoked": {
+            "type": "boolean"
+          },
+          "last_resent_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resend_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "revision": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "revoked_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revoked_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "enum": [
+              "admin",
+              "member"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "expired",
+              "accepted",
+              "revoked"
+            ],
+            "type": "string"
+          },
+          "tenant_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "token_hash_algorithm": {
+            "const": "sha256",
+            "type": "string"
+          },
+          "token_plaintext_stored": {
+            "const": false,
+            "type": "boolean"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updated_by": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "invite_id",
+          "tenant_id",
+          "role",
+          "status",
+          "is_active",
+          "is_expired",
+          "is_accepted",
+          "is_revoked",
+          "expires_at",
+          "created_at",
+          "created_by",
+          "updated_at",
+          "updated_by",
+          "accepted_at",
+          "accepted_by",
+          "revoked_at",
+          "revoked_by",
+          "resend_count",
+          "last_resent_at",
+          "evaluated_at",
+          "revision",
+          "token_plaintext_stored",
+          "token_hash_algorithm",
+          "email_sent",
+          "external_calls"
+        ],
+        "type": "object"
+      },
+      "InviteListResponse": {
+        "properties": {
+          "count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "delivery_status": {
+            "const": "not_sent",
+            "type": "string"
+          },
+          "email_sent": {
+            "const": false,
+            "type": "boolean"
+          },
+          "evaluated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "external_calls": {
+            "const": 0,
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Invite"
+            },
+            "type": "array"
+          },
+          "notification_sent": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "count",
+          "evaluated_at",
+          "email_sent",
+          "notification_sent",
+          "delivery_status",
+          "external_calls"
+        ],
+        "type": "object"
+      },
+      "InviteTokenResponse": {
+        "properties": {
+          "delivery_status": {
+            "const": "not_sent",
+            "type": "string"
+          },
+          "email_sent": {
+            "const": false,
+            "type": "boolean"
+          },
+          "external_calls": {
+            "const": 0,
+            "type": "integer"
+          },
+          "invite": {
+            "$ref": "#/components/schemas/Invite"
+          },
+          "invite_token": {
+            "pattern": "^ati_[0-9a-f]{24}\\.[A-Za-z0-9_-]{43}$",
+            "type": "string"
+          },
+          "notification_sent": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "invite_token",
+          "invite",
+          "email_sent",
+          "notification_sent",
+          "delivery_status",
+          "external_calls"
+        ],
+        "type": "object"
+      },
+      "InviteRevokedResponse": {
+        "properties": {
+          "delivery_status": {
+            "const": "not_sent",
+            "type": "string"
+          },
+          "email_sent": {
+            "const": false,
+            "type": "boolean"
+          },
+          "external_calls": {
+            "const": 0,
+            "type": "integer"
+          },
+          "invite": {
+            "$ref": "#/components/schemas/Invite"
+          },
+          "notification_sent": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "invite",
+          "email_sent",
+          "notification_sent",
+          "delivery_status",
+          "external_calls"
+        ],
+        "type": "object"
+      },
+      "InviteCreateInput": {
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "enum": [
+              "admin",
+              "member"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "role"
+        ],
+        "type": "object"
+      },
+      "InviteActionInput": {
+        "additionalProperties": false,
+        "description": "Send an empty JSON object {}; no body fields are accepted.",
+        "properties": {},
+        "type": "object"
+      },
+      "PasswordReset": {
+        "properties": {
+          "account_label": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "account_lookup_performed": {
+            "const": false,
+            "type": "boolean"
+          },
+          "consumed_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "consumed_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "email_sent": {
+            "const": false,
+            "type": "boolean"
+          },
+          "evaluated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "external_calls": {
+            "const": 0,
+            "type": "integer"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "is_consumed": {
+            "type": "boolean"
+          },
+          "is_expired": {
+            "type": "boolean"
+          },
+          "is_revoked": {
+            "type": "boolean"
+          },
+          "reset_id": {
+            "pattern": "^rst_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "revoked_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revoked_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "active",
+              "expired",
+              "consumed",
+              "revoked"
+            ],
+            "type": "string"
+          },
+          "tenant_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "token_hash_algorithm": {
+            "const": "sha256",
+            "type": "string"
+          },
+          "token_plaintext_stored": {
+            "const": false,
+            "type": "boolean"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updated_by": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reset_id",
+          "tenant_id",
+          "account_label",
+          "status",
+          "is_active",
+          "is_expired",
+          "is_consumed",
+          "is_revoked",
+          "expires_at",
+          "created_at",
+          "created_by",
+          "updated_at",
+          "updated_by",
+          "consumed_at",
+          "consumed_by",
+          "revoked_at",
+          "revoked_by",
+          "evaluated_at",
+          "revision",
+          "token_plaintext_stored",
+          "token_hash_algorithm",
+          "email_sent",
+          "account_lookup_performed",
+          "external_calls"
+        ],
+        "type": "object"
+      },
+      "PasswordResetRequestedResponse": {
+        "properties": {
+          "account_lookup_performed": {
+            "const": false,
+            "type": "boolean"
+          },
+          "delivery_status": {
+            "const": "not_sent",
+            "type": "string"
+          },
+          "email_sent": {
+            "const": false,
+            "type": "boolean"
+          },
+          "external_calls": {
+            "const": 0,
+            "type": "integer"
+          },
+          "notification_sent": {
+            "const": false,
+            "type": "boolean"
+          },
+          "reset": {
+            "$ref": "#/components/schemas/PasswordReset"
+          },
+          "reset_token": {
+            "pattern": "^atpr_[0-9a-f]{24}\\.[A-Za-z0-9_-]{43}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reset_token",
+          "reset",
+          "email_sent",
+          "notification_sent",
+          "delivery_status",
+          "external_calls",
+          "account_lookup_performed"
+        ],
+        "type": "object"
+      },
+      "PasswordResetConsumedResponse": {
+        "properties": {
+          "account_lookup_performed": {
+            "const": false,
+            "type": "boolean"
+          },
+          "delivery_status": {
+            "const": "not_sent",
+            "type": "string"
+          },
+          "email_sent": {
+            "const": false,
+            "type": "boolean"
+          },
+          "external_calls": {
+            "const": 0,
+            "type": "integer"
+          },
+          "notification_sent": {
+            "const": false,
+            "type": "boolean"
+          },
+          "reset": {
+            "$ref": "#/components/schemas/PasswordReset"
+          }
+        },
+        "required": [
+          "reset",
+          "email_sent",
+          "notification_sent",
+          "delivery_status",
+          "external_calls",
+          "account_lookup_performed"
+        ],
+        "type": "object"
+      },
+      "PasswordResetRequestInput": {
+        "additionalProperties": false,
+        "properties": {
+          "account_label": {
+            "description": "Opaque caller-supplied account label; no account lookup is performed.",
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_label"
+        ],
+        "type": "object"
+      },
+      "PasswordResetConsumeInput": {
+        "additionalProperties": false,
+        "properties": {
+          "reset_token": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "reset_token"
+        ],
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -1485,7 +2008,7 @@
     }
   },
   "info": {
-    "description": "Hand-maintained OpenAPI 3.1 contract for the stdlib HTTP pilot API served by corridor_lifeline.mining_server (A15 route inventory, published by A28; schema completeness guard A39). The legacy typed demo API remains documented separately in docs/api/openapi.json. GET /api/pilot/csrf is the public Host-validated JSON CSRF token bootstrap for API clients (same origin-bound service token as the /pilot HTML meta tag fallback; no session cookie or CSRF header required, no cookie set). Security requirements below express the pilot session cookie (cookieAuth = atlasiq_pilot_session) and the X-AtlasIQ-Token CSRF header (csrfHeader); every POST/DELETE also requires the same-origin Origin header and a Host-allowlisted request, enforced by the gateway. GET pilot data/session routes require cookieAuth; POST /api/pilot/login and POST /api/pilot/logout require csrfHeader but not a session cookie (logout is idempotent and revokes a supplied cookie when present); readings POST/import, feedback POST/status and site-reading DELETE require both cookieAuth and csrfHeader; GET /api/pilot/feedback and GET /api/pilot/feedback/summary are cookieAuth-only tenant-scoped feedback read routes; /api/health and /api/ready are Host-validated public probes with no cookie/CSRF requirement. Success bodies never include request_id; JSON errors carry error + request_id (matching X-Request-ID). GET /api/ready is the documented exception: its 503 probe body carries readiness checks + request_id but no error key. Known open gaps: no JSON token-bootstrap endpoint (token is page-embedded), readings have limit but no cursor/offset pagination, audit limits are fixed, and role enforcement is not implemented. Read-only GET /api/pilot/corridors (fictional corridors + cached WA road notices), GET /api/pilot/weather (cached point forecast summary) and GET /api/pilot/hazards (cached hazard summary) require cookieAuth only, never call provider refreshes, and carry provenance/fetched_at/stale/unavailable labels with no BOM commercial use.",
+    "description": "Hand-maintained OpenAPI 3.1 contract for the stdlib HTTP pilot API served by corridor_lifeline.mining_server (A15 route inventory, published by A28; schema completeness guard A39). The legacy typed demo API remains documented separately in docs/api/openapi.json. GET /api/pilot/csrf is the public Host-validated JSON CSRF token bootstrap for API clients (same origin-bound service token as the /pilot HTML meta tag fallback; no session cookie or CSRF header required, no cookie set). Security requirements below express the pilot session cookie (cookieAuth = atlasiq_pilot_session) and the X-AtlasIQ-Token CSRF header (csrfHeader); every POST/DELETE also requires the same-origin Origin header and a Host-allowlisted request, enforced by the gateway. GET pilot data/session routes require cookieAuth; POST /api/pilot/login and POST /api/pilot/logout require csrfHeader but not a session cookie (logout is idempotent and revokes a supplied cookie when present); readings POST/import, feedback POST/status and site-reading DELETE require both cookieAuth and csrfHeader; GET /api/pilot/feedback and GET /api/pilot/feedback/summary are cookieAuth-only tenant-scoped feedback read routes; /api/health and /api/ready are Host-validated public probes with no cookie/CSRF requirement. Success bodies never include request_id; JSON errors carry error + request_id (matching X-Request-ID). GET /api/ready is the documented exception: its 503 probe body carries readiness checks + request_id but no error key. Known open gaps: no JSON token-bootstrap endpoint (token is page-embedded), readings have limit but no cursor/offset pagination, audit limits are fixed, and role enforcement is not implemented for the legacy pilot routes above. A448 added admin-only invite and password-reset routes (/api/pilot/invites, /api/pilot/invites/{invite_id}/resend, /api/pilot/invites/{invite_id}/revoke, /api/pilot/password-resets, /api/pilot/password-resets/consume): they require cookieAuth + csrfHeader, derive tenant/actor only from the admin session, return raw invite/reset tokens once only (never in logs/audit/errors; stored only as SHA-256 hashes), perform no email/notification delivery (responses state email_sent=false and delivery_status=not_sent), and perform no account lookup for password resets. Read-only GET /api/pilot/corridors (fictional corridors + cached WA road notices), GET /api/pilot/weather (cached point forecast summary) and GET /api/pilot/hazards (cached hazard summary) require cookieAuth only, never call provider refreshes, and carry provenance/fetched_at/stale/unavailable labels with no BOM commercial use.",
     "title": "AtlasIQ pilot API contract",
     "version": "1.0.0"
   },
@@ -3129,6 +3652,707 @@
           "public"
         ]
       }
+    },
+    "/api/pilot/invites": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Maximum number of newest matching invites to return (default 200; hard max 500).",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Number of newest matching invites to skip before returning items (default 0; hard max 100000).",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Optional exact computed status filter.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "active",
+                "expired",
+                "accepted",
+                "revoked"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional exact invite role filter.",
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "enum": [
+                "admin",
+                "member"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteListResponse"
+                }
+              }
+            },
+            "description": "{items,count,evaluated_at} plus delivery-not-sent flags; never includes raw tokens or token hashes"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host or admin role required"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid limit, offset, status or role query parameter"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Per-tenant read rate limit or usage quota reached"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Storage unavailable"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Admin-only own-tenant invite listing with computed status/role filters and limit/offset pagination",
+        "tags": [
+          "pilot-invites"
+        ]
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteCreateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteTokenResponse"
+                }
+              }
+            },
+            "description": "{invite_token (raw once), invite} plus delivery-not-sent flags; token stored only as SHA-256 hash"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Malformed/non-object/duplicate-key/non-finite/oversized JSON"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated or invalid/expired single-use token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host/Origin/CSRF or admin role required"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Per-tenant invite limit reached"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid role, unsupported fields or invite validation failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Per-tenant rate limit or usage quota reached"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Storage unavailable"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Admin-only create one own-tenant invite; raw token returned once, delivery not sent",
+        "tags": [
+          "pilot-invites"
+        ]
+      }
+    },
+    "/api/pilot/invites/{invite_id}/resend": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Own-tenant invite id (inv_<24 lowercase hex>).",
+            "in": "path",
+            "name": "invite_id",
+            "required": true,
+            "schema": {
+              "pattern": "^inv_[0-9a-f]{24}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteActionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteTokenResponse"
+                }
+              }
+            },
+            "description": "{invite_token (new raw once), invite} plus delivery-not-sent flags; previous token invalid"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Malformed/non-object/duplicate-key/non-finite/oversized JSON"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated or invalid/expired single-use token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host/Origin/CSRF or admin role required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or foreign invite id (indistinguishable)"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invite already accepted or revoked"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid invite id, unsupported fields or invite validation failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Per-tenant write rate limit or usage quota reached"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Storage unavailable"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Admin-only resend one pending own-tenant invite with rotated token and expiry; raw token returned once, delivery not sent",
+        "tags": [
+          "pilot-invites"
+        ]
+      }
+    },
+    "/api/pilot/invites/{invite_id}/revoke": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Own-tenant invite id (inv_<24 lowercase hex>).",
+            "in": "path",
+            "name": "invite_id",
+            "required": true,
+            "schema": {
+              "pattern": "^inv_[0-9a-f]{24}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteActionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteRevokedResponse"
+                }
+              }
+            },
+            "description": "{invite} plus delivery-not-sent flags"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Malformed/non-object/duplicate-key/non-finite/oversized JSON"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated or invalid/expired single-use token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host/Origin/CSRF or admin role required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or foreign invite id (indistinguishable)"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invite already accepted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid invite id, unsupported fields or invite validation failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Per-tenant write rate limit or usage quota reached"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Storage unavailable"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Admin-only revoke one pending own-tenant invite (repeat idempotent); no email is sent",
+        "tags": [
+          "pilot-invites"
+        ]
+      }
+    },
+    "/api/pilot/password-resets": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetRequestInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordResetRequestedResponse"
+                }
+              }
+            },
+            "description": "{reset_token (raw once), reset} plus delivery-not-sent and no-account-lookup flags; token stored only as SHA-256 hash"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Malformed/non-object/duplicate-key/non-finite/oversized JSON"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated or invalid/expired single-use token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host/Origin/CSRF or admin role required"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Per-tenant reset limit reached"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid/empty/secret-like account_label, unsupported fields or reset validation failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Per-tenant+account-label reset request cooldown/window or pilot rate limit reached"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Storage unavailable"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Admin-only request one own-tenant account-label password-reset token; raw token returned once, no account lookup and delivery not sent",
+        "tags": [
+          "pilot-password-resets"
+        ]
+      }
+    },
+    "/api/pilot/password-resets/consume": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetConsumeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordResetConsumedResponse"
+                }
+              }
+            },
+            "description": "{reset} with status consumed plus delivery-not-sent and no-account-lookup flags"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Malformed/non-object/duplicate-key/non-finite/oversized JSON"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated or invalid/expired/consumed/foreign reset token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Host/Origin/CSRF or admin role required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or foreign reset request"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing/extra fields or reset validation failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Per-tenant write rate limit or usage quota reached"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Storage unavailable"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Admin-only consume one active own-tenant single-use reset token exactly once; no password change or email is performed by this route",
+        "tags": [
+          "pilot-password-resets"
+        ]
+      }
     }
   },
   "servers": [
@@ -3164,6 +4388,14 @@
     {
       "description": "Read-only cached corridor, weather and hazard summaries (no provider fetches)",
       "name": "pilot-corridor"
+    },
+    {
+      "description": "Admin-only tenant invite create/list/resend/revoke; raw tokens returned once only, never emailed, delivery not sent",
+      "name": "pilot-invites"
+    },
+    {
+      "description": "Admin-only tenant password-reset token request/consume; raw token returned once only, no account lookup, never emailed, delivery not sent",
+      "name": "pilot-password-resets"
     }
   ]
 }

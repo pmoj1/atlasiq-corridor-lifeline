@@ -149,12 +149,14 @@ class PilotOpenApiRouteInventoryTests(unittest.TestCase):
             '/api/pilot/feedback/summary', '/api/pilot/readings',
             '/api/pilot/readings/', '/api/pilot/audit', '/api/pilot/export.csv',
             '/api/pilot/corridors', '/api/pilot/weather', '/api/pilot/hazards',
-            '/api/pilot/sites/',
+            '/api/pilot/sites/', '/api/pilot/invites',
         })
         self.assertEqual(post_handler, {
             '/api/pilot/login', '/api/pilot/logout', '/api/pilot/readings',
             '/api/pilot/feedback', '/api/pilot/feedback/status',
-            '/api/pilot/readings/import', '/api/pilot/',
+            '/api/pilot/readings/import', '/api/pilot/invites',
+            '/api/pilot/invites/', '/api/pilot/password-resets',
+            '/api/pilot/password-resets/consume', '/api/pilot/',
         })
         self.assertEqual(delete_handler, {'/api/pilot/', '/api/pilot/sites/'})
 
@@ -172,6 +174,7 @@ class PilotOpenApiRouteInventoryTests(unittest.TestCase):
         # plus the explicit suffix guards in pilot_get/do_DELETE.
         self.assertIn("parts[1] in ('runway', 'export.csv')", self.server_source)
         self.assertIn("parts[1] != 'readings'", self.server_source)
+        self.assertIn("rest[1] not in ('resend', 'revoke')", self.server_source)
         derived = set()
         for literal in get_handler | pilot_get:
             if literal in ('/api/pilot/',):
@@ -188,6 +191,10 @@ class PilotOpenApiRouteInventoryTests(unittest.TestCase):
         for literal in post_handler:
             if literal == '/api/pilot/':
                 continue
+            if literal == '/api/pilot/invites/':
+                derived.add(('post', '/api/pilot/invites/{invite_id}/resend'))
+                derived.add(('post', '/api/pilot/invites/{invite_id}/revoke'))
+                continue
             if literal.endswith('/'):
                 raise AssertionError(f'unhandled POST prefix literal: {literal}')
             derived.add(('post', literal))
@@ -196,8 +203,8 @@ class PilotOpenApiRouteInventoryTests(unittest.TestCase):
 
         documented = self.documented_pilot_operations()
         self.assertEqual(derived, set(documented))
-        self.assertEqual(len(documented), 21)
-        self.assertEqual(len({path for _method, path in documented}), 19)
+        self.assertEqual(len(documented), 27)
+        self.assertEqual(len({path for _method, path in documented}), 24)
         # Only GET/POST/DELETE pilots are documented, consistent with Handler verbs.
         self.assertEqual({method for method, _path in documented}, {'get', 'post', 'delete'})
         # Undocumented mutations on documented paths are not implemented routes.
@@ -218,6 +225,17 @@ class PilotOpenApiRouteInventoryTests(unittest.TestCase):
             'tank_capacity_l': 500000, 'fuel_level_l': 185000,
             'burn_lph': 4200, 'reserve_l': 50000,
         }
+        # Pre-create pending invite/reset records so authenticated probes hit
+        # their real success paths without relying on probe ordering.
+        resend_id = self.service.pilot_invites.create_invite(
+            self.tenant, role='member', actor=EMAIL, actor_role='admin'
+        )['invite']['invite_id']
+        revoke_id = self.service.pilot_invites.create_invite(
+            self.tenant, role='member', actor=EMAIL, actor_role='admin'
+        )['invite']['invite_id']
+        consume_token = self.service.pilot_password_resets.request_reset(
+            self.tenant, account_label='Synthetic Route Consume Account',
+            actor=EMAIL)['reset_token']
         # Per-operation concrete request used to prove auth gates pass when valid.
         probes = {
             ('get', '/api/pilot/csrf'): ('/api/pilot/csrf', {}, 200),
@@ -258,6 +276,21 @@ class PilotOpenApiRouteInventoryTests(unittest.TestCase):
                 ('/api/pilot/feedback/status',
                  {'body': {'feedback_id': 'fb_missing_route_probe',
                            'status': 'triaged'}}, 404),
+            ('get', '/api/pilot/invites'): ('/api/pilot/invites', {}, 200),
+            ('post', '/api/pilot/invites'):
+                ('/api/pilot/invites', {'body': {'role': 'member'}}, 201),
+            ('post', '/api/pilot/invites/{invite_id}/resend'):
+                (f'/api/pilot/invites/{resend_id}/resend',
+                 {'body': {}}, 200),
+            ('post', '/api/pilot/invites/{invite_id}/revoke'):
+                (f'/api/pilot/invites/{revoke_id}/revoke',
+                 {'body': {}}, 200),
+            ('post', '/api/pilot/password-resets'):
+                ('/api/pilot/password-resets',
+                 {'body': {'account_label': 'Synthetic Route Request Account'}}, 201),
+            ('post', '/api/pilot/password-resets/consume'):
+                ('/api/pilot/password-resets/consume',
+                 {'body': {'reset_token': consume_token}}, 200),
         }
         self.assertEqual(set(probes), set(documented))
         for key in sorted(documented):

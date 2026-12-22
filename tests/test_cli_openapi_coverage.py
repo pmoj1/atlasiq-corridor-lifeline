@@ -1,7 +1,7 @@
 """A37 drift guard: AtlasIQ CLI routes vs the published pilot OpenAPI contract.
 
 This test ties the real CLI (`scripts/atlasiq`) to the published contract
-(`docs/api/pilot-openapi.json`, 21 paths / 23 operations) in both directions:
+(`docs/api/pilot-openapi.json`, 26 paths / 29 operations) in both directions:
 
 - Every HTTP path literal the CLI source contains must be a documented OpenAPI
   path template, an explicitly listed dynamic-path prefix used by a mapped
@@ -44,8 +44,8 @@ SKILL = ROOT / 'cli' / 'SKILL.md'
 
 HTTP_METHODS = {'get', 'post', 'put', 'patch', 'delete', 'head', 'options'}
 
-EXPECTED_OPENAPI_PATHS = 21
-EXPECTED_OPENAPI_OPERATIONS = 23
+EXPECTED_OPENAPI_PATHS = 26
+EXPECTED_OPENAPI_OPERATIONS = 29
 
 # Dynamic path prefixes used by CLI route construction (site id is URL-quoted
 # and inserted between these literals). Only prefixes of documented paths are
@@ -115,6 +115,12 @@ UNCOVERED_OPERATIONS_JUSTIFICATION = {
     ('GET', '/api/pilot/corridors'): 'CLI has no corridor summary command; read-only pilot route added in A438',
     ('GET', '/api/pilot/weather'): 'CLI has no weather summary command; read-only pilot route added in A438',
     ('GET', '/api/pilot/hazards'): 'CLI has no hazard summary command; read-only pilot route added in A438',
+    ('GET', '/api/pilot/invites'): 'CLI has no invite command; backend-only admin invite route added in A448',
+    ('POST', '/api/pilot/invites'): 'CLI has no invite command; backend-only admin invite route added in A448',
+    ('POST', '/api/pilot/invites/{invite_id}/resend'): 'CLI has no invite command; backend-only admin invite route added in A448',
+    ('POST', '/api/pilot/invites/{invite_id}/revoke'): 'CLI has no invite command; backend-only admin invite route added in A448',
+    ('POST', '/api/pilot/password-resets'): 'CLI has no password-reset command; backend-only admin reset route added in A448',
+    ('POST', '/api/pilot/password-resets/consume'): 'CLI has no password-reset command; backend-only admin reset route added in A448',
 }
 
 

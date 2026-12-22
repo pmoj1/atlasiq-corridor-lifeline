@@ -205,7 +205,7 @@ class PilotOpenApiContractConsistencyTests(unittest.TestCase):
         return payload
 
     def test_every_documented_pilot_operation_valid_response_matches_openapi(self):
-        self.assertEqual(len(self.documented), 21)
+        self.assertEqual(len(self.documented), 27)
         visited = set()
 
         def call(method, path, expected_status, *, doc_path=None, **kwargs):
@@ -305,6 +305,35 @@ class PilotOpenApiContractConsistencyTests(unittest.TestCase):
         self.assertTrue(audit_payload['items'])
         self.assertTrue(audit_payload['auth_entries'])
 
+        invite_created, _ = call(
+            'post', '/api/pilot/invites', 201, cookie=cookie,
+            body={'role': 'member'})
+        self.assertIs(invite_created['email_sent'], False)
+        self.assertEqual(invite_created['delivery_status'], 'not_sent')
+        invite_id = invite_created['invite']['invite_id']
+        invite_list, _ = call(
+            'get', '/api/pilot/invites', 200, cookie=cookie)
+        self.assertGreaterEqual(invite_list['count'], 1)
+        invite_resent, _ = call(
+            'post', f'/api/pilot/invites/{invite_id}/resend', 200,
+            doc_path='/api/pilot/invites/{invite_id}/resend', cookie=cookie,
+            body={})
+        self.assertNotEqual(invite_resent['invite_token'],
+                            invite_created['invite_token'])
+        invite_revoked, _ = call(
+            'post', f'/api/pilot/invites/{invite_id}/revoke', 200,
+            doc_path='/api/pilot/invites/{invite_id}/revoke', cookie=cookie,
+            body={})
+        self.assertEqual(invite_revoked['invite']['status'], 'revoked')
+        reset_requested, _ = call(
+            'post', '/api/pilot/password-resets', 201, cookie=cookie,
+            body={'account_label': 'Synthetic Contract Account'})
+        self.assertIs(reset_requested['account_lookup_performed'], False)
+        reset_consumed, _ = call(
+            'post', '/api/pilot/password-resets/consume', 200, cookie=cookie,
+            body={'reset_token': reset_requested['reset_token']})
+        self.assertEqual(reset_consumed['reset']['status'], 'consumed')
+
         deleted, _ = call('delete', '/api/pilot/sites/site-import/readings', 200,
                           doc_path='/api/pilot/sites/{site_id}/readings',
                           cookie=cookie, body={'confirm': 'site-import'})
@@ -320,7 +349,7 @@ class PilotOpenApiContractConsistencyTests(unittest.TestCase):
         self.assertEqual({method for method, _path in visited}, {'get', 'post', 'delete'})
 
     def test_every_documented_pilot_operation_invalid_request_matches_error_schema_and_no_leak(self):
-        self.assertEqual(len(self.documented), 21)
+        self.assertEqual(len(self.documented), 27)
         measured = (datetime.now(timezone.utc) - timedelta(minutes=10)).isoformat()
         cookie = self.login()
         # Requests are deliberately invalid and must not create readings/data.
@@ -384,6 +413,23 @@ class PilotOpenApiContractConsistencyTests(unittest.TestCase):
                 '/api/pilot/weather', 401, dict(cookie='')),
             ('get', '/api/pilot/hazards'): (
                 '/api/pilot/hazards', 401, dict(cookie='')),
+            ('get', '/api/pilot/invites'): (
+                '/api/pilot/invites?limit=0', 422, dict(cookie=cookie)),
+            ('post', '/api/pilot/invites'): (
+                '/api/pilot/invites', 422,
+                dict(cookie=cookie, body={'role': 'unknown-role'})),
+            ('post', '/api/pilot/invites/{invite_id}/resend'): (
+                '/api/pilot/invites/inv_' + '0' * 24 + '/resend', 404,
+                dict(cookie=cookie, body={})),
+            ('post', '/api/pilot/invites/{invite_id}/revoke'): (
+                '/api/pilot/invites/inv_' + '0' * 24 + '/revoke', 404,
+                dict(cookie=cookie, body={})),
+            ('post', '/api/pilot/password-resets'): (
+                '/api/pilot/password-resets', 422,
+                dict(cookie=cookie, body={'account_label': ''})),
+            ('post', '/api/pilot/password-resets/consume'): (
+                '/api/pilot/password-resets/consume', 401,
+                dict(cookie=cookie, body={'reset_token': 'not-a-valid-token'})),
         }
         self.assertEqual(set(cases), set(self.documented))
         for key in sorted(cases):
