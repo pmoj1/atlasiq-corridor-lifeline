@@ -664,17 +664,6 @@ class PilotAccessReviewRegistry:
             if due <= now:
                 raise AccessReviewValidationError(
                     "due_at must be after current time")
-            try:
-                existing = self._db.execute(
-                    "SELECT 1 FROM " + CAMPAIGNS_TABLE +
-                    " WHERE tenant_id=? AND name=?", (tenant_id, name)
-                ).fetchone()
-            except sqlite3.Error:
-                raise AccessReviewStorageError(
-                    'access review storage unavailable') from None
-            if existing is not None:
-                raise AccessReviewConflictError(
-                    "access review campaign name already exists for this tenant")
             role_counts = {'admin': 0, 'member': 0}
             for _subject_id, role in snapshot:
                 role_counts[role] += 1
@@ -687,6 +676,14 @@ class PilotAccessReviewRegistry:
                 campaign_id = self._new_campaign_id()
                 try:
                     self._db.execute("BEGIN IMMEDIATE")
+                    existing = self._db.execute(
+                        "SELECT 1 FROM " + CAMPAIGNS_TABLE +
+                        " WHERE tenant_id=? AND name=?", (tenant_id, name)
+                    ).fetchone()
+                    if existing is not None:
+                        self._rollback_quietly()
+                        raise AccessReviewConflictError(
+                            "access review campaign name already exists for this tenant")
                     self._db.execute(
                         "INSERT INTO " + CAMPAIGNS_TABLE +
                         "(tenant_id,campaign_id,name,reviewer,state,due_at,"
@@ -705,6 +702,8 @@ class PilotAccessReviewRegistry:
                         actor, now, created_detail)
                     row = self._fetch_campaign_locked(tenant_id, campaign_id)
                     self._db.commit()
+                except AccessReviewConflictError:
+                    raise
                 except sqlite3.IntegrityError:
                     self._rollback_quietly()
                     continue
@@ -813,65 +812,75 @@ class PilotAccessReviewRegistry:
         with self._lock:
             self._require_open()
             now = self._now_epoch()
-            campaign = self._fetch_campaign_locked(tenant_id, campaign_id)
-            if campaign is None:
-                raise AccessReviewNotFoundError(
-                    "Access review campaign not found")
-            if actor != campaign['reviewer']:
-                raise AccessReviewStateError(
-                    "only the assigned reviewer may decide access reviews")
-            item = self._fetch_item_locked(tenant_id, campaign_id, subject_id)
-            if item is None:
-                raise AccessReviewNotFoundError(
-                    "Access review subject not found")
-            count = self._subject_count_locked(tenant_id, campaign_id)
-            if item['decision'] is not None:
-                if item['decision'] == decision:
-                    return {
-                        'subject': self._public_item(item),
-                        'campaign': self._public_campaign(
-                            campaign, count, now),
-                        'changed': False,
-                        'campaign_completed': False,
-                    }
-                raise AccessReviewStateError(
-                    "access review decision is final")
-            if campaign['state'] == 'completed':
-                raise AccessReviewStateError(
-                    "access review campaign is already completed")
-            event_action = ('subject_approved' if decision == 'approve'
-                            else 'subject_revoked')
             try:
                 self._db.execute("BEGIN IMMEDIATE")
-                self._db.execute(
+                campaign = self._fetch_campaign_locked(
+                    tenant_id, campaign_id)
+                if campaign is None:
+                    raise AccessReviewNotFoundError(
+                        "Access review campaign not found")
+                if actor != campaign['reviewer']:
+                    raise AccessReviewStateError(
+                        "only the assigned reviewer may decide access reviews")
+                item = self._fetch_item_locked(
+                    tenant_id, campaign_id, subject_id)
+                if item is None:
+                    raise AccessReviewNotFoundError(
+                        "Access review subject not found")
+                count = self._subject_count_locked(tenant_id, campaign_id)
+                if item['decision'] is not None:
+                    if item['decision'] == decision:
+                        self._rollback_quietly()
+                        return {
+                            'subject': self._public_item(item),
+                            'campaign': self._public_campaign(
+                                campaign, count, now),
+                            'changed': False,
+                            'campaign_completed': False,
+                        }
+                    raise AccessReviewStateError(
+                        "access review decision is final")
+                if campaign['state'] == 'completed':
+                    raise AccessReviewStateError(
+                        "access review campaign is already completed")
+                event_action = ('subject_approved' if decision == 'approve'
+                                else 'subject_revoked')
+                cursor = self._db.execute(
                     "UPDATE " + ITEMS_TABLE +
                     " SET decision=?, decided_by=?, decided_at=?"
                     " WHERE tenant_id=? AND campaign_id=? AND subject_id=?"
                     " AND decision IS NULL",
                     (decision, actor, now, tenant_id, campaign_id, subject_id))
+                if cursor.rowcount != 1:
+                    raise AccessReviewStateError(
+                        "access review decision is final")
                 self._append_event_locked(
                     tenant_id, campaign_id, subject_id, event_action, actor,
                     now, {'role': item['role'], 'decision': decision})
                 summary = self._summarise_items_locked(tenant_id, campaign_id)
                 completed_now = False
                 if summary['pending'] == 0:
-                    self._db.execute(
+                    completion = self._db.execute(
                         "UPDATE " + CAMPAIGNS_TABLE +
                         " SET state='completed', completed_at=?, completed_by=?"
                         " WHERE tenant_id=? AND campaign_id=? AND state='open'",
                         (now, actor, tenant_id, campaign_id))
-                    self._append_event_locked(
-                        tenant_id, campaign_id, None, "campaign_completed",
-                        actor, now,
-                        {'total_subjects': summary['total'],
-                         'approved_count': summary['approved'],
-                         'revoked_count': summary['revoked']})
-                    completed_now = True
+                    if completion.rowcount == 1:
+                        self._append_event_locked(
+                            tenant_id, campaign_id, None, "campaign_completed",
+                            actor, now,
+                            {'total_subjects': summary['total'],
+                             'approved_count': summary['approved'],
+                             'revoked_count': summary['revoked']})
+                        completed_now = True
                 updated_item = self._fetch_item_locked(
                     tenant_id, campaign_id, subject_id)
                 updated_campaign = self._fetch_campaign_locked(
                     tenant_id, campaign_id)
                 self._db.commit()
+            except AccessReviewError:
+                self._rollback_quietly()
+                raise
             except sqlite3.Error:
                 self._rollback_quietly()
                 raise AccessReviewStorageError(
