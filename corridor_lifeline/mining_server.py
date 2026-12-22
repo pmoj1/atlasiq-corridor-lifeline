@@ -21,7 +21,8 @@ import time
 from urllib.parse import urlsplit, parse_qs, unquote
 from datetime import datetime, timezone
 from . import (feedback_loop, fuel_ingestion, mining, pilot_access_reviews,
-               pilot_audit_integrity, pilot_billing_ledger,
+               pilot_agent_facade, pilot_audit_integrity,
+               pilot_billing_ledger,
                pilot_consent_registry, pilot_contracts,
                pilot_corridor_disruptions, pilot_cost_centres,
                pilot_credential_rotation,
@@ -213,6 +214,7 @@ def route_for_log(path):
                 '/api/pilot/corridors', '/api/pilot/weather', '/api/pilot/hazards',
                 '/api/pilot/feedback', '/api/pilot/feedback/summary',
                 '/api/pilot/feedback/status', '/api/pilot/invites',
+                '/api/pilot/agents',
                 '/api/pilot/password-resets',
                 '/api/pilot/password-resets/consume'}:
         return path
@@ -478,7 +480,7 @@ def build_pilot_rate_limiter(clock=None):
         '/api/pilot/sites/{site_id}/runway', '/api/pilot/audit',
         '/api/pilot/corridors', '/api/pilot/weather', '/api/pilot/hazards',
         '/api/pilot/feedback', '/api/pilot/feedback/summary',
-        '/api/pilot/invites',
+        '/api/pilot/invites', '/api/pilot/agents',
     ), PILOT_READ_LIMIT)
     add_routes((
         '/api/pilot/readings/import', '/api/pilot/feedback/status',
@@ -692,6 +694,13 @@ class MiningService:
             str(self.data_dir / 'pilot.sqlite3'))
         self.permits = pilot_permits.PilotPermitRegistry(
             str(self.data_dir / 'pilot.sqlite3'))
+        # A517 wiring: read-only pilot agent facade shares the existing private
+        # pilot.sqlite3 backup/restore set. It owns no tables of its own and
+        # composes the five agent stores read-only; no demo or customer data is
+        # seeded in production paths, so summaries reflect only stored tenant
+        # records (empty summaries when none exist).
+        self.agent_facade = pilot_agent_facade.PilotAgentFacade(
+            str(self.data_dir / 'pilot.sqlite3'))
         self.pilot_usage_limits = dict(
             pilot_usage_metering.DEFAULT_QUOTA_LIMITS)
         self.pilot_usage_warning_percent = (
@@ -818,6 +827,7 @@ class MiningService:
                       self.cost_centres, self.corridor_disruptions,
                       self.inspections, self.fuel_cards,
                       self.shift_roster, self.fuel_prices, self.permits,
+                      self.agent_facade,
                       self.pilot_invites, self.pilot_password_resets):
             try:
                 store.close()
@@ -2021,6 +2031,28 @@ class MiningService:
         tenant_id = principal['tenant_id']
         return {'items': self.pilot_store.list_audit(tenant_id, limit, offset),
                 'auth_entries': self.auth.audit_for_tenant(tenant_id, 100)}, 200
+
+    def pilot_agent_summary(self, principal):
+        """Read-only own-tenant agent-facade summary; tenant from session only."""
+        principal = self._pilot_require_tenant_principal(principal)
+        tenant_id = principal['tenant_id']
+        result, error = self._pilot_call_store(
+            lambda: self.agent_facade.tenant_summary(tenant_id),
+            pilot_agent_facade.AgentFacadeError,
+            self._pilot_agent_facade_error_response)
+        if error is not None:
+            return error
+        return result, 200
+
+    @staticmethod
+    def _pilot_agent_facade_error_response(error):
+        if isinstance(error, pilot_agent_facade.AgentFacadeStorageError):
+            return {'error': 'Storage unavailable'}, 503
+        if isinstance(error, pilot_agent_facade.AgentFacadeValidationError):
+            return {'error': 'Invalid request'}, 400
+        if isinstance(error, pilot_agent_facade.AgentFacadeNotFoundError):
+            return {'error': 'Agent summary not found'}, 404
+        return {'error': 'Storage unavailable'}, 503
 
     # ---- A448 wiring: A439 tenant invites, A444 password-reset tokens ----
     @staticmethod
@@ -6108,6 +6140,9 @@ class MiningService:
                     return self.reply(result, status)
                 if path == '/api/pilot/session':
                     return self.reply({'principal': principal})
+                if path == '/api/pilot/agents':
+                    result, status = service.pilot_agent_summary(principal)
+                    return self.reply(result, status)
                 if path == '/api/pilot/sites':
                     result, status = service.pilot_list_sites(principal)
                     return self.reply(result, status)
