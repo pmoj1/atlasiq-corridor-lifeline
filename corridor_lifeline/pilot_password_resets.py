@@ -185,6 +185,9 @@ MAX_LIST_OFFSET = 100000
 ID_ALLOCATION_ATTEMPTS = 8
 REDACTED = '[REDACTED]'
 INVALID_TOKEN_MESSAGE = 'Invalid or expired reset token'
+FAILED_ATTEMPT_LIMIT = 20
+FAILED_ATTEMPT_WINDOW_SECONDS = 60
+FAILED_ATTEMPT_RATE_MESSAGE = 'Too many reset attempts; wait one minute'
 
 _RESET_ID_RE = re.compile(RESET_ID_PATTERN)
 _TOKEN_RE = re.compile(RESET_TOKEN_PATTERN)
@@ -524,6 +527,7 @@ class PilotPasswordResetRegistry:
         self._token_generator = token_generator
         self.max_resets_per_tenant = max_resets_per_tenant
         self._lock = threading.RLock()
+        self._failed_attempts = []
         self._closed = False
         self._db = None
         try:
@@ -600,6 +604,16 @@ class PilotPasswordResetRegistry:
         if at is None:
             return self._clock_instant()
         return _coerce_instant(at, 'at')
+
+    def _record_failed_attempt_locked(self, moment):
+        stamp = moment.timestamp()
+        cutoff = stamp - FAILED_ATTEMPT_WINDOW_SECONDS
+        self._failed_attempts = [
+            value for value in self._failed_attempts if value > cutoff
+        ]
+        if len(self._failed_attempts) >= FAILED_ATTEMPT_LIMIT:
+            raise PasswordResetRateLimitError(FAILED_ATTEMPT_RATE_MESSAGE)
+        self._failed_attempts.append(stamp)
 
     def _new_reset_id_locked(self, tenant_id):
         for _attempt in range(ID_ALLOCATION_ATTEMPTS):
@@ -855,6 +869,10 @@ class PilotPasswordResetRegistry:
         try:
             token_hash = hash_reset_token(reset_token)
         except PasswordResetTokenError:
+            with self._lock:
+                self._require_open()
+                moment = self._resolve_instant(at)
+                self._record_failed_attempt_locked(moment)
             raise PasswordResetTokenError(INVALID_TOKEN_MESSAGE) from None
         actor = _clean_actor(actor)
         with self._lock:
@@ -870,8 +888,11 @@ class PilotPasswordResetRegistry:
                 except sqlite3.Error:
                     raise PasswordResetStorageError(
                         'Password reset registry storage unavailable') from None
-                if (row is None
-                        or row['consumed_at'] is not None
+                if row is None:
+                    self._rollback_quietly()
+                    self._record_failed_attempt_locked(moment)
+                    raise PasswordResetTokenError(INVALID_TOKEN_MESSAGE)
+                if (row['consumed_at'] is not None
                         or row['revoked_at'] is not None
                         or at_iso >= row['expires_at']):
                     self._rollback_quietly()
@@ -908,6 +929,10 @@ class PilotPasswordResetRegistry:
         try:
             token_hash = hash_reset_token(reset_token)
         except PasswordResetTokenError:
+            with self._lock:
+                self._require_open()
+                moment = self._resolve_instant(at)
+                self._record_failed_attempt_locked(moment)
             raise PasswordResetTokenError(INVALID_TOKEN_MESSAGE) from None
         with self._lock:
             self._require_open()
@@ -920,8 +945,10 @@ class PilotPasswordResetRegistry:
             except sqlite3.Error:
                 raise PasswordResetStorageError(
                     'Password reset registry storage unavailable') from None
-            if (row is None
-                    or row['consumed_at'] is not None
+            if row is None:
+                self._record_failed_attempt_locked(moment)
+                raise PasswordResetTokenError(INVALID_TOKEN_MESSAGE)
+            if (row['consumed_at'] is not None
                     or row['revoked_at'] is not None
                     or instant_iso >= row['expires_at']):
                 raise PasswordResetTokenError(INVALID_TOKEN_MESSAGE)
