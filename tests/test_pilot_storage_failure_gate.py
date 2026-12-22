@@ -16,13 +16,15 @@ so DELETE now returns the fixed generic
 ``503 {"error":"Storage unavailable; deletion was not confirmed","request_id":...}``
 with one clean structured log line, no traceback, and no deletion.
 
-Deterministic fault fixtures prove locked/busy database, read-only directory
-and read-only file mode, and corrupt/truncated ``pilot.sqlite3`` each fail
-closed with fixed secret-free 503 envelopes, no partial writes, no path /
-SQLite text / stack-trace / secret leakage in API responses or structured
-logs, and recover fully once the fault clears. Read-only modes may still serve
-safe reads (and ``GET /api/pilot/export.csv`` fails closed because it writes
-an audit row); all mutations fail closed and leave state unchanged.
+Deterministic fault fixtures prove locked/busy database, read-only storage
+(injected SQLite read-only enforcement across service connections so the
+proof runs under root as well as non-root, plus read-only file mode), and
+corrupt/truncated ``pilot.sqlite3`` each fail closed with fixed secret-free
+503 envelopes, no partial writes, no path / SQLite text / stack-trace / secret
+leakage in API responses or structured logs, and recover fully once the fault
+clears. Read-only modes may still serve safe reads (and
+``GET /api/pilot/export.csv`` fails closed because it writes an audit row);
+all mutations fail closed and leave state unchanged.
 """
 
 from contextlib import redirect_stderr
@@ -208,6 +210,25 @@ class PilotStorageFailureGateTests(unittest.TestCase):
             if str(self.pilot_path) in files:
                 db.execute(
                     f'PRAGMA query_only={"ON" if enabled else "OFF"}')
+
+    def set_all_store_query_only(self, enabled):
+        """Inject SQLite read-only writes across every service connection.
+
+        Root (uid 0) bypasses POSIX directory permission bits, so chmod 0555
+        cannot prove read-only-storage fail-closed behavior when tests run as
+        root. PRAGMA query_only makes every write on the existing private
+        auth/pilot connections fail with the SQLite read-only error while
+        reads still work; this is the same failure class as an unwritable
+        journal directory and runs identically for any uid.
+        """
+        for value in vars(self.service).values():
+            db = getattr(value, '_db', None)
+            if isinstance(db, sqlite3.Connection):
+                try:
+                    db.execute(
+                        f'PRAGMA query_only={"ON" if enabled else "OFF"}')
+                except sqlite3.Error:
+                    pass
 
     def assert_no_leak(self, text):
         lowered = text.lower()
@@ -445,11 +466,17 @@ class PilotStorageFailureGateTests(unittest.TestCase):
         self.exercise_recovery()
 
     def test_read_only_directory_fails_closed_for_writes_and_recovers(self):
-        os.chmod(self.root, 0o555)
+        # Root-proof read-only storage fixture: POSIX chmod 0555 on the data
+        # directory is bypassed by uid 0, so instead inject SQLite read-only
+        # write failure across all service connections (auth + pilot and
+        # shared stores). Reads remain available and journal-backed writes
+        # fail with SQLite's readonly error, exercising the same fail-closed
+        # paths without relying on filesystem permissions.
+        self.set_all_store_query_only(True)
         try:
             responses = self.run_cases(self.readonly_cases(logout_blocked=True))
         finally:
-            os.chmod(self.root, 0o700)
+            self.set_all_store_query_only(False)
         self.assert_readonly_reads_are_own_data(responses)
         self.assert_snapshot_unchanged()
         # The rejected logout must not have cleared the cookie/session.
