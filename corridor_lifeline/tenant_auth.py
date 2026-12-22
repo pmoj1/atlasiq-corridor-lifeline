@@ -126,12 +126,24 @@ def prepare_private_directory(directory):
         if not path.is_dir():
             raise ValueError("Private data path must be a directory")
     else:
-        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+        try:
+            path.mkdir(mode=0o700, parents=True, exist_ok=True)
+        except OSError:
+            raise ValueError(
+                "Private data directory could not be created") from None
     if path.is_symlink():
         raise ValueError("Private data directory must not be a symlink")
-    if path.stat().st_uid != os.geteuid():
+    try:
+        info = path.stat()
+    except OSError:
+        raise ValueError("Private data directory is unavailable") from None
+    if info.st_uid != os.geteuid():
         raise ValueError("Private data directory must belong to the service user")
-    os.chmod(path, 0o700)
+    try:
+        os.chmod(path, 0o700)
+    except OSError:
+        raise ValueError(
+            "Private data directory permissions could not be set") from None
     return path
 
 
@@ -154,6 +166,10 @@ def prepare_private_sqlite(db_path):
         sidecar = Path(str(path) + suffix)
         if sidecar.is_symlink():
             raise ValueError("Private database sidecar must not be a symlink")
+    if os.path.lexists(path):
+        info = os.lstat(path)
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError("Private database path must be a regular file")
     flags = os.O_CREAT | os.O_WRONLY | getattr(os, "O_NOFOLLOW", 0)
     try:
         fd = os.open(path, flags, 0o600)
@@ -161,10 +177,20 @@ def prepare_private_sqlite(db_path):
         info = os.lstat(path)
         if not stat.S_ISREG(info.st_mode):
             raise ValueError("Private database path must be a regular file") from None
-        os.chmod(path, 0o600)
+        try:
+            os.chmod(path, 0o600)
+        except OSError:
+            raise ValueError(
+                "Private database path could not be secured") from None
+    except OSError:
+        raise ValueError("Private database path could not be created") from None
     else:
         os.close(fd)
-        os.chmod(path, 0o600)
+        try:
+            os.chmod(path, 0o600)
+        except OSError:
+            raise ValueError(
+                "Private database path could not be secured") from None
     return path
 
 
