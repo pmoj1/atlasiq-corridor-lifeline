@@ -914,6 +914,79 @@ def _print_agent_summary(payload):
             print(f'{key}: {value}')
 
 
+def cmd_operator_summary(args):
+    client = Client(base_url_from_env())
+    _status, _headers, payload = client.json_request(
+        'GET', '/api/pilot/operator-summary', auth=True)
+    emit(args, payload, lambda: _print_operator_summary(payload))
+    return EXIT_OK
+
+
+def _print_operator_summary(payload):
+    if not isinstance(payload, dict):
+        print('Synthetic operator summary unavailable.')
+        return
+    print(f'Synthetic operator summary for tenant {payload.get("tenant_id")}')
+    print('flags: ' + ' '.join(
+        f'{label}={payload.get(key)}'
+        for key, label in (
+            ('read_only', 'read_only'),
+            ('mutation_performed', 'mutation_performed'),
+            ('network_used', 'network_used'),
+            ('llm_used', 'llm_used'),
+            ('external_calls', 'external_calls'),
+            ('synthetic_only', 'synthetic_only'),
+            ('modelled_labels_preserved', 'modelled_labels_preserved'),
+            ('pilot_ready', 'pilot_ready'),
+            ('not_yet_ready_for_pilots', 'not_yet_ready_for_pilots'),
+            ('scope', 'scope'),
+            ('overall_status', 'overall_status'),
+        )))
+    labels = payload.get('labels')
+    if isinstance(labels, (dict, list)) and labels:
+        print('labels: ' + json.dumps(
+            labels, sort_keys=True, separators=(',', ':'), ensure_ascii=False))
+    counts = payload.get('counts')
+    if isinstance(counts, dict) and counts:
+        print('counts: ' + json.dumps(
+            counts, sort_keys=True, separators=(',', ':'), ensure_ascii=False))
+    order = payload.get('section_order')
+    sections = payload.get('sections') if isinstance(payload.get('sections'), dict) else {}
+    if not isinstance(order, list):
+        order = list(sections)
+    for name in order:
+        section = sections.get(name) if isinstance(sections.get(name), dict) else {}
+        line = (f'{name}: status={section.get("status", "unavailable")} '
+                f'available={section.get("available")}')
+        if section.get('reason') is not None:
+            line += f' reason={section.get("reason")}'
+        section_counts = section.get('counts')
+        if isinstance(section_counts, dict) and section_counts:
+            line += ' counts=' + json.dumps(
+                section_counts, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+        print(line)
+        section_labels = section.get('labels')
+        if isinstance(section_labels, (dict, list)) and section_labels:
+            print(f'{name}.labels: ' + json.dumps(
+                section_labels, sort_keys=True, separators=(',', ':'), ensure_ascii=False))
+        nested = section.get('summary')
+        if isinstance(nested, dict):
+            nested_counts = nested.get('counts', nested.get('aggregate'))
+            if isinstance(nested_counts, dict) and nested_counts:
+                print(f'{name}.summary.counts: ' + json.dumps(
+                    nested_counts, sort_keys=True, separators=(',', ':'), ensure_ascii=False))
+            nested_labels = nested.get('labels')
+            if isinstance(nested_labels, (dict, list)) and nested_labels:
+                print(f'{name}.summary.labels: ' + json.dumps(
+                    nested_labels, sort_keys=True, separators=(',', ':'), ensure_ascii=False))
+            if nested.get('overall_status') is not None:
+                print(f'{name}.summary.overall_status: '
+                      f'{nested.get("overall_status")}')
+    notice = payload.get('notice')
+    if isinstance(notice, str) and notice:
+        print(f'notice: {notice}')
+
+
 def build_parser():
     parser = JsonArgumentParser(
         prog='atlasiq',
@@ -987,6 +1060,7 @@ def build_parser():
     audit.add_argument('--offset', type=_offset_type,
                        help='Offset 0-100000 (server default 0)')
     command('agent-summary', 'Read own-tenant synthetic agent summary (read-only)')
+    command('operator-summary', 'Read own-tenant synthetic operator summary (read-only)')
     return parser
 
 
@@ -1001,6 +1075,7 @@ COMMANDS = {
     'export': cmd_export,
     'audit': cmd_audit,
     'agent-summary': cmd_agent_summary,
+    'operator-summary': cmd_operator_summary,
 }
 
 

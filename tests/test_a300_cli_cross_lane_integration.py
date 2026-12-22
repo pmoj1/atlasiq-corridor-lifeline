@@ -157,7 +157,8 @@ class A300CliCrossLaneIntegrationTests(unittest.TestCase):
                    if isinstance(action, argparse._SubParsersAction))
         self.assertEqual(set(top.choices), {
             'doctor', 'health', 'login', 'logout', 'sites', 'runway',
-            'readings', 'import', 'export', 'audit', 'agent-summary'})
+            'readings', 'import', 'export', 'audit', 'agent-summary',
+            'operator-summary'})
         readings = next(action for action in top.choices['readings']._actions
                         if isinstance(action, argparse._SubParsersAction))
         self.assertEqual(set(readings.choices), {'list', 'add'})

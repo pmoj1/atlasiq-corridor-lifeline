@@ -57,7 +57,7 @@ CSV_HEADER = (
 )
 EXPECTED_CLI_COMMANDS = {
     'doctor', 'health', 'login', 'logout', 'sites', 'runway', 'readings',
-    'import', 'export', 'audit', 'agent-summary',
+    'import', 'export', 'audit', 'agent-summary', 'operator-summary',
 }
 EXPECTED_LOAD_OPERATIONS = {
     'health': 1,
