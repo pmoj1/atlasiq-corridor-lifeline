@@ -382,7 +382,7 @@ class SummaryRouteNegativeGateTests(unittest.TestCase):
         self.assertNotIn('/Volumes/', text)
 
     def assert_fixed_error(self, response, expected_status, expected_error,
-                           forbidden=()):
+                           forbidden=(), allow=None):
         status, payload, headers = response
         self.assertEqual(status, expected_status, payload)
         self.assertIsInstance(payload, dict)
@@ -391,6 +391,10 @@ class SummaryRouteNegativeGateTests(unittest.TestCase):
         self.assertRegex(payload['request_id'], r'^[0-9a-f]{32}$')
         self.assertEqual(payload['request_id'], headers.get('X-Request-ID'))
         self.assertNotIn('Set-Cookie', headers)
+        if allow is None:
+            self.assertNotIn('Allow', headers)
+        else:
+            self.assertEqual(headers.get('Allow'), allow)
         self.assertNotIn('summary', payload)
         self.assertNotIn('sections', payload)
         self.assert_secret_free(payload, forbidden)
@@ -615,14 +619,15 @@ class SummaryRouteNegativeGateTests(unittest.TestCase):
                         403,
                         'Same-origin authorization required. Reload the page.',
                         (self.tenant_a, self.tenant_b))
-            # Unsupported verbs return fixed 501; DELETE returns fixed 404.
+            # Unsupported verbs on these known GET-only routes return fixed
+            # 405 + Allow: GET (A608); DELETE returns fixed 404, no Allow.
             for method in ('PUT', 'PATCH', 'OPTIONS'):
                 with self.subTest(path=path, method=method):
                     self.assert_fixed_error(
                         self.request(path, method=method, body={},
                                      cookie=self.cookie_a),
-                        501, 'Method not allowed',
-                        (self.tenant_a, self.tenant_b))
+                        405, 'Method not allowed',
+                        (self.tenant_a, self.tenant_b), allow='GET')
             self.assert_fixed_error(
                 self.request(path, method='DELETE', cookie=self.cookie_a),
                 404, 'Not found', (self.tenant_a, self.tenant_b))

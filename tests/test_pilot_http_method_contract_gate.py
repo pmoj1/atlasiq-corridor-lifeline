@@ -12,7 +12,7 @@ Audit first (read-only; coverage not duplicated):
   for denied requests.
 - ``tests/test_pilot_security_error_contract_gate.py`` (A474):
   security headers, structured error opt-in envelope and status mapping,
-  including 501 mapped as forbidden / 405-equivalent category.
+  including 405 on known routes (501 only on unknown routes).
 - ``tests/test_pilot_http_error_contract.py`` (A61), ``test_backend_contract.
   py`` (unknown routes/trailing collection slash), ``test_pilot_openapi_
   contract_consistency.py`` (all documented operations live), and
@@ -20,15 +20,16 @@ Audit first (read-only; coverage not duplicated):
   on four JSON mutation routes plus malformed/primitive JSON).
 - Existing handler contract: only ``do_GET``, ``do_POST`` and ``do_DELETE``
   exist (``test_pilot_openapi_route_inventory.py`` asserts no PUT/PATCH/
-  OPTIONS/HEAD handlers). Unsupported verbs use the fixed generic 501
-  ``Method not allowed`` shape documented as the repository's 405-equivalent;
+  OPTIONS/HEAD handlers). Unsupported verbs on known pilot routes use the
+  fixed generic 405 ``Method not allowed`` shape with an exact ``Allow``
+  header (A608); unknown routes keep the fixed generic 501 shape;
   supported-verb wrong routes use fixed 404 ``Not found`` (or reading lookup
   ``Reading not found`` for the collection slash branch). No redirect/alias
   for trailing slashes; anonymous calls are rejected before route matching.
 
 New gate proof in this file:
 - Wrong-method matrix across real pilot GET/POST/DELETE routes (cross-verb
-  and unsupported verbs) returns the fixed 404/501 shape, no state change and
+  and unsupported verbs) returns the fixed 404/405 shape, no state change and
   no secret/path/body/cookie echo in bodies, headers or structured 4-field
   logs.
 - Non-JSON content-type on every pilot JSON POST route (including nested
@@ -219,7 +220,7 @@ class PilotHTTPMethodContractGateTests(unittest.TestCase):
             self.assertNotIn(marker, text)
 
     def _assert_fixed_error(self, response, *, status, error, request_id=None,
-                            extra_secrets=()):
+                            extra_secrets=(), allow=None):
         code, payload, headers, raw = response
         self.assertEqual(code, status, payload)
         self.assertIsInstance(payload, dict, payload)
@@ -238,7 +239,10 @@ class PilotHTTPMethodContractGateTests(unittest.TestCase):
         self.assertTrue((headers.get('Content-Type') or '').startswith(
             'application/json'))
         self.assertNotIn('Set-Cookie', headers)
-        self.assertNotIn('Allow', headers)
+        if allow is None:
+            self.assertNotIn('Allow', headers)
+        else:
+            self.assertEqual(headers.get('Allow'), allow)
         self.assertNotIn('Location', headers)
         self.assertNotIn('Access-Control-Allow-Origin', headers)
         self.assertLess(len(raw), 1024)
@@ -364,21 +368,28 @@ class PilotHTTPMethodContractGateTests(unittest.TestCase):
              'Not found', '/api/pilot/readings'),
             ('GET', f'/api/pilot/sites/{SECRET_SITE}/readings?token={SECRET_QUERY}',
              None, 404, 'Not found', '/api/pilot/sites/{site_id}/readings'),
-            # Unsupported verbs use existing fixed 501 (405-equivalent) shape.
-            ('PUT', f'/api/pilot/session?token={SECRET_QUERY}', None, 501,
+            # Unsupported verbs on known routes: fixed 405 + exact Allow (A608).
+            ('PUT', f'/api/pilot/session?token={SECRET_QUERY}', None, 405,
              'Method not allowed', '/api/pilot/session'),
-            ('PATCH', f'/api/pilot/readings?token={SECRET_QUERY}', None, 501,
+            ('PATCH', f'/api/pilot/readings?token={SECRET_QUERY}', None, 405,
              'Method not allowed', '/api/pilot/readings'),
             ('TRACE', f'/api/pilot/invites/{self.invite_a}/resend?token={SECRET_QUERY}',
-             None, 501, 'Method not allowed',
+             None, 405, 'Method not allowed',
              '/api/pilot/invites/{invite_id}/resend'),
             ('PUT', f'/api/pilot/sites/{SECRET_SITE}/runway?token={SECRET_QUERY}',
-             None, 501, 'Method not allowed',
+             None, 405, 'Method not allowed',
              '/api/pilot/sites/{site_id}/runway'),
             ('PATCH', f'/api/pilot/invites/{self.invite_a}/revoke?token={SECRET_QUERY}',
-             None, 501, 'Method not allowed',
+             None, 405, 'Method not allowed',
              '/api/pilot/invites/{invite_id}/revoke'),
         )
+        allow_by_route = {
+            '/api/pilot/session': 'GET',
+            '/api/pilot/readings': 'GET, POST',
+            '/api/pilot/invites/{invite_id}/resend': 'POST',
+            '/api/pilot/sites/{site_id}/runway': 'GET',
+            '/api/pilot/invites/{invite_id}/revoke': 'POST',
+        }
         for method, path, body, status, error, route in cases:
             with self.subTest(method=method, path=path):
                 output = io.StringIO()
@@ -387,7 +398,8 @@ class PilotHTTPMethodContractGateTests(unittest.TestCase):
                         method, path, body=body, cookie=self.cookie_a)
                 self._assert_fixed_error(
                     response, status=status, error=error,
-                    extra_secrets=(SECRET_SITE, SECRET_QUERY, SECRET_BODY))
+                    extra_secrets=(SECRET_SITE, SECRET_QUERY, SECRET_BODY),
+                    allow=allow_by_route[route] if status == 405 else None)
                 self._assert_logs_safe(output.getvalue(), [(status, route)])
         self.assertEqual(self._state_snapshot(), before)
         # Owner session and seeded data remain usable after all rejected verbs.
@@ -608,17 +620,20 @@ class PilotHTTPMethodContractGateTests(unittest.TestCase):
         raw_log = io.StringIO()
         error_count = 0
         with redirect_stderr(raw_log):
-            for method, path in (
-                    ('HEAD', '/api/pilot/session'),
-                    ('HEAD', secret_path),
-                    ('HEAD', f'/api/pilot/readings/{self.reading_a}'),
-                    ('OPTIONS', '/api/pilot/session'),
-                    ('OPTIONS', secret_path),
-                    ('OPTIONS', f'/api/pilot/invites/{self.invite_a}/resend')):
+            for method, path, allow in (
+                    ('HEAD', '/api/pilot/session', 'GET'),
+                    ('HEAD', secret_path, 'GET'),
+                    ('HEAD', f'/api/pilot/readings/{self.reading_a}', 'GET'),
+                    ('OPTIONS', '/api/pilot/session', 'GET'),
+                    ('OPTIONS', secret_path, 'GET'),
+                    ('OPTIONS', f'/api/pilot/invites/{self.invite_a}/resend',
+                     'POST')):
                 with self.subTest(method=method, path=path):
                     status, headers, body, raw = self._raw_http(
                         method, path, headers=default_headers)
-                    self.assertIn(status, (501, 404), raw[:200])
+                    # Known routes, no dev CORS: exact 405 + Allow (A608).
+                    self.assertEqual(status, 405, raw[:200])
+                    self.assertEqual(headers.get('allow'), allow)
                     error_count += 1
                     self.assertRegex(headers.get('x-request-id', ''), HEX32_RE)
                     self.assertNotEqual(headers.get('x-request-id'),
@@ -627,7 +642,6 @@ class PilotHTTPMethodContractGateTests(unittest.TestCase):
                                      headers.get('x-request-id', ''))
                     self.assertNotIn('set-cookie', headers)
                     self.assertNotIn('location', headers)
-                    self.assertNotIn('allow', headers)
                     self.assertEqual(headers.get('x-content-type-options'),
                                      'nosniff')
                     self.assertNotIn('access-control-allow-origin', headers)
@@ -638,10 +652,10 @@ class PilotHTTPMethodContractGateTests(unittest.TestCase):
                         self.assertEqual(set(payload), {'error', 'request_id'})
                         self.assertEqual(payload['request_id'],
                                          headers.get('x-request-id'))
-                        self.assertIn(payload['error'], (
-                            'Method not allowed', 'Not found'))
+                        self.assertEqual(payload['error'],
+                                         'Method not allowed')
                     else:
-                        self.assertEqual(status, 501)
+                        self.assertEqual(status, 405)
 
             # Explicit dev CORS is opt-in: allowed preflight has empty 204 and
             # denied preflight is fixed 403; neither echoes tenant markers.

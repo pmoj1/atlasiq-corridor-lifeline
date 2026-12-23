@@ -2,7 +2,8 @@
 
 Synthetic loopback server + disposable temp SQLite only. Proves existing
 policy: generic 404 (unauthenticated 401 before route matching), safe
-unsupported-method 501 (405-equivalent), and bounded oversized-body 400
+unsupported-method 405 + Allow on known routes (501 on unknown routes, A608),
+and bounded oversized-body 400
 (413-equivalent) errors carry the required security headers, matching
 X-Request-ID/body request_id, generic messages with no stack/path/secret
 leakage in bodies or structured logs, and no cross-tenant data in error
@@ -177,11 +178,11 @@ class PilotHTTPErrorContractTests(unittest.TestCase):
             (status, payload, headers), 401, 'Sign in with a pilot account to continue.',
             secrets=(SECRET_SITE, SECRET_QUERY), hsts=True)
 
-    def test_unsupported_methods_on_pilot_api_are_generic_501_equivalent(self):
+    def test_unsupported_methods_on_pilot_api_are_generic_405_known_501_unknown(self):
         cookie_a = self.login('a@example.com', PASSWORD_A)
         path = f'/api/pilot/sites/{SECRET_SITE}/unknown?token={SECRET_QUERY}'
-        # No do_PUT/PATCH/OPTIONS handlers: BaseHTTPRequestHandler returns the
-        # same generic 501 for anonymous and authenticated callers.
+        # No do_PUT/PATCH/OPTIONS handlers: on this unknown path the same
+        # generic 501 (no Allow) is returned for anon/authenticated callers.
         requests = [
             ('PUT', '', 501),
             ('PATCH', '', 501),
@@ -199,21 +200,22 @@ class PilotHTTPErrorContractTests(unittest.TestCase):
             payload, headers = self.assert_generic_error(
                 response, 501, 'Method not allowed',
                 secrets=(SECRET_SITE, SECRET_QUERY))
+            self.assertIsNone(headers.get('Allow'))
             expected_logs.append((
                 '/api/pilot/sites/{site_id}/{unmatched}', 501, 'UnsupportedMethod',
                 headers['X-Request-ID'], (SECRET_SITE, SECRET_QUERY)))
         self.assert_safe_logs(output.getvalue(), expected_logs)
 
-        # Allowed pilot API path unsupported method is the safe JSON 501 too.
+        # Known pilot API path unsupported method is safe JSON 405 + Allow.
         output = io.StringIO()
         with redirect_stderr(output):
             response = self.request('/api/pilot/readings?token=' + SECRET_QUERY,
                                     method='PUT', cookie=cookie_a)
         payload, headers = self.assert_generic_error(
-            response, 501, 'Method not allowed', secrets=(SECRET_QUERY,))
-        self.assertEqual(headers.get('Allow'), None)
+            response, 405, 'Method not allowed', secrets=(SECRET_QUERY,))
+        self.assertEqual(headers.get('Allow'), 'GET, POST')
         self.assert_safe_logs(output.getvalue(), [
-            ('/api/pilot/readings', 501, 'UnsupportedMethod',
+            ('/api/pilot/readings', 405, 'MethodNotAllowed',
              headers['X-Request-ID'], (SECRET_QUERY,))])
 
     def test_oversized_pilot_requests_413_equivalent_generic_no_echo_headers_and_log(self):

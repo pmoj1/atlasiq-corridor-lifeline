@@ -996,15 +996,24 @@ class PilotAPIContractTests(unittest.TestCase):
         self.assertIn('request_id', doc['components']['schemas']['Ready']['properties'])
         self.assertNotIn('error', doc['components']['schemas']['Ready']['properties'])
 
-    def test_unsupported_methods_return_json_501(self):
+    def test_unsupported_methods_return_json_405_known_501_unknown(self):
+        # A608: known pilot routes return 405 + exact Allow; unknown routes
+        # keep the generic 501 with no Allow header.
         self.login()
+        cases = (
+            ('/api/pilot/session', 405, 'GET'),
+            ('/api/pilot/readings', 405, 'GET, POST'),
+            ('/api/health', 405, 'GET'),
+            ('/api/pilot/unknown', 501, None),
+        )
         for method in ('PUT', 'PATCH', 'OPTIONS'):
-            for path in ('/api/pilot/session', '/api/pilot/readings',
-                         '/api/health', '/api/pilot/unknown'):
+            for path, expected_status, allow in cases:
                 with self.subTest(method=method, path=path):
                     response = self.request(method, path)
-                    self.assert_error(response, 501, error='Method not allowed',
+                    self.assert_error(response, expected_status,
+                                      error='Method not allowed',
                                       keys=JSON_ERROR_KEYS)
+                    self.assertEqual(response[2].get('Allow'), allow)
 
 
 if __name__ == '__main__':

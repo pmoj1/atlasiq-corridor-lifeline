@@ -275,7 +275,7 @@ class PilotResponseCacheControlGateTests(unittest.TestCase):
               'body': {'site_id': SITE_A, 'measured_at': measured,
                        'tank_capacity_l': 500000, 'fuel_level_l': -1,
                        'burn_lph': 0, 'reserve_l': 50000}}, 422),
-            ('unsupported_method', 'PUT', '/api/pilot/readings', {}, 501),
+            ('unsupported_method', 'PUT', '/api/pilot/readings', {}, 405),
         )
         for label, method, path, kwargs, expected in cases:
             with self.subTest(case=label):
@@ -283,7 +283,11 @@ class PilotResponseCacheControlGateTests(unittest.TestCase):
                     method, path, **kwargs)
                 self.assert_cache_headers(status, headers, raw, log, expected)
                 self.assertIsNotNone(headers.get('X-Request-ID'))
-                if expected >= 400 and expected != 501:
+                # A608: exact Allow only on the known-route 405 case.
+                self.assertEqual(
+                    headers.get('Allow'),
+                    'GET, POST' if expected == 405 else None, label)
+                if expected >= 400:
                     self.assertIn('request_id',
                                   json.loads(raw.decode('utf-8')))
 

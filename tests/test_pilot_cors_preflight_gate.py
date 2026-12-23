@@ -2,9 +2,9 @@
 
 Read-only audit first of the current backend implementation:
 - ``mining_server.py`` has no ``do_OPTIONS`` handler. When no dev-origin
-  allowlist is configured, ``OPTIONS`` reaches the stdlib 501 path and
-  ``send_error`` returns fixed JSON ``{"error":"Method not allowed"}`` with no
-  ``Access-Control-*`` headers.
+  allowlist is configured, ``OPTIONS`` on a known pilot route returns fixed
+  JSON 405 ``{"error":"Method not allowed"}`` with the route's exact
+  ``Allow`` header (A608) and no ``Access-Control-*`` headers.
 - With ``cors_dev_origins`` configured (validated by ``parse_dev_origins``;
   loopback origins with explicit ports only; rejected with a public origin or
   cloud runtime), ``send_error`` routes ``OPTIONS`` to
@@ -196,11 +196,12 @@ class PilotCorsPreflightGateTests(unittest.TestCase):
     def test_cors_disabled_default_and_config_rejections(self):
         service, port, cookie, directory = self.make_service('disabled', cors=())
         before = data_file_hashes(directory)
-        for method, path in (('GET', '/api/pilot/audit'),
-                             ('POST', '/api/pilot/readings'),
-                             ('GET', '/api/pilot/session'),
-                             ('GET', '/api/health'),
-                             ('GET', '/api/ready')):
+        for method, path, allow in (('GET', '/api/pilot/audit', 'GET'),
+                                    ('POST', '/api/pilot/readings',
+                                     'GET, POST'),
+                                    ('GET', '/api/pilot/session', 'GET'),
+                                    ('GET', '/api/health', 'GET'),
+                                    ('GET', '/api/ready', 'GET')):
             for origin in (DEV_ORIGIN, 'https://evil.test', None):
                 headers = {
                     'Access-Control-Request-Method': method,
@@ -211,7 +212,9 @@ class PilotCorsPreflightGateTests(unittest.TestCase):
                 status, payload, response_headers, raw = self.request(
                     port, 'OPTIONS', path, headers=headers,
                     body={'marker': SENTINEL})
-                self.assertEqual(status, 501, (path, origin))
+                self.assertEqual(status, 405, (path, origin))
+                self.assertEqual(
+                    header_get(response_headers, 'Allow'), allow)
                 self.assert_error_only(payload, status, response_headers,
                                        'Method not allowed')
                 self.assertEqual(cors_subset(response_headers), {})

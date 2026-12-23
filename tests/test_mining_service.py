@@ -1,4 +1,5 @@
 import copy
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -158,6 +159,7 @@ class MiningHTTPTests(unittest.TestCase):
             fetch.assert_not_called()
         self.assertEqual(self.request('/api/mining/monitor', {'enabled': 'true'})[0], 400)
 
+    @unittest.skipUnless(importlib.util.find_spec('fastapi'), 'Typed API requires the documented project environment')
     def test_typed_intelligence_auth_and_key_replacement_verification(self):
         self.assertEqual(self.request('/api/v1/intelligence/briefing')[0], 401)
         self.assertEqual(self.request('/api/v1/ai/connection')[0], 401)

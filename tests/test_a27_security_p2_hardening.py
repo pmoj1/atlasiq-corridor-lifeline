@@ -160,9 +160,11 @@ class A27GateAndProtocolTests(A27HTTPBase):
         for path in ('/mining', '/mining/', '/pilot', '/pilot/', '/assets/mining.js', '/api/health'):
             status, payload, headers = self.request('GET', path)
             self.assertEqual(status, 200, path)
-        # Unsupported methods on an allowed path still return the safe JSON 501.
+        # Unsupported method on a known allowed path returns safe JSON 405
+        # + Allow: GET (A608), still before Origin/CSRF handling.
         status, payload, headers = self.request('PUT', '/api/health', origin=False, csrf=False)
-        self.assertEqual(status, 501)
+        self.assertEqual(status, 405)
+        self.assertEqual(headers.get('Allow'), 'GET')
         self.assertEqual(payload['error'], 'Method not allowed')
         self.assertEqual(payload['request_id'], headers['X-Request-ID'])
         self.assertEqual(headers.get('Server'), 'AtlasIQ')

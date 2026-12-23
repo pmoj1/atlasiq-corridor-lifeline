@@ -365,14 +365,18 @@ class PilotHttpSecurityHeadersGateTests(unittest.TestCase):
              {'cookie': self.cookie_a,
               'raw_body': b'{"site_id": "' + SECRET_BODY.encode() + b'"',
               'content_type': 'application/json'}, 400),
-            ('501_unsupported_method', 'PUT', '/api/pilot/readings',
-             {'cookie': self.cookie_a}, 501),
+            ('405_unsupported_method', 'PUT', '/api/pilot/readings',
+             {'cookie': self.cookie_a}, 405),
         )
         for label, method, path, kwargs, expected_status in error_cases:
             with self.subTest(label=label):
                 status, payload, headers, _raw = self.call(
                     method, path, **kwargs)
                 self.assertEqual(status, expected_status, (label, payload))
+                # A608: exact Allow only on the known-route 405 case.
+                self.assertEqual(
+                    headers.get('Allow'),
+                    'GET, POST' if expected_status == 405 else None, label)
                 self.assert_security_headers(headers)
                 self.assert_error_no_leak(
                     (status, payload, headers, _raw))

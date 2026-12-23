@@ -264,12 +264,14 @@ class PilotContentNegotiationGateTests(unittest.TestCase):
         payload = self.assert_json_error(status, hdrs, raw, log, 403)
         self.assertEqual(payload['error'], 'Host not allowed')
 
-        # Unsupported method falls through send_error -> JSON 501, not HTML.
+        # Unsupported method on a known route -> JSON 405 + Allow (A608),
+        # not HTML, under an HTML-preferring Accept.
         status, hdrs, raw, log = self.request(
             'PUT', '/api/pilot/readings', accept='text/html',
             cookie=self.cookie_a)
-        payload = self.assert_json_error(status, hdrs, raw, log, 501)
+        payload = self.assert_json_error(status, hdrs, raw, log, 405)
         self.assertEqual(payload['error'], 'Method not allowed')
+        self.assertEqual(hdrs.get('Allow'), 'GET, POST')
 
         # Opt-in structured envelope still returns JSON under HTML Accept.
         status, hdrs, raw, log = self.request(

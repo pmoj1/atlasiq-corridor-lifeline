@@ -1,4 +1,5 @@
 """Office files share the existing gateway; no new control or public API."""
+import importlib.util
 import json
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -13,6 +14,7 @@ from corridor_lifeline import mining_server
 
 
 class OfficeGatewayTests(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec('fastapi'), 'Typed API requires the documented project environment')
     def test_auth_safe_paths_scoped_policy_and_read_only_endpoint(self):
         with tempfile.TemporaryDirectory() as directory:
             assets = Path(directory) / 'assets'

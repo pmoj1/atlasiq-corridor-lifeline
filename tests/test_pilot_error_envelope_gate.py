@@ -149,7 +149,8 @@ class PilotErrorEnvelopeGateTests(unittest.TestCase):
             result = self._raw_request(method, path, **kwargs)
         return result, log.getvalue()
 
-    def assert_json_error(self, result, log_text, *, status, forbidden_extra=()):
+    def assert_json_error(self, result, log_text, *, status, forbidden_extra=(),
+                          allow=None):
         actual_status, payload, headers, raw = result
         self.assertEqual(actual_status, status, payload)
         self.assertIsInstance(payload, dict)
@@ -165,6 +166,7 @@ class PilotErrorEnvelopeGateTests(unittest.TestCase):
         self.assertEqual(headers.get('Cache-Control'), 'no-store')
         self.assertEqual(headers.get('X-Content-Type-Options'), 'nosniff')
         self.assertIsNone(headers.get('Set-Cookie'))
+        self.assertEqual(headers.get('Allow'), allow)
         body_text = raw.decode('utf-8', errors='replace')
         combined = body_text + '\n' + '\n'.join(
             f'{key}: {value}' for key, value in headers.items())
@@ -225,14 +227,17 @@ class PilotErrorEnvelopeGateTests(unittest.TestCase):
             ('unknown_route', 'GET',
              f'/api/pilot/a582-{SECRET_MARKER}', {
                  'cookie': self.cookie_a}, 404, ('Not found',)),
-            ('unsupported_method', 'PUT', '/api/pilot/readings', {}, 501,
+            ('unsupported_method', 'PUT', '/api/pilot/readings', {}, 405,
              ('Method not allowed',)),
         )
         observed = []
         for label, method, path, kwargs, status, expected_errors in cases:
             with self.subTest(label=label):
                 result, log = self.call(method, path, **kwargs)
-                payload = self.assert_json_error(result, log, status=status)
+                payload = self.assert_json_error(
+                    result, log, status=status,
+                    allow='GET, POST' if label == 'unsupported_method'
+                    else None)
                 for expected in expected_errors:
                     self.assertIn(expected, payload['error'])
                 if 'errors' in payload:

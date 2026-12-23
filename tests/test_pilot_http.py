@@ -1198,8 +1198,11 @@ class PilotHTTPTests(unittest.TestCase):
         self.assertEqual(status, 201)
         self.assertEqual(headers.get('Server'), 'AtlasIQ')
         # BaseHTTPRequestHandler-generated errors use the same version string.
+        # A608 contract: unsupported method on a known route is 405 + Allow
+        # (was 501 before 2e09a9f); the Server header must still not leak.
         status, _, headers = self.request('/api/health', method='PUT')
-        self.assertEqual(status, 501)
+        self.assertEqual(status, 405)
+        self.assertEqual(headers.get('Allow'), 'GET')
         server = headers.get('Server', '')
         self.assertEqual(server, 'AtlasIQ')
         self.assertNotIn('Python', server)

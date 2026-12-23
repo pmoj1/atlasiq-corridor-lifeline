@@ -300,8 +300,8 @@ class PilotAuditImmutabilityTests(unittest.TestCase):
             ('DELETE', '/api/pilot/audit/export', 404, 'Not found'),
             ('DELETE', '/api/pilot/tenants/' + self.tenant_a, 404, 'Not found'),
             ('DELETE', '/api/pilot/tenants/' + self.tenant_b, 404, 'Not found'),
-            ('PUT', '/api/pilot/audit', 501, 'Method not allowed'),
-            ('PATCH', '/api/pilot/audit', 501, 'Method not allowed'),
+            ('PUT', '/api/pilot/audit', 405, 'Method not allowed'),
+            ('PATCH', '/api/pilot/audit', 405, 'Method not allowed'),
             ('PUT', '/api/pilot/audit/1', 501, 'Method not allowed'),
             ('PATCH', '/api/pilot/audit/1', 501, 'Method not allowed'),
             ('PUT', '/api/pilot/audit/export', 501, 'Method not allowed'),
@@ -317,6 +317,10 @@ class PilotAuditImmutabilityTests(unittest.TestCase):
                 self.assertEqual(payload.get('error'), expected_error)
                 self.assertIn('request_id', payload)
                 self.assertNotIn('Set-Cookie', headers)
+                # A608: Allow only on known-route 405; unknown-subpath
+                # 501 and 404 carry no Allow header.
+                self.assertEqual(headers.get('Allow'),
+                                 'GET' if expected_status == 405 else None)
                 self.assertNotIn('items', payload)
                 self.assertNotIn('auth_entries', payload)
                 self.assert_clean(

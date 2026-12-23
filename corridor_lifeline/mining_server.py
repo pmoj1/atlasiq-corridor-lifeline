@@ -6086,10 +6086,13 @@ class MiningService:
                 self.end_headers()
                 if status >= 400:
                     self.log_structured_error(status, error_class)
-                try:
-                    self.wfile.write(raw)
-                except (BrokenPipeError, ConnectionResetError):
-                    pass
+                # HEAD responses must not carry a body on the wire
+                # (Content-Length still describes the GET-equivalent error).
+                if getattr(self, 'command', None) != 'HEAD':
+                    try:
+                        self.wfile.write(raw)
+                    except (BrokenPipeError, ConnectionResetError):
+                        pass
 
             def _serve(self, action):
                 try:

@@ -6,6 +6,7 @@ or a complete implementation of moby/patternmatcher. A real container smoke
 check remains required on a host with Docker.
 """
 import ast
+import importlib.util
 import fnmatch
 import json
 import os
@@ -129,6 +130,10 @@ class MiningBuildContextTests(unittest.TestCase):
             self.assertFalse(set(fake_files) & copied)
             self.assertIn('corridor_lifeline/mining_credentials.py', copied)
 
+    # Importing every entrypoint-reachable module includes the typed API
+    # (api_v1), which needs FastAPI from the documented project environment
+    # installed in the Docker image from requirements-platform.lock.
+    @unittest.skipUnless(importlib.util.find_spec('fastapi'), 'Typed API requires the documented project environment')
     def test_filtered_sources_import_and_cli_starts_without_private_keys_or_network(self):
         with tempfile.TemporaryDirectory() as tmp:
             context = Path(tmp) / 'context'

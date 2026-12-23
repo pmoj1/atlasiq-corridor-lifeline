@@ -1,5 +1,6 @@
 """A6 server-side pilot-only gating: config flag, blocked shared surfaces,
 allowed pilot routes, and flag-off defaults."""
+import importlib.util
 import json
 import secrets
 import tempfile
@@ -335,6 +336,7 @@ class PilotOnlyDisabledTests(_HTTPBase):
             with self.subTest(path=path):
                 self.assertEqual(self.request(path, cookie='')[0], 401, path)
 
+    @unittest.skipUnless(importlib.util.find_spec('fastapi'), 'Typed API requires the documented project environment')
     def test_shared_login_flow_still_works_and_pilot_routes_stay_separate(self):
         status, _, _ = self.request('/api/login', {'token': 'wrong'}, cookie='')
         self.assertEqual(status, 401)

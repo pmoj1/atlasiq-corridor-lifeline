@@ -217,13 +217,14 @@ class SecurityHeadersRequestIDTests(_ServerBase):
         output = io.StringIO()
         with redirect_stderr(output):
             status, payload, headers = self.request(base, service, '/api/health', method='PUT')
-        self.assertEqual(status, 501)
+        self.assertEqual(status, 405)
+        self.assertEqual(headers.get('Allow'), 'GET')
         self.assert_common_security_headers(headers)
         self.assertEqual(headers.get('Server'), 'AtlasIQ')
         self.assertEqual(payload, {'error': 'Method not allowed', 'request_id': headers['X-Request-ID']})
         record = json.loads(output.getvalue().strip())
         self.assertEqual(record, {'request_id': headers['X-Request-ID'], 'route': '/api/health',
-                                  'status': 501, 'error_class': 'UnsupportedMethod'})
+                                  'status': 405, 'error_class': 'MethodNotAllowed'})
 
     def test_unexpected_exception_is_500_with_request_id_and_safe_class_log(self):
         service, _, base = self.start()

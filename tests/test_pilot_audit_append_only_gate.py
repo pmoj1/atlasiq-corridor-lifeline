@@ -13,7 +13,9 @@ Read-only audit first of existing audit stores and exposed surfaces:
   read-only ``GET /api/pilot/audit`` (own-tenant ``items`` + latest 100
   ``auth_entries`` + optional own-tenant ``integrity=1`` verification).
   No audit write/update/delete/redact/purge HTTP route is registered;
-  unsupported PUT/PATCH get generic 501, unknown POST/DELETE audit paths get
+  unsupported PUT/PATCH/OPTIONS on the known audit route get 405 + Allow: GET
+  (A608), unsupported verbs on unknown audit subpaths get generic 501,
+  unknown POST/DELETE audit paths get
   generic 404, and no response/state changes on rejected attempts.
 - ``scripts/atlasiq``: only read-only ``audit`` CLI command; ``pilot_admin``
   and ``pilot_tenant_provisioning`` expose no audit mutation commands.
@@ -339,13 +341,13 @@ class PilotAuditAppendOnlyGateTests(unittest.TestCase):
             ('DELETE', '/api/pilot/audit/purge', 404, 'Not found'),
             ('DELETE', '/api/pilot/audit/redact', 404, 'Not found'),
             ('DELETE', '/api/pilot/tenants/' + self.tenant_a, 404, 'Not found'),
-            ('PUT', '/api/pilot/audit', 501, 'Method not allowed'),
-            ('PATCH', '/api/pilot/audit', 501, 'Method not allowed'),
+            ('PUT', '/api/pilot/audit', 405, 'Method not allowed'),
+            ('PATCH', '/api/pilot/audit', 405, 'Method not allowed'),
             ('PUT', '/api/pilot/audit/1', 501, 'Method not allowed'),
             ('PATCH', '/api/pilot/audit/1', 501, 'Method not allowed'),
             ('PUT', '/api/pilot/audit/export', 501, 'Method not allowed'),
             ('PATCH', '/api/pilot/audit/export.csv', 501, 'Method not allowed'),
-            ('OPTIONS', '/api/pilot/audit', 501, 'Method not allowed'),
+            ('OPTIONS', '/api/pilot/audit', 405, 'Method not allowed'),
         )
         for method, path, expected_status, expected_error in http_cases:
             with self.subTest(method=method, path=path):
@@ -356,6 +358,9 @@ class PilotAuditAppendOnlyGateTests(unittest.TestCase):
                 self.assertEqual(payload.get('error'), expected_error)
                 self.assertEqual(set(payload), {'error', 'request_id'})
                 self.assertNotIn('Set-Cookie', headers)
+                # Allow only on the known-route 405; 404/501 carry none.
+                self.assertEqual(headers.get('Allow'),
+                                 'GET' if expected_status == 405 else None)
                 self.assertNotIn('items', payload)
                 self.assertNotIn('auth_entries', payload)
                 self.assert_safe_text(
