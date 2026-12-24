@@ -1,13 +1,14 @@
-"""A441/A473/A633 focused static evidence tests for the pilot onboarding checklist.
+"""A441/A473/A633/A636 focused static evidence tests for the pilot onboarding checklist.
 
 The checklist is documentation only. These tests pin its sections, honest
 framing, route table, file/module references and named symbols to the real
 repository tree without deleting, mutating or inventing capabilities. A633
 adds static pins for the refreshed current operator runbook (tenant/user,
 runway, closure ML CLI, workflow admin CLI, closure-to-workflow bridge, audit,
-backup/restore pointer, support/rollback and founder-only gates). They are
-deterministic, local, synthetic-only and perform no network, email, provider,
-deployment, secret, spend or signup action.
+backup/restore pointer, support/rollback and founder-only gates). A636 adds
+static pins for section 16.4's A634 CLI completeness commands/flags and removes
+the stale no-CLI GAP wording. They are deterministic, local, synthetic-only and
+perform no network, email, provider, deployment, secret, spend or signup action.
 """
 import ast
 from pathlib import Path
@@ -255,6 +256,25 @@ A633_CLI_PINS = {
         'synthetic_only', 'not_yet_ready_for_pilots',
     ),
 }
+
+A634_SECTION_HEADING = '### 16.4 Workflow operator CLI'
+A634_CLI_PINS = {
+    'corridor_lifeline/pilot_workflow_admin.py': (
+        'open-case', 'request-approval', 'grant-approver',
+        '--site-id', '--site-label', '--corridor-label', '--actor',
+        '--signal-ref', '--signal-fingerprint', '--severity',
+        '--signal-observed-at', '--reading-at', '--case-id', '--at',
+        '--requested-by', '--amount-cents', '--currency', '--payload',
+        '--payload-json', '--approver-user-id', '--expires-in-minutes',
+        '--approval-id', '--user-id', '--limit-cents',
+        '--escalation-order', '--active', '--revoke',
+    ),
+}
+A634_STALE_GAP_PHRASES = (
+    'Case creation / approval request are module APIs, not CLI commands',
+    'there is no CLI `open-case`',
+    '`open-case`, `request-approval`, `grant-approver` or `create-pack` subcommand',
+)
 
 
 def read(path):
@@ -573,6 +593,57 @@ class PilotOnboardingChecklistTests(unittest.TestCase):
                 'no downtime',
         ):
             self.assertNotIn(forbidden, lower, 'unsafe A633 claim: ' + forbidden)
+
+    def test_a636_section_16_4_pins_a634_cli_and_removes_stale_gap(self):
+        start = self.doc.index(A634_SECTION_HEADING)
+        end = self.doc.index('### 16.5 ', start)
+        section = self.doc[start:end]
+        self.assertIn('A634 CLI completeness', section)
+        for rel, tokens in A634_CLI_PINS.items():
+            source = read(rel)
+            for token in tokens:
+                with self.subTest(path=rel, token=token):
+                    self.assertIn(token, source,
+                                  'A634 CLI token missing from source: ' + token)
+                    self.assertIn(token, section,
+                                  'A634 CLI token missing from section 16.4: ' + token)
+        for command in ('open-case', 'request-approval', 'grant-approver'):
+            self.assertIn("'" + command + "'", read(
+                'corridor_lifeline/pilot_workflow_admin.py'))
+            self.assertRegex(
+                section,
+                r'pilot_workflow_admin\s+' + re.escape(command) +
+                r'\s+\\\s*\n\s*--db')
+        self.assertNotRegex(section, r'pilot_workflow_admin\s+--')
+        for stale in A634_STALE_GAP_PHRASES:
+            with self.subTest(stale=stale):
+                self.assertNotIn(stale, self.doc)
+        self.assertNotIn('module APIs, not CLI commands', section.lower())
+        text = flat(section).lower()
+        for phrase in (
+                'a634',
+                'local operator cli over that private sqlite database only',
+                'operator-supplied private workflow sqlite path',
+                'fixed secret-free json errors',
+                'no auth layer, http server/route, scheduler or live polling',
+                'no network, email/sms sending',
+                'without db mutation on rejected input',
+                'tenant-scoped',
+                'foreign tenant cannot list or show another tenant',
+                'grant-approver',
+                'human operator',
+                'never auto-approves',
+                'even when a grant exists',
+                'only an explicit human `approve` records an approval',
+                'pending request is not an approval',
+                'permit-pack creation (`create-pack`) remains a module api',
+                'not yet ready for pilots',
+        ):
+            self.assertIn(phrase, text, 'missing A636 phrase: ' + phrase)
+        # Stale no-CLI claims must be absent and founder gates untouched.
+        self.assertIn('PAUSED since Jaydeane 2026-12-21 02:08 AWST', self.doc)
+        self.assertIn('HARD PAUSED — NOT APPROVED — NOT SENT', self.doc)
+        self.assertIn('NOT YET READY FOR PILOTS', self.doc)
 
 
 if __name__ == '__main__':
