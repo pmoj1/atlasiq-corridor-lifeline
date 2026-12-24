@@ -1,4 +1,4 @@
-"""A628 pilot workflow operator CLI wiring (stdlib argparse only).
+"""A628/A634 pilot workflow operator CLI wiring (stdlib argparse only).
 
 Backend-only operator surface over the existing W0-W5 workflow modules. It
 does not reimplement or bypass any engine rule: every command calls the
@@ -14,6 +14,16 @@ Commands (``--db`` and ``--tenant`` are required on every command):
   list-pending-approvals        List pending approvals (aliases list-approvals,
                                 pending-approvals)
   list-packs                    List tenant permit packs (read-only)
+  open-case                     Open a tenant workflow case via engine
+                                (--site-id, --site-label, --corridor-label,
+                                --actor and optional signal/reading metadata)
+  request-approval              Request one gate approval via engine
+                                (--case-id, --gate, --requested-by and
+                                optional amount/currency/payload/approver;
+                                always pending, never auto-approved)
+  grant-approver                Record a human approver grant via engine
+                                (--user-id, --gate, --actor and optional
+                                --limit-cents/--escalation-order/--active)
   approve                       Approve one pending approval via engine
                                 (--approval-id, explicit approver required)
   reject                        Reject one pending approval via engine
@@ -24,6 +34,13 @@ Commands (``--db`` and ``--tenant`` are required on every command):
                                 (--actor with can_view required; sends nothing)
 
 Safety contract:
+- ``open-case``, ``request-approval`` and ``grant-approver`` only expose the
+  existing ``PilotWorkflowStore.open_case``, ``request_approval`` and
+  ``grant_approver`` public APIs. ``grant-approver`` records an explicit human
+  operator's grant/revoke action with its ``--actor``; it does not approve any
+  request, send anything or bypass grants/limits/SoD. ``request-approval``
+  creates one pending human approval at most and never auto-approves; a
+  later explicit human ``approve``/``reject`` still runs every engine check.
 - ``approver_user_id`` is an explicit required argument on approve/reject/
   snooze; there is no default, no implicit operator/system identity and no
   auto-approval path. All engine checks (pending status, assigned approver,
@@ -178,6 +195,33 @@ def _page_kwargs(args):
     return kwargs
 
 
+def _parse_payload(raw):
+    """Parse an optional JSON object payload without echoing its content."""
+    if raw is None:
+        return None
+    try:
+        value = json.loads(raw)
+    except (TypeError, ValueError):
+        raise workflow.WorkflowValidationError(
+            'payload must be valid JSON object') from None
+    if not isinstance(value, dict):
+        raise workflow.WorkflowValidationError(
+            'payload must be a JSON object')
+    return value
+
+
+def _parse_bool(raw):
+    """Accept explicit true/false tokens for boolean CLI options."""
+    if isinstance(raw, bool):
+        return raw
+    value = str(raw).strip().lower()
+    if value in ('1', 'true', 'yes', 'on'):
+        return True
+    if value in ('0', 'false', 'no', 'off'):
+        return False
+    raise argparse.ArgumentTypeError('invalid boolean value')
+
+
 def _build_parser():
     parser = _JsonArgumentParser(
         prog='pilot_workflow_admin',
@@ -217,6 +261,67 @@ def _build_parser():
     packs.add_argument('--status', default=None)
     packs.add_argument('--case-id', dest='case_id', default=None)
     _add_paging(packs)
+
+    open_case = commands.add_parser(
+        'open-case', help='Open a tenant workflow case through the engine')
+    _add_common(open_case)
+    open_case.add_argument('--site-id', dest='site_id', required=True)
+    open_case.add_argument('--site-label', dest='site_label', required=True)
+    open_case.add_argument(
+        '--corridor-label', dest='corridor_label', required=True)
+    open_case.add_argument('--actor', required=True)
+    open_case.add_argument('--signal-ref', dest='signal_ref', default=None)
+    open_case.add_argument(
+        '--signal-fingerprint', dest='signal_fingerprint', default=None)
+    open_case.add_argument('--severity', default='medium')
+    open_case.add_argument(
+        '--signal-observed-at', dest='signal_observed_at', default=None)
+    open_case.add_argument('--reading-at', dest='reading_at', default=None)
+    open_case.add_argument('--case-id', dest='case_id', default=None)
+    open_case.add_argument('--at', default=None)
+
+    request = commands.add_parser(
+        'request-approval',
+        help='Request one pending gate approval through the engine')
+    _add_common(request)
+    request.add_argument('--case-id', dest='case_id', required=True)
+    request.add_argument('--gate', required=True)
+    request.add_argument('--requested-by', dest='requested_by', required=True)
+    request.add_argument(
+        '--amount-cents', dest='amount_cents', type=int, default=None)
+    request.add_argument('--currency', default='AUD')
+    request.add_argument(
+        '--payload', '--payload-json', dest='payload', default=None,
+        help='Optional JSON object payload string (secret-free)')
+    request.add_argument(
+        '--approver', '--approver-id', '--approver-user-id',
+        dest='approver_user_id', default=None)
+    request.add_argument(
+        '--expires-in-minutes', dest='expires_in_minutes', type=int,
+        default=None)
+    request.add_argument('--approval-id', dest='approval_id', default=None)
+    request.add_argument('--at', default=None)
+
+    grant = commands.add_parser(
+        'grant-approver',
+        help='Record a human approver grant/revoke through the engine')
+    _add_common(grant)
+    grant.add_argument(
+        '--user-id', '--user', '--approver', '--approver-id',
+        '--approver-user-id', dest='user_id', required=True)
+    grant.add_argument('--gate', required=True)
+    grant.add_argument('--actor', required=True)
+    grant.add_argument(
+        '--limit-cents', dest='limit_cents', type=int, default=None)
+    grant.add_argument(
+        '--escalation-order', dest='escalation_order', type=int, default=0)
+    grant.add_argument(
+        '--active', nargs='?', const=True, default=True, type=_parse_bool,
+        help='Explicit grant active state (default true)')
+    grant.add_argument(
+        '--revoke', action='store_true',
+        help='Record a revoked grant (sets active false)')
+    grant.add_argument('--at', default=None)
 
     approve = commands.add_parser(
         'approve', help='Approve a pending approval through the engine')
@@ -283,6 +388,35 @@ def _run_command(args, command):
             return store.list_permit_packs(
                 tenant, status=args.status, case_id=args.case_id,
                 **_page_kwargs(args))
+    if command == 'open-case':
+        with workflow.PilotWorkflowStore(db_path) as store:
+            return store.open_case(
+                tenant, site_id=args.site_id, site_label=args.site_label,
+                corridor_label=args.corridor_label, actor=args.actor,
+                signal_ref=args.signal_ref,
+                signal_fingerprint=args.signal_fingerprint,
+                severity=args.severity,
+                signal_observed_at=args.signal_observed_at,
+                reading_at=args.reading_at, at=args.at,
+                case_id=args.case_id)
+    if command == 'request-approval':
+        payload = _parse_payload(args.payload)
+        with workflow.PilotWorkflowStore(db_path) as store:
+            return store.request_approval(
+                tenant, args.case_id, gate=args.gate,
+                requested_by=args.requested_by,
+                amount_cents=args.amount_cents, currency=args.currency,
+                payload=payload, approver_user_id=args.approver_user_id,
+                expires_in_minutes=args.expires_in_minutes,
+                at=args.at, approval_id=args.approval_id)
+    if command == 'grant-approver':
+        active = False if args.revoke else args.active
+        with workflow.PilotWorkflowStore(db_path) as store:
+            return store.grant_approver(
+                tenant, user_id=args.user_id, gate=args.gate, actor=args.actor,
+                limit_cents=args.limit_cents,
+                escalation_order=args.escalation_order, active=active,
+                at=args.at)
     if command == 'approve':
         with workflow.PilotWorkflowStore(db_path) as store:
             return store.approve(

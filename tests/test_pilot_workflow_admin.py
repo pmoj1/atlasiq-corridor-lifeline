@@ -1,11 +1,14 @@
-"""Synthetic tests for the A628 pilot workflow operator CLI.
+"""Synthetic tests for the A628/A634 pilot workflow operator CLI.
 
 Private temp SQLite only; injected synthetic labels; no real customer,
 supplier, authority, permit, fee or customer data and no network, email,
 sending, dispatch, spending or scheduler. Proves tenant isolation, explicit
 approver requirement, engine-owned decision/gate enforcement (approve, reject,
 bounded snooze), fixed secret-free JSON errors, read-only pack listing and a
-dry-run chaser outbox listing that sends nothing.
+dry-run chaser outbox listing that sends nothing. A634 adds coverage for the
+open-case, request-approval and grant-approver commands: tenant-scoped cases,
+pending gate requests, explicit human grants, ungranted-approver rejection,
+end-to-end grant/request/approve, and fixed errors without DB mutation.
 """
 from datetime import datetime, timedelta, timezone
 import ast
@@ -217,6 +220,40 @@ class WorkflowAdminCliTests(unittest.TestCase):
             svc.grant_capability(
                 OTHER, 'admin-2', 'viewer-2', 'can_view', at=base)
         return thread['thread_id'], draft['draft_id'], queued['delivery_id']
+
+    def open_case_cli(self, *, tenant=TENANT, case_id=None,
+                      fingerprint='fp_synthetic_a634', site_id='site-a634',
+                      severity='high'):
+        argv = [
+            'open-case',
+            '--site-id', site_id,
+            '--site-label', 'Synthetic A634 site',
+            '--corridor-label', 'Synthetic A634 corridor',
+            '--actor', 'operator-1',
+            '--signal-ref', 'sig-synthetic-a634',
+            '--signal-fingerprint', fingerprint,
+            '--severity', severity,
+            '--signal-observed-at', self._base.isoformat(),
+            '--reading-at', self._base.isoformat(),
+            '--at', (self._base + timedelta(seconds=1)).isoformat(),
+        ]
+        if case_id is not None:
+            argv += ['--case-id', case_id]
+        return self.ok(argv, tenant=tenant)['result']
+
+    def grant_cli(self, *, user_id='boss-1', gate='spend', actor='admin-1',
+                  limit_cents=2_000_000, tenant=TENANT, extra=()):
+        argv = [
+            'grant-approver',
+            '--user-id', user_id,
+            '--gate', gate,
+            '--actor', actor,
+            '--at', (self._base + timedelta(seconds=2)).isoformat(),
+            *extra,
+        ]
+        if limit_cents is not None:
+            argv += ['--limit-cents', str(limit_cents)]
+        return self.ok(argv, tenant=tenant)['result']
 
     # -- read commands + tenant isolation ----------------------------------
     def test_list_cases_paging_and_show_timeline_json(self):
@@ -571,6 +608,258 @@ class WorkflowAdminCliTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(err, '')
         self.assertTrue(self.parse_line(out)['ok'])
+
+    # -- A634 case / request / grant commands ------------------------------
+    def test_open_case_command_is_tenant_scoped_and_idempotent(self):
+        cid = 'wfc_' + '1' * 24
+        opened = self.open_case_cli(case_id=cid)
+        self.assertTrue(opened['created'])
+        case = opened['case']
+        self.assertEqual(case['case_id'], cid)
+        self.assertEqual(case['tenant_id'], TENANT)
+        self.assertEqual(case['site_id'], 'site-a634')
+        self.assertEqual(case['site_label'], 'Synthetic A634 site')
+        self.assertEqual(case['corridor_label'], 'Synthetic A634 corridor')
+        self.assertEqual(case['severity'], 'high')
+        self.assertEqual(case['status'], 'open')
+
+        duplicate = self.open_case_cli(
+            case_id='wfc_' + '2' * 24, fingerprint='fp_synthetic_a634')
+        self.assertFalse(duplicate['created'])
+        self.assertEqual(duplicate['case']['case_id'], cid)
+
+        own = self.ok(['list-cases'])['result']
+        self.assertEqual(own['tenant_id'], TENANT)
+        self.assertEqual(own['count'], 1)
+        self.assertEqual([c['case_id'] for c in own['items']], [cid])
+        other = self.ok(['list-cases'], tenant=OTHER)['result']
+        self.assertEqual(other['count'], 0)
+        self.assertEqual(other['items'], [])
+        self.err(['show-timeline', '--case-id', cid],
+                 code='not_found', tenant=OTHER)
+        shown = self.ok(['show-timeline', '--case-id', cid])['result']
+        self.assertEqual([e['kind'] for e in shown['items']], ['case_opened'])
+        self.assertEqual(shown['items'][0]['actor'], 'operator-1')
+        self.assertEqual(shown['items'][0]['detail']['site_id'], 'site-a634')
+
+    def test_grant_approver_request_approval_and_approve_end_to_end(self):
+        cid = self.open_case_cli(
+            case_id='wfc_' + '3' * 24)['case']['case_id']
+        grant = self.grant_cli()
+        self.assertEqual(grant['tenant_id'], TENANT)
+        self.assertEqual(grant['user_id'], 'boss-1')
+        self.assertEqual(grant['gate'], 'spend')
+        self.assertEqual(grant['capability'], 'can_approve_spend')
+        self.assertEqual(grant['limit_cents'], 2_000_000)
+        self.assertTrue(grant['active'])
+        with wf.PilotWorkflowStore(self.db_path) as store:
+            grants = store.list_grants(TENANT, gate='spend')['items']
+        self.assertEqual(
+            [(g['user_id'], g['active']) for g in grants],
+            [('boss-1', True)])
+
+        requested = self.ok([
+            'request-approval', '--case-id', cid, '--gate', 'spend',
+            '--requested-by', 'operator-1', '--amount-cents', '900000',
+            '--currency', 'AUD',
+            '--payload', json.dumps({'move_id': 'alt_route'}),
+            '--approver', 'boss-1',
+            '--at', (self._base + timedelta(seconds=4)).isoformat(),
+        ])
+        approval = requested['result']['approval']
+        aid = approval['approval_id']
+        self.assertEqual(approval['status'], 'pending')
+        self.assertEqual(approval['gate'], 'spend')
+        self.assertEqual(approval['amount_cents'], 900_000)
+        self.assertEqual(approval['currency'], 'AUD')
+        self.assertEqual(approval['requested_by'], 'operator-1')
+        self.assertEqual(approval['approver_user_id'], 'boss-1')
+        self.assertTrue(approval['human_decision_required'])
+        self.assertFalse(approval['auto_approved'])
+        self.assertEqual(approval['external_calls'], 0)
+        self.assertEqual(self.approval(aid)['status'], 'pending')
+        kinds = [e['kind'] for e in self.timeline(cid)]
+        self.assertEqual(kinds, ['case_opened', 'approval_requested'])
+        pending = self.ok(['list-pending-approvals'])['result']
+        self.assertEqual(pending['count'], 1)
+        self.assertEqual(pending['items'][0]['approval_id'], aid)
+
+        # An ungranted human cannot decide this pending approval.
+        self.err(['approve', '--approval-id', aid, '--approver',
+                  'dispatcher-1'], code='forbidden')
+        self.assertEqual(self.approval(aid)['status'], 'pending')
+        self.assertNotIn('approval_approved',
+                         [e['kind'] for e in self.timeline(cid)])
+
+        decided = self.ok([
+            'approve', '--approval-id', aid, '--approver', 'boss-1',
+            '--reason', 'synthetic A634 tabletop approval',
+        ])['result']
+        self.assertEqual(decided['approval']['status'], 'approved')
+        self.assertEqual(decided['approval']['decided_by'], 'boss-1')
+        self.assertEqual(decided['case']['status'], 'open')
+        self.assertEqual(self.approval(aid)['status'], 'approved')
+        self.assertEqual(self.pending_ids(), [])
+        kinds = [e['kind'] for e in self.timeline(cid)]
+        self.assertEqual(kinds.count('approval_requested'), 1)
+        self.assertEqual(kinds.count('approval_approved'), 1)
+        self.assertLess(kinds.index('approval_requested'),
+                        kinds.index('approval_approved'))
+
+        revoked = self.grant_cli(extra=('--revoke',))
+        self.assertFalse(revoked['active'])
+        with wf.PilotWorkflowStore(self.db_path) as store:
+            grants = store.list_grants(TENANT, gate='spend')['items']
+        self.assertFalse(grants[0]['active'])
+
+    def test_ungranted_approver_rejected_then_request_grant_approve_flow(self):
+        cid = self.open_case_cli(
+            case_id='wfc_' + '4' * 24)['case']['case_id']
+        approval = self.ok([
+            'request-approval', '--case-id', cid, '--gate', 'dispatch',
+            '--requested-by', 'operator-1', '--payload', '{}',
+            '--at', (self._base + timedelta(seconds=4)).isoformat(),
+        ])['result']['approval']
+        aid = approval['approval_id']
+        self.assertEqual(approval['status'], 'pending')
+        self.assertEqual(approval['gate'], 'dispatch')
+        self.assertIsNone(approval['approver_user_id'])
+        self.assertFalse(approval['auto_approved'])
+        self.assertEqual(self.pending_ids(), [aid])
+
+        # Before any grant, both the named would-be approver and another
+        # operator are refused by the engine and the request stays pending.
+        self.err(['approve', '--approval-id', aid, '--approver', 'boss-1'],
+                 code='forbidden')
+        self.err(['approve', '--approval-id', aid, '--approver',
+                  'dispatcher-1'], code='forbidden')
+        self.assertEqual(self.approval(aid)['status'], 'pending')
+        kinds = [e['kind'] for e in self.timeline(cid)]
+        self.assertIn('approval_requested', kinds)
+        self.assertNotIn('approval_approved', kinds)
+        self.assertNotIn('approval_rejected', kinds)
+
+        # Explicit human grant-approver action then explicit human approval.
+        grant = self.grant_cli(
+            user_id='boss-1', gate='dispatch', limit_cents=2_000_000)
+        self.assertEqual(grant['capability'], 'can_approve_dispatch')
+        self.assertTrue(grant['active'])
+        decided = self.ok([
+            'approve', '--approval-id', aid, '--approver', 'boss-1',
+            '--reason', 'synthetic A634 grant then approve',
+        ])['result']
+        self.assertEqual(decided['approval']['status'], 'approved')
+        self.assertEqual(decided['approval']['decided_by'], 'boss-1')
+        self.assertEqual(decided['case']['status'], 'in_execution')
+        self.assertEqual(self.approval(aid)['status'], 'approved')
+        self.assertEqual(self.pending_ids(), [])
+        kinds = [e['kind'] for e in self.timeline(cid)]
+        self.assertEqual(kinds.count('approval_requested'), 1)
+        self.assertEqual(kinds.count('approval_approved'), 1)
+        self.assertLess(kinds.index('approval_requested'),
+                        kinds.index('approval_approved'))
+
+    def test_foreign_tenant_cannot_see_or_act_on_case_or_approval(self):
+        cid = self.open_case_cli(
+            case_id='wfc_' + '5' * 24)['case']['case_id']
+        self.assertEqual(
+            self.ok(['list-cases'], tenant=OTHER)['result']['count'], 0)
+        self.err(['show-timeline', '--case-id', cid],
+                 code='not_found', tenant=OTHER)
+        self.err([
+            'request-approval', '--case-id', cid, '--gate', 'spend',
+            '--requested-by', 'operator-other', '--amount-cents', '900000',
+            '--approver', 'boss-other',
+            '--at', (self._base + timedelta(seconds=3)).isoformat(),
+        ], code='not_found', tenant=OTHER)
+        with wf.PilotWorkflowStore(self.db_path) as store:
+            self.assertEqual(store.list_approvals(TENANT)['count'], 0)
+            self.assertEqual(store.list_approvals(OTHER)['count'], 0)
+            self.assertEqual(
+                [e['kind'] for e in
+                 store.list_timeline(TENANT, cid)['items']], ['case_opened'])
+
+        self.grant_cli()
+        approval = self.ok([
+            'request-approval', '--case-id', cid, '--gate', 'spend',
+            '--requested-by', 'operator-1', '--amount-cents', '900000',
+            '--approver', 'boss-1',
+            '--at', (self._base + timedelta(seconds=4)).isoformat(),
+        ])['result']['approval']
+        aid = approval['approval_id']
+        self.assertEqual(
+            self.ok(['list-pending-approvals'],
+                    tenant=OTHER)['result']['count'], 0)
+        self.grant_cli(user_id='boss-1', tenant=OTHER)
+        self.err(['approve', '--approval-id', aid, '--approver', 'boss-1'],
+                 code='not_found', tenant=OTHER)
+        self.assertEqual(self.approval(aid)['status'], 'pending')
+        with wf.PilotWorkflowStore(self.db_path) as store:
+            self.assertEqual(store.list_approvals(OTHER)['count'], 0)
+            self.assertEqual(
+                len(store.list_grants(TENANT, gate='spend')['items']), 1)
+            self.assertEqual(
+                len(store.list_grants(OTHER, gate='spend')['items']), 1)
+
+    def test_new_commands_fixed_secret_free_errors_without_mutation(self):
+        common = [
+            '--site-id', 'site-a634', '--site-label', 'Synthetic A634 site',
+            '--corridor-label', 'Synthetic A634 corridor',
+            '--actor', 'operator-1',
+        ]
+        self.err(['open-case', *common, '--case-id', 'not-a-case'],
+                 code='validation_error')
+        self.err(['open-case', '--site-id', 'site-a634',
+                  '--site-label', 'password=' + SECRET_MARKER,
+                  '--corridor-label', 'Synthetic A634 corridor',
+                  '--actor', 'operator-1'], code='secret_rejected')
+        with wf.PilotWorkflowStore(self.db_path) as store:
+            self.assertEqual(store.list_cases(TENANT)['count'], 0)
+            self.assertEqual(store.list_grants(TENANT)['items'], [])
+
+        cid = self.open_case_cli(
+            case_id='wfc_' + '6' * 24)['case']['case_id']
+        self.err(['request-approval', '--case-id', 'not-a-case',
+                  '--gate', 'spend', '--requested-by', 'operator-1',
+                  '--amount-cents', '900000'], code='validation_error')
+        self.err(['request-approval', '--case-id', 'wfc_' + '0' * 24,
+                  '--gate', 'spend', '--requested-by', 'operator-1',
+                  '--amount-cents', '900000'], code='not_found')
+        self.err(['request-approval', '--case-id', cid, '--gate', 'spend',
+                  '--requested-by', 'operator-1', '--amount-cents', '900000',
+                  '--approval-id', 'not-an-approval'],
+                 code='validation_error')
+        self.err(['request-approval', '--case-id', cid, '--gate', 'spend',
+                  '--requested-by', 'operator-1', '--amount-cents', '900000',
+                  '--payload', '{not-json'], code='validation_error')
+        self.err(['request-approval', '--case-id', cid, '--gate', 'spend',
+                  '--requested-by', 'operator-1', '--amount-cents', '900000',
+                  '--payload', json.dumps({'move_id': 'token=' + SECRET_MARKER})],
+                 code='secret_rejected')
+        self.err(['request-approval', '--case-id', cid, '--gate',
+                  'not-a-gate', '--requested-by', 'operator-1'],
+                 code='validation_error')
+        self.err(['grant-approver', '--user-id', 'bad user',
+                  '--gate', 'spend', '--actor', 'admin-1'],
+                 code='validation_error')
+        self.err(['grant-approver', '--user-id', 'boss-1',
+                  '--gate', 'not-a-gate', '--actor', 'admin-1'],
+                 code='validation_error')
+        self.err(['grant-approver', '--user-id', 'boss-1',
+                  '--gate', 'spend', '--actor', 'admin-1',
+                  '--limit-cents=-1'], code='validation_error')
+        self.err(['grant-approver', '--user-id', 'sk-' + SECRET_MARKER,
+                  '--gate', 'spend', '--actor', 'admin-1'],
+                 code='validation_error')
+
+        with wf.PilotWorkflowStore(self.db_path) as store:
+            self.assertEqual(store.list_cases(TENANT)['count'], 1)
+            self.assertEqual(store.list_approvals(TENANT)['count'], 0)
+            self.assertEqual(store.list_grants(TENANT)['items'], [])
+            self.assertEqual(
+                [e['kind'] for e in
+                 store.list_timeline(TENANT, cid)['items']], ['case_opened'])
+        self.assertEqual(self.pending_ids(), [])
 
     # -- module hygiene -----------------------------------------------------
     def test_module_uses_stdlib_argparse_only_and_calls_no_sending_api(self):
