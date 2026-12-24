@@ -1,8 +1,11 @@
-"""A441 focused static evidence tests for the pilot onboarding checklist.
+"""A441/A473/A633 focused static evidence tests for the pilot onboarding checklist.
 
 The checklist is documentation only. These tests pin its sections, honest
 framing, route table, file/module references and named symbols to the real
-repository tree without deleting, mutating or inventing capabilities. They are
+repository tree without deleting, mutating or inventing capabilities. A633
+adds static pins for the refreshed current operator runbook (tenant/user,
+runway, closure ML CLI, workflow admin CLI, closure-to-workflow bridge, audit,
+backup/restore pointer, support/rollback and founder-only gates). They are
 deterministic, local, synthetic-only and perform no network, email, provider,
 deployment, secret, spend or signup action.
 """
@@ -190,7 +193,68 @@ REQUIRED_HEADING_PHRASES = (
     'Gaps that are not capabilities',
     'Route evidence table',
     'Module, CLI, and symbol evidence',
+    'A633 refreshed current operator runbook',
 )
+
+A633_SECTION_HEADING = '## 16. A633 refreshed current operator runbook'
+
+# A633 current backend modules that must exist, contain the named symbols and
+# be named in the refreshed runbook. Missing module/function fails the test.
+A633_MODULES = {
+    'corridor_lifeline/pilot_closure_admin.py': (
+        'main', 'cmd_ingest', 'cmd_list_open', 'cmd_predict',
+        'cmd_record_prediction', 'cmd_calibration',
+    ),
+    'corridor_lifeline/closure_ml.py': (
+        'ClosureDurationPredictor', 'ClosureLogger', 'EARLY_ESTIMATE_LABEL',
+        'GROUPS',
+    ),
+    'corridor_lifeline/pilot_workflow_admin.py': (
+        'main', '_build_parser',
+    ),
+    'corridor_lifeline/pilot_workflow.py': (
+        'PilotWorkflowStore', 'PilotWorkflowStore.open_case',
+        'PilotWorkflowStore.record_brief',
+        'PilotWorkflowStore.request_approval',
+        'PilotWorkflowStore.grant_approver',
+        'PilotWorkflowStore.approve',
+        'PilotWorkflowStore.reject',
+        'PilotWorkflowStore.snooze_approval',
+        'PilotWorkflowStore.list_cases',
+        'PilotWorkflowStore.list_approvals',
+        'PilotWorkflowStore.list_timeline',
+    ),
+    'corridor_lifeline/pilot_closure_workflow_bridge.py': (
+        'BridgeError', 'ClosureWorkflowBridge',
+        'ClosureWorkflowBridge.sync_case', 'PilotClosureWorkflowBridge',
+        'sync_closure_case', 'REOPENED_CLOSURE_POLICY',
+    ),
+}
+
+A633_MODULE_TESTS = (
+    'tests/test_pilot_closure_admin.py',
+    'tests/test_pilot_workflow_admin.py',
+    'tests/test_pilot_closure_workflow_bridge.py',
+)
+
+# Only real subcommands/options/JSON keys verified in the named source files.
+A633_CLI_PINS = {
+    'corridor_lifeline/pilot_closure_admin.py': (
+        'ingest', 'list-open', 'predict', 'record-prediction',
+        'calibration', '--db', '--source', '--observed-at', '--snapshot',
+        '--cause', '--elapsed-days', '--runway-hours', '--event-id',
+        '--issued-at',
+    ),
+    'corridor_lifeline/pilot_workflow_admin.py': (
+        'list-cases', 'show-timeline', 'list-pending-approvals',
+        'list-packs', 'approve', 'reject', 'snooze', 'list-outbox',
+        '--db', '--tenant', '--approval-id', '--case-id', '--gate',
+        '--limit', '--offset', '--kind', '--status', '--site-id',
+        '--approver', '--reason', '--stale-override-reason', '--actor',
+        'network_used', 'sending_performed', 'external_calls', 'dry_run',
+        'synthetic_only', 'not_yet_ready_for_pilots',
+    ),
+}
 
 
 def read(path):
@@ -419,6 +483,96 @@ class PilotOnboardingChecklistTests(unittest.TestCase):
         # Fences must be balanced/present for the example commands.
         self.assertEqual(self.doc.count('```') % 2, 0)
         self.assertGreaterEqual(self.doc.count('```'), 8)
+
+    def test_a633_refreshed_runbook_pins_real_modules_symbols_and_commands(self):
+        self.assertIn(A633_SECTION_HEADING, self.doc)
+        section = self.doc.split(A633_SECTION_HEADING, 1)[1]
+        self.assertNotIn('/api/', section,
+                         'A633 section must not add frozen route tokens')
+        checked = 0
+        for rel, symbols in A633_MODULES.items():
+            with self.subTest(module=rel):
+                self.assertTrue((ROOT / rel).is_file(),
+                                'missing A633 module: ' + rel)
+                self.assertIn(rel, section)
+            for symbol in symbols:
+                with self.subTest(module=rel, symbol=symbol):
+                    self.assertTrue(symbol_exists(rel, symbol),
+                                    'missing A633 symbol: %s -> %s' % (rel, symbol))
+                    self.assertIn(symbol, section)
+                    checked += 1
+        self.assertGreaterEqual(checked, 20)
+        for rel in A633_MODULE_TESTS:
+            with self.subTest(test=rel):
+                self.assertTrue((ROOT / rel).is_file(), rel)
+                self.assertIn(rel, section)
+        for rel, tokens in A633_CLI_PINS.items():
+            source = read(rel)
+            for token in tokens:
+                with self.subTest(path=rel, token=token):
+                    self.assertIn(token, source,
+                                  'missing CLI token in source %s: %s' % (rel, token))
+                    self.assertIn(token, section,
+                                  'missing CLI token in A633 runbook: ' + token)
+        # The A628 workflow CLI defines --db/--tenant on its subcommands (not
+        # the root parser), so the runbook must put the subcommand first.
+        self.assertNotRegex(section, r'pilot_workflow_admin\s+--')
+        for command in ('list-cases', 'show-timeline', 'list-pending-approvals',
+                        'list-packs', 'approve', 'reject', 'snooze',
+                        'list-outbox'):
+            self.assertRegex(
+                section,
+                r'pilot_workflow_admin\s+' + re.escape(command) + r'\s+\\\s*\n\s*--db')
+        for rel in A633_MODULES:
+            source = read(rel)
+            for forbidden in ('import smtplib', 'from smtplib', 'smtplib.'):
+                self.assertNotIn(forbidden, source,
+                                 'unexpected SMTP sender in ' + rel)
+
+    def test_a633_runbook_covers_workflow_gates_labels_and_safety(self):
+        self.assertIn(A633_SECTION_HEADING, self.doc)
+        section = self.doc.split(A633_SECTION_HEADING, 1)[1]
+        text = flat(section)
+        lower = text.lower()
+        for phrase in (
+                'A633',
+                'NOT YET READY FOR PILOTS',
+                'synthetic',
+                'create-tenant', 'create-user',
+                'readings add', 'runway synthetic-site-a --json',
+                'pilot_closure_admin', 'ingest', 'list-open', 'predict',
+                'record-prediction', 'calibration',
+                'early_estimate_not_calibrated', 'calibrated: false',
+                'pilot_workflow_admin', 'list-pending-approvals',
+                'approve', 'reject', 'snooze', 'list-outbox',
+                'pilot_closure_workflow_bridge', 'ClosureWorkflowBridge',
+                'sync_case', 'awaiting_approval', 'pending',
+                'auto_approval: false', 'human_approval_required: true',
+                'never auto-approves', 'no live polling', 'no network',
+                'no scheduler', 'local snapshot JSON',
+                'ops_check.py', 'scripts/atlasiq audit',
+                'scripts/atlasiq doctor', 'scripts/atlasiq health',
+                'show-timeline', 'calibration',
+                'section 7', 'pilot_backup.py', 'encrypted: false',
+                'disable-user', 'pilot-incident-rollback-drill.md',
+                'pilot-data-lifecycle-offboarding.md',
+                'founder-gates.md',
+                'Fly token', 'DNS', 'TLS', 'secrets',
+                'Pricing', 'Codex', 'live polling', 'Jaydeane',
+                'PAUSED since Jaydeane 2026-12-21 02:08 AWST',
+                'HARD PAUSED — NOT APPROVED — NOT SENT',
+                'Do not invent prices, customers, licences or endorsements',
+        ):
+            self.assertIn(phrase.lower(), lower, 'missing A633 phrase: ' + phrase)
+        # The refreshed section is local/synthetic only and makes no live
+        # hosted, sending, compliance or accuracy claim.
+        for forbidden in (
+                'production-ready', 'gdpr compliant', 'guaranteed savings',
+                'certified compliant', 'real customers', 'live customers',
+                'paying customers', 'trusted by', 'used by over',
+                'no downtime',
+        ):
+            self.assertNotIn(forbidden, lower, 'unsafe A633 claim: ' + forbidden)
 
 
 if __name__ == '__main__':
