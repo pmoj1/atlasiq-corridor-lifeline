@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="atlasiq-token" content="__MINING_TOKEN__">
   <title>AtlasIQ | Decision dashboard</title>
+  <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
   <link rel="stylesheet" href="/assets/dashboard.css">
   <script src="/assets/dashboard.js" defer></script>
 </head>
@@ -17,8 +18,7 @@
       <div class="brand"><span class="brand-mark" aria-hidden="true">A</span>
         <span><strong>AtlasIQ</strong><small>one decision, earlier</small></span></div>
       <h1 id="login-title">Pilot sign-in</h1>
-      <p class="muted">Provisioned pilot account only. Prototype with synthetic / tenant
-        test data — no live customer feed, and nothing is ordered, paid or dispatched here.</p>
+      <p class="muted">Pilot account only. Synthetic test data — nothing is ordered or dispatched here.</p>
       <form id="login-form">
         <label for="login-email">Email
           <input id="login-email" name="email" type="email" autocomplete="email"
@@ -45,7 +45,7 @@
         <button type="button" data-screen="agents" class="nav-item"><span class="dot"></span>Agents</button>
       </nav>
       <div class="sidebar-foot">
-        <p id="principal-label" class="principal"></p>
+        <p class="principal">Pilot workspace</p>
         <button id="refresh" type="button" class="btn-ghost">Refresh data</button>
         <button id="logout" type="button" class="btn-ghost">Sign out</button>
         <div class="prototype-box">
@@ -67,6 +67,10 @@
         </div>
       </header>
       <p id="global-status" class="global-status" role="status" aria-live="polite" hidden></p>
+      <section class="integrations card" aria-label="Connected feeds">
+        <span class="integrations-label">LIVE INTEGRATIONS</span>
+        <div id="integration-strip" class="integration-strip"><span class="muted">Checking feeds…</span></div>
+      </section>
 
       <!-- 1 · Decision -->
       <section id="screen-decision" class="screen" aria-label="Decision">
@@ -87,15 +91,13 @@
           <article class="card hero-card" aria-labelledby="forecast-label">
             <p class="eyebrow" id="forecast-label">CLOSURE FORECAST</p>
             <div id="forecast-body"><p class="muted">Loading agent summary…</p></div>
-            <p class="meta">Modelled only where the API returns a modelled value.
-              No P50/P80 is shown unless the pilot API returns one.</p>
+            <p class="meta">Shown only when the API returns it. Never estimated in the browser.</p>
           </article>
         </div>
         <article class="card ranked" aria-labelledby="ranked-label">
           <p class="eyebrow" id="ranked-label">RANKED MOVES · FROM RUNWAY OPTIONS</p>
           <div id="ranked-body"><p class="muted">Unavailable — select a site with a stored reading.</p></div>
-          <p class="meta">Options are arithmetic from the stored reading, not an instruction.
-            Spend and dispatch always need human approval (see Approvals).</p>
+          <p class="meta">From the stored reading. Spend and dispatch need human approval.</p>
         </article>
         <div class="grid-3" id="decision-signals"></div>
       </section>
@@ -108,16 +110,19 @@
             <p id="map-status-big" class="map-status-big">UNAVAILABLE</p>
             <p id="map-status-sub" class="muted">Loading corridor summary…</p>
           </div>
-          <!-- Schematic only: corridor geometry is fictional demonstration metadata -->
-          <svg id="corridor-svg" viewBox="0 0 900 420" role="img"
+          <div class="map-tools" role="group" aria-label="Map view">
+            <button type="button" id="map-real-btn" class="map-toggle is-active">Real map</button>
+            <button type="button" id="map-schematic-btn" class="map-toggle">Schematic</button>
+            <span id="map-basemap-status" class="map-basemap-status">Loading OpenFreeMap tiles…</span>
+          </div>
+          <div id="real-map" class="real-map" aria-label="Real map of Western Australia with synthetic corridor overlay"></div>
+          <svg id="corridor-svg" hidden viewBox="0 0 900 420" role="img"
                aria-label="Schematic corridor diagram, not a geographic map">
             <path d="M70 360 C 300 380, 620 360, 830 90" class="svg-alt" fill="none"/>
             <line x1="70" y1="360" x2="830" y2="80" class="svg-main"/>
             <g id="svg-nodes"></g>
           </svg>
-          <p class="meta">Schematic diagram, not a geographic map. Corridor routes are fictional
-            demonstration metadata; operating status is unverified. Empty road notices are
-            unavailable, not an all-clear.</p>
+          <p class="meta">Real basemap: OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors. Corridor overlay is synthetic; road status unverified. No notices ≠ all-clear.</p>
         </article>
         <div class="grid-2">
           <article class="card" aria-labelledby="corridors-label">
@@ -144,15 +149,13 @@
       <!-- 3 · Timeline -->
       <section id="screen-timeline" class="screen" aria-label="Timeline" hidden>
         <div id="timeline-body"><p class="muted">Loading audit timeline…</p></div>
-        <p class="meta">From the tenant audit log. An empty log means no recorded events —
-          it is not evidence that nothing happened outside this system.</p>
+        <p class="meta">Tenant audit log. Empty means nothing recorded here.</p>
       </section>
 
       <!-- 4 · Approvals -->
       <section id="screen-approvals" class="screen" aria-label="Approvals" hidden>
         <div id="approvals-body"><p class="muted">Loading approvals…</p></div>
-        <p class="meta">Humans approve spend and dispatch. Always. Approving here records a
-          decision through the pilot API only; it does not itself dispatch or pay.</p>
+        <p class="meta">Humans approve spend and dispatch. Always. Approval records a decision — it does not pay or dispatch.</p>
       </section>
 
       <!-- 5 · Agents -->
@@ -162,8 +165,7 @@
           <div id="operator-body"><p class="muted">Loading…</p></div>
         </article>
         <div id="agents-body" class="agents-grid"><p class="muted">Loading agents…</p></div>
-        <p class="meta">Read-only tenant summary. Synthetic only, not yet ready for pilots;
-          modelled values are never presented as measured.</p>
+        <p class="meta">Synthetic only. Modelled values are never shown as measured.</p>
       </section>
     </main>
   </div>

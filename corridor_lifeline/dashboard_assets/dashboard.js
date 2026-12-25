@@ -145,9 +145,7 @@
     state.principal = principal;
     $('login-view').hidden = true;
     $('app').hidden = false;
-    setText('principal-label',
-      'Tenant: ' + (principal.tenant_id || 'unavailable') +
-      ' · ' + (principal.email || principal.user_id || ''));
+    /* Tenant ID / email intentionally not shown on the commercial surface. */
   }
   async function login(email, password) {
     setText('login-status', 'Signing in…');
@@ -188,6 +186,7 @@
     document.querySelectorAll('#screen-nav .nav-item').forEach((btn) => {
       btn.classList.toggle('is-active', btn.dataset.screen === name);
     });
+    if (name === 'map') void initRealMap();
     setText('screen-title', SCREENS[name][0]);
     setText('screen-sub', SCREENS[name][1]);
   }
@@ -252,7 +251,7 @@
     } else {
       setText('runway-days', fmtNum(hours / 24, 1));
       setText('runway-detail',
-        fmtNum(hours, 1) + ' hours from the measured reading to minimum reserve at the supplied constant burn, without delivery. Not remaining time now — no elapsed-time decrement is applied.');
+        fmtNum(hours, 1) + ' hours to minimum reserve at current burn, no delivery. From reading time, not decremented.');
       $('runway-meter').style.width = Math.max(0, Math.min(100, (hours / 24 / 7) * 100)) + '%';
     }
     const staleBadge = $('runway-stale');
@@ -268,10 +267,7 @@
     } else staleBadge.hidden = true;
     if (data.stale === true) staleBadge.className = 'badge badge-stale';
     setText('runway-meta',
-      'Site ' + (str(data.site_id) || 'unavailable') +
-      ' · measured ' + stamp(data.measured_at) +
-      ' · source ' + (str(data.source) || 'unavailable') +
-      (str(data.headline) ? ' · ' + data.headline : ''));
+      'Measured ' + stamp(data.measured_at) + ' · source ' + (str(data.source) || 'unavailable'));
 
     const options = isObj(data.options) && Array.isArray(data.options.items)
       ? data.options.items.filter(isObj) : [];
@@ -287,7 +283,7 @@
       left.append(el('h3', null, str(item.summary) || str(item.label) || str(item.id) || 'Option'));
       const needed = Array.isArray(item.data_still_needed)
         ? item.data_still_needed.filter((v) => str(v)) : [];
-      if (needed.length) left.append(el('p', null, 'Data still needed: ' + needed.join('; ')));
+      if (needed.length) left.append(el('p', null, 'Data still needed: ' + needed[0]));
       row.append(left);
       const chips = el('div', 'stat-chips');
       const optHours = num(item.hours_to_reserve);
@@ -330,14 +326,11 @@
     const forecast = predictor ? findForecast(predictor, 0) : null;
     if (!forecast) {
       body.append(el('p', 'muted',
-        'No closure-duration forecast returned by the pilot API for this tenant. ' +
-        'P50/P80 are not estimated in the browser.'));
+        'No forecast returned yet. P50/P80 are not estimated here.'));
       if (predictor) {
         const counts = isObj(predictor.counts) ? predictor.counts : {};
         body.append(el('p', 'meta',
-          'Predictor records: ' + fmtNum(num(counts.predictions_total), 0) +
-          ' predictions · ' + fmtNum(num(counts.historical_events), 0) +
-          ' historical events (synthetic).'));
+          fmtNum(num(counts.predictions_total), 0) + ' predictions · ' + fmtNum(num(counts.historical_events), 0) + ' historical events · synthetic'));
       }
       return;
     }
@@ -399,7 +392,7 @@
     const points = [
       [70, 360, '#30d158', 'Depot'], [300, 275, '#a1a1a6', 'Junction'],
       [455, 218, '#0a84ff', 'River crossing'], [600, 165, '#ff453a', 'Closure?'],
-      [715, 122, '#a1a1a6', 'Turnoff'], [830, 80, '#ffb340', 'Mine site']
+      [700, 128, '#a1a1a6', 'Turnoff'], [800, 92, '#ffb340', 'Mine site']
     ];
     points.forEach(([x, y, fill, label]) => {
       const circle = document.createElementNS(SVGNS, 'circle');
@@ -407,7 +400,9 @@
       circle.setAttribute('r', label === 'Closure?' ? 11 : 8);
       circle.setAttribute('fill', fill); circle.setAttribute('class', 'svg-node');
       const text = document.createElementNS(SVGNS, 'text');
-      text.setAttribute('x', x + 16); text.setAttribute('y', y + 5);
+      const endLabel = x > 760;
+      text.setAttribute('x', endLabel ? x - 16 : x + 16); text.setAttribute('y', y + 5);
+      if (endLabel) text.setAttribute('text-anchor', 'end');
       text.setAttribute('class', 'svg-label'); text.textContent = label;
       nodes.append(circle, text);
     });
@@ -428,11 +423,9 @@
         d.available === false ? 'UNAVAILABLE'
           : closed ? 'CLOSED (UNVERIFIED)' : 'UNVERIFIED');
       setText('map-status-sub',
-        (d.stale ? 'Stale · ' : '') +
-        'Synthetic corridor status is unverified; ' +
-        fmtNum(num(notices.count), 0) + ' cached WA road notices' +
-        (notices.fetched_at ? ', fetched ' + stamp(notices.fetched_at) : ', fetch time unavailable') +
-        '. A notice does not necessarily mean the road is closed.');
+(d.stale ? 'Stale · ' : '') + fmtNum(num(notices.count), 0) + ' cached WA road notices' +
+        (notices.fetched_at ? ' · fetched ' + stamp(notices.fetched_at) : ' · fetch time unavailable') +
+        '. Notice ≠ closure.');
       if (!items.length) {
         body.append(el('p', 'muted', 'No synthetic corridor routes returned. No route invented.'));
       } else {
@@ -537,17 +530,18 @@
     const items = (Array.isArray(result.data.items) ? result.data.items : [])
       .filter(isObj)
       .map((item) => ({
-        at: item.at, actor: str(item.actor) || 'system',
+        at: item.at, actor: (str(item.actor) && !str(item.actor).includes('@')) ? str(item.actor) : 'Operator',
         title: str(item.action) || 'Audit event',
-        detail: isObj(item.detail)
-          ? Object.entries(item.detail).slice(0, 4)
-              .map(([k, v]) => k + ': ' + (isObj(v) || Array.isArray(v) ? '…' : String(v))).join(' · ')
-          : (str(item.entity_id) || '')
+detail: isObj(item.detail)
+          ? Object.entries(item.detail)
+              .filter(([k, v]) => !/imported_at|tenant|email|actor|_id$/.test(k) && !isObj(v) && !Array.isArray(v) && !String(v).includes('@'))
+              .slice(0, 3).map(([k, v]) => k.replace(/_/g, ' ') + ': ' + String(v)).join(' · ')
+          : ''
       }));
     const auth = (Array.isArray(result.data.auth_entries) ? result.data.auth_entries : [])
       .filter(isObj)
       .map((item) => ({
-        at: item.at || item.created_at, actor: str(item.actor) || 'auth',
+        at: item.at || item.created_at || item.timestamp || item.occurred_at || item.time, actor: str(item.actor) || 'auth',
         title: str(item.action) || str(item.event) || 'Auth event',
         detail: str(item.detail) || ''
       }));
@@ -724,6 +718,86 @@
     });
   }
 
+
+  /* ---------- integrations strip ---------- */
+  function feedChip(name, result, synthetic) {
+    const chip = el('span', 'feed-chip');
+    let dotCls = 'dot dot-green', tag = null;
+    if (!result || result.error) { dotCls = 'dot dot-red'; tag = 'UNAVAILABLE'; }
+    else if (result.data && (result.data.stale === true || result.data.status === 'stale' || result.data.status === 'partial')) { dotCls = 'dot dot-amber'; tag = 'STALE'; }
+    else if (result.data && result.data.available === false) { dotCls = 'dot dot-red'; tag = 'UNAVAILABLE'; }
+    chip.append(el('span', dotCls), el('strong', null, name));
+    if (tag) chip.append(el('span', 'stale-tag', tag));
+    if (synthetic) chip.append(el('span', 'syn-tag', 'SYNTHETIC'));
+    return chip;
+  }
+  function renderIntegrations() {
+    const strip = $('integration-strip'); if (!strip) return; clear(strip);
+    strip.append(
+      feedChip('Corridors', state.data.corridors, true),
+      feedChip('WA road notices', state.data.corridors, false),
+      feedChip('Hazards', state.data.hazards, false),
+      feedChip('Weather', state.data.weather, false),
+      feedChip('Agents', state.data.agents, true),
+      feedChip('Approvals', state.data.approvals, true),
+      feedChip('Audit', state.data.audit, false));
+  }
+
+  /* ---------- real map (OpenFreeMap tiles, attributed; schematic fallback) ---------- */
+  let realMap = null, realMapTried = false;
+  function setMapView(real) {
+    $('real-map').hidden = !real;
+    $('corridor-svg').hidden = real;
+    $('map-real-btn').classList.toggle('is-active', real);
+    $('map-schematic-btn').classList.toggle('is-active', !real);
+    if (real) void initRealMap();
+  }
+  async function initRealMap() {
+    if (realMap) { realMap.resize(); return; }
+    if (realMapTried) return; realMapTried = true;
+    const status = $('map-basemap-status');
+    try {
+      const maplibre = await import('/assets/vendor/maplibre-gl.mjs');
+      maplibre.setWorkerUrl('/assets/vendor/maplibre-gl-worker.mjs');
+      const map = new maplibre.Map({
+        container: 'real-map', style: 'https://tiles.openfreemap.org/styles/dark',
+        center: [119.2, -29.6], zoom: 5.4, attributionControl: false
+      });
+      map.addControl(new maplibre.AttributionControl({
+        customAttribution: 'OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors · corridor overlay synthetic'
+      }), 'bottom-right');
+      map.addControl(new maplibre.NavigationControl({ showCompass: false }), 'bottom-left');
+      const fail = () => { if (!realMap) { status.textContent = 'Tiles unavailable — schematic shown.'; setMapView(false); } };
+      const timer = setTimeout(fail, 12000);
+      map.on('error', (e) => { console.error('AtlasIQ map error', e && e.error ? e.error.message : e); });
+      map.on('load', () => {
+        clearTimeout(timer); realMap = map;
+        status.textContent = 'OpenFreeMap · synthetic corridor overlay';
+        const line = [[115.86, -31.95], [118.2, -30.6], [120.1, -29.4], [121.47, -28.7], [122.2, -27.9]];
+        map.addSource('corridor', { type: 'geojson', data: { type: 'Feature',
+          geometry: { type: 'LineString', coordinates: line }, properties: {} } });
+        map.addLayer({ id: 'corridor-line', type: 'line', source: 'corridor',
+          paint: { 'line-color': '#ffb340', 'line-width': 3.5 } });
+        const alt = [[115.86, -31.95], [117.9, -32.4], [120.6, -30.9], [122.2, -27.9]];
+        map.addSource('alt', { type: 'geojson', data: { type: 'Feature',
+          geometry: { type: 'LineString', coordinates: alt }, properties: {} } });
+        map.addLayer({ id: 'alt-line', type: 'line', source: 'alt',
+          paint: { 'line-color': '#0a84ff', 'line-width': 2.5, 'line-dasharray': [2, 2] } });
+        [['Depot · Perth', line[0], '#30d158'], ['Closure? unverified', line[3], '#ff453a'],
+         ['Mine site · synthetic', line[4], '#ffb340']].forEach(([label, lngLat, colour]) => {
+          const node = el('div', 'map-marker'); node.style.background = colour; node.title = label;
+          new maplibre.Marker({ element: node }).setLngLat(lngLat).addTo(map);
+          const tag = el('div', 'map-marker-label', label);
+          new maplibre.Marker({ element: tag, offset: [0, -22] }).setLngLat(lngLat).addTo(map);
+        });
+      });
+    } catch (e) {
+      console.error('AtlasIQ map init failed', e && e.message ? e.message : e);
+      status.textContent = 'Tiles unavailable — schematic shown.';
+      setMapView(false);
+    }
+  }
+
   /* ---------- load ---------- */
   function setGlobal(message) {
     const node = $('global-status');
@@ -754,6 +828,7 @@
       renderTimeline();
       renderApprovals();
       renderAgents();
+      renderIntegrations();
       const failed = [sites, corridors, hazards, weather, audit, agents, operator]
         .filter((r) => r.error).length;
       setText('freshness',
@@ -778,6 +853,8 @@
   });
   $('logout').addEventListener('click', () => void logout());
   $('refresh').addEventListener('click', () => void loadAll());
+  $('map-real-btn').addEventListener('click', () => setMapView(true));
+  $('map-schematic-btn').addEventListener('click', () => setMapView(false));
   $('site-select').addEventListener('change', (event) => {
     state.site = event.target.value;
     void loadRunway();
