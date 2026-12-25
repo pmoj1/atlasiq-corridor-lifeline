@@ -37,7 +37,8 @@ from . import (feedback_loop, fuel_ingestion, mining, pilot_access_reviews,
                pilot_password_resets, pilot_permits,
                pilot_quota_policy, pilot_rate_limit, pilot_readiness_checks,
                pilot_shift_roster, pilot_site_registry, pilot_sla_policy,
-               pilot_supplier_registry, pilot_usage_metering, tenant_audit)
+               pilot_supplier_registry, pilot_usage_metering, pilot_workflow,
+               tenant_audit)
 from .mining_ai import configuration, investigate_with_ai
 from .pilot_data import (MAX_LIST_LIMIT, MAX_LIST_OFFSET, PilotQuotaExceeded, PilotStore,
                          observation_cutoff, utc_instant)
@@ -217,8 +218,14 @@ def route_for_log(path):
                 '/api/pilot/feedback/status', '/api/pilot/invites',
                 '/api/pilot/agents', '/api/pilot/operator-summary',
                 '/api/pilot/password-resets',
-                '/api/pilot/password-resets/consume'}:
+                '/api/pilot/password-resets/consume',
+                '/api/pilot/approvals'}:
         return path
+    if path.startswith('/api/pilot/approvals/'):
+        parts = path[len('/api/pilot/approvals/'):].split('/')
+        if len(parts) == 2 and parts[0] and parts[1] == 'decide':
+            return '/api/pilot/approvals/{approval_id}/decide'
+        return '/api/pilot/approvals/{unmatched}'
     if path.startswith('/api/pilot/invites/'):
         rest = path[len('/api/pilot/invites/'):]
         parts = rest.split('/')
@@ -316,6 +323,8 @@ PILOT_ROUTE_ALLOWED_METHODS = {
     '/api/pilot/password-resets/consume': ('POST',),
     '/api/pilot/agents': ('GET',),
     '/api/pilot/operator-summary': ('GET',),
+    '/api/pilot/approvals': ('GET', 'POST'),
+    '/api/pilot/approvals/{approval_id}/decide': ('POST',),
 }
 
 
@@ -526,7 +535,7 @@ def build_pilot_rate_limiter(clock=None):
         '/api/pilot/corridors', '/api/pilot/weather', '/api/pilot/hazards',
         '/api/pilot/feedback', '/api/pilot/feedback/summary',
         '/api/pilot/invites', '/api/pilot/agents',
-        '/api/pilot/operator-summary',
+        '/api/pilot/operator-summary', '/api/pilot/approvals',
     ), PILOT_READ_LIMIT)
     add_routes((
         '/api/pilot/readings/import', '/api/pilot/feedback/status',
@@ -535,6 +544,7 @@ def build_pilot_rate_limiter(clock=None):
         '/api/pilot/invites/{invite_id}/revoke',
         '/api/pilot/password-resets',
         '/api/pilot/password-resets/consume',
+        '/api/pilot/approvals/{approval_id}/decide',
     ), PILOT_WRITE_LIMIT)
     # `/api/pilot/invites` GET+POST share the read-class route bucket tuned
     # above (same single-route-name pattern as `/api/pilot/feedback`).
@@ -755,6 +765,12 @@ class MiningService:
         self.operator_summary = (
             pilot_operator_summary.PilotOperatorSummaryComposer(
                 str(self.data_dir / 'pilot.sqlite3')))
+        # Approval workflow (three human gates: spend/dispatch/lodgement)
+        # shares the existing private pilot.sqlite3 backup/restore set.
+        # Tenant/actor identity is derived from the authenticated principal
+        # only; the engine never auto-approves and makes no external calls.
+        self.workflow_store = pilot_workflow.PilotWorkflowStore(
+            str(self.data_dir / 'pilot.sqlite3'))
         self.pilot_usage_limits = dict(
             pilot_usage_metering.DEFAULT_QUOTA_LIMITS)
         self.pilot_usage_warning_percent = (
@@ -882,6 +898,7 @@ class MiningService:
                       self.inspections, self.fuel_cards,
                       self.shift_roster, self.fuel_prices, self.permits,
                       self.agent_facade, self.operator_summary,
+                      self.workflow_store,
                       self.pilot_invites, self.pilot_password_resets):
             try:
                 store.close()
@@ -2135,6 +2152,166 @@ class MiningService:
                 error, pilot_operator_summary.OperatorSummaryNotFoundError):
             return {'error': 'Operator summary not found'}, 404
         return {'error': 'Storage unavailable'}, 503
+
+    # ---- Approval workflow: three human gates, never auto-approved ----
+    @staticmethod
+    def _pilot_workflow_error_response(error):
+        status = int(getattr(error, 'status', 400) or 400)
+        message = 'Storage unavailable' if status == 503 else str(error)
+        return {'error': message,
+                'code': getattr(error, 'code', 'workflow_error')}, status
+
+    def pilot_list_approvals(self, principal, *, status='pending', gate=None,
+                             limit=50, offset=0):
+        """Own-tenant approval cards; tenant from session only."""
+        principal = self._pilot_require_tenant_principal(principal)
+        tenant_id = principal['tenant_id']
+
+        def operation():
+            page = self.workflow_store.list_approvals(
+                tenant_id, status=status, gate=gate,
+                limit=limit, offset=offset)
+            items = [self.workflow_store.approval_card(
+                tenant_id, item['approval_id']) for item in page['items']]
+            return {'tenant_id': tenant_id, 'items': items,
+                    'count': len(items), 'status': status, 'gate': gate,
+                    'gates': list(pilot_workflow.GATES),
+                    'human_decision_required': True,
+                    'auto_approval_enabled': False, 'external_calls': 0}
+
+        result, error = self._pilot_call_store(
+            operation, pilot_workflow.WorkflowError,
+            self._pilot_workflow_error_response)
+        if error is not None:
+            return error
+        return result, 200
+
+    def pilot_seed_approval_case(self, principal):
+        """Admin-only synthetic demo case producer.
+
+        Opens (or reuses, via signal-fingerprint dedupe) one clearly
+        labelled synthetic case, records a modelled brief + conditional
+        legality, grants the calling admin all three gate capabilities
+        (timeline-recorded by the engine), and requests one pending
+        approval per gate (spend/dispatch/lodgement) from the agent
+        requester label so separation of duties still applies to spend.
+        Idempotent while approvals are pending: returns the existing
+        pending set instead of duplicating it. Nothing is dispatched,
+        lodged, paid or sent; a human must still decide each gate.
+        """
+        principal = self._pilot_require_admin_principal(principal)
+        tenant_id = principal['tenant_id']
+        actor = self._pilot_actor_from_principal(principal)
+        now = datetime.now(timezone.utc)
+        requester = 'decision-agent'
+
+        def operation():
+            opened = self.workflow_store.open_case(
+                tenant_id, site_id='demo-site',
+                site_label='Demo site (synthetic)',
+                corridor_label='Demo corridor (synthetic)',
+                actor=actor, signal_ref='synthetic-demo-signal',
+                signal_fingerprint='synthetic-demo-case-v1',
+                severity='high', signal_observed_at=now, reading_at=now,
+                at=now)
+            case = opened['case']
+            case_id = case['case_id']
+            pending = self.workflow_store.list_approvals(
+                tenant_id, case_id=case_id, status='pending')
+            if pending['items']:
+                self.workflow_store.refresh_data(
+                    tenant_id, case_id, actor=actor,
+                    signal_observed_at=now, reading_at=now,
+                    legality_evaluated_at=now, at=now)
+                cards = [self.workflow_store.approval_card(
+                    tenant_id, item['approval_id'], at=now)
+                    for item in pending['items']]
+                return {'case': self.workflow_store.get_case(
+                            tenant_id, case_id),
+                        'items': cards, 'count': len(cards),
+                        'created': False, 'synthetic': True,
+                        'human_decision_required': True,
+                        'auto_approval_enabled': False,
+                        'external_calls': 0}, 200
+            self.workflow_store.record_brief(
+                tenant_id, case_id, actor=requester, at=now, brief={
+                    'synthetic': True, 'modelled': True,
+                    'calibrated_probability': False,
+                    'accuracy_claimed': False,
+                    'savings_basis': 'modelled_synthetic_demo',
+                    'moves': [
+                        {'move_id': 'hold-and-reroute',
+                         'label': 'Hold tanker, reroute via sealed road',
+                         'cost_cents': 1850000,
+                         'cost_basis': 'modelled_synthetic_demo'},
+                        {'move_id': 'wait-for-reopen',
+                         'label': 'Wait for corridor to reopen',
+                         'cost_cents': 420000,
+                         'cost_basis': 'modelled_synthetic_demo'},
+                    ]})
+            self.workflow_store.select_move(
+                tenant_id, case_id, move_id='hold-and-reroute',
+                actor=requester, at=now)
+            self.workflow_store.record_access(
+                tenant_id, case_id, legality='conditional', actor=requester,
+                conditions=['Escort required (synthetic demo condition)'],
+                pack_version='synthetic-demo-pack-v1',
+                evaluated_at=now, at=now)
+            self.workflow_store.refresh_data(
+                tenant_id, case_id, actor=actor, signal_observed_at=now,
+                reading_at=now, legality_evaluated_at=now, at=now)
+            for gate in pilot_workflow.GATES:
+                self.workflow_store.grant_approver(
+                    tenant_id, user_id=actor, gate=gate, actor=actor,
+                    at=now)
+            payload = {'synthetic': True, 'modelled': True,
+                       'move_id': 'hold-and-reroute',
+                       'permit_required': True}
+            cards = []
+            for gate, amount in (('spend', 1850000), ('dispatch', None),
+                                 ('lodgement', None)):
+                requested = self.workflow_store.request_approval(
+                    tenant_id, case_id, gate=gate, requested_by=requester,
+                    amount_cents=amount, currency='AUD',
+                    payload=dict(payload), approver_user_id=actor, at=now)
+                cards.append(self.workflow_store.approval_card(
+                    tenant_id, requested['approval']['approval_id'], at=now))
+            self._audit_tenant_event(
+                principal, 'approval_case_seeded', entity_id=case_id,
+                detail={'synthetic': True, 'gates': list(pilot_workflow.GATES)})
+            return {'case': self.workflow_store.get_case(tenant_id, case_id),
+                    'items': cards, 'count': len(cards), 'created': True,
+                    'synthetic': True, 'human_decision_required': True,
+                    'auto_approval_enabled': False, 'external_calls': 0}, 201
+
+        result, error = self._pilot_call_store(
+            operation, pilot_workflow.WorkflowError,
+            self._pilot_workflow_error_response)
+        if error is not None:
+            return error
+        return result
+
+    def pilot_decide_approval(self, principal, approval_id, body):
+        """Human decision on one gate; actor from session, never body."""
+        principal = self._pilot_require_tenant_principal(principal)
+        tenant_id = principal['tenant_id']
+        actor = self._pilot_actor_from_principal(principal)
+        result, error = self._pilot_call_store(
+            lambda: self.workflow_store.decide_approval(
+                tenant_id, approval_id, decision=body.get('decision'),
+                actor=actor, reason=body.get('reason'),
+                stale_override_reason=body.get('stale_override_reason')),
+            pilot_workflow.WorkflowError,
+            self._pilot_workflow_error_response)
+        if error is not None:
+            return error
+        approval = result['approval']
+        self._audit_tenant_event(
+            principal, f"approval_{approval['status']}",
+            entity_id=approval['approval_id'],
+            detail={'gate': approval['gate'], 'case_id': approval['case_id']})
+        return {**result, 'human_decision_required': True,
+                'auto_approved': False, 'external_calls': 0}, 200
 
     # ---- A448 wiring: A439 tenant invites, A444 password-reset tokens ----
     @staticmethod
@@ -6238,6 +6415,33 @@ class MiningService:
                 if path == '/api/pilot/operator-summary':
                     result, status = service.pilot_operator_summary(principal)
                     return self.reply(result, status)
+                if path == '/api/pilot/approvals':
+                    query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
+                    try:
+                        limit = pilot_query_int(query, 'limit', 50, 1, MAX_LIST_LIMIT)
+                    except ValueError:
+                        return self.reply({'error': 'Invalid limit; use an integer from 1 to 500'}, 422)
+                    try:
+                        offset = pilot_query_int(query, 'offset', 0, 0, MAX_LIST_OFFSET)
+                    except ValueError:
+                        return self.reply(
+                            {'error': f'Invalid offset; use an integer from 0 to {MAX_LIST_OFFSET}'}, 422)
+                    try:
+                        status_filter = pilot_query_choice(
+                            query, 'status', pilot_workflow.APPROVAL_STATUSES)
+                    except ValueError:
+                        return self.reply(
+                            {'error': 'Invalid status filter; use pending, approved, rejected, expired or voided'}, 422)
+                    try:
+                        gate_filter = pilot_query_choice(
+                            query, 'gate', pilot_workflow.GATES)
+                    except ValueError:
+                        return self.reply(
+                            {'error': 'Invalid gate filter; use spend, dispatch or lodgement'}, 422)
+                    result, status = service.pilot_list_approvals(
+                        principal, status=status_filter or 'pending',
+                        gate=gate_filter, limit=limit, offset=offset)
+                    return self.reply(result, status)
                 if path == '/api/pilot/sites':
                     result, status = service.pilot_list_sites(principal)
                     return self.reply(result, status)
@@ -6449,7 +6653,12 @@ class MiningService:
                 if path in ('/pilot', '/pilot/'):
                     html = (ASSETS / 'pilot.html').read_text().replace('__MINING_TOKEN__', service.csrf)
                     return self.reply(html.encode(), mime='text/html; charset=utf-8')
-                names = {'/assets/pilot.js': 'text/javascript',
+                if path in ('/dashboard', '/dashboard/'):
+                    html = (ASSETS / 'dashboard.html').read_text().replace('__MINING_TOKEN__', service.csrf)
+                    return self.reply(html.encode(), mime='text/html; charset=utf-8')
+                names = {'/assets/dashboard.js': 'text/javascript',
+                         '/assets/dashboard.css': 'text/css',
+                         '/assets/pilot.js': 'text/javascript',
                          '/assets/pilot.css': 'text/css',
                          '/assets/evidence-replays.js': 'text/javascript',
                          '/assets/evidence-replays.css': 'text/css',
@@ -6795,6 +7004,37 @@ class MiningService:
                                     {'error': 'Unsupported fields are not accepted'}, 422)
                             result, status = service.pilot_consume_password_reset(
                                 principal, body.get('reset_token'))
+                            if status < 400:
+                                service.pilot_record_api_call(
+                                    principal, request_id=self.request_id)
+                            return self.reply(result, status)
+                        if path == '/api/pilot/approvals':
+                            if self.pilot_gate(principal, path):
+                                return
+                            if body:
+                                return self.reply(
+                                    {'error': 'Unsupported fields are not accepted'}, 422)
+                            result, status = service.pilot_seed_approval_case(
+                                principal)
+                            if status < 400:
+                                service.pilot_record_api_call(
+                                    principal, request_id=self.request_id)
+                            return self.reply(result, status)
+                        if path.startswith('/api/pilot/approvals/'):
+                            if self.pilot_gate(principal, path):
+                                return
+                            rest = path[len('/api/pilot/approvals/'):].split('/')
+                            if (len(rest) != 2 or not rest[0]
+                                    or rest[1] != 'decide'):
+                                return self.reply({'error': 'Not found'}, 404)
+                            if (not set(body) <= {'decision', 'reason',
+                                                  'stale_override_reason'}
+                                    or 'decision' not in body):
+                                return self.reply(
+                                    {'error': 'Unsupported fields are not accepted'}, 422)
+                            approval_id = unquote(rest[0])
+                            result, status = service.pilot_decide_approval(
+                                principal, approval_id, body)
                             if status < 400:
                                 service.pilot_record_api_call(
                                     principal, request_id=self.request_id)
